@@ -9,13 +9,9 @@
 
 ## What this repo is
 
-The **web surface**: a static Svelte 5 app drawn from the JSON API the lemonfiber
-binary serves. It talks to lemonfiber through `@lemonfiber/sdk-ts` and reaches
-nothing else — no direct `fetch`, no external origin. The one stream a member
-plays is the exception lemonfiber hands it: `src/api/streaming.ts` gives the
-address its `play` action answered to the video element, or to hls.js, exactly as
-it came, and dependency-cruiser keeps hls.js there. `README.md` says what it is
-and how to run it; the spec page for this repo is `30-repos/lemonfiber-web.md`.
+The **web surface**: a static Svelte 5 app drawn from the JSON API the lemonfiber binary serves. It talks to lemonfiber through `@lemonfiber/sdk-ts` and reaches
+nothing else — no direct `fetch`, no external origin — save the stream a member plays: `src/api/streaming.ts` hands the address the `play` action answered to the video element, or to hls.js, as it came, and dependency-cruiser keeps hls.js there.
+`README.md` says what it is and how to run it; the spec page for this repo is `30-repos/lemonfiber-web.md`.
 
 There are two surfaces: the operator's console and the household view. Which one
 a page draws follows from who signed in — lemonfiber's answer at the door names a
