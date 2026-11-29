@@ -294,7 +294,7 @@ describe("putting a backup back", () => {
     await within(backups()).findByText(m.backups_listing_title({ archive }));
 
     await press(m.backups_repoint_label());
-    await press(m.action_restore_yes({ archive }));
+    await press(m.action_restore_yes());
 
     expect(sent.posted.at(-1)).toStrictEqual({
       at: "/api/actions/restore",
@@ -325,7 +325,7 @@ describe("putting a backup back", () => {
     await press(m.action_restore_listing({ archive }));
     await within(backups()).findByText(m.backups_listing_title({ archive }));
 
-    await press(m.action_restore_yes({ archive }));
+    await press(m.action_restore_yes());
 
     expect(await within(backups()).findByText(moved)).toBeInTheDocument();
     expect(

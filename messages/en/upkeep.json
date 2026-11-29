@@ -238,7 +238,7 @@
   "move_still_running": "Still running: {services}.",
   "move_not_done": "Not done: {services} still running.",
   "move_asked": "Moving-in requests",
-  "move_plan_title": "Agree to {mode}?",
+  "move_plan_title": "Agree to {mode}",
   "move_plan_prose": "Nothing has been done yet. Read what it would come to above; the yes does exactly that.",
   "move_plan_replace": "Nothing has been stopped yet. The yes stops exactly what is listed; if anything has started since, lemonfiber refuses.",
   "move_plan_backed_up": "Saying yes says you have backed up what was named.",

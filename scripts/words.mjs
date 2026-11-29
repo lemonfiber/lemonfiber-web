@@ -476,9 +476,17 @@ function labelLength(said) {
   ).length;
 }
 
+/**
+ * What closes a sentence: a full stop that is not the end of an ellipsis, a
+ * question mark or an exclamation mark, with any closing quote or bracket after it.
+ */
+const SENTENCE_CLOSED = /(?<!\.)[.?!]["'”’)]*$/u;
+
 /** A label that has grown into a sentence, as the words that make it one. */
 function sentenced(said) {
-  return labelLength(said) > A_LABEL ? [said] : [];
+  return labelLength(said) > A_LABEL || SENTENCE_CLOSED.test(said.trim())
+    ? [said]
+    : [];
 }
 
 /**
@@ -680,8 +688,19 @@ const PROVEN = [
       "Why it is not the door",
       "Opened from a terminal?",
       "Show me {count} more of them",
+      "Try again.",
+      "Is it on?",
+      "Stop it!",
+      'Say "yes."',
     ],
-    allows: ["Ask for something", "Found for {term}", "Try again", "Search"],
+    allows: [
+      "Ask for something",
+      "Found for {term}",
+      "Try again",
+      "Search",
+      "Search…",
+      "Open...",
+    ],
   },
   {
     rule: "label slot",
@@ -905,7 +924,7 @@ for (const [key, where] of labels) {
   for (const label of sentenced(message))
     fail(
       `${String(keptIn.get(key))}  ${key}`,
-      `"${label}" is drawn as a label in ${where} and holds ${String(labelLength(label))} words — a label names what it opens or does in at most ${String(A_LABEL)}, and a sentence may explain beside it`,
+      `"${label}" is drawn as a label in ${where} and reads as a sentence (${String(labelLength(label))} words) — a label names what it opens or does in at most ${String(A_LABEL)} words and is not a sentence, and a sentence may explain beside it`,
     );
 }
 

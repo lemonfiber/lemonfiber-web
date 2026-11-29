@@ -233,7 +233,7 @@
         <div class="controls">
           <Action
             acts="restore"
-            label={m.action_restore_yes({ archive: standing.archive })}
+            label={m.action_restore_yes()}
             weight="firm"
             off={keeper.busy}
             onclick={() => {
