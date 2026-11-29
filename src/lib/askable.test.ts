@@ -72,6 +72,9 @@ describe("a title a member's search found", () => {
   it("says what kind of thing it is", () => {
     expect(kindOfFound(dune)).toBe(m.member_medium_film());
     expect(kindOfFound(severance)).toBe(m.member_medium_series());
+    expect(kindOfFound({ ...dune, kind: "comics" })).toBe(
+      m.member_medium_comic(),
+    );
     expect(kindOfFound({ ...dune, kind: "audiobooks" })).toBe(
       m.member_medium_audiobook(),
     );
@@ -80,7 +83,7 @@ describe("a title a member's search found", () => {
     );
   });
 
-  it.each(["audiobooks", "podcasts"] as const)(
+  it.each(["comics", "audiobooks", "podcasts"] as const)(
     "is found again by its key as one of the %s",
     (kind) => {
       expect(foundBy(keyOf({ ...dune, kind }))).toEqual({

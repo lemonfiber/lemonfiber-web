@@ -26,7 +26,7 @@ const every: Kinds = {
 };
 
 const unknownUnit = "chapter" as TitleUnit;
-const unknownKind = "comics" as TitleKind;
+const unknownKind = "radio" as TitleKind;
 
 describe("what a member may ask for now", () => {
   it("offers series and films as one choice, then each unit of music and books", () => {
@@ -120,13 +120,22 @@ describe("what a member may ask for now", () => {
   it("names each kind asked for in no unit, many of them", () => {
     expect(
       (
-        ["tv", "movies", "music", "books", "audiobooks", "podcasts"] as const
+        [
+          "tv",
+          "movies",
+          "music",
+          "books",
+          "comics",
+          "audiobooks",
+          "podcasts",
+        ] as const
       ).map(wordOfKind),
     ).toEqual([
       m.found_kind_series(),
       m.found_kind_films(),
       m.found_kind_music(),
       m.found_kind_books(),
+      m.found_kind_comics(),
       m.found_kind_audiobooks(),
       m.found_kind_podcasts(),
     ]);
@@ -136,13 +145,22 @@ describe("what a member may ask for now", () => {
   it("names one title of each kind found in no unit", () => {
     expect(
       (
-        ["tv", "movies", "music", "books", "audiobooks", "podcasts"] as const
+        [
+          "tv",
+          "movies",
+          "music",
+          "books",
+          "comics",
+          "audiobooks",
+          "podcasts",
+        ] as const
       ).map(nounOfKind),
     ).toEqual([
       m.member_medium_series(),
       m.member_medium_film(),
       m.member_medium_album(),
       m.member_medium_book(),
+      m.member_medium_comic(),
       m.member_medium_audiobook(),
       m.member_medium_podcast(),
     ]);
