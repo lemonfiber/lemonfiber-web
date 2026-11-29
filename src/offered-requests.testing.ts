@@ -171,7 +171,7 @@ export const WALKED: readonly {
     ],
   },
   {
-    list: ["ask", "notify-choose"],
+    list: ["ask", "notify-choose", "play"],
     named: "movedBy",
     by: ["src/api/member.ts"],
   },
@@ -278,6 +278,7 @@ export const OFFERED_REQUESTS: readonly Request[] = [
   "setup",
   "run",
   "notify-choose",
+  "play",
 ];
 
 /**
@@ -297,7 +298,6 @@ export const NOT_YET_REQUESTS: Partial<Record<Request, Feature>> = {
   grant: "D11",
   watched: "D11",
   tune: "ARCH-R420",
-  play: "ARCH-R420",
   "push-woken": "ARCH-R404",
   "companion-certificate": "N1",
   "device-key-register": "C10",

@@ -27,6 +27,7 @@ describe("where a member goes to watch", () => {
     render(WhereToWatch, { door: { at: "answered", value: kitsDoor } });
 
     expect(screen.getByText(away)).toBeInTheDocument();
+    expect(screen.getAllByText(m.member_door_away())).toHaveLength(1);
     expect(
       screen.queryByRole("link", {
         name: m.member_door_open({ service: "Where you read" }),
@@ -50,6 +51,7 @@ describe("where a member goes to watch", () => {
     });
 
     expect(screen.getByText("Where you ask")).toBeInTheDocument();
+    expect(screen.getByText(m.member_door_away())).toBeInTheDocument();
     expect(screen.queryByRole("link")).toBeNull();
     expect(document.body.innerHTML).not.toContain(away);
   });

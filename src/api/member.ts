@@ -30,6 +30,7 @@ import {
 } from "@lemonfiber/sdk-ts";
 import type { Reaching } from "./asking";
 import type { Asking, TitleKind, TitleUnit } from "../lib/kinds";
+import { randomHex } from "../lib/random";
 import { READING, reached, succeeded, type Carrying } from "./reached";
 
 /** Who is in the household and what each asked for, narrowed to the one asking. */
@@ -58,6 +59,12 @@ const CHOOSING = "notify-choose";
 
 /** Where a member chooses which ways they are told on. */
 const CHOOSE = `/api/actions/${CHOOSING}`;
+
+/** The action a member plays a title in this browser with. */
+const PLAYING = "play";
+
+/** Where a member asks to play a title in this browser, or for a new pass to go on playing it. */
+const PLAY = `/api/actions/${PLAYING}`;
 
 /** The action a member asks for one title with. */
 const ASKING = "ask";
@@ -272,15 +279,9 @@ export async function takingFoundPoster(
 /**
  * What tells one ask from every other, so an ask sent again after no answer is
  * carried out once.
- *
- * Drawn from the browser's random source, which a page served without
- * encryption is given too.
  */
 export function freshOnce(): string {
-  const bytes = globalThis.crypto.getRandomValues(new Uint8Array(ONCE_BYTES));
-  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join(
-    "",
-  );
+  return randomHex(ONCE_BYTES);
 }
 
 /**
@@ -310,6 +311,29 @@ export async function wished(
     once,
   });
   return narrowed(came, "asked");
+}
+
+/** What a title is played from: this browser's device id, or the pass it holds. */
+export type PlayingOn =
+  | { readonly device: string; readonly pass?: never }
+  | { readonly pass: string; readonly device?: never };
+
+/**
+ * Ask to play one title in this browser, on the device it plays on, or ask
+ * for a new pass around the same session, handing back the one it holds.
+ * lemonfiber names the member from the session, and answers where it plays
+ * from at the front door, with when the pass lapses, or why it plays nowhere.
+ */
+export async function played(
+  reaching: Reaching,
+  id: string,
+  on: PlayingOn,
+): Promise<Answer<ByKind["play"]["data"]>> {
+  const came = await knocked(reaching, PLAY, {
+    method: "POST",
+    body: JSON.stringify({ id, ...on }),
+  });
+  return narrowed(came, "play");
 }
 
 /**

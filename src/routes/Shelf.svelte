@@ -46,6 +46,8 @@
     onopen?: ((holding: Holding) => void) | undefined;
     /** Put the opened title away. */
     onclose?: (() => void) | undefined;
+    /** Play the opened title, or one of its episodes. Left out, nothing is offered to play. */
+    onplay?: ((id: string, name: string) => void) | undefined;
     /** Where to watch, drawn after the shelf. */
     ways?: Snippet | undefined;
   }
@@ -62,6 +64,7 @@
     told,
     onopen,
     onclose,
+    onplay,
     ways,
   }: Props = $props();
 
@@ -241,6 +244,7 @@
     answer={told}
     artwork={gallery.drawnFrom(opened.id)}
     {onclose}
+    {onplay}
     onretry={onopen === undefined
       ? undefined
       : () => {

@@ -85,6 +85,31 @@ module.exports = {
       },
     },
     {
+      name: "one-way-to-a-stream",
+      severity: "error",
+      comment:
+        "A stream lemonfiber handed a member is played in one place, which hands " +
+        "the address on as it came. A second place reading playlists would be " +
+        "a second player able to disagree with the first.",
+      from: { path: "^src", pathNot: "^src/api/streaming(\\.test)?\\.ts$" },
+      to: { path: "node_modules/hls\\.js" },
+    },
+    {
+      name: "the-player-asks-for-nothing",
+      severity: "error",
+      comment:
+        "The player plays what lemonfiber answered and implements no part of " +
+        "asking, approving or allowance. Nothing it is built from may " +
+        "reach what asks for a title, what can be asked for, or what is left.",
+      from: {
+        path: "^src/(routes/(Player\\.svelte|screening\\.svelte\\.ts)|api/streaming\\.ts|lib/played\\.ts)$",
+      },
+      to: {
+        reachable: true,
+        path: "^src/(routes/(AskCard|Asked|Find)\\.svelte|routes/(asks|found|finds|findings)\\.ts|lib/(askable|asker|kinds)\\.ts)$",
+      },
+    },
+    {
       name: "how-this-machine-stands-stays-with-the-operator",
       severity: "error",
       comment:
