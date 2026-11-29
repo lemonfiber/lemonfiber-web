@@ -107,6 +107,9 @@ export class Keying {
 
   readonly #handing: Handing;
 
+  /** Which question a preview's answer is still kept for; leaving one moves it on. */
+  #asked = 0;
+
   constructor(handing: Handing) {
     this.#handing = handing;
   }
@@ -178,20 +181,20 @@ export class Keying {
   async revoke(name: string, dryRun = false): Promise<void> {
     this.busy = true;
     this.said = undefined;
-    this.previewed = undefined;
+    const asked = this.#ask();
     const left = this.#heard(
       await revokingOf(this.#handing.reaching(), name, dryRun),
     );
     this.busy = false;
-    if (dryRun) {
-      this.previewed = previewOf(
-        "key-revoke",
-        name,
-        left,
-        (one) => one.revoked,
-      );
+    if (
+      dryRun &&
+      this.#kept(
+        asked,
+        previewOf("key-revoke", name, left, (one) => one.revoked),
+      )
+    ) {
+      return;
     }
-    if (this.previewed !== undefined) return;
     if (left.ok) this.listing = left;
     else this.said = left.problem.message;
   }
@@ -200,20 +203,20 @@ export class Keying {
   async revokePhone(name: string, dryRun = false): Promise<void> {
     this.busy = true;
     this.phoneSaid = undefined;
-    this.previewed = undefined;
+    const asked = this.#ask();
     const left = this.#heard(
       await phoneRevokingOf(this.#handing.reaching(), name, dryRun),
     );
     this.busy = false;
-    if (dryRun) {
-      this.previewed = previewOf(
-        "device-key-revoke",
-        name,
-        left,
-        (one) => one.revoked,
-      );
+    if (
+      dryRun &&
+      this.#kept(
+        asked,
+        previewOf("device-key-revoke", name, left, (one) => one.revoked),
+      )
+    ) {
+      return;
     }
-    if (this.previewed !== undefined) return;
     if (left.ok) this.phones = left;
     else this.phoneSaid = left.problem.message;
   }
@@ -222,20 +225,20 @@ export class Keying {
   async removeWoken(name: string, dryRun = false): Promise<void> {
     this.busy = true;
     this.wokenSaid = undefined;
-    this.previewed = undefined;
+    const asked = this.#ask();
     const left = this.#heard(
       await wokenRemovingOf(this.#handing.reaching(), name, dryRun),
     );
     this.busy = false;
-    if (dryRun) {
-      this.previewed = previewOf(
-        "push-endpoint-remove",
-        name,
-        left,
-        (one) => one.removed,
-      );
+    if (
+      dryRun &&
+      this.#kept(
+        asked,
+        previewOf("push-endpoint-remove", name, left, (one) => one.removed),
+      )
+    ) {
+      return;
     }
-    if (this.previewed !== undefined) return;
     if (left.ok) this.woken = left;
     else this.wokenSaid = left.problem.message;
   }
@@ -276,9 +279,26 @@ export class Keying {
     this.claimed = undefined;
   }
 
-  /** Drop what the last preview answered. */
+  /** Drop what the last preview answered, and any preview still under way. */
   leave(): void {
+    this.#ask();
+  }
+
+  /** Start a new question, dropping what any earlier preview answered or will answer. */
+  #ask(): number {
     this.previewed = undefined;
+    this.#asked += 1;
+    return this.#asked;
+  }
+
+  /**
+   * Keep a preview's answer where it is still the question asked, and say
+   * whether the answer was a preview at all.
+   */
+  #kept(asked: number, preview: Previewed | undefined): boolean {
+    if (preview === undefined) return false;
+    if (asked === this.#asked) this.previewed = preview;
+    return true;
   }
 
   /** What the keys panel is handed. */

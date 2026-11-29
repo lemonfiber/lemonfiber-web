@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { keeping, type Sent } from "./keying.testing";
+import { keeping, type Answer, type Sent } from "./keying.testing";
 import { enveloped } from "./served";
 import { listing, phones, unwoken, woken } from "../api/keylists";
 
@@ -144,4 +144,51 @@ describe("previewing a revocation", () => {
     keying.keyer.onleave();
     expect(keying.previewed).toBeUndefined();
   });
+
+  it.each([
+    ["key-revoke", "DELETE /api/keys/home", "home"],
+    ["device-key-revoke", "DELETE /api/device-keys/iphone", "iphone"],
+    ["push-endpoint-remove", "DELETE /api/push-endpoints/iphone", "iphone"],
+  ] as const)(
+    "keeps no %s preview that answers after its question was left",
+    async (doing, asked, name) => {
+      const previews: Record<typeof asked, string> = {
+        "DELETE /api/keys/home": enveloped("keys", {
+          ...listing,
+          rehearsed: true,
+          revoked: "home",
+        }),
+        "DELETE /api/device-keys/iphone": enveloped("device-keys", {
+          ...phones,
+          rehearsed: true,
+          revoked: "iphone",
+        }),
+        "DELETE /api/push-endpoints/iphone": enveloped(
+          "push-endpoints",
+          wouldUnwake,
+        ),
+      };
+      let answer: () => void = () => undefined;
+      const held = new Promise<Answer>((resolve) => {
+        answer = () => {
+          resolve({ status: 200, body: previews[asked] });
+        };
+      });
+      const sent: Sent[] = [];
+      const { keying } = keeping({ [asked]: held }, sent);
+      keying.keyer.onask({ doing, name, dryRun: true });
+      await vi.waitFor(() => {
+        expect(sent).toStrictEqual([{ asked, body: previewing }]);
+      });
+      keying.keyer.onleave();
+      answer();
+      await vi.waitFor(() => {
+        expect(keying.busy).toBe(false);
+      });
+      expect(keying.previewed).toBeUndefined();
+      expect(keying.listing).toBeUndefined();
+      expect(keying.phones).toBeUndefined();
+      expect(keying.woken).toBeUndefined();
+    },
+  );
 });

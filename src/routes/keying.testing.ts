@@ -17,20 +17,26 @@ export interface Sent {
   readonly body: string | undefined;
 }
 
+/** What one route answers: its status and body, now or once they are given. */
+export interface Answer {
+  readonly status: number;
+  readonly body: string;
+}
+
 /** A run whose key routes answer as told, by method and address, noting what was sent. */
 export function keeping(
-  answers: Partial<Record<string, { status: number; body: string }>>,
+  answers: Partial<Record<string, Answer | Promise<Answer>>>,
   sent: Sent[],
 ): { keying: Keying; onrefused: ReturnType<typeof vi.fn> } {
-  const sending: Sending = (url, init) => {
+  const sending: Sending = async (url, init) => {
     const asked = `${init.method} ${url.replace(here, "")}`;
     sent.push({ asked, body: init.body });
-    const answer = answers[asked] ?? { status: 404, body: "" };
-    return Promise.resolve({
+    const answer = await (answers[asked] ?? { status: 404, body: "" });
+    return {
       ok: answer.status < 400,
       status: answer.status,
       text: () => Promise.resolve(answer.body),
-    });
+    };
   };
   const onrefused = vi.fn();
   const keying = new Keying({
