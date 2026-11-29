@@ -96,13 +96,13 @@
     max-height: 100dvh;
     margin: 0;
     padding: var(--sp-4);
-    color: var(--paper);
-    background: var(--ink);
+    color: var(--text);
+    background: var(--paper);
     border: 0;
   }
 
   .player::backdrop {
-    background: var(--ink);
+    background: var(--paper);
   }
 
   header {
@@ -133,8 +133,7 @@
     gap: var(--sp-3);
     justify-items: start;
     padding: var(--panel-pad);
-    color: var(--text);
-    background: var(--paper);
+    border: 1px solid var(--line);
     border-radius: var(--r-md);
   }
 </style>
