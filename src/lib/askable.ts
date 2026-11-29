@@ -48,6 +48,7 @@ const KINDS: readonly TitleKind[] = [
   "movies",
   "music",
   "books",
+  "comics",
   "audiobooks",
   "podcasts",
 ];

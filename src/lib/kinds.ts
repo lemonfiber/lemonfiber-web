@@ -13,7 +13,7 @@ import * as m from "../paraglide/messages.js";
 /** Which kinds a member may ask for now, with the units each is asked in. */
 export type Kinds = ByKind["askable-kinds"]["data"];
 
-/** A kind of title: a series, a film, music, books, audiobooks or podcasts. */
+/** A kind of title: a series, a film, music, books, comics, audiobooks or podcasts. */
 export type TitleKind = Kinds["kinds"][number]["kind"];
 
 /** What music or books are asked for as. */
@@ -76,6 +76,7 @@ const KIND_WORDS: Readonly<Record<TitleKind, () => string>> = {
   movies: m.found_kind_films,
   music: m.found_kind_music,
   books: m.found_kind_books,
+  comics: m.found_kind_comics,
   audiobooks: m.found_kind_audiobooks,
   podcasts: m.found_kind_podcasts,
 };
@@ -98,6 +99,8 @@ export function nounOfKind(kind: TitleKind): string {
       return m.member_medium_album();
     case "books":
       return m.member_medium_book();
+    case "comics":
+      return m.member_medium_comic();
     case "audiobooks":
       return m.member_medium_audiobook();
     case "podcasts":
