@@ -37,9 +37,39 @@ function theirs(filename) {
  */
 const LINK = /\n[^\n]*$/;
 
+/**
+ * The one warning one file answers in another way, with where and why.
+ *
+ * The player plays a stream whose subtitles travel inside it: the browser, or
+ * hls.js, reads each subtitle the stream carries into the element's own text
+ * tracks, where its controls offer them. There is no separate captions file to
+ * name in a `<track>`, and one naming nothing would be a caption that is not
+ * there. Answered here, by file and code, so no other video is let off.
+ */
+const ANSWERED = [
+  {
+    code: "a11y_media_has_caption",
+    file: ["src", "routes", "Player.svelte"],
+  },
+];
+
+/** Whether a warning is the one a file answers in another way. */
+function answered(warning) {
+  const path = (warning.filename ?? "").split(SEPARATOR);
+  return ANSWERED.some(
+    ({ code, file }) =>
+      warning.code === code &&
+      file.every((part, at) => path.at(at - file.length) === part),
+  );
+}
+
 /** Whether a compiler warning is one this surface refuses to build. */
 export function refuses(warning) {
-  return warning.code.startsWith(FAMILY) && !theirs(warning.filename ?? "");
+  return (
+    warning.code.startsWith(FAMILY) &&
+    !theirs(warning.filename ?? "") &&
+    !answered(warning)
+  );
 }
 
 /** Where a refused warning was raised, as a path and a line. */

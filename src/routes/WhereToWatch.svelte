@@ -22,7 +22,8 @@
 
   Each place is what lemonfiber said it is to them, with its address as a link
   and as a code a phone can scan. An address that does not answer from where
-  they are is left out, and what lemonfiber said in its place is said instead.
+  they are is left out, that it does not is said, and what lemonfiber said in
+  its place is said beside it.
 -->
 <Panel stamped="quiet" title={m.member_door_title()} freshness={UNSTAMPED}>
   {#if door === undefined}
@@ -49,8 +50,13 @@
                 label={m.member_door_code({ service: way.service })}
               />
             </div>
-          {:else if way.unaddressed !== undefined}
-            <p class="line"><span class="word">{way.unaddressed}</span></p>
+          {:else}
+            {#if way.away}
+              <p class="line">{m.member_door_away()}</p>
+            {/if}
+            {#if way.unaddressed !== undefined}
+              <p class="line"><span class="word">{way.unaddressed}</span></p>
+            {/if}
           {/if}
         </li>
       {/each}

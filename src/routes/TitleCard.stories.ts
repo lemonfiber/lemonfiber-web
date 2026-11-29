@@ -9,6 +9,7 @@ const meta = {
     name: "Arrival",
     answer: { at: "answered", value: arrival },
     onclose: () => undefined,
+    onplay: () => undefined,
   },
 } satisfies Meta<typeof TitleCard>;
 

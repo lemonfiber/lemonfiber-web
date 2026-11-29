@@ -3,10 +3,12 @@
   import Asked from "./Asked.svelte";
   import Away from "./Away.svelte";
   import Find from "./Find.svelte";
+  import Player from "./Player.svelte";
   import Shelf from "./Shelf.svelte";
   import Shell from "./Shell.svelte";
   import WhereToWatch from "./WhereToWatch.svelte";
   import { Hearing } from "./hearing.svelte";
+  import { Screening } from "./screening.svelte";
   import type { Reaching } from "../api/asking";
   import {
     askableOf,
@@ -88,6 +90,7 @@
   let now = $state(Date.now());
 
   const hearing = new Hearing(() => ({ reaching, member }), turned);
+  const screening = new Screening(() => ({ reaching, member }), turned);
 
   /** How many searches this screen has made, which is what tells the latest. */
   let searching = 0;
@@ -172,6 +175,7 @@
     watching = undefined;
     away = undefined;
     close();
+    screening.close();
     forget();
     void ask(to);
     hearing.arrive(to);
@@ -416,6 +420,7 @@
     return () => {
       globalThis.clearInterval(clock);
       globalThis.removeEventListener("popstate", back);
+      screening.close();
     };
   });
 </script>
@@ -495,6 +500,9 @@
         void open(holding);
       }}
       onclose={close}
+      onplay={(id: string, name: string) => {
+        void screening.play(id, name);
+      }}
       onretry={() => {
         void ask(where);
       }}
@@ -503,6 +511,21 @@
         <WhereToWatch door={hearing.door} />
       {/snippet}
     </Shelf>
+    {#if screening.screen !== undefined}
+      {@const playing = screening.screen}
+      <Player
+        screen={playing}
+        onstop={(said: string) => {
+          screening.stopped(said);
+        }}
+        onretry={() => {
+          void screening.retry();
+        }}
+        onclose={() => {
+          screening.close();
+        }}
+      />
+    {/if}
   {:else}
     <Asked
       household={kept}

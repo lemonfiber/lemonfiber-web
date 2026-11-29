@@ -10,7 +10,12 @@ import * as m from "../paraglide/messages.js";
 
 function opened(
   answer: Heard<Told> | undefined,
-  more: { artwork?: string; onretry?: () => void } = {},
+  more: {
+    artwork?: string;
+    onretry?: () => void;
+    onplay?: (id: string, name: string) => void;
+    name?: string;
+  } = {},
 ): { onclose: ReturnType<typeof vi.fn> } {
   const onclose = vi.fn();
   render(TitleCard, { name: "Arrival", answer, onclose, ...more });
@@ -115,5 +120,36 @@ describe("one title, opened", () => {
     const { onclose } = opened({ at: "answered", value: arrival });
     (card() as HTMLDialogElement).close();
     expect(onclose).toHaveBeenCalledOnce();
+  });
+});
+
+describe("playing what was opened", () => {
+  it("plays a film by its id and name", async () => {
+    const onplay = vi.fn();
+    opened({ at: "answered", value: arrival }, { onplay });
+    await userEvent.click(
+      within(card()).getByRole("button", { name: m.member_play() }),
+    );
+    expect(onplay).toHaveBeenCalledExactlyOnceWith("f01", "Arrival");
+  });
+
+  it("plays each episode of a series, and not the series itself", async () => {
+    const onplay = vi.fn();
+    opened({ at: "answered", value: expanse }, { onplay, name: "The Expanse" });
+    const series = screen.getByRole("dialog", { name: "The Expanse" });
+    await userEvent.click(within(series).getByText("Season 1 (2)"));
+    const [first, ...rest] = within(series).getAllByRole("button", {
+      name: m.member_play(),
+    });
+    expect(rest).toHaveLength(1);
+    if (first !== undefined) await userEvent.click(first);
+    expect(onplay).toHaveBeenCalledExactlyOnceWith("s01-1-1", "1. Dulcinea");
+  });
+
+  it("offers nothing to play where playing is not handed to it", () => {
+    opened({ at: "answered", value: arrival });
+    expect(
+      within(card()).queryByRole("button", { name: m.member_play() }),
+    ).toBeNull();
   });
 });

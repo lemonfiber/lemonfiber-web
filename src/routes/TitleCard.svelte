@@ -24,9 +24,11 @@
     onclose: () => void;
     /** Ask again, where it could not be read. */
     onretry?: (() => void) | undefined;
+    /** Play the title, or one of its episodes, by its id and name. Left out, nothing is offered to play. */
+    onplay?: ((id: string, name: string) => void) | undefined;
   }
 
-  let { name, answer, artwork, onclose, onretry }: Props = $props();
+  let { name, answer, artwork, onclose, onretry, onplay }: Props = $props();
 
   /** Tells this card's headings apart from any other on the page. */
   const uid = $props.id();
@@ -55,7 +57,7 @@
 
 <!--
   One title on the member's shelf, opened over it: what it is, and a series'
-  seasons and episodes.
+  seasons and episodes, with a way to play the title or each episode.
 
   It is drawn from what lemonfiber answered when it was opened and nothing
   else. Where the title has left the shelf since, that is said; where it could
@@ -85,6 +87,15 @@
         {#if overview !== undefined}
           <p class="overview">{overview}</p>
         {/if}
+        {#if onplay !== undefined && title.seasons.length === 0}
+          <Action
+            label={m.member_play()}
+            weight="firm"
+            onclick={() => {
+              onplay(title.id, name);
+            }}
+          />
+        {/if}
       </div>
     </div>
 
@@ -105,6 +116,14 @@
                   {/if}
                   {#if plot !== undefined}
                     <p class="plot">{plot}</p>
+                  {/if}
+                  {#if onplay !== undefined}
+                    <Action
+                      label={m.member_play()}
+                      onclick={() => {
+                        onplay(episode.id, episodeOf(episode));
+                      }}
+                    />
                   {/if}
                 </li>
               {/each}

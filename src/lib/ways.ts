@@ -4,8 +4,8 @@
  * The door first, then everything else they can reach, each in lemonfiber's
  * household words: what it is to them, what it is for, and the address to open
  * it at. An address the read says does not answer from where they are is left
- * out, and so is one the read gives no address for; what lemonfiber said in its
- * place is said instead.
+ * out and marked as away, so that is said; one the read gives no address for is
+ * left out too, and what lemonfiber said in its place is said instead.
  */
 import type { ByKind } from "@lemonfiber/sdk-ts";
 import { linkable } from "./linked";
@@ -20,6 +20,8 @@ export interface Way {
   readonly said: string;
   readonly url: string | undefined;
   readonly unaddressed: string | undefined;
+  /** Whether the read says it does not answer from where they are. */
+  readonly away: boolean;
 }
 
 /** What one address comes to: opened where it answers from here, else left out. */
@@ -45,6 +47,7 @@ export function waysOf(door: Door): readonly Way[] {
             said: door.meaning,
             url: opened(door.address, door.reaches),
             unaddressed: door.unaddressed ?? undefined,
+            away: door.reaches === "not-here",
           },
         ];
   return [
@@ -55,6 +58,7 @@ export function waysOf(door: Door): readonly Way[] {
       said: one.because,
       url: opened(one.address, one.reaches),
       unaddressed: one.unaddressed ?? undefined,
+      away: one.reaches === "not-here",
     })),
   ];
 }

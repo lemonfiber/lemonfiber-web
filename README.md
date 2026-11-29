@@ -45,8 +45,10 @@ It is a static application with no server of its own. It gets every piece of
 data from lemonfiber's local
 [web API](https://github.com/lemonfiber/spec/blob/main/20-architecture/contracts/web-api.md),
 through the [`@lemonfiber/sdk-ts`](https://github.com/lemonfiber/sdk-ts) client,
-and reaches nothing else: no CDN, no font host, no analytics. It decides nothing
-itself; it asks lemonfiber and draws the answer.
+and reaches nothing else: no CDN, no font host, no analytics. The one exception
+is a title a member plays, which streams from the address lemonfiber answered at
+the household's own front door. It decides nothing itself; it asks lemonfiber and
+draws the answer.
 
 On a version tag, [`publish.yml`](.github/workflows/publish.yml) pushes the build
 output to a `built-<tag>` tag. The `lemonfiber` repository pins one of those
