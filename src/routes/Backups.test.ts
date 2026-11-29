@@ -279,7 +279,7 @@ describe("putting a backup back", () => {
       ),
     ).toBeInTheDocument();
 
-    await press(m.action_restore_yes({ archive }));
+    await press(m.action_restore_yes());
 
     expect(onask).toHaveBeenCalledWith({
       doing: "restore",
@@ -302,7 +302,7 @@ describe("putting a backup back", () => {
     expect(repoint).toHaveAttribute("aria-pressed", "true");
     await userEvent.click(repoint);
     await userEvent.click(repoint);
-    await press(m.action_restore_yes({ archive }));
+    await press(m.action_restore_yes());
 
     expect(onask).toHaveBeenLastCalledWith({
       doing: "restore",

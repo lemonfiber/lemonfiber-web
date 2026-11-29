@@ -47,9 +47,9 @@ across files, and a file the settings do not name.
 **A label is at most three words.** A message drawn as a label — a prop named in
 `LABEL_SLOTS` in `scripts/words.mjs`, an `h1`–`h6` or `summary`, a `label:` or
 `head:` field, every `room_` and `nav_` key — names what it opens or does in three
-words or fewer; a sentence beside it explains. A new component that draws a label
-joins `LABEL_SLOTS`. This product's own names, `form` and `stack`, are declared in
-`DECLARED`, count as one word, and stay as declared in every locale.
+words or fewer, ending in no `.`, `?` or `!`; a sentence beside it explains. A new
+component that draws a label joins `LABEL_SLOTS`. This product's own names, `form`
+and `stack`, are declared in `DECLARED`, count as one word, and every locale keeps them.
 
 **This ecosystem's own words are not among them.** _Indexer, hardlink, retention,
 ratio_ live in one table compiled into the binary and served at `/api/explain`.

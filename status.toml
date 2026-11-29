@@ -1,30 +1,30 @@
 # What this repository implements, one row per requirement (OPS-R74).
 #
-# `done` means the requirement is met in full by what is here, `partial` that this
-# repository holds its part and the rest lives elsewhere, `open` that nothing here
-# meets it yet. The release gate and the no-stubs gate read this file; a pull
-# request that changes whether a requirement is met changes its row.
+# `done` means this repository's own share of the requirement is built, `partial`
+# that its share is begun and unfinished, `open` that its share has not started. A
+# `partial` or `open` row holds the requirement open whatever another repository
+# records. The release gate and the no-stubs gate read this file; a pull request
+# that changes whether a requirement is met changes its row.
 #
 # The rows are the requirements of the web surface itself. A feature this surface
 # only draws — setup, checks, updates, the household's administration and the
 # rest — is met by the core it asks, and has no row here; what the console offers
 # of each is counted in docs/surface-parity.md. A requirement that binds every
-# surface (navigation, errors, the dashboard) is partial here, since this is one
-# surface of several.
+# surface (navigation, errors, the dashboard) records this surface's share here.
 
 requirement = [
   { id = "ARCH-R36", state = "done", evidence = ["src/app.css", "scripts/guards.mjs::take it from a token"] },
   { id = "ARCH-R37", state = "done", evidence = ["package.json::github:lemonfiber/brand#", "scripts/pins.mjs"] },
   { id = "ARCH-R51", state = "done", evidence = ["src/lib/freshness.ts", "src/routes/Asked.test.ts::keeps what they asked for from the last read, marked with how long it has been quiet"] },
   { id = "ARCH-R54", state = "partial", evidence = ["scripts/declare.mjs"] },
-  { id = "ARCH-R431", state = "partial", evidence = ["src/routes/panels/Scheduled.svelte", "src/lib/scheduled.ts", "src/routes/DashboardScheduled.test.ts::shows the last lines a failed run wrote"] },
+  { id = "ARCH-R431", state = "done", evidence = ["src/routes/panels/Scheduled.svelte", "src/lib/scheduled.ts", "src/lib/scheduling.ts", "src/routes/DashboardScheduled.test.ts::names each run-and-exit service with how its last run ended", "src/routes/DashboardScheduled.test.ts::shows the last lines a failed run wrote", "src/routes/DashboardScheduled.test.ts::shows no lines for a run that went fine", "src/routes/DashboardScheduled.test.ts::is left out where the stack runs nothing on a schedule", "src/routes/DashboardScheduled.test.ts::keeps a record of how the run went, and no rehearsal once it ran", ".dependency-cruiser.cjs::what-the-operator-keeps-stays-with-the-operator"] },
   { id = "B3-R2", state = "partial", evidence = ["src/routes/Dashboard.svelte", "src/routes/DashboardStanding.test.ts::counts what is wrong and names the worst of it"] },
   { id = "B3-R7", state = "partial", evidence = ["src/routes/Dashboard.svelte", "src/routes/Dashboard.test.ts::says what a dropped connection means for everything below it"] },
   { id = "G1-R1", state = "partial", evidence = ["docs/surface-parity.md"] },
   { id = "G1-R2", state = "partial", evidence = [".dependency-cruiser.cjs", "src/api"] },
   { id = "G1-R15", state = "done", evidence = ["src/components/Code.svelte", "src/routes/panels/Pairing.svelte", "src/routes/panels/Door.svelte", "src/routes/panels/Keys.svelte", "src/routes/panels/Handing.svelte", "src/routes/panels/Tending.svelte", "src/routes/ConsolePairing.test.ts::makes fresh material on the press, with the short form to check", "src/routes/DashboardDoor.test.ts::draws the address as a code beside it, from exactly that text", "src/routes/Keys.test.ts::shows a key just minted once, with what a program needs, until it is closed", "src/routes/Handing.test.ts::draws the address it points at as a code, from exactly that text", "src/routes/Handing.test.ts::draws a code for each app, with what it carries beside it", "src/routes/Tending.test.ts::draws the sign-in address, join link and decline address as codes beside their lines", "src/routes/Tending.test.ts::draws the address a hand-off points at as a code on its record"] },
-  { id = "G2-R14", state = "partial", evidence = ["scripts/words.mjs::translates", "scripts/words.mjs::DECLARED"] },
-  { id = "G2-R15", state = "partial", evidence = ["scripts/words.mjs::is drawn as a label", "scripts/words.mjs::LABEL_SLOTS"] },
+  { id = "G2-R14", state = "done", evidence = ["scripts/words.mjs::translates", "scripts/words.mjs::DECLARED", "scripts/words.mjs::HOUSEHOLD_WORDS.declared", "scripts/words.mjs::function namesDropped"] },
+  { id = "G2-R15", state = "done", evidence = ["scripts/words.mjs::is drawn as a label", "scripts/words.mjs::LABEL_SLOTS", "scripts/words.mjs::SENTENCE_CLOSED", "scripts/words.mjs::FLOOR_LABELS"] },
   { id = "G2-R16", state = "done", evidence = ["scripts/household.mjs", "src/routes/Unlock.test.ts::names no service and no term of how the house runs, however it is reached", "src/App.test.ts::names the house in the tab, and the product only once the operator is in"] },
   { id = "G3-R1", state = "partial", evidence = ["src/components/StateTag.svelte", "src/components/StateTag.test.ts"] },
   { id = "G3-R3", state = "partial", evidence = ["scripts/a11y.mjs"] },
