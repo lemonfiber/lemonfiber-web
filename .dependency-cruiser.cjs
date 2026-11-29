@@ -98,6 +98,20 @@ module.exports = {
       },
     },
     {
+      name: "what-the-stack-is-set-to-stays-with-the-operator",
+      severity: "error",
+      comment:
+        "Every setting with the decisions it carries, and choosing the " +
+        "quality presets or putting the recorded preset back, are the " +
+        "operator's alone. Nothing a household member is shown may reach " +
+        "what reads or draws them.",
+      from: { path: "^src/routes/Member\\.svelte$" },
+      to: {
+        reachable: true,
+        path: "^src/(routes/panels/(Configuration|Quality)\\.svelte|lib/(configured|tuning)\\.ts)$",
+      },
+    },
+    {
       name: "what-the-operator-keeps-stays-with-the-operator",
       severity: "error",
       comment:
