@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayOf, stamped, whenOf } from "./instant";
+import { clockOf, dayOf, stamped, whenOf } from "./instant";
 import { getLocale } from "../paraglide/runtime.js";
 
 const instant = 1_791_400_000;
@@ -10,6 +10,16 @@ describe("an instant lemonfiber hands over", () => {
       new Intl.DateTimeFormat(getLocale(), {
         dateStyle: "long",
         timeStyle: "short",
+      }).format(new Date(1_791_400_000_000)),
+    );
+  });
+
+  it("is a weekday and a time in the reader's own calendar", () => {
+    expect(clockOf(instant)).toBe(
+      new Intl.DateTimeFormat(getLocale(), {
+        weekday: "short",
+        hour: "numeric",
+        minute: "2-digit",
       }).format(new Date(1_791_400_000_000)),
     );
   });

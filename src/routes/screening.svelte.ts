@@ -44,7 +44,7 @@ export interface Clock {
 }
 
 /** This browser's own clock. */
-const BROWSER_CLOCK: Clock = {
+export const BROWSER_CLOCK: Clock = {
   now: () => Date.now(),
   after: (ms, then) => {
     const timer = setTimeout(then, ms);

@@ -102,7 +102,7 @@ module.exports = {
         "asking, approving or allowance. Nothing it is built from may " +
         "reach what asks for a title, what can be asked for, or what is left.",
       from: {
-        path: "^src/(routes/(Player\\.svelte|screening\\.svelte\\.ts)|api/streaming\\.ts|lib/played\\.ts)$",
+        path: "^src/(routes/(Player\\.svelte|(screening|live)\\.svelte\\.ts)|api/streaming\\.ts|lib/(played|live)\\.ts)$",
       },
       to: {
         reachable: true,

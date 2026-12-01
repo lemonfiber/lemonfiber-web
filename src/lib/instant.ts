@@ -29,6 +29,11 @@ export function whenOf(at: Instant): string {
   return written(at, { dateStyle: "long", timeStyle: "short" });
 }
 
+/** The weekday and the time an instant names, for a stretch within a week. */
+export function clockOf(at: Instant): string {
+  return written(at, { weekday: "short", hour: "numeric", minute: "2-digit" });
+}
+
 /** The day an instant falls on. */
 export function dayOf(at: Instant): string {
   return written(at, { dateStyle: "long" });

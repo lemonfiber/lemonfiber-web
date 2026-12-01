@@ -2,10 +2,10 @@ import type { ByKind, Sending } from "@lemonfiber/sdk-ts";
 import { describe, expect, it, vi } from "vitest";
 import { enveloped, refusedAs, replying } from "../api/bodies";
 import { serverSilentToMembers } from "../api/obstacles";
-import type { Keeping } from "../lib/keeping";
-import { deviceAt, PASS } from "../lib/played";
+import { PASS } from "../lib/played";
 import { fetching } from "./Member.testing";
-import { Screening, type Clock } from "./screening.svelte";
+import { clock, kept } from "./playing.testing";
+import { Screening } from "./screening.svelte";
 import * as m from "../paraglide/messages.js";
 
 /** Built rather than written, so no scanner reads it as a real address. */
@@ -41,42 +41,6 @@ const ok = (data: ByKind["play"]["data"]): Said => ({
   body: enveloped("play", data),
 });
 
-/** A clock that moves only when the suite says so. */
-function clock(): Clock & {
-  readonly fire: () => void;
-  readonly set: number[];
-} {
-  let due: (() => void) | undefined;
-  const set: number[] = [];
-  return {
-    set,
-    now: () => NOW,
-    after: (ms, then) => {
-      set.push(ms);
-      due = then;
-      return () => {
-        due = undefined;
-      };
-    },
-    fire: () => {
-      const then = due;
-      due = undefined;
-      then?.();
-    },
-  };
-}
-
-/** Storage holding Kit's device. */
-const kept = (): Keeping => {
-  const held: Record<string, string> = { [deviceAt("kit")]: "kits-browser-1" };
-  return {
-    getItem: (key) => held[key] ?? null,
-    setItem: (key, value) => {
-      held[key] = value;
-    },
-  };
-};
-
 /** A screening for Kit, answered in turn by `replies`. */
 function screening(...replies: Said[]): {
   screening: Screening;
@@ -96,7 +60,7 @@ function screening(...replies: Said[]): {
       : Promise.resolve(replying(said.status, said.body));
   });
   const turned = vi.fn();
-  const time = clock();
+  const time = clock(NOW);
   const made = new Screening(
     () => ({
       reaching: { at: "http://127.0.0.1:7777", token: "t", sending, fetching },
@@ -236,7 +200,7 @@ describe("playing one title in this browser", () => {
           answer = settle;
         }),
     );
-    const time = clock();
+    const time = clock(NOW);
     const one = new Screening(
       () => ({
         reaching: {

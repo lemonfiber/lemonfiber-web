@@ -3,11 +3,13 @@
   import Asked from "./Asked.svelte";
   import Away from "./Away.svelte";
   import Find from "./Find.svelte";
+  import LiveTV from "./LiveTV.svelte";
   import Player from "./Player.svelte";
   import Shelf from "./Shelf.svelte";
   import Shell from "./Shell.svelte";
   import WhereToWatch from "./WhereToWatch.svelte";
   import { Hearing } from "./hearing.svelte";
+  import { Live } from "./live.svelte";
   import { Screening } from "./screening.svelte";
   import type { Reaching } from "../api/asking";
   import {
@@ -31,7 +33,9 @@
     type Found,
     type FoundTitle,
   } from "../lib/askable";
-  import { answeredAt, silentSince, type Freshness } from "../lib/freshness";
+  import { answeredAt } from "../lib/freshness";
+  import { accessOf, stampOf, UNSTAMPED } from "./held";
+  import { A_SECOND } from "../lib/instant";
   import {
     memberMenu,
     pathOfRoom,
@@ -41,7 +45,7 @@
     type Whereabouts,
   } from "../lib/rooms";
   import { ours } from "../lib/places";
-  import type { Access, Household } from "../lib/wire";
+  import type { Household } from "../lib/wire";
   import type { PartWays } from "../lib/partway";
   import type { Told } from "../lib/title";
   import type { Holding, Shelf as Held } from "../lib/yours";
@@ -60,9 +64,6 @@
 
   /** How often every stamp on the screen is worked out again. */
   const A_TICK = 1000;
-
-  /** A source that has not answered yet stamps nothing. */
-  const UNSTAMPED: Freshness = { kind: "never" };
 
   let where = $state<Whereabouts>(whereabouts(globalThis.location.pathname));
   let own = $state<Heard<Household> | undefined>(undefined);
@@ -91,6 +92,7 @@
 
   const hearing = new Hearing(() => ({ reaching, member }), turned);
   const screening = new Screening(() => ({ reaching, member }), turned);
+  const live = new Live(() => ({ reaching, member }), turned);
 
   /** How many searches this screen has made, which is what tells the latest. */
   let searching = 0;
@@ -130,25 +132,6 @@
   /** What they may watch, as this arrival's asking answered it and no other. */
   const access = $derived(accessOf(own));
 
-  function stampOf(
-    at: number | undefined,
-    silent: boolean,
-    clock: number,
-  ): Freshness {
-    if (at === undefined) return UNSTAMPED;
-    return silent ? silentSince(at, clock) : answeredAt(at, clock);
-  }
-
-  function accessOf(
-    answer: Heard<Household> | undefined,
-  ): Heard<readonly Access[]> | undefined {
-    if (answer?.at !== "answered") return answer;
-    return {
-      at: "answered",
-      value: answer.value.members.map((one) => one.access),
-    };
-  }
-
   /**
    * Go to one of their rooms, where the browser was not asked for something
    * this page cannot give.
@@ -176,6 +159,7 @@
     away = undefined;
     close();
     screening.close();
+    live.close();
     forget();
     void ask(to);
     hearing.arrive(to);
@@ -421,13 +405,14 @@
       globalThis.clearInterval(clock);
       globalThis.removeEventListener("popstate", back);
       screening.close();
+      live.close();
     };
   });
 </script>
 
 <!--
-  What a household member is shown: what they asked for, and what the household
-  holds that they can watch.
+  What a household member is shown: what they asked for, what the household
+  holds that they can watch, and the live TV channels they may watch.
 
   Which of the two surfaces is drawn is decided by who signed in, and this is
   the one a member gets whatever address they opened. At an address that is one
@@ -508,6 +493,18 @@
       }}
     >
       {#snippet ways()}
+        <LiveTV
+          listed={hearing.listed}
+          guide={hearing.guide}
+          screen={live.screen}
+          now={Math.floor(now / A_SECOND)}
+          onwatch={live.watch}
+          onguide={hearing.openGuide}
+          onunguide={hearing.closeGuide}
+          onstop={live.stopped}
+          onretry={live.retry}
+          onclose={live.close}
+        />
         <WhereToWatch door={hearing.door} />
       {/snippet}
     </Shelf>
