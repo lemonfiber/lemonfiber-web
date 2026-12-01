@@ -2,7 +2,8 @@ import type { Sending } from "@lemonfiber/sdk-ts";
 import { describe, expect, it, vi } from "vitest";
 import { enveloped, replying } from "../api/bodies";
 import { Hearing } from "./hearing.svelte";
-import { kitsKinds, kitsTelling } from "../api/hearings";
+import { kitsChannels, kitsGuide } from "../api/channels";
+import { kitsDoor, kitsKinds, kitsTelling } from "../api/hearings";
 import { fetching, here, session } from "./Member.testing";
 import { kitsId, yours } from "./mine";
 
@@ -66,6 +67,32 @@ describe("what a member's rooms read beside what they asked for", () => {
     answer(enveloped("notify-mine", kitsTelling));
     await settle();
     expect(of.choosing).toBeUndefined();
+  });
+
+  it("opens the guide only where a channel is listed, and drops one put away before it is answered", async () => {
+    const { sending, answer } = held();
+    const { of } = hearing(sending);
+    of.arrive({ room: "held" });
+    of.openGuide();
+    expect(of.guide).toBeUndefined();
+    answer(enveloped("front-door", kitsDoor));
+    answer(enveloped("channels", kitsChannels));
+    await settle();
+    expect(of.listed).toEqual(kitsChannels.channels);
+    expect(sending).toHaveBeenCalledTimes(2);
+
+    of.openGuide();
+    expect(of.guide).toBe("asking");
+    of.closeGuide();
+    answer(enveloped("guide", kitsGuide));
+    await settle();
+    expect(of.guide).toBeUndefined();
+
+    of.openGuide();
+    answer(enveloped("guide", kitsGuide));
+    await settle();
+    expect(of.guide).toEqual({ at: "answered", value: kitsGuide });
+    expect(sending).toHaveBeenCalledTimes(4);
   });
 
   it("chooses nothing before the ways are read", async () => {

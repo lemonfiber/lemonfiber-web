@@ -1,7 +1,8 @@
 /**
  * What a member's rooms read beside what they asked for: the kinds they may
- * ask for on Find, where to watch beside the shelf, and how they are told on
- * the list of what they asked for, with which of their requests are new.
+ * ask for on Find, where to watch and the live TV channels beside the shelf,
+ * with the guide to them once it is opened, and how they are told on the list
+ * of what they asked for, with which of their requests are new.
  *
  * Each is read on the way into the room it is drawn in and dropped on the way
  * out. An answer for a room since left dates nothing and is dropped; being
@@ -9,8 +10,10 @@
  */
 import type { Reaching } from "../api/asking";
 import {
+  channelsOf,
   chose,
   DOOR,
+  guideOf,
   heard,
   kindsOf,
   toldOf,
@@ -19,6 +22,7 @@ import {
 } from "../api/member";
 import { browserKeeping, type Keeping } from "../lib/keeping";
 import { choicesOf, pickedOf, type Kinds } from "../lib/kinds";
+import { listedOf, type Channels, type Guide } from "../lib/live";
 import type { Whereabouts } from "../lib/rooms";
 import {
   keepShown,
@@ -43,6 +47,8 @@ export interface Asker {
 export class Hearing {
   kinds = $state<Heard<Kinds> | undefined>(undefined);
   door = $state<Heard<Door> | undefined>(undefined);
+  channels = $state<Heard<Channels> | undefined>(undefined);
+  guide = $state<Heard<Guide> | "asking" | undefined>(undefined);
   telling = $state<Heard<Telling> | undefined>(undefined);
   choosing = $state<Choosing | undefined>(undefined);
   fresh = $state<readonly string[]>([]);
@@ -50,6 +56,12 @@ export class Hearing {
 
   readonly choices = $derived(
     this.kinds?.at === "answered" ? choicesOf(this.kinds.value) : undefined,
+  );
+
+  readonly listed = $derived(
+    listedOf(
+      this.channels?.at === "answered" ? this.channels.value : undefined,
+    ),
   );
 
   readonly asking = $derived(
@@ -62,6 +74,7 @@ export class Hearing {
   readonly #turned: (said: string | undefined) => void;
   readonly #keeping: Keeping | undefined;
   #arrival = 0;
+  #guiding = 0;
   #room = "";
   #before: Shown | undefined;
 
@@ -80,6 +93,8 @@ export class Hearing {
     this.#arrival += 1;
     this.kinds = undefined;
     this.door = undefined;
+    this.channels = undefined;
+    this.guide = undefined;
     this.telling = undefined;
     this.choosing = undefined;
     this.fresh = [];
@@ -94,10 +109,17 @@ export class Hearing {
           this.kinds = answer;
         },
       );
-    if (this.#room === "held")
+    if (this.#room === "held") {
       void this.#take(heard(reaching, DOOR, "front-door"), (answer) => {
         this.door = answer;
       });
+      void this.#take(
+        heard(reaching, channelsOf(member), "channels"),
+        (answer) => {
+          this.channels = answer;
+        },
+      );
+    }
     if (this.#room === "asked")
       void this.#take(
         heard(reaching, toldOf(member), "notify-mine"),
@@ -106,6 +128,27 @@ export class Hearing {
         },
       );
   }
+
+  /**
+   * Open the guide to the channels they may watch, read as it is opened, where
+   * the room lists a channel for them.
+   */
+  readonly openGuide = (): void => {
+    if (this.listed.length === 0) return;
+    this.#guiding += 1;
+    const guiding = this.#guiding;
+    this.guide = "asking";
+    const { reaching, member } = this.#asker();
+    void this.#take(heard(reaching, guideOf(member), "guide"), (answer) => {
+      if (guiding === this.#guiding) this.guide = answer;
+    });
+  };
+
+  /** Put the guide away, keeping nothing it said. */
+  readonly closeGuide = (): void => {
+    this.#guiding += 1;
+    this.guide = undefined;
+  };
 
   /** Take what was picked to search for and ask in. */
   pick(key: string): void {

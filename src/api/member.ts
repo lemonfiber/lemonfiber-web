@@ -66,6 +66,18 @@ const PLAYING = "play";
 /** Where a member asks to play a title in this browser, or for a new pass to go on playing it. */
 const PLAY = `/api/actions/${PLAYING}`;
 
+/** The live TV channels one member may watch, each with what is on it now. */
+const CHANNELS = "/api/channels";
+
+/** The guide to the live TV channels one member may watch. */
+const GUIDE = "/api/guide";
+
+/** The action a member opens, renews and closes a channel's live stream with. */
+const TUNING = "tune";
+
+/** Where a member opens a channel's live stream, renews its pass, or closes it. */
+const TUNE = `/api/actions/${TUNING}`;
+
 /** The action a member asks for one title with. */
 const ASKING = "ask";
 
@@ -219,6 +231,16 @@ export function kindsOf(member: string): string {
   return `${KINDS}?${new URLSearchParams({ member }).toString()}`;
 }
 
+/** Where the live TV channels that member may watch are read. */
+export function channelsOf(member: string): string {
+  return `${CHANNELS}?${new URLSearchParams({ member }).toString()}`;
+}
+
+/** Where the guide to the live TV channels that member may watch is read. */
+export function guideOf(member: string): string {
+  return `${GUIDE}?${new URLSearchParams({ member }).toString()}`;
+}
+
 /** Where the ways that member may be told are read. */
 export function toldOf(member: string): string {
   return `${TOLD}?${new URLSearchParams({ member }).toString()}`;
@@ -334,6 +356,33 @@ export async function played(
     body: JSON.stringify({ id, ...on }),
   });
   return narrowed(came, "play");
+}
+
+/**
+ * What a channel's live stream is asked for with: the channel and this
+ * browser's device, to open it; the live stream it was opened as, to renew its
+ * pass; or that live stream and `stop`, to close it.
+ */
+export type TuningOn =
+  | { readonly id: string; readonly device: string }
+  | { readonly stream: string; readonly stop?: true };
+
+/**
+ * Open one channel's live stream in this browser, renew its pass, or close it.
+ * lemonfiber names the member from the session, and answers where the
+ * transcoded playlist plays from at the front door with the pass in it, the
+ * live stream a renewal or a stop names and when the pass lapses, or why it
+ * plays nowhere.
+ */
+export async function tuned(
+  reaching: Reaching,
+  on: TuningOn,
+): Promise<Answer<ByKind["tuned"]["data"]>> {
+  const came = await knocked(reaching, TUNE, {
+    method: "POST",
+    body: JSON.stringify(on),
+  });
+  return narrowed(came, "tuned");
 }
 
 /**

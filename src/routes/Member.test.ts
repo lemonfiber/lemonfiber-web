@@ -16,6 +16,7 @@ import {
 } from "./mine";
 import { household } from "./house";
 import { kitsDoor, kitsTelling } from "../api/hearings";
+import { kitsChannels } from "../api/channels";
 import { nameOfRoom } from "../lib/rooms";
 import { everyPlace } from "../lib/places";
 import { nameOf } from "../lib/route";
@@ -37,6 +38,9 @@ const notYours = "This is not something this account may ask for.";
 /** What lemonfiber says where the media server could not be asked about them. */
 const unconfirmed =
   "This account could not be checked with the media server, so nobody was identified. Nothing about the account has changed.";
+
+/** The channels read, listing none for Kit. */
+const noChannels = { ...kitsChannels, channels: [] };
 
 /** A transport answering each address with whatever `say` says of it now. */
 function answering(say: (url: URL) => Said): Sending {
@@ -62,6 +66,8 @@ const answers =
       return { status: 200, body: enveloped("front-door", kitsDoor) };
     if (url.pathname === "/api/notify/mine")
       return { status: 200, body: enveloped("notify-mine", kitsTelling) };
+    if (url.pathname === "/api/channels")
+      return { status: 200, body: enveloped("channels", noChannels) };
     return { status: 403, body: notYours };
   };
 
