@@ -62,13 +62,14 @@ module.exports = {
       severity: "error",
       comment:
         "Starting with the machine, what watches the stack from outside, the " +
-        "self-healing of stuck downloads and where alerts go are the " +
+        "self-healing of stuck downloads, the automations the stack runs and " +
+        "where alerts go are the " +
         "operator's alone. Nothing a household member is shown may reach " +
         "what reads or draws them.",
       from: { path: "^src/routes/Member\\.svelte$" },
       to: {
         reachable: true,
-        path: "^src/(routes/panels/Readout\\.svelte|lib/(boot|watcher|healing|notifying|readout)\\.ts)$",
+        path: "^src/(routes/panels/Readout\\.svelte|lib/(boot|watcher|healing|automations|notifying|readout)\\.ts)$",
       },
     },
     {

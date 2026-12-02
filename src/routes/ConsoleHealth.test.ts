@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import Console from "./Console.svelte";
 import { enveloped, fresh, here, key, stack, times } from "./served";
 import { traced } from "../api/found";
-import { booted, healing, notified, watched } from "../api/health";
+import { automated, booted, healing, notified, watched } from "../api/health";
 import { bootReadout } from "../lib/boot";
 import { notifiedReadout } from "../lib/notifying";
 import * as m from "../paraglide/messages.js";
@@ -26,6 +26,10 @@ function opened(path: string): ReturnType<typeof fresh> {
         "/api/boot": { status: 200, body: enveloped("boot", booted) },
         "/api/watcher": { status: 200, body: enveloped("watcher", watched) },
         "/api/queue": { status: 200, body: enveloped("queue", healing) },
+        "/api/automations": {
+          status: 200,
+          body: enveloped("automations", automated),
+        },
         "/api/notify": { status: 200, body: enveloped("notify", notified) },
         "/api/trace": { status: 200, body: enveloped("trace", traced) },
       },
@@ -49,7 +53,15 @@ describe("the machine's health, from the console", () => {
     expect(
       await screen.findByRole("region", { name: m.panel_watcher() }),
     ).toBeVisible();
-    for (const path of ["/api/boot", "/api/watcher", "/api/queue"]) {
+    expect(
+      await screen.findByRole("region", { name: m.panel_automations() }),
+    ).toBeVisible();
+    for (const path of [
+      "/api/boot",
+      "/api/watcher",
+      "/api/queue",
+      "/api/automations",
+    ]) {
       expect(times(sent, path)).toBe(1);
     }
   });

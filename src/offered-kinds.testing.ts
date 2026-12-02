@@ -15,6 +15,7 @@ export const OFFERED_KINDS: readonly Kind[] = [
   "askable",
   "askable-kinds",
   "asked",
+  "automations",
   "backup",
   "bandwidth",
   "beside",

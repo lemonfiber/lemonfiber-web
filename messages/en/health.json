@@ -125,5 +125,22 @@
   "notify_sent": "On {when}, {kind}: taken, and not seen arriving.",
   "notify_delivery_failed": "On {when}, {kind}: failed. {said}",
   "notify_outcome_other": "On {when}, {kind}: came to something this console does not know how to show.",
-  "notify_retry": "Trying again on {when}, attempt {attempt} of {of}."
+  "notify_retry": "Trying again on {when}, attempt {attempt} of {of}.",
+  "automations_prose": "What the stack does on its own, and whether each part of it is proved to work.",
+  "automations_said": "Automations it runs",
+  "automations_none": "This stack runs no automation.",
+  "automation_cross_seed": "Offers what is already downloaded on more sources.",
+  "automation_announce": "Tells the household when something new arrives.",
+  "automation_quality_sync": "Keeps each library's quality choices as its preset says.",
+  "automation_cleanup": "Clears away what is finished with.",
+  "automation_playback_stats": "Keeps count of what the household plays.",
+  "automation_metrics": "Gathers figures about how the stack runs.",
+  "automation_other": "Does something this console does not know how to show.",
+  "automation_working": "It works, as its last check proved.",
+  "automation_unproven": "It is not proved to work.",
+  "automation_unknown": "Whether it works is not known.",
+  "automation_proof_other": "Whether it works stands in a way this console does not know how to show.",
+  "automation_against": "Checked against {against}.",
+  "automation_checked": "Last ran on {when}.",
+  "automation_never_checked": "It has never run."
 }

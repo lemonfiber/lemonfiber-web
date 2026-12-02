@@ -3,7 +3,15 @@ import Checks from "./Checks.svelte";
 import { allWell, attributed, diagnosis } from "./findings";
 import { keeper, readBundle } from "./keeping";
 import { mender, offered, putBack } from "./mended";
-import { blind, healing, notBack, quiet, watched } from "../api/health";
+import {
+  automated,
+  blind,
+  healing,
+  notBack,
+  quiet,
+  unautomated,
+  watched,
+} from "../api/health";
 import { changed } from "../api/histories";
 import { survey, unread } from "../api/surveys";
 import { adoptOffer, mover } from "./movings";
@@ -181,24 +189,27 @@ export const MovingIn: Story = {
 /**
  * The machine's health: a start with no check after it and a stack that has
  * not come back, what watches it from outside with a heartbeat nothing checks
- * in with, and stuck downloads healed by strikes, each followed to its trace.
+ * in with, stuck downloads healed by strikes, each followed to its trace, and
+ * the automations the stack runs, one proved and one never run.
  */
 export const HowTheMachineStands: Story = {
   args: {
     boot: { ok: true, value: notBack },
     watcher: { ok: true, value: watched },
     healing: { ok: true, value: healing },
+    automations: { ok: true, value: automated },
     onfollow: () => undefined,
   },
 };
 
 /**
- * A watcher that does not answer, which is no all-clear, and healing that
- * only looks, with nothing unhealthy.
+ * A watcher that does not answer, which is no all-clear, healing that only
+ * looks, with nothing unhealthy, and a stack running no automation.
  */
 export const NothingSeenFromOutside: Story = {
   args: {
     watcher: { ok: true, value: blind },
     healing: { ok: true, value: quiet },
+    automations: { ok: true, value: unautomated },
   },
 };

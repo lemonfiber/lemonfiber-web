@@ -8,6 +8,7 @@
   import Support from "./panels/Support.svelte";
   import Survey from "./panels/Survey.svelte";
   import type { Reading } from "@lemonfiber/sdk-ts";
+  import { automationsReadout, type Automations } from "../lib/automations";
   import { bootReadout, type Boot } from "../lib/boot";
   import type { Sought } from "../lib/finding";
   import type { Freshness } from "../lib/freshness";
@@ -72,6 +73,11 @@
      */
     healing?: Reading<Healing> | undefined;
     /**
+     * Each automation the stack runs and whether it works, or why it could not
+     * be read. Left out until it answers.
+     */
+    automations?: Reading<Automations> | undefined;
+    /**
      * What following an unhealthy download to its trace asks for. Left out
      * where nothing answers it.
      */
@@ -90,12 +96,14 @@
     boot,
     watcher,
     healing,
+    automations,
     onfollow,
   }: Props = $props();
 
   const started = $derived(toldBy(boot, bootReadout));
   const watched = $derived(toldBy(watcher, watcherReadout));
   const healed = $derived(toldBy(healing, healingReadout));
+  const automated = $derived(toldBy(automations, automationsReadout));
 
   /** The run's own grading, and how loudly it is drawn. */
   const graded = $derived(
@@ -121,7 +129,8 @@
 
   What can be done about the findings stands under them, so what is on offer is
   read after what it is for. Starting with the machine, what watches the stack
-  from outside and the self-healing of stuck downloads follow, then everything
+  from outside, the self-healing of stuck downloads and the automations the
+  stack runs follow, then everything
   lemonfiber changed, then what else is on this machine.
   Gathering what somebody helping would need comes last, being what is left
   when nothing here puts it right.
@@ -172,6 +181,16 @@
       readout={healed}
       {freshness}
       {onfollow}
+    />
+  {/if}
+  {#if automated !== undefined}
+    <Readout
+      title={m.panel_automations()}
+      reads="automations"
+      prose={m.automations_prose()}
+      named={m.automations_said()}
+      readout={automated}
+      {freshness}
     />
   {/if}
 
