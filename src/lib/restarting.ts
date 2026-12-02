@@ -7,9 +7,12 @@
  * nothing and answers with the services it would restart or stop. The yes is
  * the act itself. A restart carries back the offer naming what was read, so
  * lemonfiber restarts exactly that, or refuses before anything restarts where
- * it has changed since.
+ * it has changed since. A switch that brings in a part this build installs
+ * names each part on offer, and its yes carries every approval those parts
+ * list, given apart from the offer.
  */
 import type { Arguments } from "../api/acting";
+import { approving, installsOf, type Part } from "./offline";
 import * as m from "../paraglide/messages.js";
 import type { Work } from "./work";
 
@@ -27,6 +30,8 @@ export interface Offered {
   readonly stops: readonly string[];
   /** The name the offer gave itself, which the yes carries, where it gave one. */
   readonly offer: string | undefined;
+  /** Every part of this build it would install, none for a restart. */
+  readonly parts: readonly Part[];
 }
 
 /** What pressing restart or switch sends: the forms chosen, rehearsed. */
@@ -49,17 +54,35 @@ export function offeredStop(work: Work): Offered | undefined {
   if (work.doing === "switch") {
     const switched = report.switched ?? undefined;
     if (switched === undefined) return undefined;
-    return { ...shared, doing: "switch", stops: switched.stopped, offer };
+    return {
+      ...shared,
+      doing: "switch",
+      stops: switched.stopped,
+      offer,
+      parts: installsOf(report.installing ?? []),
+    };
   }
   if (offer === undefined) return undefined;
-  return { ...shared, doing: "restart", stops: report.plan.services, offer };
+  return {
+    ...shared,
+    doing: "restart",
+    stops: report.plan.services,
+    offer,
+    parts: [],
+  };
 }
 
-/** What the yes sends: the forms it was read against, and the offer read. */
-export function agreedStop(offered: Offered): Arguments {
+/**
+ * What the yes sends: the forms it was read against, the offer read, and every
+ * approval given apart from it.
+ */
+export function agreedStop(
+  offered: Offered,
+  approved: readonly string[],
+): Arguments {
   return offered.offer === undefined
     ? { forms: offered.forms }
-    : { forms: offered.forms, offer: offered.offer };
+    : approving({ forms: offered.forms, offer: offered.offer }, approved);
 }
 
 /** What a rehearsed restart or switch asks, in words. */

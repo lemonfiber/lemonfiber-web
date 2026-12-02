@@ -46,8 +46,23 @@ describe("what the updates panel asks for", () => {
         confirm: true,
         wait: true,
         offer: "update-offer-1",
+        approved: [],
       }),
     ).toStrictEqual({ confirm: true, wait: true, offer: "update-offer-1" });
+    expect(
+      givenForUpdate({
+        doing: "update",
+        confirm: true,
+        wait: true,
+        offer: "update-offer-1",
+        approved: ["render@plex"],
+      }),
+    ).toStrictEqual({
+      confirm: true,
+      wait: true,
+      offer: "update-offer-1",
+      approved: ["render@plex"],
+    });
   });
 
   it("names the one service it moves, asked and agreed to alike", () => {
@@ -61,6 +76,7 @@ describe("what the updates panel asks for", () => {
         confirm: true,
         wait: false,
         offer: "update:sonarr",
+        approved: [],
       }),
     ).toStrictEqual({
       service: "sonarr",
@@ -82,6 +98,7 @@ describe("what the updates panel asks for", () => {
         confirm: true,
         wait: true,
         offer: "update:sonarr",
+        approved: [],
       }),
     ).toBeUndefined();
     expect(stoppingOfUpdate(undefined)).toStrictEqual(wholeStack);
@@ -97,6 +114,7 @@ describe("the plan standing on the screen", () => {
       steps: plan.changes,
       offer: plan.offer,
       service: undefined,
+      parts: [],
     });
   });
 
@@ -139,6 +157,7 @@ describe("a plan read for a yes", () => {
     steps: plan.changes,
     offer: plan.offer,
     service: undefined,
+    parts: [],
   };
   const alone = {
     ...whole,
@@ -147,17 +166,19 @@ describe("a plan read for a yes", () => {
   };
 
   it("is agreed to under its offer, naming the service where it moves one", () => {
-    expect(yesTo(whole, true)).toStrictEqual({
+    expect(yesTo(whole, true, [])).toStrictEqual({
       doing: "update",
       confirm: true,
       wait: true,
       offer: plan.offer,
+      approved: [],
     });
-    expect(yesTo(alone, false)).toStrictEqual({
+    expect(yesTo(alone, false, ["render@plex"])).toStrictEqual({
       doing: "update",
       confirm: true,
       wait: false,
       offer: plan.offer,
+      approved: ["render@plex"],
       service: "sonarr",
     });
   });

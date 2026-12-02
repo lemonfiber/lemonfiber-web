@@ -5,6 +5,8 @@
   import { linesOf } from "../../lib/came";
   import type { Freshness } from "../../lib/freshness";
   import Unfinished from "./Unfinished.svelte";
+  import OfflineParts from "./OfflineParts.svelte";
+  import { everyGiven, flipped, unansweredStart } from "../../lib/offline";
   import {
     interruptedBy,
     interruptsNothing,
@@ -46,8 +48,20 @@
     ondrop,
     onhush,
     onrestart,
+    onstart,
     freshness,
   }: Props = $props();
+
+  /** Every approval given so far under each record that offers parts, by its id. */
+  let approvedBy = $state<Readonly<Record<string, readonly string[]>>>({});
+
+  /** Turn one approval under a record on, or off where it is on. */
+  function flip(id: string, approval: string): void {
+    approvedBy = {
+      ...approvedBy,
+      [id]: flipped(approvedBy[id] ?? [], approval),
+    };
+  }
 
   /** The region a row sits in, bound as soon as the panel draws one. */
   let asked!: HTMLDivElement;
@@ -110,6 +124,12 @@
   with the yes beside them. A restart's yes carries back the offer they were
   read under, so what restarts is what was read, or nothing where that has
   changed.
+
+  A start or a switch that brings in a part this build installs names each
+  part, every privileged shape it would take with a switch of its own that
+  approves it, and how many are given; its yes waits until every one is. A
+  start that offers installs writes and starts nothing until it is answered,
+  so its row is the question, and the yes is the same start answering it.
 
   A stop, a restart and a switch each name the downloads they would interrupt,
   above the yes, and the yes waits until the stack has said. A stop also offers
@@ -229,7 +249,45 @@
     {#each work as one (one.id)}
       {@const read = readingOf(one)}
       {@const offered = offeredStop(one)}
-      {#if offered === undefined}
+      {@const unanswered = unansweredStart(one)}
+      {@const approved = approvedBy[one.id] ?? []}
+      {#if unanswered !== undefined}
+        {#snippet installing()}
+          <OfflineParts
+            parts={unanswered.parts}
+            {approved}
+            onflip={(approval: string) => {
+              flip(one.id, approval);
+            }}
+          />
+        {/snippet}
+        {#snippet starting()}
+          <Action
+            label={m.action_install_start()}
+            weight="firm"
+            off={busy || !everyGiven(unanswered.parts, approved)}
+            onclick={() => {
+              onstart(unanswered, approved);
+              landing();
+            }}
+          />
+          <Action
+            label={m.action_leave_as_is()}
+            onclick={() => {
+              ondrop(one.id);
+              landing();
+            }}
+          />
+        {/snippet}
+        <Item
+          state="stopped"
+          eyebrow={m.offline_start_eyebrow()}
+          title={m.offline_start_title()}
+          prose={m.offline_start_prose()}
+          more={installing}
+          actions={starting}
+        />
+      {:else if offered === undefined}
         {#snippet dropping()}
           <Action
             label={m.action_hide_record()}
@@ -258,6 +316,15 @@
             ? interruptsNothing
             : interruptedBy(inflight(stoppingServices(offered.stops)), false)}
         {#snippet interrupting()}
+          {#if offered.parts.length > 0}
+            <OfflineParts
+              parts={offered.parts}
+              {approved}
+              onflip={(approval: string) => {
+                flip(one.id, approval);
+              }}
+            />
+          {/if}
           <Unfinished {told} />
         {/snippet}
         {#snippet agreeing()}
@@ -265,9 +332,9 @@
             <Action
               label={asked.yes}
               weight="firm"
-              off={busy}
+              off={busy || !everyGiven(offered.parts, approved)}
               onclick={() => {
-                onrestart(offered);
+                onrestart(offered, approved);
                 landing();
               }}
             />

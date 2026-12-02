@@ -40,6 +40,7 @@
   import { answeredAt, carriedAt, type Freshness } from "../lib/freshness";
   import type { Hosted } from "../lib/removed";
   import { agreedStop, type Offered } from "../lib/restarting";
+  import { agreedStart, type Unanswered } from "../lib/offline";
   import { stoppingForms } from "../lib/inflight";
   import { placeChangedBy } from "../lib/rereading";
   import { ours, pathOf, placeAt, type Place } from "../lib/places";
@@ -390,8 +391,11 @@
     onhush: () => {
       stream.waitingSaid = undefined;
     },
-    onrestart: (offered: Offered) => {
-      void desk.answer(offered, offered.doing, agreedStop(offered));
+    onrestart: (offered: Offered, approved: readonly string[]) => {
+      void desk.answer(offered, offered.doing, agreedStop(offered, approved));
+    },
+    onstart: (unanswered: Unanswered, approved: readonly string[]) => {
+      void desk.answer(unanswered, "up", agreedStart(unanswered, approved));
     },
   });
 
