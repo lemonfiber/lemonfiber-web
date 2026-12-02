@@ -3,7 +3,16 @@ import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import Checks from "./Checks.svelte";
 import Settings from "./Settings.svelte";
-import { blind, booted, healing, notified, watched } from "../api/health";
+import {
+  automated,
+  blind,
+  booted,
+  healing,
+  notified,
+  unautomated,
+  watched,
+} from "../api/health";
+import { automationsReadout } from "../lib/automations";
 import { bootReadout } from "../lib/boot";
 import type { Freshness } from "../lib/freshness";
 import { healingReadout } from "../lib/healing";
@@ -19,9 +28,45 @@ const region = (name: string): HTMLElement =>
 describe("the machine's health, on the checks screen", () => {
   it("is not drawn until it answers", () => {
     render(Checks, { diagnosis: undefined, freshness: answered });
-    for (const name of [m.panel_boot(), m.panel_watcher(), m.panel_queue()]) {
+    for (const name of [
+      m.panel_boot(),
+      m.panel_watcher(),
+      m.panel_queue(),
+      m.panel_automations(),
+    ]) {
       expect(screen.queryByRole("region", { name })).toBeNull();
     }
+  });
+
+  it("lists each automation the stack runs with its proof, and says so where it runs none", () => {
+    const { unmount } = render(Checks, {
+      diagnosis: undefined,
+      freshness: answered,
+      automations: { ok: true, value: automated },
+    });
+    const listed = within(region(m.panel_automations())).getByRole("list", {
+      name: m.automations_said(),
+    });
+    expect(
+      within(listed)
+        .getAllByRole("heading")
+        .map((one) => one.textContent),
+    ).toStrictEqual(["ntfy", "recyclarr"]);
+    for (const entry of automationsReadout(automated).entries) {
+      for (const line of entry.lines) {
+        expect(within(listed).getByText(line)).toBeVisible();
+      }
+    }
+    unmount();
+
+    render(Checks, {
+      diagnosis: undefined,
+      freshness: answered,
+      automations: { ok: true, value: unautomated },
+    });
+    expect(
+      within(region(m.panel_automations())).getByText(m.automations_none()),
+    ).toBeVisible();
   });
 
   it("says when the machine started, what watches it and what heals stuck downloads", () => {

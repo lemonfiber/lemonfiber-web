@@ -10,6 +10,7 @@ import type { Boot, Verification } from "../lib/boot";
 import type { Healing, Run, Wedged } from "../lib/healing";
 import type { Backend, Notified } from "../lib/notifying";
 import type { Monitor, Watcher } from "../lib/watcher";
+import type { Automations } from "../lib/automations";
 
 /** A check after a start that brought everything back. */
 export const passed: Verification = {
@@ -197,3 +198,30 @@ export const notified: Notified = {
   backends: [ntfy, webhook],
   unread: [{ backend: "old", because: "Its record is damaged." }],
 };
+
+/** A stack running two automations: one proved, one never run. */
+export const automated: Automations = {
+  automations: [
+    {
+      kind: "announce",
+      name: "ntfy",
+      proof: {
+        state: "working",
+        against: "the household's channel",
+        checked: 1_791_400_500,
+      },
+    },
+    {
+      kind: "quality-sync",
+      name: "recyclarr",
+      proof: {
+        state: "unproven",
+        against: "sonarr",
+        why: "No read-back of the scores has run yet.",
+      },
+    },
+  ],
+};
+
+/** A stack running no automation. */
+export const unautomated: Automations = { automations: [] };

@@ -87,6 +87,7 @@
   "panel_boot": "Starting up",
   "panel_watcher": "Watching from outside",
   "panel_queue": "Healing stuck downloads",
+  "panel_automations": "Automations",
   "panel_notify": "Where alerts go",
   "panel_stuck": "Stuck downloads",
   "checks_none": "No check has reported in.",

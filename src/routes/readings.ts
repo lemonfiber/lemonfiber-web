@@ -9,6 +9,7 @@
 import type { Reading } from "@lemonfiber/sdk-ts";
 import { asked, turnedAway, type Reaching } from "../api/asking";
 import type { Alerts } from "../lib/alerts";
+import type { Automations } from "../lib/automations";
 import type { Boot } from "../lib/boot";
 import type { Healing } from "../lib/healing";
 import type { History } from "../lib/history";
@@ -46,6 +47,8 @@ export interface ChecksRead {
   readonly watcher: Reading<Watcher>;
   /** The self-healing of stuck downloads. */
   readonly healing: Reading<Healing>;
+  /** Each automation the stack runs, and whether it works. */
+  readonly automations: Reading<Automations>;
 }
 
 /** What the disk screen is drawn from, beside the figures the stream carries. */
@@ -121,10 +124,12 @@ export async function readChecks(
     asked(reaching, "boot", "boot"),
     asked(reaching, "watcher", "watcher"),
     asked(reaching, "queue", "queue"),
+    asked(reaching, "automations", "automations"),
   ]);
-  const [diagnosis, history, survey, boot, watcher, healing] = read;
+  const [diagnosis, history, survey, boot, watcher, healing, automations] =
+    read;
   return {
-    read: { diagnosis, history, survey, boot, watcher, healing },
+    read: { diagnosis, history, survey, boot, watcher, healing, automations },
     refused: turnedAway(...read),
   };
 }
