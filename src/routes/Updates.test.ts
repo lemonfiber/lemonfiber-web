@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import Settings from "./Settings.svelte";
 import { movedRecord, plan, planRecord, updater } from "./lined";
+import { rendering } from "./installs";
 import type { Freshness } from "../lib/freshness";
 import { stepLine } from "../lib/updated";
 import type { Updater } from "../lib/updating";
@@ -70,6 +71,7 @@ describe("updating the stack from the settings screen", () => {
       confirm: true,
       wait: true,
       offer: plan.offer,
+      approved: [],
     });
     await press(m.action_update_yes());
     expect(onask).toHaveBeenLastCalledWith({
@@ -77,6 +79,7 @@ describe("updating the stack from the settings screen", () => {
       confirm: true,
       wait: false,
       offer: plan.offer,
+      approved: [],
     });
   });
 
@@ -172,6 +175,7 @@ describe("updating the stack from the settings screen", () => {
       confirm: true,
       wait: false,
       offer: plan.offer,
+      approved: [],
       service,
     });
   });
@@ -199,5 +203,47 @@ describe("updating the stack from the settings screen", () => {
     await press(m.action_hide_record());
     await press(m.action_update_plan());
     expect(within(asked()).getByText(m.doing_update_title())).toBeVisible();
+  });
+});
+
+describe("a plan that moves a part into a plugin of this build", () => {
+  const moving = {
+    ...planRecord,
+    came: {
+      kind: "update" as const,
+      report: {
+        ...plan,
+        moves: [
+          {
+            plugin: "plex",
+            service: "plex",
+            taking: [rendering],
+            approvals: ["render@plex"],
+          },
+        ],
+      },
+    },
+  };
+
+  it("names each move, and its yes waits for every approval and carries them", async () => {
+    const onask = vi.fn();
+    updating({ work: [moving], onask });
+
+    expect(
+      screen.getByText(m.offline_move({ plugin: "plex", service: "plex" })),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: m.action_update_yes() }),
+    ).toHaveAttribute("aria-disabled", "true");
+
+    await press(m.plug_approve({ approval: "render@plex" }));
+    await press(m.action_update_yes());
+    expect(onask).toHaveBeenLastCalledWith({
+      doing: "update",
+      confirm: true,
+      wait: false,
+      offer: plan.offer,
+      approved: ["render@plex"],
+    });
   });
 });

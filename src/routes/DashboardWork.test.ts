@@ -19,6 +19,7 @@ import { coming, expanse } from "../api/inflights";
 import { everyDoing, questionOf, titleOfDoing, wordOfDoing } from "../lib/work";
 import * as m from "../paraglide/messages.js";
 import { board } from "./Dashboard.testing";
+import { startCame, startUnanswered, unansweredReport } from "./installs";
 
 describe("what can be asked of the stack", () => {
   const press = (label: string): Promise<void> =>
@@ -389,6 +390,7 @@ describe("a restart, read before it is made", () => {
 
     expect(onrestart).toHaveBeenCalledWith(
       expect.objectContaining({ id: "7", offer: "restart:gluetun,sonarr" }),
+      [],
     );
   });
 
@@ -452,5 +454,85 @@ describe("a restart, read before it is made", () => {
     expect(
       screen.getByRole("button", { name: m.action_restart_these() }),
     ).toHaveAttribute("aria-disabled", "true");
+  });
+});
+
+describe("a start that offers parts of this build", () => {
+  /** The unanswered start, its install also listing an approval no shape names. */
+  const listing = startCame({
+    ...unansweredReport,
+    installing: (unansweredReport.installing ?? []).map((install) => ({
+      ...install,
+      approvals: [...(install.approvals ?? []), "token@plex"],
+    })),
+  });
+
+  it("gives every approval by itself before its yes answers the start", async () => {
+    const onstart = vi.fn();
+    board({ controls: { ...controls, work: [listing], onstart } });
+
+    expect(
+      screen.getByText(m.plug_approval({ approval: "token@plex" })),
+    ).toBeInTheDocument();
+    await userEvent.click(
+      screen.getByRole("button", {
+        name: m.plug_approve({ approval: "render@plex" }),
+      }),
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: m.action_install_start() }),
+    );
+    expect(onstart).not.toHaveBeenCalled();
+
+    await userEvent.click(
+      screen.getByRole("button", {
+        name: m.plug_approve({ approval: "token@plex" }),
+      }),
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: m.action_install_start() }),
+    );
+    expect(onstart).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "12", offer: "up:plex" }),
+      ["render@plex", "token@plex"],
+    );
+  });
+
+  it("asks nothing apart from the offer where no part takes a shape", async () => {
+    const onstart = vi.fn();
+    const plain = startCame({
+      ...unansweredReport,
+      installing: [{ plugin: "jellyfin", offer: "install:jellyfin" }],
+    });
+    board({ controls: { ...controls, work: [plain], onstart } });
+
+    expect(
+      screen.getByText(m.offline_install({ plugin: "jellyfin" })),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(m.offline_given({ given: 0, asked: 0 })),
+    ).toBeNull();
+    await userEvent.click(
+      screen.getByRole("button", { name: m.action_install_start() }),
+    );
+    expect(onstart).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "12" }),
+      [],
+    );
+  });
+
+  it("is answered through the controls it was handed", async () => {
+    board({ controls: { ...controls, work: [startUnanswered] } });
+    await userEvent.click(
+      screen.getByRole("button", {
+        name: m.plug_approve({ approval: "render@plex" }),
+      }),
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: m.action_install_start() }),
+    );
+    expect(
+      screen.getByRole("status", { name: m.running_asked() }),
+    ).toHaveFocus();
   });
 });

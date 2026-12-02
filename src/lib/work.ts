@@ -26,6 +26,7 @@
  */
 import type { InFlightOf } from "./inflight";
 import { rehearsingStop, type Offered } from "./restarting";
+import type { Unanswered } from "./offline";
 import type { Reading } from "@lemonfiber/sdk-ts";
 import type { Acted, Arguments } from "../api/acting";
 import type { Ending, Redeemed } from "../api/redeeming";
@@ -470,6 +471,17 @@ export interface Controls {
   readonly ondrop: (id: string) => void;
   /** What putting the wait's newest line away asks for. */
   readonly onhush: () => void;
-  /** What the yes to a rehearsed restart or switch asks for. */
-  readonly onrestart: (offered: Offered) => void;
+  /**
+   * What the yes to a rehearsed restart or switch asks for, with every approval
+   * given apart from its offer.
+   */
+  readonly onrestart: (offered: Offered, approved: readonly string[]) => void;
+  /**
+   * What the yes to a start that offered installs asks for, with every
+   * approval given apart from its offer.
+   */
+  readonly onstart: (
+    unanswered: Unanswered,
+    approved: readonly string[],
+  ) => void;
 }

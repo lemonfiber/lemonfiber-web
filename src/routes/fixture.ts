@@ -358,6 +358,7 @@ export const controls: Controls = {
   ondrop: () => undefined,
   onhush: () => undefined,
   onrestart: () => undefined,
+  onstart: () => undefined,
 };
 
 /** The name lemonfiber gave work it took on. */

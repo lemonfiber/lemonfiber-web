@@ -9,12 +9,17 @@
  * download clients are still working on is let finish first where the plan
  * names anything they are.
  *
+ * A plan that moves a part into a plugin of this build names each such move,
+ * and the yes carries every approval those moves list, given apart from the
+ * offer.
+ *
  * Either asking may name one service, which narrows the steps to that
  * service's alone; the yes then carries the name with the offer read for it,
  * and what is downloading is read for that service alone.
  */
 import type { Arguments } from "../api/acting";
 import { sameDoing, type Asker, type Family, type Stopper } from "./asker";
+import { approving, movesOf, type Part } from "./offline";
 import { stoppingServices, wholeStack, type Stopping } from "./inflight";
 import type { Step } from "./updated";
 import { titleOfDoing } from "./titled";
@@ -42,13 +47,18 @@ export type Update =
       readonly wait: boolean;
       /** The offer the steps agreed to were read under, as it named itself. */
       readonly offer: string;
+      /** Every approval the moves list, given apart from the offer. */
+      readonly approved: readonly string[];
     };
 
 /** What to send for one asking. */
 export function givenForUpdate(update: Update): Arguments {
   const named = update.service === undefined ? {} : { service: update.service };
   return "confirm" in update
-    ? { ...named, confirm: true, wait: update.wait, offer: update.offer }
+    ? approving(
+        { ...named, confirm: true, wait: update.wait, offer: update.offer },
+        update.approved,
+      )
     : named;
 }
 
@@ -77,6 +87,8 @@ export interface Plan {
   readonly offer: string;
   /** The one service it moves, where it moves one alone. */
   readonly service: string | undefined;
+  /** Every part it would move into a plugin of this build. */
+  readonly parts: readonly Part[];
 }
 
 /**
@@ -95,16 +107,25 @@ export function standingPlan(work: readonly Work[]): Plan | undefined {
     steps: report.changes,
     offer: report.offer,
     service: newest.given.service,
+    parts: movesOf(report.moves ?? []),
   };
 }
 
-/** The yes to a plan, letting what is downloading finish first or not. */
-export function yesTo(plan: Plan, wait: boolean): Update {
+/**
+ * The yes to a plan, letting what is downloading finish first or not, with
+ * every approval given apart from its offer.
+ */
+export function yesTo(
+  plan: Plan,
+  wait: boolean,
+  approved: readonly string[],
+): Update {
   const agreed = {
     doing: "update",
     confirm: true,
     wait,
     offer: plan.offer,
+    approved,
   } as const;
   return plan.service === undefined
     ? agreed

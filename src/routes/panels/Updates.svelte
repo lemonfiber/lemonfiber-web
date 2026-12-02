@@ -4,6 +4,8 @@
   import Item from "../../components/Item.svelte";
   import Panel from "../../components/Panel.svelte";
   import Unfinished from "./Unfinished.svelte";
+  import OfflineParts from "./OfflineParts.svelte";
+  import { everyGiven, flipped } from "../../lib/offline";
   import { linesOf } from "../../lib/came";
   import { interruptedBy } from "../../lib/inflight";
   import type { Freshness } from "../../lib/freshness";
@@ -40,6 +42,9 @@
   }
 
   const plan = $derived(standingPlan(updater.work));
+
+  /** Every approval given so far under each plan, by the record it came on. */
+  let approvedBy = $state<Readonly<Record<string, readonly string[]>>>({});
   const parted = $derived(updater.work.length > 0);
 </script>
 
@@ -52,6 +57,11 @@
   carries back the offer the steps were read under, so lemonfiber takes those
   steps or refuses where they have moved since. What is still downloading is
   named above the yes, with letting it finish first beside it.
+
+  A plan that moves a part into a plugin of this build names each move, every
+  privileged shape it would take with a switch of its own that approves it,
+  and how many are given; the yes carries every approval given and waits until
+  every one is.
 
   Beside each step of the whole stack's plan, moving that service alone is
   offered. It is read first the same way, and what is downloading is named for
@@ -85,6 +95,8 @@
     {#if plan !== undefined}
       {@const stopping = stoppingOfUpdate(plan.service)}
       {@const told = interruptedBy(updater.inflight(stopping), true)}
+      {@const approved = approvedBy[plan.id] ?? []}
+      {@const given = everyGiven(plan.parts, approved)}
       <section class="plan" aria-labelledby={planId}>
         <h3 id={planId}>{titleOfPlan(plan)}</h3>
         <p class="prose"><Said text={m.update_plan_prose()} /></p>
@@ -106,6 +118,18 @@
             </li>
           {/each}
         </ul>
+        {#if plan.parts.length > 0}
+          <OfflineParts
+            parts={plan.parts}
+            {approved}
+            onflip={(approval: string) => {
+              approvedBy = {
+                ...approvedBy,
+                [plan.id]: flipped(approved, approval),
+              };
+            }}
+          />
+        {/if}
         <Unfinished {told} />
         <div class="acts">
           {#if told.finishing}
@@ -113,9 +137,9 @@
               acts="update"
               label={m.inflight_finish()}
               weight="firm"
-              off={updater.busy}
+              off={updater.busy || !given}
               onclick={() => {
-                updater.onask(yesTo(plan, true));
+                updater.onask(yesTo(plan, true, approved));
                 landing();
               }}
             />
@@ -125,9 +149,9 @@
               acts="update"
               label={m.action_update_yes()}
               weight="firm"
-              off={updater.busy}
+              off={updater.busy || !given}
               onclick={() => {
-                updater.onask(yesTo(plan, false));
+                updater.onask(yesTo(plan, false, approved));
                 landing();
               }}
             />

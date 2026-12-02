@@ -84,6 +84,7 @@ describe("a restart standing for a yes", () => {
       forms: [chosenForm],
       stops: ["gluetun", "sonarr"],
       offer: "restart:gluetun,sonarr",
+      parts: [],
     });
   });
 
@@ -117,9 +118,14 @@ describe("a restart standing for a yes", () => {
 
   it("is answered with the forms it was read against, and the offer read", () => {
     const offered = offeredStop(restartOffered);
-    expect(offered && agreedStop(offered)).toStrictEqual({
+    expect(offered && agreedStop(offered, [])).toStrictEqual({
       forms: [chosenForm],
       offer: "restart:gluetun,sonarr",
+    });
+    expect(offered && agreedStop(offered, ["render@plex"])).toStrictEqual({
+      forms: [chosenForm],
+      offer: "restart:gluetun,sonarr",
+      approved: ["render@plex"],
     });
   });
 });
@@ -133,6 +139,7 @@ describe("a switch standing for a yes", () => {
       forms: [chosenForm],
       stops: ["qbittorrent"],
       offer: undefined,
+      parts: [],
     });
   });
 
@@ -144,7 +151,7 @@ describe("a switch standing for a yes", () => {
 
   it("is answered with the forms it was read against, and no offer where none was made", () => {
     const offered = offeredStop(switchOffered);
-    expect(offered && agreedStop(offered)).toStrictEqual({
+    expect(offered && agreedStop(offered, ["render@plex"])).toStrictEqual({
       forms: [chosenForm],
     });
   });
