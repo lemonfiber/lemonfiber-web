@@ -63,6 +63,9 @@ jobs:
           work="$(mktemp -d)"
           cp -R dist/. "$work/"
           cd "$work"
+          # The tree is embedded byte for byte, and Git for Windows rewrites a text
+          # file's line endings on checkout unless told otherwise.
+          printf '* -text\n' > .gitattributes
 
           git init --quiet --initial-branch=built
           git config user.name "github-actions[bot]"

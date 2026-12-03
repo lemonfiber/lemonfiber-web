@@ -51,8 +51,9 @@ the household's own front door. It decides nothing itself; it asks lemonfiber an
 draws the answer.
 
 On a version tag, [`publish.yml`](.github/workflows/publish.yml) pushes the build
-output to a `built-<tag>` tag. The `lemonfiber` repository pins one of those
-tags as a submodule at `assets/web` and embeds it in the binary. The build
+output to a `built-<tag>` tag, with a `.gitattributes` of `* -text` so that every
+checkout writes each file exactly as built. The `lemonfiber` repository pins one
+of those tags as a submodule at `assets/web` and embeds it in the binary. The build
 declares the API version it speaks in `app.json`, and the binary refuses to
 compile against an app that speaks a version it does not serve.
 
