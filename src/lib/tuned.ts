@@ -36,6 +36,10 @@ function dispositionWords(disposition: Disposition): string {
       return m.came_quality_reapplied();
     case "would-reapply":
       return m.came_quality_would_reapply();
+    case "synced":
+      return m.came_quality_synced();
+    case "would-sync":
+      return m.came_quality_would_sync();
     case "recorded":
       return m.came_quality_recorded();
     case "held":
