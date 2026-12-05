@@ -7,7 +7,13 @@ import { titleOfMove } from "./moved";
 import { titleOfPlug } from "./plugged";
 import { titleOfTending } from "./invited";
 import { titleOfTuning } from "./tuned";
-import { isDoing, type Doing, type Requested } from "./requested";
+import {
+  isDoing,
+  type Doing,
+  type Requested,
+  type Subtitling,
+  type Valuing,
+} from "./requested";
 import * as m from "../paraglide/messages.js";
 
 /**
@@ -85,16 +91,28 @@ export function titleOfDoing(doing: Requested, scoped: boolean): string {
     case "credentials-revoke":
       return m.doing_revoke_grant_title();
     case "settings-set":
-      return m.doing_values_set_title();
     case "settings-clear":
-      return m.doing_values_clear_title();
+      return titleOfValuing(doing);
     case "run":
       return m.doing_run_title();
     case "subtitles-fetch":
-      return m.doing_subtitles_fetch_title();
     case "subtitles-prove":
-      return m.doing_subtitles_prove_title();
+      return titleOfSubtitling(doing);
   }
+}
+
+/** What a record of changing the settings the services read is headed by. */
+function titleOfValuing(doing: Valuing): string {
+  return doing === "settings-set"
+    ? m.doing_values_set_title()
+    : m.doing_values_clear_title();
+}
+
+/** What a record of fetching subtitles or proving their wiring is headed by. */
+function titleOfSubtitling(doing: Subtitling): string {
+  return doing === "subtitles-fetch"
+    ? m.doing_subtitles_fetch_title()
+    : m.doing_subtitles_prove_title();
 }
 
 /** What a record of something the overview asked for is headed by. */
