@@ -304,6 +304,9 @@ export const NOT_YET_REQUESTS: Partial<Record<Request, Feature>> = {
   "device-key-challenge": "C10",
   "push-endpoint-register": "ARCH-R282",
   "internal-certificate-replace": "ARCH-R354",
+  "quality-sync": "D2",
+  "subtitles-fetch": "H4",
+  "subtitles-prove": "H4",
 };
 
 /** Every request placed in a list. */

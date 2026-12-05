@@ -59,6 +59,8 @@ function reversalWords(action: Reversal): string {
       return m.came_undo_rename_back();
     case "unreplaced":
       return m.came_undo_unreplaced();
+    case "unsynced":
+      return m.came_undo_unsynced();
     case "reseed":
       return m.came_undo_reseed();
     case "unmoved":
