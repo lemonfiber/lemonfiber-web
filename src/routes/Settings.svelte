@@ -17,12 +17,15 @@
   import Woken from "./panels/Woken.svelte";
   import type { Keyer } from "./keying.svelte";
   import Quality from "./panels/Quality.svelte";
+  import Subtitles from "./panels/Subtitles.svelte";
   import Updates from "./panels/Updates.svelte";
   import Wiring from "./panels/Wiring.svelte";
   import Values from "./panels/Values.svelte";
   import type { Reading } from "@lemonfiber/sdk-ts";
   import type { Configured } from "../lib/configured";
   import type { Configurer } from "../lib/configuring";
+  import type { Subtitles as Subtitled } from "../lib/subtitled";
+  import type { Subtitler } from "../lib/subtitling";
   import type { Alerts as Told } from "../lib/alerts";
   import { notifiedReadout, type Notified } from "../lib/notifying";
   import {
@@ -60,6 +63,8 @@
   interface Props {
     /** The quality choice in force, or why it could not be read. */
     quality: Reading<Tuned> | undefined;
+    /** Where finding subtitles stands, or why it could not be read. */
+    subtitles?: Reading<Subtitled> | undefined;
     /** Every setting, or why they could not be read. */
     settings?: Reading<Configured> | undefined;
     /** How the line is shared, or why it could not be read. */
@@ -103,6 +108,11 @@
      * answers it.
      */
     tuner?: Tuner | undefined;
+    /**
+     * What fetching subtitles and proving their wiring asks for. Left out
+     * where nothing answers it.
+     */
+    subtitler?: Subtitler | undefined;
     /** What can be asked about the settings. Left out where nothing answers it. */
     configurer?: Configurer | undefined;
     /** What declaring the line asks for. Left out where nothing answers it. */
@@ -128,6 +138,7 @@
 
   let {
     quality,
+    subtitles,
     settings,
     line,
     outbound,
@@ -148,6 +159,7 @@
     glossary,
     freshness,
     tuner,
+    subtitler,
     filler,
     plugger,
     revoker,
@@ -170,7 +182,8 @@
 
 <!--
   How the stack is set up, and what can be changed about it from here: the
-  quality new media is fetched at, every setting lemonfiber keeps, every
+  quality new media is fetched at, where finding subtitles stands, every
+  setting lemonfiber keeps, every
   setting and secret the services read with each service held back, how the line
   is shared, everything that leaves this machine, what the operator is told
   about and where it goes, every credential the stack holds and each grant of one to a plugin,
@@ -196,6 +209,8 @@
     />
   {/if}
   <Quality {quality} {freshness} {tuner} />
+
+  <Subtitles {subtitles} {freshness} {subtitler} />
 
   <Configuration {settings} {freshness} {configurer} />
   <Values {values} {freshness} {valuer} />

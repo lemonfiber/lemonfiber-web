@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { ranLines } from "./ran";
 import { wentNow } from "../api/runs";
+import { fetchedAll } from "../api/subtitles";
+import { subtitlesLines } from "./subtitled";
 import { invitationCodes } from "./invited";
 import { joinable } from "../api/invitations";
 import {
@@ -379,6 +381,12 @@ describe("what handing somebody a device came to", () => {
   it("says what running a service now came to", () => {
     expect(linesOf({ kind: "ran", report: wentNow })).toStrictEqual(
       ranLines(wentNow),
+    );
+  });
+
+  it("says what fetching subtitles came to", () => {
+    expect(linesOf({ kind: "subtitles", report: fetchedAll })).toStrictEqual(
+      subtitlesLines(fetchedAll),
     );
   });
 

@@ -156,6 +156,12 @@ export type Valuing = "settings-set" | "settings-clear";
  */
 export type Scheduling = "run";
 
+/**
+ * Something the subtitles panel can ask for, named as the endpoint names it.
+ * What each takes and how it is asked about is in `./subtitling`.
+ */
+export type Subtitling = "subtitles-fetch" | "subtitles-prove";
+
 /** Anything a record can be of. */
 export type Requested =
   | Doing
@@ -177,7 +183,8 @@ export type Requested =
   | Plugging
   | Revoking
   | Valuing
-  | Scheduling;
+  | Scheduling
+  | Subtitling;
 
 /** Whether a record is of something the overview asked for. */
 export function isDoing(doing: Requested): doing is Doing {

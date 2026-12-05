@@ -22,7 +22,8 @@
  * taking it off the machine in `./removed`, letting a download go in
  * `./letting`, taking back the room that costs nothing in `./reclaimed`,
  * choosing which service fills a capability in `./substituted`, and acting on
- * a setup already here in `./moved`.
+ * a setup already here in `./moved`, and fetching subtitles or proving their
+ * wiring in `./subtitled`.
  * Anything else arrives as an outcome nobody here reads, which is said rather
  * than drawn as nothing. What a record hands to somebody is also offered as a
  * code, in `codesOf`.
@@ -66,6 +67,7 @@ import type { Inventory } from "./credentials";
 import { revokedLines } from "./revoked";
 import { valuedLines, type Values } from "./values";
 import { unvettedLines } from "./unvetted";
+import { subtitlesLines, type Subtitles } from "./subtitled";
 
 export type { Undone } from "./undone";
 import {
@@ -135,6 +137,7 @@ export type Came =
   | { readonly kind: "space"; readonly report: Reckoned }
   | { readonly kind: "substitution"; readonly report: Substituted }
   | { readonly kind: "ran"; readonly report: Ran }
+  | { readonly kind: "subtitles"; readonly report: Subtitles }
   | Moved
   | { readonly kind: "unread" };
 
@@ -505,6 +508,8 @@ export function linesOf(came: Came): readonly string[] {
       return substitutedLines(came.report);
     case "ran":
       return ranLines(came.report);
+    case "subtitles":
+      return subtitlesLines(came.report);
     case "adoption":
     case "beside":
     case "import":

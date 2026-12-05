@@ -90,6 +90,10 @@ export function titleOfDoing(doing: Requested, scoped: boolean): string {
       return m.doing_values_clear_title();
     case "run":
       return m.doing_run_title();
+    case "subtitles-fetch":
+      return m.doing_subtitles_fetch_title();
+    case "subtitles-prove":
+      return m.doing_subtitles_prove_title();
   }
 }
 

@@ -512,6 +512,7 @@
       glossary={explained.glossary}
       freshness={stamped}
       tuner={asks.tune.asker}
+      subtitler={asks.subtitle.asker}
       filler={asks.fill.asker}
       plugger={asks.plug.asker}
       revoker={asks.revoke.asker}

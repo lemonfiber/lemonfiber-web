@@ -60,6 +60,7 @@ export type {
   Moving,
   Plugging,
   Scheduling,
+  Subtitling,
   Requested,
 } from "./requested";
 

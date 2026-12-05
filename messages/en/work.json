@@ -493,5 +493,15 @@
   "confirm_backup_one_title": "Back up {name} alone?",
   "confirm_backup_one_prose": "lemonfiber writes an archive of the settings {name} keeps, and nothing else: no other program's settings, none of its own and none of your media. It takes one only while the stack is stopped, and says so if it is running. Older backups beyond the number it keeps are removed.",
   "action_backup_one_yes": "Yes, back up",
-  "action_backup_one": "Back up {name}"
+  "action_backup_one": "Back up {name}",
+  "doing_subtitles_fetch_title": "Fetching subtitles now",
+  "doing_subtitles_prove_title": "Proving the subtitle wiring",
+  "action_subtitles_fetch": "Fetch missing subtitles",
+  "action_subtitles_fetch_one": "Fetch {name}",
+  "action_subtitles_prove": "Prove the wiring",
+  "came_subtitle_placed": "{name}: placed {language} from {provider} as {file}.",
+  "came_subtitle_unfound": "{name}: found no {language}. {why}",
+  "came_subtitles_nothing": "{name}: nothing was placed and nothing was missing.",
+  "came_subtitles_would": "{name} would be fetched.",
+  "came_subtitles_unanswered": "{name}: the finder did not fetch. {why}"
 }

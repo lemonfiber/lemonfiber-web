@@ -3,9 +3,9 @@
  *
  * A repair carried out or put back changes what the checks would find. A backup
  * written, a download let go, room taken back, or anything taken off the disk,
- * changes the disk screen. The quality choice put back, a setting changed, the
- * line declared or a service chosen to fill a capability changes the settings
- * screen. An account offered or a request ruled on changes
+ * changes the disk screen. The quality choice put back, subtitles fetched or
+ * their wiring proved, a setting changed, the line declared or a service chosen
+ * to fill a capability changes the settings screen. An account offered or a request ruled on changes
  * the household. A command kept running or taken back changes the overview.
  * Each of those is read again, and anything else changed no reading.
  */
@@ -25,6 +25,7 @@ import type { Place } from "./places";
 import { changedTheLine } from "./sharing";
 import { changedTheHousehold } from "./tending";
 import { changedTheQuality } from "./tuning";
+import { changedTheSubtitles } from "./subtitling";
 import { changedTheBackups } from "./upkeep";
 
 /** Each change, and the screen whose reading it changed. */
@@ -35,6 +36,7 @@ const CHANGES: readonly (readonly [(came: Came) => boolean, Place])[] = [
   [changedBySeeding, "storage"],
   [changedByReclaiming, "storage"],
   [changedTheQuality, "settings"],
+  [changedTheSubtitles, "settings"],
   [changedTheSettings, "settings"],
   [changedTheLine, "settings"],
   [changedByFilling, "settings"],

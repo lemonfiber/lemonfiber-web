@@ -167,5 +167,8 @@ function ofTheSettings(envelope: Envelope): Came | undefined {
   if (isKind(envelope, "settings")) {
     return { kind: "settings", report: envelope.data };
   }
+  if (isKind(envelope, "subtitles")) {
+    return { kind: "subtitles", report: envelope.data };
+  }
   return undefined;
 }

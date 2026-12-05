@@ -53,18 +53,27 @@ export function provenLine(proof: AutomationProof): string {
   }
 }
 
-/** One automation, as the entry a reading lists. */
-export function automationEntry(automation: Automation): Entry {
-  const { proof } = automation;
-  const lines = [doingWord(automation.kind), provenLine(proof)];
-  if (given(proof.why)) lines.push(proof.why);
-  lines.push(
+/**
+ * What a proof came to, why not where the stack says, what it ran against and
+ * when it last ran, a sentence at a time.
+ */
+export function proofLines(proof: AutomationProof): readonly string[] {
+  return [
+    provenLine(proof),
+    ...(given(proof.why) ? [proof.why] : []),
     m.automation_against({ against: proof.against }),
     stamped(proof.checked)
       ? m.automation_checked({ when: whenOf(proof.checked) })
       : m.automation_never_checked(),
-  );
-  return { head: automation.name, lines };
+  ];
+}
+
+/** One automation, as the entry a reading lists. */
+export function automationEntry(automation: Automation): Entry {
+  return {
+    head: automation.name,
+    lines: [doingWord(automation.kind), ...proofLines(automation.proof)],
+  };
 }
 
 /** Each automation this stack runs, told. */
