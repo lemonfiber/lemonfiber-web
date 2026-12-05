@@ -214,5 +214,6 @@
   "scheduled_asked": "Run requests",
   "scheduled_rehearsal_title": "Running {name} now",
   "scheduled_rehearsal_prose": "Nothing has run yet. Saying yes runs it now, whether or not one of its times has come.",
-  "scheduled_rehearsal_held": "Nothing has run, and nothing can run now. What holds it back is below. Preview it again once that has changed."
+  "scheduled_rehearsal_held": "Nothing has run, and nothing can run now. What holds it back is below. Preview it again once that has changed.",
+  "panel_subtitles": "Subtitles"
 }

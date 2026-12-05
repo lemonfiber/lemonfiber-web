@@ -1,5 +1,6 @@
 import { API_VERSION, type ByKind, type Kind } from "@lemonfiber/sdk-ts";
 import { describe, expect, it } from "vitest";
+import { fetchedAll } from "./subtitles";
 import { backed, described, listing } from "./archived";
 import { staged } from "./configs";
 import { offered } from "./invitations";
@@ -202,6 +203,10 @@ describe("what an envelope says a piece of work came to", () => {
     expect(outcomeOf(sealed("ran", wentNow))).toStrictEqual({
       kind: "ran",
       report: wentNow,
+    });
+    expect(outcomeOf(sealed("subtitles", fetchedAll))).toStrictEqual({
+      kind: "subtitles",
+      report: fetchedAll,
     });
     expect(outcomeOf(sealed("stored", stored))).toStrictEqual({
       kind: "stored",

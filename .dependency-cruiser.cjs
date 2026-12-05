@@ -73,6 +73,19 @@ module.exports = {
       },
     },
     {
+      name: "finding-subtitles-stays-with-the-operator",
+      severity: "error",
+      comment:
+        "Where finding subtitles stands, each provider and each title missing " +
+        "a language, and fetching or proving them, are the operator's alone. " +
+        "Nothing a household member is shown may reach what reads or draws them.",
+      from: { path: "^src/routes/Member\\.svelte$" },
+      to: {
+        reachable: true,
+        path: "^src/(routes/panels/Subtitles\\.svelte|lib/(subtitled|subtitling)\\.ts)$",
+      },
+    },
+    {
       name: "what-a-stop-interrupts-stays-with-the-operator",
       severity: "error",
       comment:

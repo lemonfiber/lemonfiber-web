@@ -17,6 +17,7 @@ import { scheduling, type Run } from "../lib/scheduling";
 import { lettingGo, type Letting } from "../lib/seeding";
 import { sharing, type Declare } from "../lib/sharing";
 import { tending, type Tend } from "../lib/tending";
+import { subtitling, type Subtitle } from "../lib/subtitling";
 import { tuning, type Tune } from "../lib/tuning";
 import { updating, type Update } from "../lib/updating";
 import { upkeep, type Keep } from "../lib/upkeep";
@@ -28,6 +29,7 @@ export interface Asks {
   readonly mend: Asked<Mend>;
   readonly keep: Asked<Keep>;
   readonly tune: Asked<Tune>;
+  readonly subtitle: Asked<Subtitle>;
   readonly fill: Asked<Fill>;
   readonly plug: Asked<Plug>;
   readonly revoke: Asked<Revoke>;
@@ -52,6 +54,7 @@ export function asksAt(desk: Desk): Asks {
     mend: new Asked(desk, mending),
     keep: new Asked(desk, upkeep),
     tune: new Asked(desk, tuning),
+    subtitle: new Asked(desk, subtitling),
     fill: new Asked(desk, filling),
     plug: new Asked(desk, plugging),
     revoke: new Asked(desk, revoking),

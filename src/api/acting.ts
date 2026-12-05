@@ -124,8 +124,13 @@ export interface Arguments {
   readonly dry_run?: boolean;
   /** The quality preset, or the music format, as it is written. */
   readonly preset?: string;
-  /** The kind of media a quality choice is for, where it is not for everything. */
+  /**
+   * The kind of media a quality choice is for, where it is not for everything,
+   * or the one title a subtitle fetch is for is filed as.
+   */
   readonly media_type?: string;
+  /** The curator's own id for the one title a subtitle fetch is for. */
+  readonly item_id?: number;
   /** Where a plugin comes from: its catalogue name, a directory, or a git repository. */
   readonly source?: string;
   /** The installed plugin an update or a removal acts on, by its id. */

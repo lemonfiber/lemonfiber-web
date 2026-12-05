@@ -6,6 +6,7 @@ import { filled } from "../api/substitutions";
 import { adopted } from "../api/moves";
 import { revokedGrant, wouldRevoke } from "../api/credentials";
 import { madeClear, wouldSet } from "../api/values";
+import { fetchedAll, wouldFetch } from "../api/subtitles";
 
 describe("which screen a finished piece of work changed", () => {
   it("is the disk for anything taken off it", () => {
@@ -32,6 +33,15 @@ describe("which screen a finished piece of work changed", () => {
     );
     expect(
       placeChangedBy({ kind: "credentials", report: wouldRevoke }),
+    ).toBeUndefined();
+  });
+
+  it("is the settings for subtitles fetched or proved, and none for a rehearsal", () => {
+    expect(placeChangedBy({ kind: "subtitles", report: fetchedAll })).toBe(
+      "settings",
+    );
+    expect(
+      placeChangedBy({ kind: "subtitles", report: wouldFetch }),
     ).toBeUndefined();
   });
 

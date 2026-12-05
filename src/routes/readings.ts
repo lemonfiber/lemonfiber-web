@@ -26,6 +26,7 @@ import type { Archives } from "../lib/kept";
 import type { Leaving } from "../lib/leaving";
 import type { Reckoned } from "../lib/letting";
 import type { Shared } from "../lib/shared";
+import type { Subtitles } from "../lib/subtitled";
 import type { Tuned } from "../lib/tuned";
 import type { Plugins } from "../lib/plugins";
 import type { PluginCatalogue } from "../lib/catalogued";
@@ -69,6 +70,8 @@ export interface StorageRead {
 export interface SettingsRead {
   /** The quality choice in force. */
   readonly quality: Reading<Tuned>;
+  /** Where finding subtitles stands. */
+  readonly subtitles: Reading<Subtitles>;
   /** Every setting lemonfiber keeps. */
   readonly settings: Reading<Configured>;
   /** How the line is shared. */
@@ -157,6 +160,7 @@ export async function readSettings(
 ): Promise<Answered<SettingsRead>> {
   const read = await Promise.all([
     asked(reaching, "quality", "quality"),
+    asked(reaching, "subtitles", "subtitles"),
     asked(reaching, "config", "config"),
     asked(reaching, "bandwidth", "bandwidth"),
     asked(reaching, "outbound", "outbound"),
@@ -177,6 +181,7 @@ export async function readSettings(
   ]);
   const [
     quality,
+    subtitles,
     settings,
     line,
     outbound,
@@ -198,6 +203,7 @@ export async function readSettings(
   return {
     read: {
       quality,
+      subtitles,
       settings,
       line,
       outbound,

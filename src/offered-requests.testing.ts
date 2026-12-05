@@ -16,6 +16,7 @@ import { everyKeying } from "./routes/keying.svelte";
 import { everyRemoving } from "./lib/removing";
 import { everyRevoking } from "./lib/revoking";
 import { everyScheduling } from "./lib/scheduling";
+import { everySubtitling } from "./lib/subtitling";
 import { everyValuing } from "./lib/valuing";
 import { everySeeding } from "./lib/seeding";
 import { everySharing } from "./lib/sharing";
@@ -211,6 +212,11 @@ export const WALKED: readonly {
     named: "everyScheduling",
     by: ["src/routes/panels/Scheduled.svelte"],
   },
+  {
+    list: everySubtitling,
+    named: "everySubtitling",
+    by: ["src/routes/panels/Subtitles.svelte"],
+  },
 ];
 
 /** Requests this console offers. */
@@ -277,6 +283,8 @@ export const OFFERED_REQUESTS: readonly Request[] = [
   "settings-clear",
   "setup",
   "run",
+  "subtitles-fetch",
+  "subtitles-prove",
   "notify-choose",
   "play",
   "tune",
@@ -305,8 +313,7 @@ export const NOT_YET_REQUESTS: Partial<Record<Request, Feature>> = {
   "push-endpoint-register": "ARCH-R282",
   "internal-certificate-replace": "ARCH-R354",
   "quality-sync": "D2",
-  "subtitles-fetch": "H4",
-  "subtitles-prove": "H4",
+  "subtitle-flag": "H4",
 };
 
 /** Every request placed in a list. */

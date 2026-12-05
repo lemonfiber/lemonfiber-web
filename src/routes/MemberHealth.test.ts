@@ -11,6 +11,7 @@ import { servedPlain, settledDone, shipped } from "../api/machines";
 import { inForce } from "../api/qualities";
 import { kitsId, kitsNothingPartWay, kitsShelf, yours } from "./mine";
 import { here, key } from "./served";
+import { degraded } from "../api/subtitles";
 import * as m from "../paraglide/messages.js";
 
 /** The reads only the operator is shown. */
@@ -26,6 +27,7 @@ const OPERATOR_ONLY = [
   "/api/settled",
   "/api/config",
   "/api/quality",
+  "/api/subtitles",
 ];
 
 /** A stack answering a member's own reads, and the operator's too. */
@@ -45,6 +47,7 @@ function answering(): Sending {
     "/api/settled": enveloped("settled", settledDone),
     "/api/config": enveloped("config", everySetting),
     "/api/quality": enveloped("quality", inForce),
+    "/api/subtitles": enveloped("subtitles", degraded),
   };
   return vi.fn((url: string) => {
     const body = bodies[new URL(url).pathname];
@@ -81,6 +84,7 @@ describe("what only the operator is shown, where a member is shown", () => {
       m.panel_settled(),
       m.panel_config(),
       m.panel_quality(),
+      m.panel_subtitles(),
     ]) {
       expect(screen.queryByRole("region", { name })).toBeNull();
     }
