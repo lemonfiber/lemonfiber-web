@@ -48,6 +48,10 @@
     onclose?: (() => void) | undefined;
     /** Play the opened title, or one of its episodes. Left out, nothing is offered to play. */
     onplay?: ((id: string, name: string) => void) | undefined;
+    /** The household's subtitle languages, by name, offered to flag a wrong subtitle in. */
+    languages?: readonly string[] | undefined;
+    /** Flag the subtitle placed for the opened title, or one of its episodes. Left out, nothing is offered to flag. */
+    onflag?: ((id: string, language: string) => Promise<string>) | undefined;
     /** Where to watch, drawn after the shelf. */
     ways?: Snippet | undefined;
   }
@@ -65,6 +69,8 @@
     onopen,
     onclose,
     onplay,
+    languages,
+    onflag,
     ways,
   }: Props = $props();
 
@@ -245,6 +251,8 @@
     artwork={gallery.drawnFrom(opened.id)}
     {onclose}
     {onplay}
+    {languages}
+    {onflag}
     onretry={onopen === undefined
       ? undefined
       : () => {

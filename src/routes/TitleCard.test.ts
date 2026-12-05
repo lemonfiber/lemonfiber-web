@@ -14,6 +14,8 @@ function opened(
     artwork?: string;
     onretry?: () => void;
     onplay?: (id: string, name: string) => void;
+    languages?: readonly string[];
+    onflag?: (id: string, language: string) => Promise<string>;
     name?: string;
   } = {},
 ): { onclose: ReturnType<typeof vi.fn> } {
@@ -150,6 +152,50 @@ describe("playing what was opened", () => {
     opened({ at: "answered", value: arrival });
     expect(
       within(card()).queryByRole("button", { name: m.member_play() }),
+    ).toBeNull();
+  });
+});
+
+describe("flagging a wrong subtitle on what was opened", () => {
+  const onflag = () =>
+    vi.fn((_id: string, _language: string) =>
+      Promise.resolve(m.member_subtitle_looking()),
+    );
+
+  it("flags a film's subtitle in one of the household's languages", async () => {
+    const flagging = onflag();
+    opened(
+      { at: "answered", value: arrival },
+      { languages: ["Dutch"], onflag: flagging },
+    );
+    await userEvent.click(
+      within(card()).getByRole("button", { name: m.member_subtitle_wrong() }),
+    );
+    await userEvent.click(within(card()).getByRole("button", { name: "Dutch" }));
+    expect(flagging).toHaveBeenCalledExactlyOnceWith("f01", "Dutch");
+  });
+
+  it("flags each episode of a series, and not the series itself", async () => {
+    const flagging = onflag();
+    opened(
+      { at: "answered", value: expanse },
+      { languages: ["Dutch"], onflag: flagging, name: "The Expanse" },
+    );
+    const series = screen.getByRole("dialog", { name: "The Expanse" });
+    await userEvent.click(within(series).getByText("Season 1 (2)"));
+    const [first, ...rest] = within(series).getAllByRole("button", {
+      name: m.member_subtitle_wrong(),
+    });
+    expect(rest).toHaveLength(1);
+    if (first !== undefined) await userEvent.click(first);
+    await userEvent.click(within(series).getByRole("button", { name: "Dutch" }));
+    expect(flagging).toHaveBeenCalledExactlyOnceWith("s01-1-1", "Dutch");
+  });
+
+  it("offers nothing to flag where flagging is not handed to it", () => {
+    opened({ at: "answered", value: arrival }, { languages: ["Dutch"] });
+    expect(
+      within(card()).queryByRole("button", { name: m.member_subtitle_wrong() }),
     ).toBeNull();
   });
 });

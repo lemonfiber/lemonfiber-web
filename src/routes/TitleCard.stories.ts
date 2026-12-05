@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/svelte-vite";
 import TitleCard from "./TitleCard.svelte";
 import { arrival, expanse, goneFromTheShelf } from "./mine";
+import * as m from "../paraglide/messages.js";
 
 const meta = {
   title: "Surfaces/TitleCard",
@@ -21,6 +22,17 @@ type Story = StoryObj<typeof meta>;
  * it is about. Where it streams from is the server's, and is not drawn.
  */
 export const AFilm: Story = {};
+
+/**
+ * A film whose subtitles can be flagged as wrong in one of the household's
+ * languages, offered by name alone.
+ */
+export const AFilmWithSubtitles: Story = {
+  args: {
+    languages: ["Dutch", "English"],
+    onflag: () => Promise.resolve(m.member_subtitle_looking()),
+  },
+};
 
 /** A series, with each season folded until it is opened. */
 export const ASeries: Story = {
