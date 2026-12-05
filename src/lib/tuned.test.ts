@@ -27,6 +27,8 @@ describe("what putting the recorded quality back came to", () => {
 
   it.each([
     ["would-reapply", m.came_quality_would_reapply()],
+    ["synced", m.came_quality_synced()],
+    ["would-sync", m.came_quality_would_sync()],
     ["recorded", m.came_quality_recorded()],
     ["held", m.came_quality_held()],
     ["rehearsed", m.came_rehearsed()],

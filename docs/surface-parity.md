@@ -28,9 +28,9 @@ actually reach.
 
 ## The measurement
 
-The client carries 120 kinds of answer, and this console reads 92 of them.
-Another surface can make 77 requests of the stack, and this console offers 65 of
-them. 13 kinds and 2 requests are offered elsewhere by rule, and 15 kinds and 10
+The client carries 121 kinds of answer, and this console reads 92 of them.
+Another surface can make 80 requests of the stack, and this console offers 65 of
+them. 13 kinds and 2 requests are offered elsewhere by rule, and 16 kinds and 13
 requests are not offered yet.
 
 [`src/offered.test.ts`](../src/offered.test.ts) and
@@ -173,23 +173,24 @@ no rehearsal or a bare yes, is held to what the contract says of it.
 
 ## Kinds not read yet
 
-| Kind                | Feature   | What it is                                                                                                                                                    |
-| ------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `certificate`       | N1        | Companion app: what replacing the certificate a paired phone pins came to; lemonfiber serves no endpoint                                                      |
-| `device-challenge`  | C10       | Integration keys: a fresh challenge for a registered device key, good for one mint within a minute                                                            |
-| `device-key`        | C10       | Integration keys: a device key just registered, its fingerprint and where it lives                                                                            |
-| `grant`             | D11       | Watching what the house holds: a grant to play on the member's own account, which a member's paired client asks for the device it plays on                    |
-| `logs-exported`     | B4        | Logs: where an export of the log viewer was written, or would be; lemonfiber serves no endpoint                                                               |
-| `music`             | D2        | Quality presets: the music format                                                                                                                             |
-| `news`              | N27       | What's new: the newest of each kind, from the stream                                                                                                          |
-| `news-items`        | N27       | What's new: everything newer than what was last seen, asked for                                                                                               |
-| `push-endpoint`     | ARCH-R282 | Waking a phone: a push endpoint just registered, its name, the host its address reaches and the address's fingerprint                                         |
-| `removal`           | D6        | Household identity: somebody taken out of the household                                                                                                       |
-| `reset`             | C9        | Drift: what a full reset would revert                                                                                                                         |
-| `sign-in-code`      | ARCH-R441 | Signing in by a code: the code a member approves and where, when it lapses, and the handle that finishes signing in                                           |
-| `walkthrough-offer` | D3        | First content: whether a walkthrough is worth offering this stack once setup finishes, and which one, or what is missing first; lemonfiber serves no endpoint |
-| `watched`           | D11       | Watching what the house holds: what handing a member's progress through a title to the media server came to                                                   |
-| `word`              | G2        | Plain language: what one word means, asked alone; the console explains every term from the glossary it reads whole, so it asks about no single word           |
+| Kind                | Feature   | What it is                                                                                                                                                        |
+| ------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `certificate`       | N1        | Companion app: what replacing the certificate a paired phone pins came to; lemonfiber serves no endpoint                                                          |
+| `device-challenge`  | C10       | Integration keys: a fresh challenge for a registered device key, good for one mint within a minute                                                                |
+| `device-key`        | C10       | Integration keys: a device key just registered, its fingerprint and where it lives                                                                                |
+| `grant`             | D11       | Watching what the house holds: a grant to play on the member's own account, which a member's paired client asks for the device it plays on                        |
+| `logs-exported`     | B4        | Logs: where an export of the log viewer was written, or would be; lemonfiber serves no endpoint                                                                   |
+| `music`             | D2        | Quality presets: the music format                                                                                                                                 |
+| `news`              | N27       | What's new: the newest of each kind, from the stream                                                                                                              |
+| `news-items`        | N27       | What's new: everything newer than what was last seen, asked for                                                                                                   |
+| `push-endpoint`     | ARCH-R282 | Waking a phone: a push endpoint just registered, its name, the host its address reaches and the address's fingerprint                                             |
+| `removal`           | D6        | Household identity: somebody taken out of the household                                                                                                           |
+| `reset`             | C9        | Drift: what a full reset would revert                                                                                                                             |
+| `sign-in-code`      | ARCH-R441 | Signing in by a code: the code a member approves and where, when it lapses, and the handle that finishes signing in                                               |
+| `subtitles`         | H4        | Subtitles: the subtitle finder's state, the language profile, each provider and whether it is in use, each item missing a wanted language, and the wiring's proof |
+| `walkthrough-offer` | D3        | First content: whether a walkthrough is worth offering this stack once setup finishes, and which one, or what is missing first; lemonfiber serves no endpoint     |
+| `watched`           | D11       | Watching what the house holds: what handing a member's progress through a title to the media server came to                                                       |
+| `word`              | G2        | Plain language: what one word means, asked alone; the console explains every term from the glossary it reads whole, so it asks about no single word               |
 
 No endpoint answers with `certificate`, `logs-exported` or `walkthrough-offer`,
 so these wait on lemonfiber rather than on this surface.
@@ -295,3 +296,6 @@ refuses a recipe that asks for any, naming it.
 | `device-key-challenge`         | C10       | Integration keys: a challenge a registered device key signs to prove the operator for one mint                                   |
 | `push-endpoint-register`       | ARCH-R282 | Waking a phone: register a push endpoint by name, with its `https` address and the keys a wake is encrypted to                   |
 | `internal-certificate-replace` | ARCH-R354 | Credentials: replace the media server's internal certificate, read first, then replaced on a yes naming that reading             |
+| `quality-sync`                 | D2        | Quality presets: hold each curator to the quality choice, its diff read first with nothing written, then recorded and applied    |
+| `subtitles-fetch`              | H4        | Subtitles: fetch now, for one item where named and otherwise for every item missing a language                                   |
+| `subtitles-prove`              | H4        | Subtitles: run the wiring proof, a test fetch for an item lemonfiber picks from what a watched curator files                     |

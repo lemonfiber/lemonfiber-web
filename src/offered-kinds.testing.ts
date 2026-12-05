@@ -166,6 +166,7 @@ export const NOT_YET_KINDS: Partial<Record<Kind, Feature>> = {
   removal: "D6",
   reset: "C9",
   "sign-in-code": "ARCH-R441",
+  subtitles: "H4",
   "walkthrough-offer": "D3",
   watched: "D11",
   word: "G2",
