@@ -8,14 +8,17 @@
  * that repeats fast enough to flash, and a page that scrolls sideways at 320
  * pixels.
  *
+ * Before any of it, every component has to be drawn by a story, or by a
+ * component a story draws: a screen no story draws is one no pass reads.
+ *
  * Storybook's a11y addon is configured to treat a violation as an error, but
  * building Storybook never renders a story, so nothing was checking. This is
  * what checks.
  */
 import { createReadStream } from "node:fs";
-import { readFile, stat } from "node:fs/promises";
+import { readdir, readFile, stat } from "node:fs/promises";
 import { createServer } from "node:http";
-import { extname, join, normalize } from "node:path";
+import { dirname, extname, join, normalize, relative } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "@playwright/test";
 
@@ -89,6 +92,72 @@ function storyAt(port, id, theme = "paper") {
     `http://127.0.0.1:${String(port)}/iframe.html?id=${id}` +
     `&globals=theme:${theme};a11y.manual:!true&viewMode=story`
   );
+}
+
+/**
+ * The pages that draw only once lemonfiber has answered them, which a story has
+ * no lemonfiber to ask: the page choosing between the door, the console and a
+ * member's surface, and the three surfaces it chooses between. What each draws
+ * is drawn by a story of its own.
+ */
+const ASKING_FIRST = new Set([
+  "src/App.svelte",
+  "src/routes/Console.svelte",
+  "src/routes/Member.svelte",
+  "src/routes/Setup.svelte",
+]);
+
+/** A relative import, as a source file writes one. */
+const IMPORTED = /from\s+["'](\.{1,2}\/[^"']+)["']/g;
+
+/**
+ * Every component no story draws, by its path from the repository's root.
+ *
+ * A sweep over the stories says nothing of a screen no story draws, so a screen
+ * left without one is a screen this check never looked at. Each story is
+ * followed through the components it draws and the ones they draw in turn.
+ */
+async function undrawn() {
+  const sources = (await readdir(join(ROOT, "src"), { recursive: true }))
+    .map((path) => join("src", path))
+    .filter((path) => /\.(?:svelte|ts)$/.test(path));
+  const known = new Set(sources);
+  const drawn = new Set();
+  const pending = sources.filter((path) =>
+    /\.stories\.(?:ts|svelte)$/.test(path),
+  );
+  while (pending.length > 0) {
+    const path = pending.pop();
+    if (drawn.has(path)) continue;
+    drawn.add(path);
+    const text = await readFile(join(ROOT, path), "utf8");
+    for (const [, spec] of text.matchAll(IMPORTED)) {
+      const target = relative(ROOT, join(ROOT, dirname(path), spec));
+      for (const one of [
+        target,
+        `${target}.ts`,
+        target.replace(/\.js$/, ".ts"),
+      ]) {
+        if (known.has(one)) pending.push(one);
+      }
+    }
+  }
+  return sources.filter(
+    (path) =>
+      path.endsWith(".svelte") &&
+      !path.endsWith(".stories.svelte") &&
+      !drawn.has(path) &&
+      !ASKING_FIRST.has(path),
+  );
+}
+
+const unswept = await undrawn();
+if (unswept.length > 0) {
+  console.error(
+    `a11y: ${String(unswept.length)} component(s) no story draws, so this sweep never reaches them:\n` +
+      unswept.map((path) => `  ${path}`).join("\n"),
+  );
+  process.exit(1);
 }
 
 const index = JSON.parse(await readFile(join(BUILT, "index.json"), "utf8"));

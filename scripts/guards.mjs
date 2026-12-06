@@ -402,6 +402,20 @@ function restyled(line, utilities) {
 const UTILITIES = utilitiesOf(await readFile(join(SRC, "app.css"), "utf8"));
 
 /**
+ * A request made by hand: a fetch, a beacon, or a socket, stream or request
+ * object opened directly.
+ */
+const MAKES_A_REQUEST =
+  /(?<![\w$])(?:fetch|sendBeacon)\s*\(|\bnew\s+(?:XMLHttpRequest|WebSocket|EventSource)\b/;
+
+/** The one file that hands the client its transport. */
+const TRANSPORT = join(SRC, "api", "browser.ts");
+
+/** The request a line makes by hand, where it makes one. */
+const requests = (line) =>
+  !OPENS_A_COMMENT.test(line) && MAKES_A_REQUEST.test(line) ? [line] : [];
+
+/**
  * What each rule below must refuse, and what it must let through.
  *
  * A sweep that finds nothing looks exactly like a rule that reads nothing, and
@@ -488,6 +502,24 @@ const REFUSES = [
       "the status the endpoint answers a refused read with",
       "R2 names nothing on its own",
       "the reading of what is running",
+    ],
+  },
+  {
+    rule: "a request made beside the transport",
+    find: requests,
+    refuses: [
+      'const said = await fetch("/api/v1/stack");',
+      "const answered = await window.fetch(at);",
+      "navigator.sendBeacon(at, body);",
+      "const socket = new WebSocket(at);",
+      "const told = new EventSource(at);",
+      "const asked = new XMLHttpRequest();",
+    ],
+    allows: [
+      "const fetching: Fetching = deps.fetching;",
+      "label={m.action_subtitles_fetch()}",
+      "await shelf.refetch(at);",
+      " * the transport a fetch( goes through",
     ],
   },
   {
@@ -589,6 +621,16 @@ for (const [file, text] of sources) {
           `${found} is a real address — write about 198.51.100.0/24 instead`,
         );
     }
+
+    if (file !== TRANSPORT && requests(line).length > 0)
+      fail(
+        file,
+        at,
+        "a request made here. Every request this surface makes goes through " +
+          "`@lemonfiber/sdk-ts`, on the transport `src/api/browser.ts` hands it, so " +
+          "what the surface does is lemonfiber's own logic and none of its own. Ask " +
+          "through the client",
+      );
 
     if (/eslint-disable/.test(line))
       fail(
