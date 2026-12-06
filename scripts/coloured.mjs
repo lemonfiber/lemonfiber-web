@@ -53,7 +53,9 @@ const READS_A_TOKEN = /var\(\s*(--[\w-]+)/g;
  */
 export function colourTokens(css) {
   const declared = new Map();
-  for (const [, name, value] of css.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) {
+  for (const [, name, value] of css.matchAll(
+    /(--[\w-]+)\s*:\s*([^\s;][^;]*);/g,
+  )) {
     const read = declared.get(name) ?? new Set();
     for (const [, token] of value.matchAll(READS_A_TOKEN)) read.add(token);
     declared.set(name, read);
