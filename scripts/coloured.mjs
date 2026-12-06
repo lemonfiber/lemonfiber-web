@@ -44,6 +44,38 @@ const PAINT = new Set([
 /** A reference to a custom property. */
 const READS_A_TOKEN = /var\(\s*(--[\w-]+)/g;
 
+/** One character of a custom property's name. */
+const NAMES = /[\w-]/;
+
+/** One character of white space. */
+const SPACE = /\s/;
+
+/**
+ * Every custom property a stylesheet declares, with the value it is given,
+ * read in one pass: a name, a colon, and a value up to its semicolon.
+ */
+function declarations(css) {
+  const found = [];
+  let at = css.indexOf("--");
+  while (at !== -1) {
+    let end = at + 2;
+    while (end < css.length && NAMES.test(css[end])) end += 1;
+    let next = end;
+    while (next < css.length && SPACE.test(css[next])) next += 1;
+    if (end > at + 2 && css[next] === ":") {
+      next += 1;
+      while (next < css.length && SPACE.test(css[next])) next += 1;
+      const close = css.indexOf(";", next);
+      if (close > next) {
+        found.push([css.slice(at, end), css.slice(next, close)]);
+        end = close + 1;
+      }
+    }
+    at = css.indexOf("--", end);
+  }
+  return found;
+}
+
 /**
  * The custom properties a stylesheet declares that carry a colour.
  *
@@ -53,9 +85,7 @@ const READS_A_TOKEN = /var\(\s*(--[\w-]+)/g;
  */
 export function colourTokens(css) {
   const declared = new Map();
-  for (const [, name, value] of css.matchAll(
-    /(--[\w-]+)\s*:\s*([^\s;][^;]*);/g,
-  )) {
+  for (const [name, value] of declarations(css)) {
     const read = declared.get(name) ?? new Set();
     for (const [, token] of value.matchAll(READS_A_TOKEN)) read.add(token);
     declared.set(name, read);
