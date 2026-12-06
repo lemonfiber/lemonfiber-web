@@ -1,8 +1,10 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import Tag from "./Tag.svelte";
+  import ToneMark from "./ToneMark.svelte";
   import Value from "./Value.svelte";
   import { reachable } from "../lib/reachable";
+  import { severityWord } from "../lib/state";
   import type { Cell, Column, Emphasis, Row } from "../lib/table";
   import * as m from "../paraglide/messages.js";
 
@@ -73,6 +75,7 @@
   const headed = $derived(columns.some((column) => column.head !== undefined));
   const rest = $derived(columns.length - 1);
   const notAnswering = m.table_row_silent();
+  const wanting = severityWord("alarm");
 
   const lines: readonly Line[] = $derived(
     rows.map((row) =>
@@ -102,6 +105,10 @@
   screen improvises: it keeps its name, blanks the columns it can no longer
   stand behind, and says so in the same words every table uses. Those words are
   set as an absent figure, which is how every other absence here reads.
+
+  A cell set in the ink of a thing that wants the operator carries the
+  severity's mark and word before what it says, so it is not told by its
+  colour alone.
 
   A row shorter than the table keeps each column's place rather than sliding
   its later cells left, so a figure is never read under the wrong heading.
@@ -156,6 +163,9 @@
                 class:lead={laid.ink === "lead"}
                 class:alarm={laid.ink === "alarm"}
               >
+                {#if laid.ink === "alarm"}
+                  <ToneMark tone="alarm" label={wanting} />
+                {/if}
                 {#if laid.text !== undefined}
                   <span class="word">{laid.text}</span>
                 {/if}
@@ -259,6 +269,11 @@
 
   td.alarm {
     color: var(--alarm);
+  }
+
+  td.alarm :global(.tone) {
+    margin-right: var(--sp-tight);
+    vertical-align: -0.125rem;
   }
 
   .below {

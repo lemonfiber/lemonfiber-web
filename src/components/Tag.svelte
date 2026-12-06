@@ -1,5 +1,6 @@
 <script lang="ts">
-  import type { Snippet } from "svelte";
+  import StateMark from "./StateMark.svelte";
+  import ToneMark from "./ToneMark.svelte";
   import type { State, Tone } from "../lib/state";
 
   interface Props {
@@ -11,9 +12,10 @@
      */
     tone?: Tone | undefined;
     /**
-     * The state the tag stands for, recorded on the element. A tag naming a
-     * thing rather than a state has none, and the two are set apart: a plain
-     * ground can carry a state, and a tinted one can carry none.
+     * The state the tag stands for, recorded on the element and drawn as its
+     * mark. A tag naming a thing rather than a state has none, and the two are
+     * set apart: a plain ground can carry a state, and a tinted one can carry
+     * none.
      */
     state?: State | undefined;
     /**
@@ -21,11 +23,9 @@
      * carries, which would otherwise run out of the column.
      */
     wraps?: boolean | undefined;
-    /** A mark sitting before the words. */
-    children?: Snippet | undefined;
   }
 
-  let { label, tone, state, wraps = false, children }: Props = $props();
+  let { label, tone, state, wraps = false }: Props = $props();
 </script>
 
 <!--
@@ -35,6 +35,11 @@
 
   A calm tag is drawn as a plain one for that reason. Colour says which state;
   weight says whether it wants you, and a working service wants nothing.
+
+  A tag carrying a state draws that state's mark, and one carrying only a
+  severity that wants something draws the severity's, so no tag tells either
+  by its colour alone. A state's mark is announced by the tag's own words; a
+  severity's is left to the words beside it.
 -->
 <span
   class="tag"
@@ -44,8 +49,10 @@
   class:wraps
   data-state={state}
 >
-  {#if children !== undefined}
-    {@render children()}
+  {#if state !== undefined}
+    <StateMark {state} {label} />
+  {:else if tone !== undefined && tone !== "calm"}
+    <ToneMark {tone} />
   {/if}
   <span class="word">{label}</span>
 </span>

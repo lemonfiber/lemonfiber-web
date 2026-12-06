@@ -84,7 +84,9 @@
                     })}
                   </span>
                 </span>
-                {#if slot.at === "airing"}
+                {#if slot.at === "gap"}
+                  <span class="what">{m.member_guide_gap()}</span>
+                {:else}
                   <span class="what">
                     <span class="word">{slot.title}</span>
                   </span>
@@ -93,8 +95,6 @@
                       <span class="word">{slot.certificate}</span>
                     </span>
                   {/if}
-                {:else}
-                  <span class="what">{m.member_guide_gap()}</span>
                 {/if}
               </li>
             {/each}

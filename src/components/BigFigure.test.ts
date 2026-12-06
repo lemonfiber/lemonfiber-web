@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/svelte";
 import { describe, expect, it } from "vitest";
 import BigFigure from "./BigFigure.svelte";
+import { severityWord } from "../lib/state";
 import * as m from "../paraglide/messages.js";
 
 const disk = { state: "known", figure: "412 GB" } as const;
@@ -124,9 +125,20 @@ describe("a figure that wants the operator", () => {
     expect(container.querySelector(".fig.alarm")).not.toBeNull();
   });
 
+  it("marks it in shape and words as well as in colour", () => {
+    const { container } = render(BigFigure, {
+      state: "known",
+      figure: "1",
+      alarm: true,
+    });
+    expect(container.querySelector(".fig .tone")).not.toBeNull();
+    expect(screen.getByText(severityWord("alarm"))).toBeInTheDocument();
+  });
+
   it("leaves every other figure in the ink of the page", () => {
     const { container } = render(BigFigure, disk);
     expect(container.querySelector(".fig.alarm")).toBeNull();
+    expect(container.querySelector(".fig .tone")).toBeNull();
   });
 });
 

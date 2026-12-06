@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/svelte";
 import { createRawSnippet } from "svelte";
 import { describe, expect, it } from "vitest";
 import DataTable from "./DataTable.svelte";
+import { severityWord } from "../lib/state";
 import {
   everyColumnKind,
   everyEmphasis,
@@ -260,6 +261,27 @@ describe("how much ink a cell's words take", () => {
     expect(cell?.classList.contains("alarm")).toBe(emphasis === "alarm");
   });
 
+  it.each(everyEmphasis)(
+    "marks a %s cell in shape and words only where it wants the operator",
+    (emphasis) => {
+      const { container } = render(DataTable, {
+        label: "Waiting in line",
+        columns: [{ head: "Stuck" }],
+        rows: [
+          {
+            kind: "answered",
+            key: "sonarr",
+            cells: [{ kind: "words", text: "1", emphasis }],
+          },
+        ],
+      });
+      const cell = container.querySelector("tbody td");
+      const alarm = emphasis === "alarm";
+      expect(cell?.querySelector(".tone") !== null).toBe(alarm);
+      expect(cell?.textContent.includes(severityWord("alarm"))).toBe(alarm);
+    },
+  );
+
   it("leaves a drawn cell to bring its own", () => {
     const { container } = render(DataTable, {
       label: "Biggest things you could remove",
@@ -338,8 +360,8 @@ describe("a row whose source has stopped answering", () => {
     expect(cellsOf(container, 0)).toEqual([
       "sonarr — your series",
       "12",
-      "1",
-      "tried twice, then gave up",
+      `${severityWord("alarm")} 1`,
+      `${severityWord("alarm")} tried twice, then gave up`,
     ]);
   });
 });

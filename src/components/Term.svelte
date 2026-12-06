@@ -78,8 +78,8 @@
   its own button, so the longer explanation is there for a reader who wants it
   and in the way of nobody who does not.
 
-  A term already read keeps its underline in the line colour. It still explains
-  itself; it just stops asking to be pressed.
+  A term already read keeps a dotted underline in the line colour. It still
+  explains itself; it just stops asking to be pressed.
 -->
 <span class="wrap">
   <button
@@ -146,6 +146,7 @@
   }
 
   .read {
+    border-bottom-style: dotted;
     border-bottom-color: var(--line);
   }
 

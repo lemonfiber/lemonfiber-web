@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/svelte-vite";
 import Tag from "./Tag.svelte";
-import { marking } from "../../.storybook/snippets";
-import { everyTone, severityWord } from "../lib/state";
+import { everyTone, severityWord, wordFor } from "../lib/state";
 
 const meta = {
   title: "Foundations/Tag",
@@ -26,31 +25,22 @@ export const CountingTheRest: Story = { args: { label: "+5 more" } };
 
 /**
  * Nothing is wanted. A calm tag is drawn as a plain one and takes the quiet
- * ground: the mark carries the colour, so eight working services read as calm
- * rather than as a wall of green.
+ * ground: the state's mark carries the colour, so eight working services read
+ * as calm rather than as a wall of green.
  */
 export const NothingNeeded: Story = {
-  args: {
-    tone: "calm",
-    label: severityWord("calm"),
-    children: marking({ name: "tick", size: "small" }),
-  },
+  args: { tone: "calm", state: "known", label: wordFor("known") },
 };
 
-/** Worth an eye, not an interruption. Tinted, and still outlined. */
+/**
+ * Worth an eye, not an interruption. Tinted, still outlined, and marked with
+ * the severity's own shape.
+ */
 export const WorthWatching: Story = {
-  args: {
-    tone: "watch",
-    label: severityWord("watch"),
-    children: marking({ name: "info", size: "small" }),
-  },
+  args: { tone: "watch", label: severityWord("watch") },
 };
 
 /** It wants you now. On a screen of tags, this is the one with weight. */
 export const NeedsYou: Story = {
-  args: {
-    tone: "alarm",
-    label: severityWord("alarm"),
-    children: marking({ name: "alert", size: "small" }),
-  },
+  args: { tone: "alarm", label: severityWord("alarm") },
 };

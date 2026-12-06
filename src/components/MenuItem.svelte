@@ -1,6 +1,8 @@
 <script lang="ts">
   import Icon from "./Icon.svelte";
+  import ToneMark from "./ToneMark.svelte";
   import type { IconName } from "../lib/icons";
+  import { severityWord } from "../lib/state";
 
   interface Props {
     /** The screen it goes to. */
@@ -46,13 +48,19 @@
   make.
 
   The drawing is decorative: the name beside it says the same thing, and
-  announcing both says it twice.
+  announcing both says it twice. A tally that wants the operator now carries
+  the severity's mark and its word, so it is not told by its colour alone.
 -->
 <a class="mitem" {href} {onclick} aria-current={current ? "page" : undefined}>
   <Icon name={icon} />
   <span class="word">{label}</span>
   {#if tally !== undefined}
-    <span class="tally" class:hot={urgent}>{tally}</span>
+    <span class="tally" class:hot={urgent}>
+      {#if urgent}
+        <ToneMark tone="alarm" label={severityWord("alarm")} />
+      {/if}
+      <span class="word">{tally}</span>
+    </span>
   {/if}
 </a>
 
@@ -101,6 +109,9 @@
   /* A figure, so it is set in the face every figure on this surface is set in
      and lines up down the column with the ones above and below it. */
   .tally {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-hair);
     margin-left: auto;
     padding: 0 var(--sp-tight);
     border: 1px solid var(--line);

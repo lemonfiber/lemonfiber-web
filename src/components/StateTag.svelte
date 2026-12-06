@@ -1,5 +1,4 @@
 <script lang="ts">
-  import StateMark from "./StateMark.svelte";
   import Tag from "./Tag.svelte";
   import { type State, toneFor, wordFor } from "../lib/state";
 
@@ -23,6 +22,4 @@
   ground says whether it wants you. The shape is the tag's, so the ground, the
   border and the words are one ruleset rather than two that drift apart.
 -->
-<Tag {tone} {state} {wraps} label={text}>
-  <StateMark {state} {label} />
-</Tag>
+<Tag {tone} {state} {wraps} label={text} />
