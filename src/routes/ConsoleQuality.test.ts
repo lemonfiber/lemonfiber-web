@@ -16,14 +16,18 @@ import {
 } from "./served";
 import {
   costed,
+  curated,
   fetched,
   heldBack,
   inForce,
   reapplied,
   recyclarr,
+  synced,
   wouldChoose,
   wouldReapply,
+  wouldSync,
 } from "../api/qualities";
+import type { Tuned } from "../lib/tuned";
 import * as m from "../paraglide/messages.js";
 
 /** Where the settings screen reads the quality in force. */
@@ -41,6 +45,7 @@ function tuning(
   asked: Asked,
   acting: Partial<Record<string, readonly Says[]>> = {},
   becoming: readonly Says[] = [],
+  inForceNow: Tuned = inForce,
 ): void {
   globalThis.history.replaceState(undefined, "", "/settings");
   const sending = stack(
@@ -48,7 +53,7 @@ function tuning(
       acting,
       becoming,
       reading: {
-        [quality]: { status: 200, body: enveloped("quality", inForce) },
+        [quality]: { status: 200, body: enveloped("quality", inForceNow) },
       },
     },
     asked,
@@ -276,5 +281,54 @@ describe("the quality, from the settings screen", () => {
     await press(m.action_hide_record());
 
     expect(within(asked()).queryByText(m.doing_upgrade_title())).toBeNull();
+  });
+});
+
+describe("holding the curators to the choice, from the settings screen", () => {
+  it("reads what it would change first, writes it on a yes, and reads the choice again", async () => {
+    const sent = fresh();
+    tuning(
+      sent,
+      {},
+      [
+        { status: 200, body: enveloped("quality", wouldSync) },
+        { status: 200, body: enveloped("quality", synced) },
+      ],
+      curated,
+    );
+    await screen.findByText(m.action_sync());
+
+    await press(m.action_sync());
+    await within(asked()).findByText(m.quality_sync_title());
+    expect(times(sent, quality)).toBe(1);
+    await press(m.action_sync_yes());
+
+    expect(
+      await within(asked()).findByText(m.came_sync_written()),
+    ).toBeInTheDocument();
+    expect(sent.posted).toStrictEqual([
+      {
+        at: "/api/actions/quality-sync",
+        body: JSON.stringify({ dry_run: true }),
+      },
+      { at: "/api/actions/quality-sync", body: "{}" },
+    ]);
+    await waitFor(() => {
+      expect(times(sent, quality)).toBe(2);
+    });
+  });
+
+  it("says a refused sync in lemonfiber's words", async () => {
+    const refused = "No quality sync speaks the contract on this stack.";
+    tuning(
+      fresh(),
+      { "quality-sync": [{ status: 409, body: refused }] },
+      [],
+      curated,
+    );
+    await screen.findByText(m.action_sync());
+
+    await press(m.action_sync());
+    expect(await within(asked()).findByText(refused)).toBeInTheDocument();
   });
 });

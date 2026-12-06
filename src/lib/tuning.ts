@@ -1,8 +1,8 @@
 /**
- * Choosing a quality, putting the recorded choice back, and fetching the
- * library again at it, and how the asking reads.
+ * Choosing a quality, putting the recorded choice back, fetching the library
+ * again at it, and holding each curator to it, and how the asking reads.
  *
- * Three requests, each named as the command line names it, and each read
+ * Four requests, each named as the command line names it, and each read
  * before it is agreed to.
  *
  * A choice is a preset for everything or for one kind of media, or a format
@@ -19,6 +19,11 @@
  * nothing and answers with what each kind of media would be fetched at and what
  * an hour of it takes; the yes is the same request, confirmed.
  *
+ * Holding each curator a quality sync serves to the choice is rehearsed first,
+ * and the rehearsal names, curator by curator, every format and profile it would
+ * create, every score and limit it would change and every format it would
+ * remove, with nothing written. The yes is the same request, not rehearsed.
+ *
  * The words live in `messages/`. What lemonfiber writes into a report is its
  * own and is passed through unchanged.
  */
@@ -33,6 +38,7 @@ export const everyTuning: readonly Tuning[] = [
   "quality-set",
   "quality-reapply",
   "quality-upgrade",
+  "quality-sync",
 ];
 
 /**
@@ -68,7 +74,11 @@ export type Tune =
   /** What fetching the library again would cost, with nothing fetched. */
   | { readonly doing: "quality-upgrade" }
   /** The library fetched again, agreed to after reading what it costs. */
-  | { readonly doing: "quality-upgrade"; readonly confirm: true };
+  | { readonly doing: "quality-upgrade"; readonly confirm: true }
+  /** What holding each curator to the choice would change, with nothing written. */
+  | { readonly doing: "quality-sync"; readonly rehearse: true }
+  /** Each curator held to the choice, agreed to after reading what it changes. */
+  | { readonly doing: "quality-sync" };
 
 /** What to send for a choice. */
 function givenForChoice(choice: Choice): Arguments {
@@ -168,6 +178,14 @@ export function standingChoice(work: readonly Work[]): Weighed | undefined {
  */
 export function standingReapply(work: readonly Work[]): string | undefined {
   return rehearsalOf(work, "quality-reapply")?.id;
+}
+
+/**
+ * Holding each curator to the choice, read and standing for a yes, where it
+ * is: the record it came on.
+ */
+export function standingSync(work: readonly Work[]): string | undefined {
+  return rehearsalOf(work, "quality-sync")?.id;
 }
 
 /**

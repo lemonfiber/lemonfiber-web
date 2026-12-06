@@ -39,6 +39,7 @@ export function titleOfDoing(doing: Requested, scoped: boolean): string {
     case "quality-set":
     case "quality-reapply":
     case "quality-upgrade":
+    case "quality-sync":
       return titleOfTuning(doing);
     case "config-set":
       return m.doing_config_title();

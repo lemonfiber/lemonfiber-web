@@ -9,14 +9,17 @@ import {
   costed,
   heldBack,
   reapplied,
+  synced,
   wouldChoose,
   wouldReapply,
+  wouldSync,
 } from "../api/qualities";
 import type { Tuner } from "../lib/tuning";
 import type { Work } from "../lib/work";
 
 export {
   costed,
+  curated,
   fetched,
   inForce,
   reapplied,
@@ -75,6 +78,25 @@ export const readHeld: Work = {
   ...readChoice,
   id: "35",
   came: { kind: "quality", report: heldBack },
+};
+
+/** A record of reading what holding each curator to the choice would change. */
+export const readSync: Work = {
+  id: "36",
+  doing: "quality-sync",
+  scoped: false,
+  given: { dry_run: true },
+  at: "done",
+  job,
+  came: { kind: "quality", report: wouldSync },
+};
+
+/** A record of each curator held to the choice. */
+export const syncedCurators: Work = {
+  ...readSync,
+  id: "37",
+  given: {},
+  came: { kind: "quality", report: synced },
 };
 
 /** What pressing anything asks for, where nothing answers it. */

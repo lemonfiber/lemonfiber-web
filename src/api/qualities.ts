@@ -6,7 +6,7 @@
  * whether each field is one the contract has rather than whoever wrote the
  * reader and the body agreeing with each other.
  */
-import type { Tuned, Upgraded } from "../lib/tuned";
+import type { CuratorSync, Tuned, Upgraded } from "../lib/tuned";
 
 /** The file the quality choice is written into. */
 export const recyclarr = "/srv/lemonfiber/config/recyclarr/recyclarr.yml";
@@ -120,4 +120,61 @@ export const wouldChoose: Tuned = {
 export const heldBack: Tuned = {
   ...wouldChoose,
   disposition: "held",
+};
+
+/** A curator the sync serves that has drifted from the choice. */
+export const drifted: CuratorSync = {
+  curator: "sonarr",
+  media_type: "tv",
+  state: "drift",
+  differences: ["x265 (HD) is scored 0 where the choice gives it -10000."],
+  diff: {
+    formats_created: ["HDR10+ Boost"],
+    formats_removed: [],
+    profiles_created: [],
+    scores_changed: [
+      { format: "x265 (HD)", profile: "HD-1080p", from: 0, to: -10000 },
+      { format: "HDR10+ Boost", profile: "HD-1080p", to: 100 },
+    ],
+    limits_changed: [
+      { limit: "minimum", profile: "HD-1080p", from: 10, to: 0 },
+    ],
+  },
+  proof: { against: "sonarr", state: "unproven" },
+};
+
+/** A curator the sync serves that already holds the choice. */
+export const holding: CuratorSync = {
+  curator: "radarr",
+  media_type: "movies",
+  state: "in-sync",
+  differences: [],
+  diff: {
+    formats_created: [],
+    formats_removed: [],
+    profiles_created: [],
+    scores_changed: [],
+  },
+  proof: { against: "radarr", state: "working", checked: 1_790_000_000 },
+};
+
+/** The choice in force, with where the sync stands with each curator it serves. */
+export const curated: Tuned = { ...inForce, sync: [drifted, holding] };
+
+/** What holding each curator to the choice would change, with nothing written. */
+export const wouldSync: Tuned = {
+  ...curated,
+  rehearsed: true,
+  disposition: "would-sync",
+  sync: [{ ...drifted, applied: { outcome: "rehearsed" } }, holding],
+};
+
+/** Each curator held to the choice, written where it had drifted. */
+export const synced: Tuned = {
+  ...curated,
+  disposition: "synced",
+  sync: [
+    { ...drifted, state: "waiting", applied: { outcome: "written" } },
+    { ...holding, applied: { outcome: "unchanged" } },
+  ],
 };

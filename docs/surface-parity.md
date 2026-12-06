@@ -29,8 +29,8 @@ actually reach.
 ## The measurement
 
 The client carries 123 kinds of answer, and this console reads 95 of them.
-Another surface can make 81 requests of the stack, and this console offers 69 of
-them. 13 kinds and 2 requests are offered elsewhere by rule, and 15 kinds and 10
+Another surface can make 81 requests of the stack, and this console offers 70 of
+them. 13 kinds and 2 requests are offered elsewhere by rule, and 15 kinds and 9
 requests are not offered yet.
 
 [`src/offered.test.ts`](../src/offered.test.ts) and
@@ -219,6 +219,7 @@ so these wait on lemonfiber rather than on this surface.
 | `quality-set`                  | the settings: a preset for everything or for one kind of media, or a format for music, chosen from what the reading offers, read first, then used on a yes under that reading, anyway where the stack held it for transcoding this machine cannot do well                                                                                                                                                            |
 | `quality-reapply`              | the settings, where the config was edited by hand: each file it would replace and the lines that go and land, read first, then put back on a yes under that reading                                                                                                                                                                                                                                                  |
 | `quality-upgrade`              | the settings: the cost first, then the library fetched again on a yes under it                                                                                                                                                                                                                                                                                                                                       |
+| `quality-sync`                 | the settings, where a quality sync serves a curator: each curator, where it stands and every format, profile, score and limit it would create, change or remove, read first, then written on a yes under that reading                                                                                                                                                                                                |
 | `config-set`                   | the settings: made at once where it costs nothing, otherwise the review and what it would interrupt first, and the change on a yes under it, letting downloads finish first where asked                                                                                                                                                                                                                              |
 | `invite`                       | the requests: what the offer would make first, then the account offered on a yes under it, on the terms it was read on                                                                                                                                                                                                                                                                                               |
 | `reissue`                      | the requests, under each person, after a question saying they cannot sign in until they set a new password                                                                                                                                                                                                                                                                                                           |
@@ -301,4 +302,3 @@ refuses a recipe that asks for any, naming it.
 | `device-key-register`    | C10       | Integration keys: register a phone's hardware key with its platform's attestation of where it lives, which a browser cannot give |
 | `device-key-challenge`   | C10       | Integration keys: a challenge a registered device key signs to prove the operator for one mint                                   |
 | `push-endpoint-register` | ARCH-R282 | Waking a phone: register a push endpoint by name, with its `https` address and the keys a wake is encrypted to                   |
-| `quality-sync`           | D2        | Quality presets: hold each curator to the quality choice, its diff read first with nothing written, then recorded and applied    |

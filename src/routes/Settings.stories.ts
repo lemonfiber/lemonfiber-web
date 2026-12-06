@@ -8,12 +8,15 @@ import type { Meta, StoryObj } from "@storybook/svelte-vite";
 import Settings from "./Settings.svelte";
 import { configurer, everySetting, stagedChange } from "./configured";
 import {
+  curated,
   inForce,
   putQualityBack,
   readChoice,
   readCost,
   readHeld,
   readReapply,
+  readSync,
+  syncedCurators,
   tuner,
 } from "./tuned";
 import { made, pairer } from "./paired";
@@ -92,6 +95,25 @@ export const TheQualityInForce: Story = {};
  */
 export const ReadBeforeTheEditsGo: Story = {
   args: { tuner: { ...tuner, work: [readReapply] } },
+};
+
+/**
+ * Holding each curator to the choice, read first: where each stands and what
+ * it would create, change and remove, with the yes under that reading.
+ */
+export const ReadBeforeTheCuratorsChange: Story = {
+  args: {
+    quality: { ok: true, value: curated },
+    tuner: { ...tuner, work: [readSync] },
+  },
+};
+
+/** Each curator held to the choice, and what writing each came to. */
+export const TheCuratorsHeldToIt: Story = {
+  args: {
+    quality: { ok: true, value: curated },
+    tuner: { ...tuner, work: [syncedCurators] },
+  },
 };
 
 /**
