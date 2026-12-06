@@ -249,6 +249,7 @@ export const OFFERED_REQUESTS: readonly Request[] = [
   "household-approve",
   "household-decline",
   "household-handoff",
+  "remove",
   "companion-pair",
   "bandwidth",
   "downloads-pause",
@@ -307,7 +308,6 @@ export const ELSEWHERE_REQUESTS: Partial<Record<Request, string>> = {
 
 /** Requests nobody has offered here yet, each with the feature it belongs to. */
 export const NOT_YET_REQUESTS: Partial<Record<Request, Feature>> = {
-  remove: "D6",
   grant: "D11",
   watched: "D11",
   "push-woken": "ARCH-R404",

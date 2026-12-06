@@ -15,6 +15,7 @@ import {
   type Says,
 } from "./served";
 import { offered, reissued, wouldOffer } from "../api/invitations";
+import { departureOffer, removedKit, wouldRemove } from "../api/departures";
 import { nameOfRequest } from "../lib/standing";
 import * as m from "../paraglide/messages.js";
 
@@ -178,6 +179,54 @@ describe("running the household from the requests screen", () => {
     await press(m.action_decline_yes());
 
     expect(await within(asked()).findByText(decided)).toBeInTheDocument();
+    expect(within(asked()).getByText(m.eyebrow_refused())).toBeInTheDocument();
+  });
+});
+
+describe("taking somebody out of the household", () => {
+  it("reads what it would cost first, removes on a yes under that reading, and reads the house again", async () => {
+    const sent = fresh();
+    running(sent, {
+      remove: [
+        { status: 200, body: enveloped("removal", wouldRemove) },
+        { status: 200, body: enveloped("removal", removedKit) },
+      ],
+    });
+    await screen.findByText(m.action_remove_member({ name: "Kit" }));
+
+    await press(m.action_remove_member({ name: "Kit" }));
+    await within(asked()).findByText(m.departure_title({ name: "Kit" }));
+    expect(
+      within(asked()).getByText(wouldRemove["watch-history"]),
+    ).toBeInTheDocument();
+    expect(times(sent, requests)).toBe(1);
+    await press(m.action_remove_member_yes({ offer: departureOffer }));
+
+    expect(sent.posted).toStrictEqual([
+      { at: "/api/actions/remove", body: JSON.stringify({ name: "Kit" }) },
+      {
+        at: "/api/actions/remove",
+        body: JSON.stringify({ name: "Kit", offer: departureOffer }),
+      },
+    ]);
+    expect(
+      await within(asked()).findByText(m.came_remove_both({ name: "Kit" })),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(m.departure_title({ name: "Kit" }))).toBeNull();
+    await waitFor(() => {
+      expect(times(sent, requests)).toBe(2);
+    });
+  });
+
+  it("says a refused removal in lemonfiber's words", async () => {
+    const moved =
+      "That removal was agreed to against a different reading of what removing Kit costs";
+    running(fresh(), { remove: [{ status: 409, body: moved }] });
+    await screen.findByText(m.action_remove_member({ name: "Kit" }));
+
+    await press(m.action_remove_member({ name: "Kit" }));
+
+    expect(await within(asked()).findByText(moved)).toBeInTheDocument();
     expect(within(asked()).getByText(m.eyebrow_refused())).toBeInTheDocument();
   });
 });

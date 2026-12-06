@@ -151,5 +151,7 @@ export function titleOfTending(doing: Tending): string {
       return m.doing_decline_title();
     case "household-handoff":
       return m.doing_handoff_title();
+    case "remove":
+      return m.doing_remove_title();
   }
 }

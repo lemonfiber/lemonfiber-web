@@ -12,6 +12,7 @@
     offerTyped,
     questionOfTend,
     standingInvitation,
+    standingRemoval,
     termsTyped,
     type Limits,
     type Tender,
@@ -32,6 +33,7 @@
   let { tender, policy, freshness }: Props = $props();
 
   const offerId = $props.id();
+  const departureId = `${offerId}-departure`;
 
   /** The region a row sits in, bound as soon as the panel draws one. */
   let asked!: HTMLDivElement;
@@ -56,12 +58,16 @@
   const terms = $derived(termsTyped(age, holdUnrated));
   const offer = $derived(offerTyped(name, terms));
   const standing = $derived(standingInvitation(tender.work));
+  const departing = $derived(standingRemoval(tender.work));
   const question = $derived(
     tender.asked === undefined ? undefined : questionOfTend(tender.asked),
   );
   const silent = $derived(tender.busy || question !== undefined);
   const parted = $derived(
-    question !== undefined || standing !== undefined || tender.work.length > 0,
+    question !== undefined ||
+      standing !== undefined ||
+      departing !== undefined ||
+      tender.work.length > 0,
   );
 </script>
 
@@ -76,6 +82,10 @@
 
   Saying what the house may ask for is made at once, and is answered with the
   household as it now stands.
+
+  Taking somebody out is read first, from their own controls below: the
+  reading removes nobody, its lines under its record say what would go, and
+  the yes here carries the name that reading gave itself.
 
   What a record hands to somebody, an invitation's addresses and link or the
   address a hand-off points at, is drawn as a code under the lines that carry
@@ -244,6 +254,39 @@
             label={m.action_leave_as_is()}
             onclick={() => {
               tender.ondrop(standing.id);
+              landing();
+            }}
+          />
+        </div>
+      </section>
+    {/if}
+
+    {#if departing !== undefined}
+      {@const reading = departing}
+      <section class="offer" aria-labelledby={departureId}>
+        <h3 id={departureId}>{m.departure_title({ name: reading.name })}</h3>
+        <p class="prose">
+          <Said text={m.departure_prose({ offer: reading.offer })} />
+        </p>
+        <div class="acts">
+          <Action
+            acts="remove"
+            label={m.action_remove_member_yes({ offer: reading.offer })}
+            weight="firm"
+            off={tender.busy}
+            onclick={() => {
+              tender.onask({
+                doing: "remove",
+                name: reading.name,
+                offer: reading.offer,
+              });
+              landing();
+            }}
+          />
+          <Action
+            label={m.action_leave_as_is()}
+            onclick={() => {
+              tender.ondrop(reading.id);
               landing();
             }}
           />

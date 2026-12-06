@@ -48,6 +48,7 @@ export function titleOfDoing(doing: Requested, scoped: boolean): string {
     case "household-approve":
     case "household-decline":
     case "household-handoff":
+    case "remove":
       return titleOfTending(doing);
     case "companion-pair":
       return m.doing_pair_title();

@@ -3,15 +3,18 @@
  *
  * A screen is drawn from what it is handed, so a story and a test both hand it
  * this. The reports inside each record are the ones a suite stands in for a
- * running lemonfiber, in `../api/invitations`, `../api/handoffs` and `./house`.
+ * running lemonfiber, in `../api/invitations`, `../api/handoffs`,
+ * `../api/departures` and `./house`.
  */
 import { joinable, offered, wouldOffer } from "../api/invitations";
 import { connectedSam, readyForSam } from "../api/handoffs";
+import { removedKit, wouldRemove } from "../api/departures";
 import { household } from "./house";
 import type { Tender } from "../lib/tending";
 import type { Work } from "../lib/work";
 
 export { claimAt, offered, reissued, wouldOffer } from "../api/invitations";
+export { departureOffer, removedKit, wouldRemove } from "../api/departures";
 
 /** A record of an offer read, with nothing made yet. */
 export const readOffer: Work = {
@@ -78,6 +81,25 @@ export const signedInKit: Work = {
   ...handedKit,
   id: "55",
   came: { kind: "handoff", report: { ...connectedSam, name: "Kit" } },
+};
+
+/** A record of reading what taking Kit out would cost, with nobody removed. */
+export const readRemoval: Work = {
+  id: "58",
+  doing: "remove",
+  scoped: false,
+  given: { name: "Kit" },
+  at: "done",
+  job: undefined,
+  came: { kind: "removal", report: wouldRemove },
+};
+
+/** A record of Kit taken out under that reading. */
+export const madeRemoval: Work = {
+  ...readRemoval,
+  id: "59",
+  given: { name: "Kit", offer: wouldRemove.offer },
+  came: { kind: "removal", report: removedKit },
 };
 
 /** What pressing anything asks for, where nothing answers it. */

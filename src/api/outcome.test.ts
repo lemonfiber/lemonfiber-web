@@ -22,6 +22,7 @@ import {
   wouldStandBeside,
 } from "./moves";
 import { household } from "../routes/house";
+import { removedKit } from "./departures";
 import { outcomeOf } from "./outcome";
 import { costed, reapplied } from "./qualities";
 import { ran } from "../routes/fixture";
@@ -74,6 +75,13 @@ describe("what an envelope says a piece of work came to", () => {
     expect(outcomeOf(sealed("undo", undone))).toStrictEqual({
       kind: "undo",
       report: undone,
+    });
+  });
+
+  it("reads what taking somebody out cost", () => {
+    expect(outcomeOf(sealed("removal", removedKit))).toStrictEqual({
+      kind: "removal",
+      report: removedKit,
     });
   });
 

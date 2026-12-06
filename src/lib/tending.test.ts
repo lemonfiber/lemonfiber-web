@@ -11,12 +11,14 @@ import {
   sameTend,
   standingHandoff,
   standingInvitation,
+  standingRemoval,
   termsTyped,
   type Terms,
 } from "./tending";
 import type { Work } from "./work";
 import { offered, reissued, wouldOffer } from "../api/invitations";
 import { connectedSam, readyForSam } from "../api/handoffs";
+import { departureOffer, removedKit, wouldRemove } from "../api/departures";
 import * as m from "../paraglide/messages.js";
 
 /** A record of one asking, answered at once with what it came to. */
@@ -371,5 +373,66 @@ describe("the hand-off standing under one person", () => {
     const unread = handed("8", "Sam", { kind: "unread" });
     expect(standingHandoff([going, sam], "Sam")).toBeUndefined();
     expect(standingHandoff([unread, sam], "Sam")).toBeUndefined();
+  });
+});
+
+describe("taking somebody out", () => {
+  const read: Extract<Work, { at: "done" }> = {
+    id: "6",
+    doing: "remove",
+    scoped: false,
+    given: { name: "Kit" },
+    at: "done",
+    job: undefined,
+    came: { kind: "removal", report: wouldRemove },
+  };
+
+  it("is read under their name, then carried out under the reading's own", () => {
+    expect(isTending("remove")).toBe(true);
+    expect(givenForTend({ doing: "remove", name: "Kit" })).toStrictEqual({
+      name: "Kit",
+    });
+    expect(
+      givenForTend({ doing: "remove", name: "Kit", offer: departureOffer }),
+    ).toStrictEqual({ name: "Kit", offer: departureOffer });
+  });
+
+  it("asks nothing before the reading, which is itself the question", () => {
+    expect(questionOfTend({ doing: "remove", name: "Kit" })).toBeUndefined();
+  });
+
+  it("changes the household once carried out, and not on a reading", () => {
+    expect(changedTheHousehold({ kind: "removal", report: removedKit })).toBe(
+      true,
+    );
+    expect(changedTheHousehold({ kind: "removal", report: wouldRemove })).toBe(
+      false,
+    );
+  });
+
+  it("stands for a yes while the newest removal is a reading", () => {
+    expect(standingRemoval([read])).toStrictEqual({
+      id: "6",
+      name: "Kit",
+      offer: departureOffer,
+    });
+    const made: Work = {
+      ...read,
+      id: "7",
+      came: { kind: "removal", report: removedKit },
+    };
+    expect(standingRemoval([made, read])).toBeUndefined();
+    const crossed: Work = { ...read, came: { kind: "unread" } };
+    expect(standingRemoval([crossed])).toBeUndefined();
+    const underWay: Work = {
+      id: "8",
+      doing: "remove",
+      scoped: false,
+      given: { name: "Kit" },
+      at: "under-way",
+      job: "j",
+    };
+    expect(standingRemoval([underWay])).toBeUndefined();
+    expect(standingRemoval([])).toBeUndefined();
   });
 });
