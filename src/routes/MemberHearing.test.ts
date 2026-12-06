@@ -1,8 +1,7 @@
 import { cleanup, screen, waitFor, within } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
-import type { Sending } from "@lemonfiber/sdk-ts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { enveloped, replying } from "../api/bodies";
+import { enveloped } from "../api/bodies";
 import { didAsk, firstPage, wouldAsk } from "./found";
 import { addressAt, kitsDoor, kitsKinds, kitsTelling } from "../api/hearings";
 import { kitsNothingPartWay, kitsShelf, yours } from "./mine";
@@ -11,41 +10,17 @@ import type { FoundTitle } from "../lib/askable";
 import { keptAt } from "../lib/seen";
 import type { Telling } from "../lib/telling";
 import type { Household } from "../lib/wire";
-import { here, nobody, signedIn, type Said } from "./Member.testing";
+import {
+  answering,
+  here,
+  nobody,
+  ok,
+  signedIn,
+  type Said,
+  type Sent,
+} from "./Member.testing";
 import { kitsId } from "./mine";
 import * as m from "../paraglide/messages.js";
-
-/** One request as the transport was handed it. */
-interface Sent {
-  readonly url: URL;
-  readonly method: string;
-  readonly body: Record<string, unknown> | undefined;
-}
-
-/** A transport answering each request with whatever `say` says of it now. */
-function answering(say: (sent: Sent) => Said | Promise<Said>): {
-  sending: Sending;
-  sent: Sent[];
-} {
-  const sent: Sent[] = [];
-  const sending: Sending = vi.fn(
-    async (url: string, init: { method: string; body?: string }) => {
-      const one: Sent = {
-        url: new URL(url),
-        method: init.method,
-        body:
-          init.body === undefined
-            ? undefined
-            : (JSON.parse(init.body) as Record<string, unknown>),
-      };
-      sent.push(one);
-      const said = await say(one);
-      if (said === "nothing") throw new Error("the connection closed");
-      return replying(said.status, said.body);
-    },
-  );
-  return { sending, sent };
-}
 
 const album: FoundTitle = {
   id: "mbid-blue",
@@ -56,8 +31,6 @@ const album: FoundTitle = {
   stands: "askable",
   found: ["vouched", "for", "this", "run", String(Date.now())].join("-"),
 };
-
-const ok = (body: string): Said => ({ status: 200, body });
 
 /** A member's own reads answered, as lemonfiber answers them. */
 const answers =

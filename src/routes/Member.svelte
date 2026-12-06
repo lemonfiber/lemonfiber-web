@@ -9,6 +9,7 @@
   import Shell from "./Shell.svelte";
   import WhereToWatch from "./WhereToWatch.svelte";
   import { Hearing } from "./hearing.svelte";
+  import { Flagging } from "./flagging.svelte";
   import { Live } from "./live.svelte";
   import { Screening } from "./screening.svelte";
   import type { Reaching } from "../api/asking";
@@ -93,6 +94,7 @@
   const hearing = new Hearing(() => ({ reaching, member }), turned);
   const screening = new Screening(() => ({ reaching, member }), turned);
   const live = new Live(() => ({ reaching, member }), turned);
+  const flagging = new Flagging(() => ({ reaching, member }), turned);
 
   /** How many searches this screen has made, which is what tells the latest. */
   let searching = 0;
@@ -298,6 +300,7 @@
     opened = holding;
     told = undefined;
     const where = titleOf(member, holding.id);
+    void flagging.open();
     const answer = await heard(reaching, where, "title");
     if (answer.at === "refused") {
       turned(answer.said);
@@ -311,6 +314,7 @@
     opening += 1;
     opened = undefined;
     told = undefined;
+    flagging.close();
   }
 
   /**
@@ -488,6 +492,8 @@
       onplay={(id: string, name: string) => {
         void screening.play(id, name);
       }}
+      languages={flagging.languages}
+      onflag={flagging.flag}
       onretry={() => {
         void ask(where);
       }}

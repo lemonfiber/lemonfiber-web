@@ -5,8 +5,10 @@
 import { render } from "@testing-library/svelte";
 import type { Fetching, Sending } from "@lemonfiber/sdk-ts";
 import { vi } from "vitest";
+import { enveloped, replying } from "../api/bodies";
+import { kitsDoor, kitsTelling } from "../api/hearings";
 import Member from "./Member.svelte";
-import { kitsId } from "./mine";
+import { arrival, kitsId, kitsNothingPartWay, kitsShelf, yours } from "./mine";
 
 /** Built rather than written, so no scanner reads it as a real one. */
 export const session = ["a", "session", "secret"].join("-");
@@ -18,6 +20,62 @@ export const nobody =
 
 /** One reply, or a request that never arrives. */
 export type Said = { status: number; body: string } | "nothing";
+
+/** One reply lemonfiber gives. */
+export type Replied = Exclude<Said, "nothing">;
+
+export const ok = (body: string): Replied => ({ status: 200, body });
+
+/** One request as the transport was handed it. */
+export interface Sent {
+  readonly url: URL;
+  readonly method: string;
+  readonly body: Record<string, unknown> | undefined;
+}
+
+/** A transport answering each request with whatever `say` says of it now. */
+export function answering(say: (sent: Sent) => Said | Promise<Said>): {
+  sending: Sending;
+  sent: Sent[];
+} {
+  const sent: Sent[] = [];
+  const sending: Sending = vi.fn(
+    async (url: string, init: { method: string; body?: string }) => {
+      const one: Sent = {
+        url: new URL(url),
+        method: init.method,
+        body:
+          init.body === undefined
+            ? undefined
+            : (JSON.parse(init.body) as Record<string, unknown>),
+      };
+      sent.push(one);
+      const said = await say(one);
+      if (said === "nothing") throw new Error("the connection closed");
+      return replying(said.status, said.body);
+    },
+  );
+  return { sending, sent };
+}
+
+/** Kit's reads answered, each path in `beside` with its reply. */
+export function kitsReading(beside: Readonly<Record<string, Replied>>): {
+  sending: Sending;
+  sent: Sent[];
+} {
+  const answers: Readonly<Record<string, Replied>> = {
+    "/api/requests": ok(enveloped("household", yours)),
+    "/api/held": ok(enveloped("held", kitsShelf)),
+    "/api/held/f01": ok(enveloped("title", arrival)),
+    "/api/watching": ok(enveloped("part-way", kitsNothingPartWay)),
+    "/api/front-door": ok(enveloped("front-door", kitsDoor)),
+    "/api/notify/mine": ok(enveloped("notify-mine", kitsTelling)),
+    ...beside,
+  };
+  return answering(
+    (one) => answers[one.url.pathname] ?? { status: 403, body: "" },
+  );
+}
 
 /** The stream is refused a member, and nothing here opens it. */
 export const fetching: Fetching = vi.fn(() =>

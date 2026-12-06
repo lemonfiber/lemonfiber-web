@@ -78,6 +78,15 @@ const TUNING = "tune";
 /** Where a member opens a channel's live stream, renews its pass, or closes it. */
 const TUNE = `/api/actions/${TUNING}`;
 
+/** The household's subtitle languages, each by its name alone. */
+export const SUBTITLE_LANGUAGES = "/api/subtitles/languages";
+
+/** The action a member flags a wrong subtitle with. */
+const FLAGGING = "subtitle-flag";
+
+/** Where a member flags the subtitle placed for a title in one language as wrong. */
+const FLAG = `/api/actions/${FLAGGING}`;
+
 /** The action a member asks for one title with. */
 const ASKING = "ask";
 
@@ -383,6 +392,24 @@ export async function tuned(
     body: JSON.stringify(on),
   });
   return narrowed(came, "tuned");
+}
+
+/**
+ * Flag the subtitle placed for one title or episode in one of the household's
+ * languages as wrong, the title by the id the shelf lists it under and the
+ * language by the name lemonfiber offered it by. lemonfiber names the member
+ * from the session, and answers only whether another is being looked for.
+ */
+export async function flagged(
+  reaching: Reaching,
+  id: string,
+  language: string,
+): Promise<Answer<ByKind["subtitle-flag"]["data"]>> {
+  const came = await knocked(reaching, FLAG, {
+    method: "POST",
+    body: JSON.stringify({ id, language }),
+  });
+  return narrowed(came, "subtitle-flag");
 }
 
 /**

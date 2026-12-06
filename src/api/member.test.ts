@@ -19,6 +19,7 @@ import {
 import {
   artworkAt,
   askableOf,
+  flagged,
   freshOnce,
   heard,
   knocked,
@@ -486,6 +487,39 @@ describe("asking for a title", () => {
     const came = await wished(reaching(sending), dune, false, "once-1");
     expect(came).toEqual({ at: "unanswered", problem: unreachable() });
     expect(saidNo(came)).toBeUndefined();
+  });
+});
+
+describe("flagging a subtitle", () => {
+  it("names the title and the language by name at the flag's address", async () => {
+    const said = {
+      id: "e2",
+      language: "Dutch",
+      flagged: "looking",
+      rehearsed: false,
+    } as const;
+    const sending = saying(200, enveloped("subtitle-flag", said));
+
+    const came = await flagged(reaching(sending), "e2", "Dutch");
+
+    expect(came).toEqual({ at: "answered", value: said });
+    const [url, init] = vi.mocked(sending).mock.calls[0] ?? [];
+    expect(url).toBe(`${here}/api/actions/subtitle-flag`);
+    expect(init?.method).toBe("POST");
+    expect(JSON.parse(init?.body ?? "")).toEqual({
+      id: "e2",
+      language: "Dutch",
+    });
+  });
+
+  it("refuses an answer calling itself something else", async () => {
+    expect(
+      await flagged(
+        reaching(saying(200, enveloped("household", yours))),
+        "e2",
+        "Dutch",
+      ),
+    ).toEqual({ at: "unanswered", problem: malformed() });
   });
 });
 

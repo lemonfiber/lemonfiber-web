@@ -2,6 +2,7 @@
   import Action from "../components/Action.svelte";
   import Skeleton from "../components/Skeleton.svelte";
   import Value from "../components/Value.svelte";
+  import SubtitleFlag from "./SubtitleFlag.svelte";
   import type { Heard } from "../api/member";
   import {
     episodeOf,
@@ -26,9 +27,22 @@
     onretry?: (() => void) | undefined;
     /** Play the title, or one of its episodes, by its id and name. Left out, nothing is offered to play. */
     onplay?: ((id: string, name: string) => void) | undefined;
+    /** The household's subtitle languages, by name. Left out or empty, no subtitle is offered to flag. */
+    languages?: readonly string[] | undefined;
+    /** Flag the subtitle placed for the title, or one of its episodes, in one language. */
+    onflag?: ((id: string, language: string) => Promise<string>) | undefined;
   }
 
-  let { name, answer, artwork, onclose, onretry, onplay }: Props = $props();
+  let {
+    name,
+    answer,
+    artwork,
+    onclose,
+    onretry,
+    onplay,
+    languages = [],
+    onflag,
+  }: Props = $props();
 
   /** Tells this card's headings apart from any other on the page. */
   const uid = $props.id();
@@ -96,6 +110,9 @@
             }}
           />
         {/if}
+        {#if onflag !== undefined && title.seasons.length === 0}
+          <SubtitleFlag id={title.id} {name} {languages} {onflag} />
+        {/if}
       </div>
     </div>
 
@@ -123,6 +140,14 @@
                       onclick={() => {
                         onplay(episode.id, episodeOf(episode));
                       }}
+                    />
+                  {/if}
+                  {#if onflag !== undefined}
+                    <SubtitleFlag
+                      id={episode.id}
+                      name={episodeOf(episode)}
+                      {languages}
+                      {onflag}
                     />
                   {/if}
                 </li>

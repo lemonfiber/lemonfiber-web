@@ -172,7 +172,7 @@ export const WALKED: readonly {
     ],
   },
   {
-    list: ["ask", "notify-choose", "play", "tune"],
+    list: ["ask", "notify-choose", "play", "subtitle-flag", "tune"],
     named: "movedBy",
     by: ["src/api/member.ts"],
   },
@@ -287,6 +287,7 @@ export const OFFERED_REQUESTS: readonly Request[] = [
   "subtitles-prove",
   "notify-choose",
   "play",
+  "subtitle-flag",
   "tune",
 ];
 
@@ -313,7 +314,6 @@ export const NOT_YET_REQUESTS: Partial<Record<Request, Feature>> = {
   "push-endpoint-register": "ARCH-R282",
   "internal-certificate-replace": "ARCH-R354",
   "quality-sync": "D2",
-  "subtitle-flag": "H4",
 };
 
 /** Every request placed in a list. */
