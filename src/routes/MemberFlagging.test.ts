@@ -1,24 +1,17 @@
 import { screen, waitFor, within } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import type { ByKind, Sending } from "@lemonfiber/sdk-ts";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { enveloped, replying } from "../api/bodies";
-import { kitsDoor, kitsTelling } from "../api/hearings";
-import { arrival, kitsNothingPartWay, kitsShelf, yours } from "./mine";
-import { signedIn, type Said } from "./Member.testing";
+import { beforeEach, describe, expect, it } from "vitest";
+import { enveloped } from "../api/bodies";
+import { arrival } from "./mine";
+import {
+  kitsReading,
+  ok,
+  signedIn,
+  type Replied,
+  type Sent,
+} from "./Member.testing";
 import * as m from "../paraglide/messages.js";
-
-/** One request as the transport was handed it. */
-interface Sent {
-  readonly url: URL;
-  readonly method: string;
-  readonly body: Record<string, unknown> | undefined;
-}
-
-/** One reply lemonfiber gives. */
-type Replied = Exclude<Said, "nothing">;
-
-const ok = (body: string): Replied => ({ status: 200, body });
 
 /** The household's subtitle languages, by name. */
 const spoken: ByKind["subtitle-languages"]["data"] = {
@@ -38,44 +31,10 @@ function answering(
   languages: Replied,
   flag: Replied,
 ): { sending: Sending; sent: Sent[] } {
-  const sent: Sent[] = [];
-  const sending: Sending = vi.fn(
-    (url: string, init: { method: string; body?: string }) => {
-      const one: Sent = {
-        url: new URL(url),
-        method: init.method,
-        body:
-          init.body === undefined
-            ? undefined
-            : (JSON.parse(init.body) as Record<string, unknown>),
-      };
-      sent.push(one);
-      const said = ((): Replied => {
-        switch (one.url.pathname) {
-          case "/api/requests":
-            return ok(enveloped("household", yours));
-          case "/api/held":
-            return ok(enveloped("held", kitsShelf));
-          case "/api/held/f01":
-            return ok(enveloped("title", arrival));
-          case "/api/watching":
-            return ok(enveloped("part-way", kitsNothingPartWay));
-          case "/api/front-door":
-            return ok(enveloped("front-door", kitsDoor));
-          case "/api/notify/mine":
-            return ok(enveloped("notify-mine", kitsTelling));
-          case "/api/subtitles/languages":
-            return languages;
-          case "/api/actions/subtitle-flag":
-            return flag;
-          default:
-            return { status: 403, body: "" };
-        }
-      })();
-      return Promise.resolve(replying(said.status, said.body));
-    },
-  );
-  return { sending, sent };
+  return kitsReading({
+    "/api/subtitles/languages": languages,
+    "/api/actions/subtitle-flag": flag,
+  });
 }
 
 /** Open Arrival over the shelf. */
