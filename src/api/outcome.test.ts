@@ -26,7 +26,7 @@ import { outcomeOf } from "./outcome";
 import { costed, reapplied } from "./qualities";
 import { ran } from "../routes/fixture";
 import { allWell } from "../routes/findings";
-import { offer, undone } from "../routes/mended";
+import { offer, undone, wasReset } from "../routes/mended";
 
 /** One envelope, as a finished job is redeemed for it. */
 const sealed = <K extends Kind>(kind: K, data: ByKind[K]["data"]) => ({
@@ -74,6 +74,13 @@ describe("what an envelope says a piece of work came to", () => {
     expect(outcomeOf(sealed("undo", undone))).toStrictEqual({
       kind: "undo",
       report: undone,
+    });
+  });
+
+  it("reads what a full reset reverted", () => {
+    expect(outcomeOf(sealed("reset", wasReset))).toStrictEqual({
+      kind: "reset",
+      report: wasReset,
     });
   });
 
@@ -250,15 +257,7 @@ describe("what an envelope says a piece of work came to", () => {
   // an envelope nothing here reads is kept as unread rather than guessed at.
   it("keeps an outcome nothing here reads as unread", () => {
     expect(
-      outcomeOf(
-        sealed("reset", {
-          rehearsed: false,
-          confirmed: false,
-          offer: "reset-1",
-          reverted: [],
-          reverted_connections: [],
-        }),
-      ),
+      outcomeOf(sealed("password", { device_keys_revoked: false })),
     ).toStrictEqual({ kind: "unread" });
   });
 });

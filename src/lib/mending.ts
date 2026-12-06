@@ -1,7 +1,7 @@
 /**
  * Putting right what the checks found, and how the asking reads.
  *
- * Four requests, each named as the command line names it. Seeing what can be
+ * Five requests, each named as the command line names it. Seeing what can be
  * put right costs nothing, so it is asked for at once, and what comes back is
  * the offer: what each repair would do, what else it changes, and whether it
  * can be put back. Only then is anything agreed to, and the agreement names
@@ -12,6 +12,12 @@
  * asked about on this screen before it is sent: the checks that take the
  * tunnel away to prove it comes back, accepting a warning as a deliberate
  * choice, and putting back the last repair.
+ *
+ * A full reset to lemonfiber's own state is read first too. Asked bare it
+ * reverts nothing and answers with every edit and connection it would revert,
+ * and the name that reading goes by. There is no bare yes: the yes carries
+ * that name, so what is lost is what was read, or lemonfiber refuses and says
+ * what moved.
  *
  * The words live in `messages/`. What lemonfiber writes into an offer is its
  * own and is passed through unchanged.
@@ -28,6 +34,7 @@ export const everyMending: readonly Mending[] = [
   "diagnose",
   "accept",
   "undo",
+  "reset",
 ];
 
 /** Whether a record is of something the checks screen asked for. */
@@ -51,7 +58,11 @@ export type Mend =
   /** One warning, accepted as a deliberate choice. */
   | { readonly doing: "accept"; readonly check: string; readonly title: string }
   /** The last repair, put back. */
-  | { readonly doing: "undo" };
+  | { readonly doing: "undo" }
+  /** What a full reset would revert, with nothing reverted. */
+  | { readonly doing: "reset" }
+  /** Everything reverted, agreed to under the reading that named itself. */
+  | { readonly doing: "reset"; readonly offer: string };
 
 /**
  * What to send for one asking.
@@ -71,6 +82,8 @@ export function givenForMend(mend: Mend): Arguments {
       return { check: mend.check };
     case "undo":
       return {};
+    case "reset":
+      return "offer" in mend ? { offer: mend.offer } : {};
   }
 }
 
@@ -81,6 +94,7 @@ export function givenForMend(mend: Mend): Arguments {
 export function questionOfMend(mend: Mend): Question | undefined {
   switch (mend.doing) {
     case "repair":
+    case "reset":
       return undefined;
     case "diagnose":
       return {
@@ -122,10 +136,12 @@ export function sameMend(one: Mend | undefined, other: Mend): boolean {
  * Whether what a piece of work came to changed what the checks would find.
  *
  * An offer changes nothing, and neither does a run of the checks, which is a
- * finding in its own right. A repair carried out and a repair put back do.
+ * finding in its own right. A repair carried out, a repair put back and a
+ * reset carried out do.
  */
 export function changedTheChecks(came: Came): boolean {
   if (came.kind === "undo") return true;
+  if (came.kind === "reset") return came.report.confirmed;
   return came.kind === "repair" && came.report.acted;
 }
 
@@ -157,6 +173,29 @@ export function standingOffer(work: readonly Work[]): Standing | undefined {
     agreement: came.report.agreement,
     offered: came.report.offered,
   };
+}
+
+/** A full reset read and standing for a yes, and the record it came on. */
+export interface ResetStanding {
+  /** The record, which is what putting the reading away puts away. */
+  readonly id: string;
+  /** The name the reading gave itself, which the yes carries. */
+  readonly offer: string;
+}
+
+/**
+ * The reading of a full reset standing on the screen, where one is: the
+ * newest reset asked for, answered with what it would revert and nothing
+ * reverted.
+ */
+export function standingReset(
+  work: readonly Work[],
+): ResetStanding | undefined {
+  const newest = work.find((one) => one.doing === "reset");
+  if (newest?.at !== "done") return undefined;
+  const { came } = newest;
+  if (came.kind !== "reset" || came.report.confirmed) return undefined;
+  return { id: newest.id, offer: came.report.offer };
 }
 
 /** How the checks screen's requests are asked for. */

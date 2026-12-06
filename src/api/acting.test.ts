@@ -9,6 +9,7 @@ import { describe, expect, it, vi } from "vitest";
 import { acting, type Arguments } from "./acting";
 import type { Reaching } from "./asking";
 import { enveloped, notFromLemonfiber, proxyPage, replying } from "./bodies";
+import { wouldReset } from "./resets";
 import { stack } from "../routes/fixture";
 
 const key = ["a", "run", "key"].join("-");
@@ -116,22 +117,16 @@ describe("when the work had finished before the reply", () => {
   it("says so rather than inventing a name for work nothing is doing", async () => {
     const came = await acting(
       asking({
-        sending: saying(
-          200,
-          enveloped("reset", {
-            rehearsed: false,
-            confirmed: false,
-            offer: "reset-1",
-            reverted: [],
-            reverted_connections: [],
-          }),
-        ),
+        sending: saying(200, enveloped("reset", wouldReset)),
       }),
       "reset",
       nothing,
     );
 
-    expect(came).toStrictEqual({ at: "settled", came: { kind: "unread" } });
+    expect(came).toStrictEqual({
+      at: "settled",
+      came: { kind: "reset", report: wouldReset },
+    });
   });
 });
 

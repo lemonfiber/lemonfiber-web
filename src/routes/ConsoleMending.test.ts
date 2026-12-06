@@ -10,7 +10,15 @@ import {
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Console from "./Console.svelte";
 import { allWell, diagnosis } from "./findings";
-import { agreement, carried, offer, undone } from "./mended";
+import {
+  agreement,
+  carried,
+  offer,
+  resetOffer,
+  undone,
+  wasReset,
+  wouldReset,
+} from "./mended";
 import { gradingOf } from "../lib/verdict";
 import * as m from "../paraglide/messages.js";
 
@@ -319,5 +327,67 @@ describe("what is asked before anything changes", () => {
 
     expect(screen.queryByText(m.confirm_undo_title())).toBeNull();
     expect(sent.posted).toStrictEqual([]);
+  });
+});
+
+describe("a full reset to lemonfiber's own state", () => {
+  beforeEach(() => {
+    globalThis.history.replaceState(undefined, "", "/checks");
+  });
+
+  const readThenReverted = (): readonly Says[] => [
+    { status: 200, body: enveloped("reset", wouldReset) },
+    { status: 200, body: enveloped("reset", wasReset) },
+  ];
+
+  it("reads what it would revert at once, and reverts nothing yet", async () => {
+    const sent = fresh();
+    opened(stack(readThenReverted(), sent));
+    await screen.findByText(m.action_reset());
+
+    await press(m.action_reset());
+
+    expect(
+      await screen.findByText(m.mending_reset_title()),
+    ).toBeInTheDocument();
+    expect(sent.posted).toStrictEqual([
+      { at: "/api/actions/reset", body: "{}" },
+    ]);
+  });
+
+  it("reverts on a yes under the reading's name, and asks the checks again", async () => {
+    const sent = fresh();
+    opened(stack(readThenReverted(), sent));
+    await screen.findByText(m.action_reset());
+    await press(m.action_reset());
+    await screen.findByText(m.mending_reset_title());
+    const before = sent.checked;
+
+    await press(m.action_reset_yes({ offer: resetOffer }));
+
+    expect(sent.posted.at(-1)).toStrictEqual({
+      at: "/api/actions/reset",
+      body: JSON.stringify({ offer: resetOffer }),
+    });
+    expect(
+      await within(asked()).findByText(m.came_reset_done()),
+    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(sent.checked).toBe(before + 1);
+    });
+    expect(screen.queryByText(m.mending_reset_title())).toBeNull();
+  });
+
+  it("says a refused reset in lemonfiber's words", async () => {
+    const moved =
+      "The stack has changed since it was read, so nothing was reverted.";
+    const sent = fresh();
+    opened(stack([], sent, { status: 409, body: moved }));
+    await screen.findByText(m.action_reset());
+
+    await press(m.action_reset());
+
+    expect(await within(asked()).findByText(moved)).toBeInTheDocument();
+    expect(within(asked()).getByText(m.eyebrow_refused())).toBeInTheDocument();
   });
 });

@@ -55,7 +55,7 @@ describe("what a revoke came to", () => {
   it("says a reading changed nothing, and names it", () => {
     expect(revokedLines(wouldRevoke)).toStrictEqual([
       m.came_rehearsed(),
-      m.credential_reading_named({ offer: revokeOffer }),
+      m.reading_named({ offer: revokeOffer }),
     ]);
   });
 
@@ -150,7 +150,7 @@ describe("what replacing the internal certificate came to", () => {
   it("says a reading changed nothing, and names it", () => {
     expect(revokedLines(wouldReplace)).toStrictEqual([
       m.came_rehearsed(),
-      m.credential_reading_named({ offer: replaceOffer }),
+      m.reading_named({ offer: replaceOffer }),
     ]);
   });
 

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/svelte-vite";
 import Checks from "./Checks.svelte";
 import { allWell, attributed, diagnosis } from "./findings";
 import { keeper, readBundle } from "./keeping";
-import { mender, offered, putBack } from "./mended";
+import { mender, offered, putBack, resetMade, resetRead } from "./mended";
 import {
   automated,
   blind,
@@ -140,6 +140,20 @@ export const AskedBeforeItDisturbs: Story = {
  */
 export const WhatPuttingBackCameTo: Story = {
   args: { mender: { ...mender, work: [putBack] } },
+};
+
+/**
+ * A full reset read before anything is reverted: every edit and connection
+ * that would go back to lemonfiber's own state, the plugins that would or
+ * could not take a guarded service's place, and the yes naming that reading.
+ */
+export const WhatAResetWouldRevert: Story = {
+  args: { mender: { ...mender, work: [resetRead] } },
+};
+
+/** Everything reverted under that reading, and what went. */
+export const WhatAResetReverted: Story = {
+  args: { mender: { ...mender, work: [resetMade, resetRead] } },
 };
 
 /**

@@ -10,6 +10,7 @@
   import {
     questionOfMend,
     standingOffer,
+    standingReset,
     type Mend,
     type Mender,
   } from "../../lib/mending";
@@ -29,6 +30,7 @@
   let { mender, diagnosis, freshness }: Props = $props();
 
   const offerId = $props.id();
+  const resetId = `${offerId}-reset`;
 
   /** The region a row sits in, bound as soon as the panel draws one. */
   let asked!: HTMLDivElement;
@@ -39,6 +41,7 @@
   }
 
   const standing = $derived(standingOffer(mender.work));
+  const resetting = $derived(standingReset(mender.work));
   const question = $derived(
     mender.asked === undefined ? undefined : questionOfMend(mender.asked),
   );
@@ -53,7 +56,10 @@
       : [],
   );
   const parted = $derived(
-    question !== undefined || standing !== undefined || mender.work.length > 0,
+    question !== undefined ||
+      standing !== undefined ||
+      resetting !== undefined ||
+      mender.work.length > 0,
   );
 
   /** Ask for something, from a control that stays where it is. */
@@ -71,6 +77,10 @@
   changes, and whether it can be put back. Choosing from it is a list of
   switches, each named after the check it answers, and the yes names the offer
   it was read in, so lemonfiber can refuse to spend it on one that has moved on.
+
+  A full reset is read first too: asked bare it reverts nothing and answers
+  with every edit and connection it would revert, listed under its record, and
+  the yes carries the name that reading gave itself.
 
   The rest change something with nothing to read first, so each is asked about
   here before it is sent. A warning is accepted one at a time, and its control
@@ -114,6 +124,14 @@
       off={silent}
       onclick={() => {
         ask({ doing: "undo" });
+      }}
+    />
+    <Action
+      acts="reset"
+      label={m.action_reset()}
+      off={silent}
+      onclick={() => {
+        ask({ doing: "reset" });
       }}
     />
   </div>
@@ -224,6 +242,35 @@
             label={m.action_leave_as_is()}
             onclick={() => {
               mender.ondrop(standing.id);
+              landing();
+            }}
+          />
+        </div>
+      </section>
+    {/if}
+
+    {#if resetting !== undefined}
+      {@const reading = resetting}
+      <section class="offer" aria-labelledby={resetId}>
+        <h3 id={resetId}>{m.mending_reset_title()}</h3>
+        <p class="prose">
+          <Said text={m.mending_reset_prose({ offer: reading.offer })} />
+        </p>
+        <div class="controls">
+          <Action
+            acts="reset"
+            label={m.action_reset_yes({ offer: reading.offer })}
+            weight="firm"
+            off={mender.busy}
+            onclick={() => {
+              mender.onask({ doing: "reset", offer: reading.offer });
+              landing();
+            }}
+          />
+          <Action
+            label={m.action_leave_as_is()}
+            onclick={() => {
+              mender.ondrop(reading.id);
               landing();
             }}
           />

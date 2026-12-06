@@ -30,6 +30,8 @@ export function titleOfDoing(doing: Requested, scoped: boolean): string {
       return m.doing_accept_title();
     case "undo":
       return m.doing_undo_title();
+    case "reset":
+      return m.doing_reset_title();
     case "backup":
       return m.doing_backup_title();
     case "restore":

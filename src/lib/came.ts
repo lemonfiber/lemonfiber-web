@@ -62,6 +62,7 @@ import { substitutedLines, type Substituted } from "./substituted";
 import { movedLines, type Moved } from "./moved";
 import { handoffCodes, handoffLines, type Handoff } from "./handoff";
 import { undoLines, type Undone } from "./undone";
+import { resetLines, type Reset } from "./reverted";
 import { pluggedLines, type Plugs } from "./plugged";
 import type { Inventory } from "./credentials";
 import { revokedLines } from "./revoked";
@@ -113,6 +114,7 @@ export type Came =
   | { readonly kind: "doctor"; readonly report: Checked }
   | { readonly kind: "repair"; readonly report: Repaired }
   | { readonly kind: "undo"; readonly report: Undone }
+  | { readonly kind: "reset"; readonly report: Reset }
   | Kept
   | { readonly kind: "quality"; readonly report: Tuned }
   | { readonly kind: "upgrade"; readonly report: Upgraded }
@@ -460,6 +462,8 @@ export function linesOf(came: Came): readonly string[] {
       return repairLines(came.report);
     case "undo":
       return undoLines(came.report);
+    case "reset":
+      return resetLines(came.report);
     case "backup":
     case "restore":
     case "bundle":

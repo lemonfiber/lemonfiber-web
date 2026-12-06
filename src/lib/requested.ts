@@ -34,7 +34,7 @@ export const everyDoing: readonly Doing[] = [
  * Something the checks screen can ask for, named as the endpoint names it.
  * What each takes and how it is asked about is in `./mending`.
  */
-export type Mending = "repair" | "diagnose" | "accept" | "undo";
+export type Mending = "repair" | "diagnose" | "accept" | "undo" | "reset";
 
 /**
  * Something the backups and support panels can ask for, named as the endpoint

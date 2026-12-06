@@ -7,10 +7,12 @@ import {
   questionOfMend,
   sameMend,
   standingOffer,
+  standingReset,
 } from "./mending";
 import type { Checked } from "./came";
 import type { Work } from "./work";
 import { agreement, carried, offer, undone } from "../api/reports";
+import { resetOffer, wasReset, wouldReset } from "../api/resets";
 import * as m from "../paraglide/messages.js";
 
 /** A run of the checks in which nothing was found. */
@@ -212,5 +214,56 @@ describe("the offer standing on the screen", () => {
     expect(
       standingOffer([record({ came: { kind: "unread" } })]),
     ).toBeUndefined();
+  });
+});
+
+/** A record of reading what a full reset would revert. */
+const resetRead: Work = {
+  ...offered,
+  id: "13",
+  doing: "reset",
+  came: { kind: "reset", report: wouldReset },
+};
+
+describe("a full reset", () => {
+  it("is read bare, then carried out under the name its reading gave itself", () => {
+    expect(isMending("reset")).toBe(true);
+    expect(everyMending).toContain("reset");
+    expect(givenForMend({ doing: "reset" })).toStrictEqual({});
+    expect(givenForMend({ doing: "reset", offer: resetOffer })).toStrictEqual({
+      offer: resetOffer,
+    });
+  });
+
+  it("asks nothing before the reading, which is itself the question", () => {
+    expect(questionOfMend({ doing: "reset" })).toBeUndefined();
+    expect(sameMend({ doing: "reset" }, { doing: "reset" })).toBe(true);
+  });
+
+  it("changes what the checks would find once carried out, and not on a reading", () => {
+    expect(changedTheChecks({ kind: "reset", report: wasReset })).toBe(true);
+    expect(changedTheChecks({ kind: "reset", report: wouldReset })).toBe(false);
+  });
+
+  it("stands for a yes while the newest reset is a reading", () => {
+    expect(standingReset([resetRead])).toStrictEqual({
+      id: "13",
+      offer: resetOffer,
+    });
+    const made: Work = {
+      ...resetRead,
+      id: "14",
+      came: { kind: "reset", report: wasReset },
+    };
+    expect(standingReset([made, resetRead])).toBeUndefined();
+    expect(standingReset([offered])).toBeUndefined();
+    const crossed: Work = { ...resetRead, came: { kind: "unread" } };
+    expect(standingReset([crossed])).toBeUndefined();
+    const underWay: Work = {
+      ...resetRead,
+      at: "under-way",
+      job: "j1",
+    };
+    expect(standingReset([underWay])).toBeUndefined();
   });
 });

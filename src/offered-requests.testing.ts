@@ -234,6 +234,7 @@ export const OFFERED_REQUESTS: readonly Request[] = [
   "diagnose",
   "accept",
   "undo",
+  "reset",
   "backup",
   "restore",
   "support",
@@ -306,7 +307,6 @@ export const ELSEWHERE_REQUESTS: Partial<Record<Request, string>> = {
 
 /** Requests nobody has offered here yet, each with the feature it belongs to. */
 export const NOT_YET_REQUESTS: Partial<Record<Request, Feature>> = {
-  reset: "C9",
   remove: "D6",
   grant: "D11",
   watched: "D11",

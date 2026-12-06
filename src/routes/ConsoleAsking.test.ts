@@ -338,13 +338,7 @@ describe("when lemonfiber will not do what was asked", () => {
     console_({
       sending: acting({
         status: 200,
-        body: enveloped("reset", {
-          rehearsed: false,
-          confirmed: false,
-          offer: "reset-1",
-          reverted: [],
-          reverted_connections: [],
-        }),
+        body: enveloped("password", { device_keys_revoked: false }),
       }),
     });
 

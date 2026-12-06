@@ -128,7 +128,7 @@ function replacedLines(rotation: Rotation): readonly string[] {
       const { offer } = rotation;
       return offer === undefined || offer === null
         ? [m.came_rehearsed()]
-        : [m.came_rehearsed(), m.credential_reading_named({ offer })];
+        : [m.came_rehearsed(), m.reading_named({ offer })];
     }
     case "elsewhere":
       return [m.came_certificate_elsewhere(), settled.detail];
@@ -152,10 +152,7 @@ export function revokedLines(report: Inventory): readonly string[] {
     return [m.came_credentials_read({ count: report.held.length })];
   }
   if (report.rehearsed) {
-    return [
-      m.came_rehearsed(),
-      m.credential_reading_named({ offer: revoked.agreement }),
-    ];
+    return [m.came_rehearsed(), m.reading_named({ offer: revoked.agreement })];
   }
   return endedLines(revoked);
 }
