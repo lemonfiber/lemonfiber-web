@@ -149,3 +149,88 @@ describe("one title, playing", () => {
     expect(onclose).toHaveBeenCalledOnce();
   });
 });
+
+/** Stand the player's element at `seconds` in, ended or not. */
+function standAt(
+  video: HTMLVideoElement,
+  seconds: number,
+  ended = false,
+): void {
+  Object.defineProperty(video, "currentTime", {
+    configurable: true,
+    value: seconds,
+  });
+  Object.defineProperty(video, "ended", { configurable: true, value: ended });
+}
+
+/** The player drawn playing, with what it says of how far through it is. */
+function following(): {
+  video: HTMLVideoElement;
+  onprogress: ReturnType<typeof vi.fn>;
+  unmount: () => void;
+} {
+  const onprogress = vi.fn();
+  const { unmount } = render(Player, {
+    screen: { at: "playing", id: "f01", name: "Arrival", source },
+    onstop: vi.fn(),
+    onretry: vi.fn(),
+    onclose: vi.fn(),
+    onprogress,
+  });
+  const video = player().querySelector("video");
+  if (video === null) throw new Error("no player drawn");
+  return { video, onprogress, unmount };
+}
+
+describe("how far through it the member is", () => {
+  it("is said where they pause, by the title it is on", () => {
+    const { video, onprogress } = following();
+    standAt(video, 754.4);
+    video.dispatchEvent(new Event("pause"));
+    expect(onprogress).toHaveBeenCalledExactlyOnceWith("f01", {
+      position: 754,
+      ended: false,
+    });
+  });
+
+  it("is said once as finished where it plays to the end", () => {
+    const { video, onprogress, unmount } = following();
+    standAt(video, 6960, true);
+    video.dispatchEvent(new Event("pause"));
+    video.dispatchEvent(new Event("ended"));
+    unmount();
+    expect(onprogress).toHaveBeenCalledExactlyOnceWith("f01", {
+      position: 6960,
+      ended: true,
+    });
+  });
+
+  it("is said where it is put away, and not again for the same place", () => {
+    const { video, onprogress, unmount } = following();
+    standAt(video, 120);
+    video.dispatchEvent(new Event("pause"));
+    unmount();
+    expect(onprogress).toHaveBeenCalledExactlyOnceWith("f01", {
+      position: 120,
+      ended: false,
+    });
+  });
+
+  it("is said where it is put away while playing", () => {
+    const { video, onprogress, unmount } = following();
+    standAt(video, 301);
+    unmount();
+    expect(onprogress).toHaveBeenCalledExactlyOnceWith("f01", {
+      position: 301,
+      ended: false,
+    });
+  });
+
+  it("says nothing of a title put away before it started", () => {
+    const { video, onprogress, unmount } = following();
+    standAt(video, 0);
+    video.dispatchEvent(new Event("pause"));
+    unmount();
+    expect(onprogress).not.toHaveBeenCalled();
+  });
+});

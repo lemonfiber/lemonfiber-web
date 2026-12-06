@@ -3,15 +3,23 @@
  * lemonfiber answered, and kept playing on a pass asked for again in time.
  *
  * Every judgement is lemonfiber's. Whether the member may watch it, and where
- * it streams from, is what the `play` action answered; this asks nothing else
- * and holds no copy of what a member may watch, ask for or has left to ask
- * for. Where it plays nowhere that is said, and nothing waits to start later.
+ * it streams from, is what the `play` action answered; besides that this only
+ * says how far through a title the member is, with the `watched` action, and
+ * holds no copy of what a member may watch, ask for or has left to ask for.
+ * Where it plays nowhere that is said, and nothing waits to start later.
  */
 import type { ByKind } from "@lemonfiber/sdk-ts";
 import type { Reaching } from "../api/asking";
-import { played, saidNo, type Answer, type PlayingOn } from "../api/member";
+import {
+  played,
+  recorded,
+  saidNo,
+  type Answer,
+  type PlayingOn,
+} from "../api/member";
 import { browserKeeping, type Keeping } from "../lib/keeping";
 import { deviceOf, passIn, renewalIn } from "../lib/played";
+import type { Progress } from "../lib/progress";
 import type { Asker } from "./hearing.svelte";
 import * as m from "../paraglide/messages.js";
 
@@ -91,29 +99,39 @@ export class Screening {
   }
 
   /** Ask again to play what plays nowhere. */
-  async retry(): Promise<void> {
+  readonly retry = async (): Promise<void> => {
     if (this.screen?.at !== "declined") return;
     await this.play(this.screen.id, this.screen.name);
-  }
+  };
 
   /**
    * Say it stopped for good, in words a member reads, ask for no more passes,
    * and draw nothing from one already asked for.
    */
-  stopped(said: string): void {
+  readonly stopped = (said: string): void => {
     const screen = this.screen;
     if (screen === undefined) return;
     this.#letGo();
     this.#asked += 1;
     this.screen = { at: "declined", id: screen.id, name: screen.name, said };
-  }
+  };
+
+  /**
+   * Say how far through `id` the member is, for the media server to keep as
+   * theirs. Nothing on the page waits on it or says whether it was kept;
+   * the next place they stop is said in its own right.
+   */
+  readonly watched = async (id: string, progress: Progress): Promise<void> => {
+    const { reaching } = this.#asker();
+    await recorded(reaching, id, progress);
+  };
 
   /** Put the player away, and ask for no more passes. */
-  close(): void {
+  readonly close = (): void => {
     this.#letGo();
     this.#asked += 1;
     this.screen = undefined;
-  }
+  };
 
   /** What an answer comes to: playing, with the next pass asked for in time, or declined. */
   #settle(

@@ -316,3 +316,42 @@ describe("playing one title in this browser", () => {
     }
   });
 });
+
+describe("how far through a title the member is", () => {
+  it("is handed to lemonfiber for the title it is on, even once the player is put away", async () => {
+    const {
+      screening: one,
+      sent,
+      paths,
+    } = screening(ok(playing), {
+      status: 200,
+      body: enveloped("watched", {
+        id: "f01",
+        position: 754,
+        ended: false,
+        rehearsed: false,
+      }),
+    });
+    await one.play("f01", "Arrival");
+    one.close();
+
+    await one.watched("f01", { position: 754, ended: false });
+
+    expect(paths.at(-1)).toBe("/api/actions/watched");
+    expect(sent.at(-1)).toEqual({ id: "f01", position: 754, ended: false });
+    expect(one.screen).toBeUndefined();
+  });
+
+  it("leaves the page as it was where it could not be kept", async () => {
+    const { screening: one, turned } = screening(ok(playing), {
+      status: 409,
+      body: "Nothing is playing that this could be about.",
+    });
+    await one.play("f01", "Arrival");
+
+    await one.watched("f01", { position: 6960, ended: true });
+
+    expect(one.screen?.at).toBe("playing");
+    expect(turned).not.toHaveBeenCalled();
+  });
+});

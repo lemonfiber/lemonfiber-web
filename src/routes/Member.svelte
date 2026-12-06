@@ -518,15 +518,10 @@
       {@const playing = screening.screen}
       <Player
         screen={playing}
-        onstop={(said: string) => {
-          screening.stopped(said);
-        }}
-        onretry={() => {
-          void screening.retry();
-        }}
-        onclose={() => {
-          screening.close();
-        }}
+        onstop={screening.stopped}
+        onretry={screening.retry}
+        onclose={screening.close}
+        onprogress={screening.watched}
       />
     {/if}
   {:else}

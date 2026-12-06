@@ -172,7 +172,7 @@ export const WALKED: readonly {
     ],
   },
   {
-    list: ["ask", "notify-choose", "play", "subtitle-flag", "tune"],
+    list: ["ask", "notify-choose", "play", "subtitle-flag", "tune", "watched"],
     named: "movedBy",
     by: ["src/api/member.ts"],
   },
@@ -294,6 +294,7 @@ export const OFFERED_REQUESTS: readonly Request[] = [
   "play",
   "subtitle-flag",
   "tune",
+  "watched",
 ];
 
 /**
@@ -309,7 +310,6 @@ export const ELSEWHERE_REQUESTS: Partial<Record<Request, string>> = {
 /** Requests nobody has offered here yet, each with the feature it belongs to. */
 export const NOT_YET_REQUESTS: Partial<Record<Request, Feature>> = {
   grant: "D11",
-  watched: "D11",
   "push-woken": "ARCH-R404",
   "companion-certificate": "N1",
   "device-key-register": "C10",

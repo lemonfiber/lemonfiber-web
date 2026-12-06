@@ -100,6 +100,7 @@ export const OFFERED_KINDS: readonly Kind[] = [
   "version",
   "walkthrough",
   "watch",
+  "watched",
   "watcher",
   "wiring",
   "wizard",
@@ -170,7 +171,6 @@ export const NOT_YET_KINDS: Partial<Record<Kind, Feature>> = {
   "push-endpoint": "ARCH-R282",
   "sign-in-code": "ARCH-R441",
   "walkthrough-offer": "D3",
-  watched: "D11",
   word: "G2",
 };
 

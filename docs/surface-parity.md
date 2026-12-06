@@ -28,9 +28,9 @@ actually reach.
 
 ## The measurement
 
-The client carries 123 kinds of answer, and this console reads 97 of them.
-Another surface can make 81 requests of the stack, and this console offers 72 of
-them. 13 kinds and 2 requests are offered elsewhere by rule, and 13 kinds and 7
+The client carries 123 kinds of answer, and this console reads 98 of them.
+Another surface can make 81 requests of the stack, and this console offers 73 of
+them. 13 kinds and 2 requests are offered elsewhere by rule, and 12 kinds and 6
 requests are not offered yet.
 
 [`src/offered.test.ts`](../src/offered.test.ts) and
@@ -153,6 +153,7 @@ no rehearsal or a bare yes, is held to what the contract says of it.
 | `version`            | the settings: the running program, the stack it operates, what the container engine reports and the manifest schemas it reads; the changelog is not drawn yet                                                                                                                                                                                                                                                                                                                            |
 | `walkthrough`        | the requests: what walking one thing through proved, every step it took, and where it stopped or what to do next                                                                                                                                                                                                                                                                                                                                                                         |
 | `watch`              | the overview: why a guard over the data location ended, and the forms it stopped                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `watched`            | the member's player: nothing is drawn; how far through a title they are is handed over and the page goes on                                                                                                                                                                                                                                                                                                                                                                              |
 | `watcher`            | the checks: what watches the stack from outside, every monitor with how it checks, what it sees and since when, a watcher that does not answer said as no all-clear, and what no monitor covers                                                                                                                                                                                                                                                                                          |
 | `wiring`             | the settings: every link under the service it runs from, what it asks for and how that was settled, a claimant a plugin brought, a link kept to a named service and why, and every ask nothing fills                                                                                                                                                                                                                                                                                     |
 | `wizard`             | first-run setup, in place of the console on a machine with nothing configured: each step, what it asks, what the tunnel service needs asked in order with each value offered only under the answers before it and each key typed hidden, the review of what will be written, and the way out of an apply that stopped part-way                                                                                                                                                           |
@@ -191,7 +192,6 @@ no rehearsal or a bare yes, is held to what the contract says of it.
 | `push-endpoint`     | ARCH-R282 | Waking a phone: a push endpoint just registered, its name, the host its address reaches and the address's fingerprint                                         |
 | `sign-in-code`      | ARCH-R441 | Signing in by a code: the code a member approves and where, when it lapses, and the handle that finishes signing in                                           |
 | `walkthrough-offer` | D3        | First content: whether a walkthrough is worth offering this stack once setup finishes, and which one, or what is missing first; lemonfiber serves no endpoint |
-| `watched`           | D11       | Watching what the house holds: what handing a member's progress through a title to the media server came to                                                   |
 | `word`              | G2        | Plain language: what one word means, asked alone; the console explains every term from the glossary it reads whole, so it asks about no single word           |
 
 No endpoint answers with `certificate`, `logs-exported` or `walkthrough-offer`,
@@ -273,6 +273,7 @@ so these wait on lemonfiber rather than on this surface.
 | `play`                         | the member's shelf: Play on a title opened over it, or on one of its episodes, sent with the device this browser plays on, and again with the pass it holds before that lapses                                                                                                                                                                                                                                       |
 | `subtitle-flag`                | the member's shelf: Wrong subtitles on a film opened over it, or on one of its episodes, then one of the household's languages by name, sent on the press, and what it came to said in the household's words                                                                                                                                                                                                         |
 | `tune`                         | the member's live TV: Watch on a channel, sent with the device this browser plays on, again with the live stream to renew its pass before it lapses, and with `stop` when they leave the channel                                                                                                                                                                                                                     |
+| `watched`                      | the member's player: how far through the title they are, in whole seconds and whether they finished it, each time they pause, finish or put it away, once for each place they stop at                                                                                                                                                                                                                                |
 
 Four of these are offered in part. `support` writes the bundle where lemonfiber keeps its own files, and the
 newest one written is handed to the browser to be saved; showing a setting as
@@ -296,7 +297,6 @@ refuses a recipe that asks for any, naming it.
 | Request                  | Feature   | What it is                                                                                                                       |
 | ------------------------ | --------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | `grant`                  | D11       | Watching what the house holds: a grant to play, which a member's paired client asks for the device it plays on                   |
-| `watched`                | D11       | Watching what the house holds: how far through a title a member is, handed to the media server from a paired client              |
 | `push-woken`             | ARCH-R404 | Waking a phone: the phone a wake reached sends back its id, which marks that delivery confirmed                                  |
 | `companion-certificate`  | N1        | Companion app: replace the certificate a paired phone pins; lemonfiber takes it at the command line only                         |
 | `device-key-register`    | C10       | Integration keys: register a phone's hardware key with its platform's attestation of where it lives, which a browser cannot give |

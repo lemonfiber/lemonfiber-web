@@ -1,8 +1,10 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import Action from "../components/Action.svelte";
   import Skeleton from "../components/Skeleton.svelte";
   import Value from "../components/Value.svelte";
   import { played, type Stopped } from "../api/streaming";
+  import { progressOf, sameProgress, type Progress } from "../lib/progress";
   import type { Screen } from "./screening.svelte";
   import * as m from "../paraglide/messages.js";
 
@@ -15,9 +17,14 @@
     onretry: () => void;
     /** Put the player away. */
     onclose: () => void;
+    /**
+     * How far through it the member is, each time they pause, finish or put
+     * it away. Left out where there is nothing to keep, as on live TV.
+     */
+    onprogress?: ((id: string, progress: Progress) => void) | undefined;
   }
 
-  let { screen, onstop, onretry, onclose }: Props = $props();
+  let { screen, onstop, onretry, onclose, onprogress }: Props = $props();
 
   /** Tells this player's heading apart from any other on the page. */
   const uid = $props.id();
@@ -42,6 +49,31 @@
     };
   }
 
+  /**
+   * Say how far through it the member is when they pause, finish or put it
+   * away, once for each place they stop at.
+   */
+  function following(video: HTMLVideoElement): () => void {
+    const id = untrack(() => screen.id);
+    let told: Progress | undefined;
+    const tell = (): void => {
+      const now = progressOf(video);
+      if (now === undefined || sameProgress(now, told)) return;
+      told = now;
+      onprogress?.(id, now);
+    };
+    const paused = (): void => {
+      if (!video.ended) tell();
+    };
+    video.addEventListener("pause", paused);
+    video.addEventListener("ended", tell);
+    return () => {
+      video.removeEventListener("pause", paused);
+      video.removeEventListener("ended", tell);
+      tell();
+    };
+  }
+
   /** Opens the player over the page, and puts it away however it is closed. */
   function shown(dialog: HTMLDialogElement): () => void {
     dialog.showModal();
@@ -60,9 +92,10 @@
   One title, playing, over the whole page.
 
   The stream is the address lemonfiber answered with, handed to the element as
-  it came. Nothing here decides what may be played, asks for anything, or keeps
-  a copy of what a member may watch: the address plays where lemonfiber and the
-  door allow it, and stops where they do not.
+  it came. Nothing here decides what may be played or keeps a copy of what a
+  member may watch: the address plays where lemonfiber and the door allow it,
+  and stops where they do not. Where its owner keeps progress, how far through
+  it the member is goes to it when they pause, finish or put it away.
 
   Where it plays nowhere, or stops for good, that is said with a way to ask for
   it again, rather than left looking as if it were about to start.
@@ -77,7 +110,12 @@
     <Skeleton width="16rem" label={m.waiting_answer()} />
   {:else if screen.at === "playing"}
     {#key screen.source}
-      <video controls autoplay playsinline {@attach streaming(screen.source)}
+      <video
+        controls
+        autoplay
+        playsinline
+        {@attach streaming(screen.source)}
+        {@attach following}
       ></video>
     {/key}
   {:else}

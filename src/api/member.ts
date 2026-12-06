@@ -30,6 +30,7 @@ import {
 } from "@lemonfiber/sdk-ts";
 import type { Reaching } from "./asking";
 import type { Asking, TitleKind, TitleUnit } from "../lib/kinds";
+import type { Progress } from "../lib/progress";
 import { randomHex } from "../lib/random";
 import { READING, reached, succeeded, type Carrying } from "./reached";
 
@@ -71,6 +72,12 @@ const CHANNELS = "/api/channels";
 
 /** The guide to the live TV channels one member may watch. */
 const GUIDE = "/api/guide";
+
+/** The action a member's player says how far through a title they are with. */
+const RECORDING = "watched";
+
+/** Where a member's player says how far through a title they are. */
+const WATCHED = `/api/actions/${RECORDING}`;
 
 /** The action a member opens, renews and closes a channel's live stream with. */
 const TUNING = "tune";
@@ -365,6 +372,27 @@ export async function played(
     body: JSON.stringify({ id, ...on }),
   });
   return narrowed(came, "play");
+}
+
+/**
+ * Say how far through one title the member is, and whether they finished it.
+ * lemonfiber names the member from the session and hands it to the media
+ * server as their own progress, keeping no copy.
+ */
+export async function recorded(
+  reaching: Reaching,
+  id: string,
+  progress: Progress,
+): Promise<Answer<ByKind["watched"]["data"]>> {
+  const came = await knocked(reaching, WATCHED, {
+    method: "POST",
+    body: JSON.stringify({
+      id,
+      position: progress.position,
+      ended: progress.ended,
+    }),
+  });
+  return narrowed(came, "watched");
 }
 
 /**
