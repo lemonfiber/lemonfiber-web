@@ -121,7 +121,14 @@ async function undrawn() {
   const sources = (await readdir(join(ROOT, "src"), { recursive: true }))
     .map((path) => join("src", path))
     .filter((path) => /\.(?:svelte|ts)$/.test(path));
-  const known = new Set(sources);
+  const texts = new Map(
+    await Promise.all(
+      sources.map(async (path) => [
+        path,
+        await readFile(join(ROOT, path), "utf8"),
+      ]),
+    ),
+  );
   const drawn = new Set();
   const pending = sources.filter((path) =>
     /\.stories\.(?:ts|svelte)$/.test(path),
@@ -130,15 +137,14 @@ async function undrawn() {
     const path = pending.pop();
     if (drawn.has(path)) continue;
     drawn.add(path);
-    const text = await readFile(join(ROOT, path), "utf8");
-    for (const [, spec] of text.matchAll(IMPORTED)) {
+    for (const [, spec] of texts.get(path).matchAll(IMPORTED)) {
       const target = relative(ROOT, join(ROOT, dirname(path), spec));
       for (const one of [
         target,
         `${target}.ts`,
         target.replace(/\.js$/, ".ts"),
       ]) {
-        if (known.has(one)) pending.push(one);
+        if (texts.has(one)) pending.push(one);
       }
     }
   }
