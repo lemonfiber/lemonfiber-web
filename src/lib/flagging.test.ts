@@ -16,9 +16,9 @@ describe("what a flag of a wrong subtitle came to", () => {
   });
 
   it("keeps lemonfiber's sentence where it turned the flag down", () => {
-    expect(flagSaid({ at: "declined", said: "That title is not on this shelf" })).toBe(
-      "That title is not on this shelf",
-    );
+    expect(
+      flagSaid({ at: "declined", said: "That title is not on this shelf" }),
+    ).toBe("That title is not on this shelf");
   });
 
   it("says it could not be passed on where nothing came back to say", () => {

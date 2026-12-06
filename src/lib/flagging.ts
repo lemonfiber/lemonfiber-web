@@ -9,8 +9,11 @@ import { saidNo, type Answer } from "../api/member";
 import * as m from "../paraglide/messages.js";
 
 /** What to tell the member a flag came to. */
-export function flagSaid(came: Answer<ByKind["subtitle-flag"]["data"]>): string {
-  if (came.at !== "answered") return saidNo(came) ?? m.member_subtitle_unasked();
+export function flagSaid(
+  came: Answer<ByKind["subtitle-flag"]["data"]>,
+): string {
+  if (came.at !== "answered")
+    return saidNo(came) ?? m.member_subtitle_unasked();
   return came.value.flagged === "looking"
     ? m.member_subtitle_looking()
     : m.member_subtitle_none();

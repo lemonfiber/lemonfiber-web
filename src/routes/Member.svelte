@@ -9,18 +9,17 @@
   import Shell from "./Shell.svelte";
   import WhereToWatch from "./WhereToWatch.svelte";
   import { Hearing } from "./hearing.svelte";
+  import { Flagging } from "./flagging.svelte";
   import { Live } from "./live.svelte";
   import { Screening } from "./screening.svelte";
   import type { Reaching } from "../api/asking";
   import {
     askableOf,
-    flagged,
     freshOnce,
     heard,
     knocked,
     REQUESTS,
     shelfOf,
-    SUBTITLE_LANGUAGES,
     takingArtwork,
     takingFoundPoster,
     titleOf,
@@ -35,7 +34,6 @@
     type Found,
     type FoundTitle,
   } from "../lib/askable";
-  import { flagSaid } from "../lib/flagging";
   import { answeredAt } from "../lib/freshness";
   import { accessOf, stampOf, UNSTAMPED } from "./held";
   import { A_SECOND } from "../lib/instant";
@@ -78,7 +76,6 @@
   let away = $state<Answer<string> | undefined>(undefined);
   let opened = $state<Holding | undefined>(undefined);
   let told = $state<Heard<Told> | undefined>(undefined);
-  let languages = $state<readonly string[]>([]);
   let term = $state("");
   let searchedFor = "";
   let lastPage = "";
@@ -97,6 +94,7 @@
   const hearing = new Hearing(() => ({ reaching, member }), turned);
   const screening = new Screening(() => ({ reaching, member }), turned);
   const live = new Live(() => ({ reaching, member }), turned);
+  const flagging = new Flagging(() => ({ reaching, member }), turned);
 
   /** How many searches this screen has made, which is what tells the latest. */
   let searching = 0;
@@ -301,29 +299,14 @@
     const latest = opening;
     opened = holding;
     told = undefined;
-    languages = [];
     const where = titleOf(member, holding.id);
-    const offered = heard(reaching, SUBTITLE_LANGUAGES, "subtitle-languages");
+    void flagging.open();
     const answer = await heard(reaching, where, "title");
     if (answer.at === "refused") {
       turned(answer.said);
       return;
     }
     if (latest === opening) told = answer;
-    const spoken = await offered;
-    if (latest === opening && spoken.at === "answered")
-      languages = spoken.value.languages;
-  }
-
-  /**
-   * Flag the subtitle placed for the opened title, or one of its episodes, in
-   * one of the household's languages, and say what came of it. Turned away,
-   * the session no longer stands.
-   */
-  async function flag(id: string, language: string): Promise<string> {
-    const came = await flagged(reaching, id, language);
-    if (came.at === "refused") turned(came.said);
-    return flagSaid(came);
   }
 
   /** Put the opened title away. */
@@ -331,7 +314,7 @@
     opening += 1;
     opened = undefined;
     told = undefined;
-    languages = [];
+    flagging.close();
   }
 
   /**
@@ -509,8 +492,8 @@
       onplay={(id: string, name: string) => {
         void screening.play(id, name);
       }}
-      {languages}
-      onflag={flag}
+      languages={flagging.languages}
+      onflag={flagging.flag}
       onretry={() => {
         void ask(where);
       }}

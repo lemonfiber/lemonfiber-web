@@ -89,7 +89,9 @@ async function openArrival(): Promise<HTMLElement> {
 /** Flag Arrival's subtitle in English. */
 async function flagEnglish(card: HTMLElement): Promise<void> {
   await userEvent.click(
-    await within(card).findByRole("button", { name: m.member_subtitle_wrong() }),
+    await within(card).findByRole("button", {
+      name: m.member_subtitle_wrong(),
+    }),
   );
   await userEvent.click(within(card).getByRole("button", { name: "English" }));
 }
@@ -132,10 +134,10 @@ describe("a member flagging a wrong subtitle", () => {
 
   it("sends the member back to the door where the flag is turned away", async () => {
     const nobody = "This request carried no token.";
-    const { sending } = answering(
-      ok(enveloped("subtitle-languages", spoken)),
-      { status: 401, body: nobody },
-    );
+    const { sending } = answering(ok(enveloped("subtitle-languages", spoken)), {
+      status: 401,
+      body: nobody,
+    });
     const { onrefused } = signedIn(sending);
     await flagEnglish(await openArrival());
 

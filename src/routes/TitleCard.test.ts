@@ -158,7 +158,7 @@ describe("playing what was opened", () => {
 
 describe("flagging a wrong subtitle on what was opened", () => {
   const onflag = () =>
-    vi.fn((_id: string, _language: string) =>
+    vi.fn<(id: string, language: string) => Promise<string>>(() =>
       Promise.resolve(m.member_subtitle_looking()),
     );
 
@@ -171,7 +171,9 @@ describe("flagging a wrong subtitle on what was opened", () => {
     await userEvent.click(
       within(card()).getByRole("button", { name: m.member_subtitle_wrong() }),
     );
-    await userEvent.click(within(card()).getByRole("button", { name: "Dutch" }));
+    await userEvent.click(
+      within(card()).getByRole("button", { name: "Dutch" }),
+    );
     expect(flagging).toHaveBeenCalledExactlyOnceWith("f01", "Dutch");
   });
 
@@ -188,7 +190,9 @@ describe("flagging a wrong subtitle on what was opened", () => {
     });
     expect(rest).toHaveLength(1);
     if (first !== undefined) await userEvent.click(first);
-    await userEvent.click(within(series).getByRole("button", { name: "Dutch" }));
+    await userEvent.click(
+      within(series).getByRole("button", { name: "Dutch" }),
+    );
     expect(flagging).toHaveBeenCalledExactlyOnceWith("s01-1-1", "Dutch");
   });
 

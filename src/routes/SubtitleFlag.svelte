@@ -38,6 +38,7 @@
 {#if languages.length > 0}
   <div class="flag">
     {#if choosing}
+      <p class="which">{m.member_subtitle_pick()}</p>
       <div
         class="languages"
         role="group"
@@ -70,7 +71,7 @@
       />
     {/if}
     {#if said !== undefined}
-      <p class="said" role="status">{said}</p>
+      <p class="came" role="status">{said}</p>
     {/if}
   </div>
 {/if}
@@ -84,9 +85,13 @@
     gap: var(--sp-2);
   }
 
-  .said {
+  .which,
+  .came {
     flex-basis: 100%;
     margin: 0;
+  }
+
+  .came {
     color: var(--muted);
   }
 </style>

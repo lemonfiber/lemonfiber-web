@@ -37,6 +37,7 @@ describe("a wrong subtitle, flagged", () => {
       .getAllByRole("button")
       .map((button) => button.textContent.trim());
     expect(names).toEqual([...household, m.member_subtitle_keep()]);
+    expect(screen.getByText(m.member_subtitle_pick())).toBeVisible();
   });
 
   it("flags the one picked, by its name, and says what came of it", async () => {
