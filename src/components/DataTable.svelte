@@ -193,8 +193,9 @@
 
 <style>
   /* A wide table scrolls inside its own border rather than taking the page
-     sideways with it. */
+     sideways with it, and so do the words read beside a cell's mark. */
   .tbl-wrap {
+    position: relative;
     overflow-x: auto;
   }
 
