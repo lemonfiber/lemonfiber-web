@@ -3,13 +3,12 @@
   import Action from "../../components/Action.svelte";
   import Item from "../../components/Item.svelte";
   import { linesOf } from "../../lib/came";
-  import { revokeLines } from "../../lib/revoked";
-  import { standingRevoke, type Revoker } from "../../lib/revoking";
+  import { drawnOffer, standingRevoke, type Revoker } from "../../lib/revoking";
   import { readingOf, titleOfDoing } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
 
   interface Props {
-    /** What ending a grant asks for, and what came of it. */
+    /** What the credentials panel asks for, and what came of it. */
     revoker: Revoker;
   }
 
@@ -30,45 +29,41 @@
 </script>
 
 <!--
-  What ending a grant would do and what it came to. A revoke is read first: asked
-  bare it ends nothing and answers with the grant it would end and what would
-  restart, drawn above its yes, and the yes carries the name that reading gave
-  itself.
+  What ending a grant or replacing the internal certificate would do, and what
+  each came to. Each is read first: asked bare it changes nothing and answers
+  with what it would do, drawn above its yes, and the yes carries the name that
+  reading gave itself.
 -->
 <div
   class="asked"
   class:parted
   role="status"
-  aria-label={m.credential_revoke_asked()}
+  aria-label={m.credential_readings_asked()}
   tabindex="-1"
   bind:this={asked}
 >
   {#if offered !== undefined}
     {@const reading = offered}
+    {@const drawn = drawnOffer(reading)}
     {#key reading.offer}
       <section class="offer" aria-labelledby={titleId}>
-        <h3 id={titleId}>{m.credential_revoke_title()}</h3>
+        <h3 id={titleId}>{drawn.title}</h3>
         <p class="prose">
-          <Said text={m.credential_revoke_prose({ offer: reading.offer })} />
+          <Said text={drawn.prose} />
         </p>
         <ul class="lines">
-          {#each revokeLines(reading.revoked) as line, at (at)}
+          {#each drawn.lines as line, at (at)}
             <li><Said text={line} /></li>
           {/each}
         </ul>
         <div class="acts">
           <Action
-            acts="credentials-revoke"
-            label={m.action_grant_revoke_yes({ offer: reading.offer })}
+            acts={reading.doing}
+            label={drawn.yes}
             weight="firm"
             off={revoker.busy}
             onclick={() => {
-              revoker.onask({
-                doing: "credentials-revoke",
-                plugin: reading.plugin,
-                credential: reading.credential,
-                offer: reading.offer,
-              });
+              revoker.onask(drawn.agreed);
               landing();
             }}
           />
@@ -151,7 +146,7 @@
     border-top: 1px solid var(--line);
   }
 
-  /* Focus is put here after a revoke is asked about, and it is not a place the
+  /* Focus is put here after a reading is asked for, and it is not a place the
      tab order stops at, so the ring would mark somewhere nobody steered to. */
   .asked:focus {
     outline: none;

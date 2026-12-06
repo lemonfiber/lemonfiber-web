@@ -7,7 +7,7 @@
  * reader and the body agreeing with each other.
  */
 import type { Granted, Held, Inventory } from "../lib/credentials";
-import type { Revoked } from "../lib/revoked";
+import type { Revoked, Rotation } from "../lib/revoked";
 
 /** A password the operator supplied, in use by two consumers. */
 export const webPassword: Held = {
@@ -77,4 +77,58 @@ export const revokedGrant: Inventory = {
   ...inventory,
   grants: [],
   revoked: { ...endingKomga, ended: true },
+};
+
+/** The certificate the media server presents inside the stack, made by lemonfiber. */
+export const internalCertificate: Held = {
+  name: "Media server internal certificate",
+  setting: "internal-certificate",
+  location: "/srv/lemonfiber/config/jellyfin/internal.pem",
+  state: "active",
+  origin: "lemonfiber",
+  from: { origin: "bundled" },
+  consumers: ["jellyfin-guard"],
+  fingerprint: "9c41",
+};
+
+/** Every credential, the internal certificate among them. */
+export const certified: Inventory = {
+  ...inventory,
+  held: [...inventory.held, internalCertificate],
+};
+
+/** The name the reading of replacing the internal certificate goes by. */
+export const replaceOffer = "internal-certificate-replace:7d2a";
+
+/** What replacing the internal certificate would come to, as its reading names it. */
+export const replacingCertificate: Rotation = {
+  credential: internalCertificate.name,
+  consumers: [],
+  offer: replaceOffer,
+  settled: {
+    settled: "rehearsed",
+    detail:
+      "Writes a new certificate and key for jellyfin, restarts it, and hands the new certificate to jellyfin-guard.",
+    location: internalCertificate.location,
+    afterwards: [],
+  },
+};
+
+/** What replacing the internal certificate would come to, with nothing replaced. */
+export const wouldReplace: Inventory = {
+  ...certified,
+  rotated: replacingCertificate,
+};
+
+/** The internal certificate replaced under that reading, and handed on. */
+export const replacedCertificate: Inventory = {
+  ...certified,
+  rotated: {
+    credential: internalCertificate.name,
+    consumers: [{ consumer: "jellyfin-guard", reach: { reach: "updated" } }],
+    settled: {
+      settled: "replaced",
+      observed: "jellyfin presented the new certificate at its internal port.",
+    },
+  },
 };

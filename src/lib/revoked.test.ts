@@ -1,10 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { revokedLines, revokeLines } from "./revoked";
+import {
+  replaceLines,
+  revokedLines,
+  revokeLines,
+  type Rotation,
+} from "./revoked";
 import {
   endingKomga,
+  internalCertificate,
   inventory,
+  replacedCertificate,
+  replaceOffer,
+  replacingCertificate,
   revokedGrant,
   revokeOffer,
+  wouldReplace,
   wouldRevoke,
 } from "../api/credentials";
 import * as m from "../paraglide/messages.js";
@@ -45,7 +55,7 @@ describe("what a revoke came to", () => {
   it("says a reading changed nothing, and names it", () => {
     expect(revokedLines(wouldRevoke)).toStrictEqual([
       m.came_rehearsed(),
-      m.credential_revoke_named({ offer: revokeOffer }),
+      m.credential_reading_named({ offer: revokeOffer }),
     ]);
   });
 
@@ -80,5 +90,127 @@ describe("what a revoke came to", () => {
     expect(revokedLines(inventory)).toStrictEqual([
       m.came_credentials_read({ count: 2 }),
     ]);
+  });
+});
+
+/** What the reading of replacing the internal certificate says a real run does. */
+const readDetail =
+  "Writes a new certificate and key for jellyfin, restarts it, and hands the new certificate to jellyfin-guard.";
+
+/** A replacement that ran, settled as told, reaching nothing. */
+const settledAs = (settled: Rotation["settled"]): Rotation => ({
+  credential: internalCertificate.name,
+  consumers: [],
+  settled,
+});
+
+describe("what replacing the internal certificate would do", () => {
+  it("says what a real run does and where the certificate written over is kept", () => {
+    expect(replaceLines(replacingCertificate)).toStrictEqual([
+      readDetail,
+      m.credential_replace_location({ location: internalCertificate.location }),
+    ]);
+  });
+
+  it("says what is owed afterwards and how far each reader would be reached", () => {
+    const owed = "Restart jellyfin-guard once jellyfin answers.";
+    const reading: Rotation = {
+      ...replacingCertificate,
+      consumers: [
+        {
+          consumer: "jellyfin-guard",
+          reach: { reach: "pending", detail: owed },
+        },
+      ],
+      settled: {
+        settled: "rehearsed",
+        detail: readDetail,
+        location: internalCertificate.location,
+        afterwards: [owed],
+      },
+    };
+    expect(replaceLines(reading)).toStrictEqual([
+      readDetail,
+      m.credential_replace_location({ location: internalCertificate.location }),
+      owed,
+      m.came_consumer_pending({ consumer: "jellyfin-guard", detail: owed }),
+    ]);
+  });
+
+  it("holds nothing to draw where the replacement already ran", () => {
+    expect(
+      replaceLines(
+        settledAs({ settled: "replaced", observed: "It answered." }),
+      ),
+    ).toStrictEqual([]);
+  });
+});
+
+describe("what replacing the internal certificate came to", () => {
+  it("says a reading changed nothing, and names it", () => {
+    expect(revokedLines(wouldReplace)).toStrictEqual([
+      m.came_rehearsed(),
+      m.credential_reading_named({ offer: replaceOffer }),
+    ]);
+  });
+
+  it("says a reading that named nothing changed nothing", () => {
+    const unnamed = {
+      ...wouldReplace,
+      rotated: { ...replacingCertificate, offer: null },
+    };
+    expect(revokedLines(unnamed)).toStrictEqual([m.came_rehearsed()]);
+  });
+
+  it("says it is in force, what lemonfiber saw, and that each reader holds it", () => {
+    expect(revokedLines(replacedCertificate)).toStrictEqual([
+      m.came_certificate_replaced(),
+      "jellyfin presented the new certificate at its internal port.",
+      m.came_consumer_updated({ consumer: "jellyfin-guard" }),
+    ]);
+  });
+
+  it("says it is in force and what it did not reach, in lemonfiber's words", () => {
+    const detail = "jellyfin-guard did not answer; run the hand-out again.";
+    const rotated: Rotation = {
+      ...settledAs({ settled: "replaced-unproven", detail }),
+      consumers: [
+        { consumer: "jellyfin-guard", reach: { reach: "failed", detail } },
+      ],
+    };
+    expect(revokedLines({ ...inventory, rotated })).toStrictEqual([
+      m.came_certificate_replaced_unproven(),
+      detail,
+      m.came_consumer_failed({ consumer: "jellyfin-guard", detail }),
+    ]);
+  });
+
+  it.each(["unproven", "refused"] as const)(
+    "says a replacement %s left the certificate in force unchanged, and why",
+    (settled) => {
+      const detail = "jellyfin did not answer.";
+      expect(
+        revokedLines({ ...inventory, rotated: settledAs({ settled, detail }) }),
+      ).toStrictEqual([m.came_certificate_kept(), detail]);
+    },
+  );
+
+  it("says where a replacement comes from where lemonfiber does not make one", () => {
+    const detail = "Your provider issues it.";
+    expect(
+      revokedLines({
+        ...inventory,
+        rotated: settledAs({ settled: "elsewhere", detail }),
+      }),
+    ).toStrictEqual([m.came_certificate_elsewhere(), detail]);
+  });
+
+  it("says the stack holds no internal certificate", () => {
+    expect(
+      revokedLines({
+        ...inventory,
+        rotated: settledAs({ settled: "unknown", known: [] }),
+      }),
+    ).toStrictEqual([m.came_certificate_unknown()]);
   });
 });

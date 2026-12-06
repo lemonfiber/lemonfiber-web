@@ -13,7 +13,8 @@
     strayGrants,
     type Inventory,
   } from "../../lib/credentials";
-  import type { Revoker } from "../../lib/revoking";
+  import { INTERNAL_CERTIFICATE, type Revoker } from "../../lib/revoking";
+  import Action from "../../components/Action.svelte";
   import Granted from "./Granted.svelte";
   import Revoking from "./Revoking.svelte";
   import type { Freshness } from "../../lib/freshness";
@@ -25,7 +26,10 @@
     credentials: Reading<Inventory> | undefined;
     /** When this panel's source last answered. */
     freshness: Freshness;
-    /** What ending a grant asks for, where this page may act. */
+    /**
+     * What ending a grant or replacing the internal certificate asks for,
+     * where this page may act.
+     */
     revoker?: Revoker | undefined;
   }
 
@@ -51,8 +55,9 @@
   signs in with it, and each plugin it is granted to, with what for and when.
   The inventory carries no value, so none is drawn. Under it, lemonfiber's own
   account of what keeping them in files protects against and what it does not.
-  Where acting is given, each grant can be ended, read first and agreed to
-  under the name its reading gave itself.
+  Where acting is given, each grant can be ended and the internal certificate
+  replaced, each read first and agreed to under the name its reading gave
+  itself.
 -->
 <Panel
   title={m.panel_credentials()}
@@ -84,6 +89,19 @@
                 <li><Said text={line} /></li>
               {/each}
             </ul>
+            {#if revoker !== undefined && one.setting === INTERNAL_CERTIFICATE}
+              {@const acting = revoker}
+              <div class="acts">
+                <Action
+                  acts="internal-certificate-replace"
+                  label={m.action_certificate_replace()}
+                  off={acting.busy}
+                  onclick={() => {
+                    acting.onask({ doing: "internal-certificate-replace" });
+                  }}
+                />
+              </div>
+            {/if}
             {#if grants.length > 0}
               <ul class="lines grants" aria-label={m.credential_grants_said()}>
                 {#each grants as grant (grant.plugin)}
@@ -179,5 +197,11 @@
   .lines li {
     font-size: var(--text-prose);
     color: var(--muted);
+  }
+
+  .acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
   }
 </style>
