@@ -46,7 +46,7 @@
     "@inlang/paraglide-js": "^3.3.0",
     "@playwright/test": "^1.65.2",
     "@storybook/addon-a11y": "^10.6.9",
-    "@storybook/svelte-vite": "^10.6.9",
+    "@storybook/svelte-vite": "^11.0.2",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/svelte": "^5.4.2",
