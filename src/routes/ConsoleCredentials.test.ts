@@ -14,13 +14,18 @@ import {
   type Says,
 } from "./served";
 import {
+  certified,
   inventory,
   komgaGrant,
+  replacedCertificate,
+  replaceOffer,
   revokedGrant,
   revokeOffer,
   webPassword,
+  wouldReplace,
   wouldRevoke,
 } from "../api/credentials";
+import type { Inventory } from "../lib/credentials";
 import * as m from "../paraglide/messages.js";
 
 /** Where the settings screen reads the credentials. */
@@ -67,6 +72,7 @@ describe("the credentials, from the settings screen", () => {
 function revoking(
   asked: Asked,
   acting: Partial<Record<string, readonly Says[]>>,
+  held: Inventory = inventory,
 ): void {
   globalThis.history.replaceState(undefined, "", "/settings");
   const sending = stack(
@@ -76,7 +82,7 @@ function revoking(
       reading: {
         [credentials]: {
           status: 200,
-          body: enveloped("credentials", inventory),
+          body: enveloped("credentials", held),
         },
       },
     },
@@ -108,7 +114,7 @@ describe("ending a grant, from the settings screen", () => {
       }),
     );
     const asked = screen.getByRole("status", {
-      name: m.credential_revoke_asked(),
+      name: m.credential_readings_asked(),
     });
     await userEvent.click(
       await within(asked).findByRole("button", {
@@ -158,8 +164,72 @@ describe("ending a grant, from the settings screen", () => {
       }),
     );
     const asked = screen.getByRole("status", {
-      name: m.credential_revoke_asked(),
+      name: m.credential_readings_asked(),
     });
     expect(await within(asked).findByText(none)).toBeInTheDocument();
+  });
+});
+
+describe("replacing the internal certificate, from the settings screen", () => {
+  it("reads the replacement first, replaces it on a yes naming the reading, and reads the credentials again", async () => {
+    const sent = fresh();
+    revoking(
+      sent,
+      {
+        "internal-certificate-replace": [
+          { status: 200, body: enveloped("credentials", wouldReplace) },
+          { status: 200, body: enveloped("credentials", replacedCertificate) },
+        ],
+      },
+      certified,
+    );
+
+    await userEvent.click(
+      await screen.findByRole("button", {
+        name: m.action_certificate_replace(),
+      }),
+    );
+    const asked = screen.getByRole("status", {
+      name: m.credential_readings_asked(),
+    });
+    await userEvent.click(
+      await within(asked).findByRole("button", {
+        name: m.action_certificate_replace_yes({ offer: replaceOffer }),
+      }),
+    );
+    expect(
+      await within(asked).findByText(m.came_certificate_replaced()),
+    ).toBeInTheDocument();
+    expect(sent.posted).toStrictEqual([
+      {
+        at: "/api/actions/internal-certificate-replace",
+        body: JSON.stringify({}),
+      },
+      {
+        at: "/api/actions/internal-certificate-replace",
+        body: JSON.stringify({ offer: replaceOffer }),
+      },
+    ]);
+    expect(times(sent, credentials)).toBe(2);
+  });
+
+  it("says a refused replacement in lemonfiber's words", async () => {
+    const moved =
+      "The certificate in force changed since it was read, so nothing was replaced.";
+    revoking(
+      fresh(),
+      { "internal-certificate-replace": [{ status: 409, body: moved }] },
+      certified,
+    );
+
+    await userEvent.click(
+      await screen.findByRole("button", {
+        name: m.action_certificate_replace(),
+      }),
+    );
+    const asked = screen.getByRole("status", {
+      name: m.credential_readings_asked(),
+    });
+    expect(await within(asked).findByText(moved)).toBeInTheDocument();
   });
 });

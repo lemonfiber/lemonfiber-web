@@ -1,12 +1,25 @@
 import { describe, expect, it } from "vitest";
 import { linesOf } from "./came";
-import { qualityLines, upgradeLines, type Tuned, type Upgraded } from "./tuned";
+import {
+  qualityLines,
+  syncLines,
+  titleOfTuning,
+  upgradeLines,
+  type CuratorSync,
+  type Tuned,
+  type Upgraded,
+} from "./tuned";
 import {
   costed,
+  curated,
+  drifted,
   fetched,
+  holding,
   inForce,
   reapplied,
   recyclarr,
+  synced,
+  wouldSync,
 } from "../api/qualities";
 import * as m from "../paraglide/messages.js";
 
@@ -27,8 +40,6 @@ describe("what putting the recorded quality back came to", () => {
 
   it.each([
     ["would-reapply", m.came_quality_would_reapply()],
-    ["synced", m.came_quality_synced()],
-    ["would-sync", m.came_quality_would_sync()],
     ["recorded", m.came_quality_recorded()],
     ["held", m.came_quality_held()],
     ["rehearsed", m.came_rehearsed()],
@@ -115,5 +126,130 @@ describe("what fetching the library again costs, or started", () => {
     expect(linesOf({ kind: "upgrade", report: costed })).toStrictEqual(
       upgradeLines(costed),
     );
+  });
+});
+
+/** What the drifted curator would be changed by, line by line. */
+const driftedChanges = [
+  m.came_sync_formats_created({ formats: "HDR10+ Boost" }),
+  m.came_sync_score({
+    format: "x265 (HD)",
+    profile: "HD-1080p",
+    from: "0",
+    to: "-10000",
+  }),
+  m.came_sync_score_new({
+    format: "HDR10+ Boost",
+    profile: "HD-1080p",
+    to: "100",
+  }),
+  m.came_sync_limit({
+    limit: m.sync_limit_minimum(),
+    profile: "HD-1080p",
+    from: "10",
+    to: "0",
+  }),
+];
+
+/** The heading line of one curator, in the state given. */
+const curatorLine = (one: CuratorSync, state: string): string =>
+  m.came_sync_curator({ curator: one.curator, kind: one.media_type, state });
+
+describe("what holding the curators to the choice would change, or changed", () => {
+  it("names each curator, where it stands, how it differs and what it would change", () => {
+    expect(qualityLines(wouldSync)).toStrictEqual([
+      m.came_quality_would_sync(),
+      curatorLine(drifted, m.sync_state_drift()),
+      ...drifted.differences,
+      ...driftedChanges,
+      curatorLine(holding, m.sync_state_in_sync()),
+      m.came_sync_no_change(),
+    ]);
+  });
+
+  it("says what writing each came to", () => {
+    expect(qualityLines(synced)).toStrictEqual([
+      m.came_quality_synced(),
+      curatorLine(drifted, m.sync_state_waiting()),
+      ...drifted.differences,
+      ...driftedChanges,
+      m.came_sync_written(),
+      curatorLine(holding, m.sync_state_in_sync()),
+      m.came_sync_no_change(),
+      m.came_sync_unchanged(),
+    ]);
+  });
+
+  it("says an edit by hand stood, and a refusal in lemonfiber's words", () => {
+    const kept = {
+      ...holding,
+      applied: { outcome: "kept", path: recyclarr },
+    } as const;
+    const why = "sonarr refused the profile.";
+    const refused = {
+      ...holding,
+      applied: { outcome: "refused", why },
+    } as const;
+    expect(syncLines([kept]).at(-1)).toBe(
+      m.came_sync_kept({ path: recyclarr }),
+    );
+    expect(syncLines([refused]).at(-1)).toBe(m.came_sync_refused({ why }));
+  });
+
+  it("names the formats it would remove, and a cutoff by its word", () => {
+    const pruning: CuratorSync = {
+      ...holding,
+      diff: {
+        formats_created: [],
+        formats_removed: ["Old Format", "Other"],
+        profiles_created: ["Remux-2160p"],
+        scores_changed: [],
+        limits_changed: [
+          { limit: "cutoff", profile: "Remux-2160p", from: 0, to: 500 },
+        ],
+      },
+    };
+    expect(syncLines([pruning]).slice(1)).toStrictEqual([
+      m.came_sync_profiles_created({ profiles: "Remux-2160p" }),
+      m.came_sync_limit({
+        limit: m.sync_limit_cutoff(),
+        profile: "Remux-2160p",
+        from: "0",
+        to: "500",
+      }),
+      m.came_sync_formats_removed({ formats: "Old Format, Other" }),
+    ]);
+  });
+
+  it.each([
+    ["unconfigured", m.sync_state_unconfigured()],
+    ["previewed", m.sync_state_previewed()],
+    ["failed", m.sync_state_failed()],
+    ["unreached", m.sync_state_unreached()],
+    ["conflict", m.sync_state_conflict()],
+    ["source-unavailable", m.sync_state_source_unavailable()],
+  ] as const)("says a curator stands %s in its own words", (state, said) => {
+    expect(syncLines([{ ...holding, state }])[0]).toBe(
+      curatorLine(holding, said),
+    );
+  });
+
+  it("says there is no curator to bring to the choice", () => {
+    expect(qualityLines({ ...wouldSync, sync: [] })).toStrictEqual([
+      m.came_quality_would_sync(),
+      m.came_sync_no_curator(),
+    ]);
+    expect(qualityLines({ ...inForce, disposition: "synced" })).toStrictEqual([
+      m.came_quality_synced(),
+      m.came_sync_no_curator(),
+    ]);
+  });
+
+  it("draws no curator under an answer that is not about the sync", () => {
+    expect(qualityLines(curated)).toStrictEqual([m.came_quality_shown()]);
+  });
+
+  it("heads its record as bringing the curators to the choice", () => {
+    expect(titleOfTuning("quality-sync")).toBe(m.doing_sync_title());
   });
 });

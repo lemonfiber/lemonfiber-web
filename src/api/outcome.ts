@@ -57,6 +57,9 @@ function ofTheChecks(envelope: Envelope): Came | undefined {
     return { kind: "repair", report: envelope.data };
   }
   if (isKind(envelope, "undo")) return { kind: "undo", report: envelope.data };
+  if (isKind(envelope, "reset")) {
+    return { kind: "reset", report: envelope.data };
+  }
   return undefined;
 }
 

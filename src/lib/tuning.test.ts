@@ -7,6 +7,7 @@ import {
   standingChoice,
   standingCost,
   standingReapply,
+  standingSync,
   tuning,
 } from "./tuning";
 import type { Work } from "./work";
@@ -15,8 +16,10 @@ import {
   fetched,
   heldBack,
   reapplied,
+  synced,
   wouldChoose,
   wouldReapply,
+  wouldSync,
 } from "../api/qualities";
 
 /** A record of one asking, answered with what it came to. */
@@ -51,6 +54,10 @@ describe("what the quality panel asks for", () => {
     expect(
       givenForTune({ doing: "quality-upgrade", confirm: true }),
     ).toStrictEqual({ confirm: true });
+    expect(
+      givenForTune({ doing: "quality-sync", rehearse: true }),
+    ).toStrictEqual({ dry_run: true });
+    expect(givenForTune({ doing: "quality-sync" })).toStrictEqual({});
   });
 
   it("sends a choice as it was made, rehearsed first, and anyway where it was held", () => {
@@ -177,5 +184,32 @@ describe("the cost standing on the screen", () => {
     const unread = answered("5", "quality-upgrade", { kind: "unread" });
     expect(standingCost([other])).toBeUndefined();
     expect(standingCost([unread])).toBeUndefined();
+  });
+});
+
+describe("holding the curators to the choice, standing on the screen", () => {
+  it("is the record of the newest rehearsal, and gone once it was written", () => {
+    const read = answered("21", "quality-sync", {
+      kind: "quality",
+      report: wouldSync,
+    });
+    expect(standingSync([read])).toBe("21");
+    const done = answered("22", "quality-sync", {
+      kind: "quality",
+      report: synced,
+    });
+    expect(standingSync([done, read])).toBeUndefined();
+    expect(changedTheQuality({ kind: "quality", report: synced })).toBe(true);
+    expect(changedTheQuality({ kind: "quality", report: wouldSync })).toBe(
+      false,
+    );
+  });
+
+  it("is not another request's rehearsal", () => {
+    const reapply = answered("23", "quality-reapply", {
+      kind: "quality",
+      report: wouldReapply,
+    });
+    expect(standingSync([reapply])).toBeUndefined();
   });
 });

@@ -194,6 +194,7 @@ export const WALKED: readonly {
     list: everyRevoking,
     named: "everyRevoking",
     by: [
+      "src/routes/panels/Credentials.svelte",
       "src/routes/panels/Granted.svelte",
       "src/routes/panels/Revoking.svelte",
     ],
@@ -233,12 +234,14 @@ export const OFFERED_REQUESTS: readonly Request[] = [
   "diagnose",
   "accept",
   "undo",
+  "reset",
   "backup",
   "restore",
   "support",
   "quality-set",
   "quality-reapply",
   "quality-upgrade",
+  "quality-sync",
   "config-set",
   "invite",
   "reissue",
@@ -279,6 +282,7 @@ export const OFFERED_REQUESTS: readonly Request[] = [
   "plugin-run",
   "plugin-remove",
   "credentials-revoke",
+  "internal-certificate-replace",
   "settings-set",
   "settings-clear",
   "setup",
@@ -303,7 +307,6 @@ export const ELSEWHERE_REQUESTS: Partial<Record<Request, string>> = {
 
 /** Requests nobody has offered here yet, each with the feature it belongs to. */
 export const NOT_YET_REQUESTS: Partial<Record<Request, Feature>> = {
-  reset: "C9",
   remove: "D6",
   grant: "D11",
   watched: "D11",
@@ -312,8 +315,6 @@ export const NOT_YET_REQUESTS: Partial<Record<Request, Feature>> = {
   "device-key-register": "C10",
   "device-key-challenge": "C10",
   "push-endpoint-register": "ARCH-R282",
-  "internal-certificate-replace": "ARCH-R354",
-  "quality-sync": "D2",
 };
 
 /** Every request placed in a list. */

@@ -2,16 +2,26 @@ import { render, screen, within } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import Settings from "./Settings.svelte";
-import { revokeMade, revokeRead, revoker } from "./revokings";
 import {
+  replaceMade,
+  replaceRead,
+  revokeMade,
+  revokeRead,
+  revoker,
+} from "./revokings";
+import {
+  certified,
   endingKomga,
   inventory,
   komgaGrant,
+  replacedCertificate,
+  replaceOffer,
+  replacingCertificate,
   revokedGrant,
   revokeOffer,
 } from "../api/credentials";
 import type { Freshness } from "../lib/freshness";
-import { revokedLines, revokeLines } from "../lib/revoked";
+import { replaceLines, revokedLines, revokeLines } from "../lib/revoked";
 import type { Revoker } from "../lib/revoking";
 import * as m from "../paraglide/messages.js";
 
@@ -28,7 +38,7 @@ function drawn(given: Revoker): void {
 }
 
 const asked = (): HTMLElement =>
-  screen.getByRole("status", { name: m.credential_revoke_asked() });
+  screen.getByRole("status", { name: m.credential_readings_asked() });
 
 const revoke = m.action_grant_revoke({
   plugin: komgaGrant.plugin,
@@ -154,5 +164,87 @@ describe("ending a grant, on the settings screen", () => {
       within(asked()).getByRole("button", { name: m.action_hide_record() }),
     );
     expect(ondrop).toHaveBeenCalledWith(revokeMade.id);
+  });
+});
+
+/** The settings screen, with the internal certificate listed and its asking handed this. */
+function certifiedDrawn(given: Revoker): void {
+  render(Settings, {
+    quality: undefined,
+    freshness: answered,
+    credentials: { ok: true, value: certified },
+    revoker: given,
+  });
+}
+
+describe("replacing the internal certificate, on the settings screen", () => {
+  it("offers it beside the internal certificate alone, and reads it before anything is replaced", async () => {
+    const onask = vi.fn();
+    certifiedDrawn({ ...revoker, onask });
+
+    expect(
+      screen.getAllByRole("button", { name: m.action_certificate_replace() }),
+    ).toHaveLength(1);
+    await press(m.action_certificate_replace());
+    expect(onask).toHaveBeenCalledWith({
+      doing: "internal-certificate-replace",
+    });
+  });
+
+  it("offers nothing where the stack lists no internal certificate", () => {
+    drawn(revoker);
+    expect(
+      screen.queryByRole("button", { name: m.action_certificate_replace() }),
+    ).toBeNull();
+  });
+
+  it("silences the control while something is being asked", () => {
+    certifiedDrawn({ ...revoker, busy: true });
+    expect(
+      screen.getByRole("button", { name: m.action_certificate_replace() }),
+    ).toHaveAttribute("aria-disabled", "true");
+  });
+
+  it("draws the reading, labelled as nothing replaced yet, above a yes naming it", async () => {
+    const onask = vi.fn();
+    certifiedDrawn({ ...revoker, work: [replaceRead], onask });
+
+    const reading = within(asked()).getByRole("region", {
+      name: m.credential_replace_title(),
+    });
+    expect(
+      within(reading).getByText(
+        m.credential_replace_prose({ offer: replaceOffer }),
+      ),
+    ).toBeVisible();
+    for (const line of replaceLines(replacingCertificate)) {
+      expect(within(reading).getByText(line)).toBeVisible();
+    }
+
+    await userEvent.click(
+      within(reading).getByRole("button", {
+        name: m.action_certificate_replace_yes({ offer: replaceOffer }),
+      }),
+    );
+    expect(onask).toHaveBeenCalledWith({
+      doing: "internal-certificate-replace",
+      offer: replaceOffer,
+    });
+  });
+
+  it("says what replacing it came to, with no reading left standing", () => {
+    certifiedDrawn({ ...revoker, work: [replaceMade] });
+
+    expect(
+      within(asked()).queryByRole("region", {
+        name: m.credential_replace_title(),
+      }),
+    ).toBeNull();
+    expect(
+      within(asked()).getByText(m.doing_replace_certificate_title()),
+    ).toBeVisible();
+    for (const line of revokedLines(replacedCertificate)) {
+      expect(within(asked()).getByText(line)).toBeVisible();
+    }
   });
 });

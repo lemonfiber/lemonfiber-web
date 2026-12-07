@@ -1,5 +1,6 @@
 /**
- * What the credentials panel has asked for, as a screen is handed it.
+ * What the credentials panel has asked for, as a screen is handed it: ending
+ * a grant, and replacing the internal certificate.
  *
  * A screen is drawn from what it is handed, so a story and a test both hand it
  * this. The reports inside each record are the ones a suite stands in for a
@@ -7,8 +8,11 @@
  */
 import {
   komgaGrant,
+  replacedCertificate,
+  replaceOffer,
   revokedGrant,
   revokeOffer,
+  wouldReplace,
   wouldRevoke,
 } from "../api/credentials";
 import type { Revoker } from "../lib/revoking";
@@ -31,6 +35,25 @@ export const revokeMade: Work = {
   id: "72",
   given: { ...revokeRead.given, offer: revokeOffer },
   came: { kind: "credentials", report: revokedGrant },
+};
+
+/** A record of what replacing the internal certificate would come to. */
+export const replaceRead: Work = {
+  id: "81",
+  doing: "internal-certificate-replace",
+  scoped: false,
+  given: {},
+  at: "done",
+  job: undefined,
+  came: { kind: "credentials", report: wouldReplace },
+};
+
+/** A record of the internal certificate replaced under its reading. */
+export const replaceMade: Work = {
+  ...replaceRead,
+  id: "82",
+  given: { offer: replaceOffer },
+  came: { kind: "credentials", report: replacedCertificate },
 };
 
 /** What pressing anything asks for, where nothing answers it. */

@@ -15,6 +15,7 @@
     standingChoice,
     standingCost,
     standingReapply,
+    standingSync,
     type Tuner,
   } from "../../lib/tuning";
   import { readingOf, titleOfDoing } from "../../lib/work";
@@ -37,6 +38,7 @@
   const costId = $props.id();
   const choiceId = `${costId}-choice`;
   const reapplyId = `${costId}-reapply`;
+  const syncId = `${costId}-sync`;
 
   /** What a choice applies to when it is not one kind of media. */
   const EVERYTHING = "";
@@ -64,6 +66,8 @@
   const standing = $derived(standingCost(work));
   const weighed = $derived(standingChoice(work));
   const replacing = $derived(standingReapply(work));
+  const syncing = $derived(standingSync(work));
+  const curated = $derived((read?.sync ?? []).length > 0);
   const silent = $derived(tuner?.busy === true);
   const parted = $derived(work.length > 0);
 
@@ -92,6 +96,9 @@
   the record names each file it would replace with the lines that go and the
   lines that land, and the yes is under that. Fetching the library again is
   read first too, which fetches nothing and answers with what it would cost.
+  Holding each curator to the choice is offered where a quality sync serves
+  one, and read first: the record names, curator by curator, what it would
+  create, change and remove, and the yes is under that.
 -->
 <Panel
   title={m.panel_quality()}
@@ -175,6 +182,16 @@
           tuner.onask({ doing: "quality-upgrade" });
         }}
       />
+      {#if curated}
+        <Action
+          acts="quality-sync"
+          label={m.action_sync()}
+          off={silent}
+          onclick={() => {
+            tuner.onask({ doing: "quality-sync", rehearse: true });
+          }}
+        />
+      {/if}
       {#if read?.customised === true}
         <Action
           acts="quality-reapply"
@@ -296,6 +313,33 @@
               off={tuner.busy}
               onclick={() => {
                 tuner.onask({ doing: "quality-reapply" });
+                landing();
+              }}
+            />
+            <Action
+              label={m.action_leave_as_is()}
+              onclick={() => {
+                tuner.ondrop(record);
+                landing();
+              }}
+            />
+          </div>
+        </section>
+      {/if}
+
+      {#if syncing !== undefined}
+        {@const record = syncing}
+        <section class="cost" aria-labelledby={syncId}>
+          <h3 id={syncId}>{m.quality_sync_title()}</h3>
+          <p class="prose"><Said text={m.quality_sync_prose()} /></p>
+          <div class="controls">
+            <Action
+              acts="quality-sync"
+              label={m.action_sync_yes()}
+              weight="firm"
+              off={tuner.busy}
+              onclick={() => {
+                tuner.onask({ doing: "quality-sync" });
                 landing();
               }}
             />

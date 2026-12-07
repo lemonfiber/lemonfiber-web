@@ -6,7 +6,9 @@
  * the choice in force and, where it replaced something, the file and the lines
  * that went. Fetching the library again answers, unconfirmed, with what each
  * kind of media would be fetched at and what fetching it all again takes, and,
- * confirmed, with whether the search for each started.
+ * confirmed, with whether the search for each started. Holding each curator
+ * to the choice answers, curator by curator, where the sync stands with it,
+ * what it would change or changed and what became of writing it.
  *
  * What lemonfiber writes into a report, such as a preset's name, a size or a
  * service's reason, is its own and is passed through unchanged. The words
@@ -14,6 +16,7 @@
  */
 import type { ByKind } from "@lemonfiber/sdk-ts";
 import { bytes } from "./figures";
+import { listed } from "./listed";
 import type { Tuning } from "./requested";
 import * as m from "../paraglide/messages.js";
 
@@ -28,6 +31,9 @@ type Disposition = Tuned["disposition"];
 
 /** One kind of media, and what fetching it again costs or came to. */
 type Upgrading = Upgraded["media"][number];
+
+/** Where a quality sync stands with one curator, and what it would change. */
+export type CuratorSync = NonNullable<Tuned["sync"]>[number];
 
 /** What became of the choice, in one line. */
 function dispositionWords(disposition: Disposition): string {
@@ -53,9 +59,123 @@ function dispositionWords(disposition: Disposition): string {
   }
 }
 
+/** Where a quality sync stands with one curator, in a few words. */
+function syncStateWords(state: CuratorSync["state"]): string {
+  switch (state) {
+    case "unconfigured":
+      return m.sync_state_unconfigured();
+    case "in-sync":
+      return m.sync_state_in_sync();
+    case "drift":
+      return m.sync_state_drift();
+    case "previewed":
+      return m.sync_state_previewed();
+    case "waiting":
+      return m.sync_state_waiting();
+    case "failed":
+      return m.sync_state_failed();
+    case "unreached":
+      return m.sync_state_unreached();
+    case "conflict":
+      return m.sync_state_conflict();
+    case "source-unavailable":
+      return m.sync_state_source_unavailable();
+  }
+}
+
+/** A quality profile's limit, in a word. */
+function limitWord(limit: "minimum" | "cutoff"): string {
+  return limit === "minimum" ? m.sync_limit_minimum() : m.sync_limit_cutoff();
+}
+
+/** What reconciling one curator to the choice creates, changes and removes. */
+function diffLines(diff: CuratorSync["diff"]): readonly string[] {
+  const lines: string[] = [];
+  if (diff.formats_created.length > 0) {
+    lines.push(
+      m.came_sync_formats_created({ formats: listed(diff.formats_created) }),
+    );
+  }
+  if (diff.profiles_created.length > 0) {
+    lines.push(
+      m.came_sync_profiles_created({ profiles: listed(diff.profiles_created) }),
+    );
+  }
+  for (const { format, profile, from, to } of diff.scores_changed) {
+    lines.push(
+      from === undefined || from === null
+        ? m.came_sync_score_new({ format, profile, to: String(to) })
+        : m.came_sync_score({
+            format,
+            profile,
+            from: String(from),
+            to: String(to),
+          }),
+    );
+  }
+  for (const { limit, profile, from, to } of diff.limits_changed ?? []) {
+    lines.push(
+      m.came_sync_limit({
+        limit: limitWord(limit),
+        profile,
+        from: String(from),
+        to: String(to),
+      }),
+    );
+  }
+  if (diff.formats_removed.length > 0) {
+    lines.push(
+      m.came_sync_formats_removed({ formats: listed(diff.formats_removed) }),
+    );
+  }
+  return lines.length === 0 ? [m.came_sync_no_change()] : lines;
+}
+
+/** What writing one curator's changes came to, where it was asked. */
+function appliedLines(applied: CuratorSync["applied"]): readonly string[] {
+  if (applied === undefined || applied === null) return [];
+  switch (applied.outcome) {
+    case "written":
+      return [m.came_sync_written()];
+    case "unchanged":
+      return [m.came_sync_unchanged()];
+    case "kept":
+      return [m.came_sync_kept({ path: applied.path })];
+    case "refused":
+      return [m.came_sync_refused({ why: applied.why })];
+    case "rehearsed":
+      return [];
+  }
+}
+
+/**
+ * Where a quality sync stands with each curator, what it would change or
+ * changed, and what became of writing it, curator by curator.
+ */
+export function syncLines(sync: readonly CuratorSync[]): readonly string[] {
+  if (sync.length === 0) return [m.came_sync_no_curator()];
+  return sync.flatMap((one) => [
+    m.came_sync_curator({
+      curator: one.curator,
+      kind: one.media_type,
+      state: syncStateWords(one.state),
+    }),
+    ...one.differences,
+    ...diffLines(one.diff),
+    ...appliedLines(one.applied),
+  ]);
+}
+
+/** Whether a report answers holding the curators to the choice. */
+const answersSync = (disposition: Disposition): boolean =>
+  disposition === "synced" || disposition === "would-sync";
+
 /** What putting the recorded preset back came to, line by line. */
 export function qualityLines(report: Tuned): readonly string[] {
   const lines = [dispositionWords(report.disposition)];
+  if (answersSync(report.disposition)) {
+    lines.push(...syncLines(report.sync ?? []));
+  }
   const { overwritten } = report;
   if (overwritten !== undefined && overwritten !== null) {
     lines.push(
@@ -106,5 +226,7 @@ export function titleOfTuning(doing: Tuning): string {
       return m.doing_reapply_title();
     case "quality-upgrade":
       return m.doing_upgrade_title();
+    case "quality-sync":
+      return m.doing_sync_title();
   }
 }

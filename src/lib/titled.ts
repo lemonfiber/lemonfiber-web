@@ -10,6 +10,7 @@ import { titleOfTuning } from "./tuned";
 import {
   isDoing,
   type Doing,
+  type Mending,
   type Requested,
   type Subtitling,
   type Valuing,
@@ -23,13 +24,11 @@ export function titleOfDoing(doing: Requested, scoped: boolean): string {
   if (isDoing(doing)) return titleOfOverview(doing, scoped);
   switch (doing) {
     case "repair":
-      return m.doing_repair_title();
     case "diagnose":
-      return m.doing_diagnose_title();
     case "accept":
-      return m.doing_accept_title();
     case "undo":
-      return m.doing_undo_title();
+    case "reset":
+      return titleOfMending(doing);
     case "backup":
       return m.doing_backup_title();
     case "restore":
@@ -39,6 +38,7 @@ export function titleOfDoing(doing: Requested, scoped: boolean): string {
     case "quality-set":
     case "quality-reapply":
     case "quality-upgrade":
+    case "quality-sync":
       return titleOfTuning(doing);
     case "config-set":
       return m.doing_config_title();
@@ -90,6 +90,8 @@ export function titleOfDoing(doing: Requested, scoped: boolean): string {
       return titleOfPlug(doing);
     case "credentials-revoke":
       return m.doing_revoke_grant_title();
+    case "internal-certificate-replace":
+      return m.doing_replace_certificate_title();
     case "settings-set":
     case "settings-clear":
       return titleOfValuing(doing);
@@ -98,6 +100,22 @@ export function titleOfDoing(doing: Requested, scoped: boolean): string {
     case "subtitles-fetch":
     case "subtitles-prove":
       return titleOfSubtitling(doing);
+  }
+}
+
+/** What a record of something the checks asked for is headed by. */
+function titleOfMending(doing: Mending): string {
+  switch (doing) {
+    case "repair":
+      return m.doing_repair_title();
+    case "diagnose":
+      return m.doing_diagnose_title();
+    case "accept":
+      return m.doing_accept_title();
+    case "undo":
+      return m.doing_undo_title();
+    case "reset":
+      return m.doing_reset_title();
   }
 }
 

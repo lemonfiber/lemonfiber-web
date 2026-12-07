@@ -8,12 +8,15 @@ import type { Meta, StoryObj } from "@storybook/svelte-vite";
 import Settings from "./Settings.svelte";
 import { configurer, everySetting, stagedChange } from "./configured";
 import {
+  curated,
   inForce,
   putQualityBack,
   readChoice,
   readCost,
   readHeld,
   readReapply,
+  readSync,
+  syncedCurators,
   tuner,
 } from "./tuned";
 import { made, pairer } from "./paired";
@@ -49,8 +52,6 @@ import { listed, refreshables } from "../api/proofs";
 import { vocabulary } from "../api/vocabularies";
 import { catalogue, provenance } from "../api/catalogues";
 import { behind, versions } from "../api/copies";
-import { inventory } from "../api/credentials";
-import { revokeMade, revokeRead, revoker } from "./revokings";
 import { values } from "../api/values";
 import { clearMade, setRead, valuer } from "./valuings";
 import { leaving } from "../api/leavings";
@@ -94,6 +95,25 @@ export const TheQualityInForce: Story = {};
  */
 export const ReadBeforeTheEditsGo: Story = {
   args: { tuner: { ...tuner, work: [readReapply] } },
+};
+
+/**
+ * Holding each curator to the choice, read first: where each stands and what
+ * it would create, change and remove, with the yes under that reading.
+ */
+export const ReadBeforeTheCuratorsChange: Story = {
+  args: {
+    quality: { ok: true, value: curated },
+    tuner: { ...tuner, work: [readSync] },
+  },
+};
+
+/** Each curator held to the choice, and what writing each came to. */
+export const TheCuratorsHeldToIt: Story = {
+  args: {
+    quality: { ok: true, value: curated },
+    tuner: { ...tuner, work: [syncedCurators] },
+  },
 };
 
 /**
@@ -172,38 +192,6 @@ export const EveryDownloadPaused: Story = {
  */
 export const WhatLeavesThisMachine: Story = {
   args: { outbound: { ok: true, value: leaving } },
-};
-
-/**
- * Every credential the stack holds, with no value among them, each grant of one
- * to a plugin beside it, and what keeping them in files protects against and
- * what it does not.
- */
-export const EveryCredential: Story = {
-  args: { credentials: { ok: true, value: inventory } },
-};
-
-/**
- * Ending a plugin's grant, read first: the grant it would end and what would
- * restart, labelled as nothing ended yet, above a yes naming the reading.
- */
-export const AGrantRead: Story = {
-  args: {
-    credentials: { ok: true, value: inventory },
-    revoker: { ...revoker, work: [revokeRead] },
-  },
-};
-
-/**
- * A grant ended under its reading: what restarted, that the plugin stays
- * installed, and that rotating the credential takes back a value already
- * handed.
- */
-export const AGrantEnded: Story = {
-  args: {
-    credentials: { ok: true, value: inventory },
-    revoker: { ...revoker, work: [revokeMade] },
-  },
 };
 
 /**

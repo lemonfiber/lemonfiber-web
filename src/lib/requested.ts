@@ -34,7 +34,7 @@ export const everyDoing: readonly Doing[] = [
  * Something the checks screen can ask for, named as the endpoint names it.
  * What each takes and how it is asked about is in `./mending`.
  */
-export type Mending = "repair" | "diagnose" | "accept" | "undo";
+export type Mending = "repair" | "diagnose" | "accept" | "undo" | "reset";
 
 /**
  * Something the backups and support panels can ask for, named as the endpoint
@@ -46,7 +46,8 @@ export type Upkeep = "backup" | "restore" | "support";
  * Something the quality panel can ask for, named as the endpoint names it.
  * What each takes and how it is asked about is in `./tuning`.
  */
-export type Tuning = "quality-set" | "quality-reapply" | "quality-upgrade";
+export type Tuning =
+  "quality-set" | "quality-reapply" | "quality-upgrade" | "quality-sync";
 
 /**
  * Something the settings panel can ask for, named as the endpoint names it.
@@ -140,9 +141,9 @@ export type Plugging =
 
 /**
  * Something the credentials panel can ask for, named as the endpoint names it.
- * What it takes and how it is asked about is in `./revoking`.
+ * What each takes and how it is asked about is in `./revoking`.
  */
-export type Revoking = "credentials-revoke";
+export type Revoking = "credentials-revoke" | "internal-certificate-replace";
 
 /**
  * Something the settings panel can ask for, named as the endpoint names it.
