@@ -36,6 +36,14 @@ describe("what a full reset would revert", () => {
       m.came_reset_nothing(),
     ]);
   });
+
+  it("names no guard where the reading carries none", () => {
+    const { guards, ...unguarded } = wouldReset;
+    expect(guards).toHaveLength(2);
+    expect(resetLines(unguarded)).toStrictEqual(
+      resetLines({ ...wouldReset, guards: [] }),
+    );
+  });
 });
 
 describe("what a full reset reverted", () => {
