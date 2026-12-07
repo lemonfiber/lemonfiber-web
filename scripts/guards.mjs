@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /** Structural guards. Collects every violation, then exits non-zero. */
 import { readdir, readFile } from "node:fs/promises";
-import { join, extname, relative } from "node:path";
+import { basename, join, extname, relative } from "node:path";
 import { compile, parse } from "svelte/compiler";
 import { refuses, refusal } from "./warned.mjs";
 import { namingKeys, tooLong } from "./named.mjs";
+import { EDGES, coloured, colourTokens, marksAmong } from "./coloured.mjs";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const SRC = join(ROOT, "src");
@@ -120,21 +121,6 @@ const LENGTH = /^(-?[\d.]+)([a-z]+)$/i;
 
 /** The units that state a measure the reader's own size cannot move. */
 const ABSOLUTE = new Set(["px", "pt", "pc", "in", "cm", "mm", "q"]);
-
-/** The edges a border names, the bare shorthand among them. */
-const EDGES = [
-  "",
-  "-top",
-  "-right",
-  "-bottom",
-  "-left",
-  "-block",
-  "-block-start",
-  "-block-end",
-  "-inline",
-  "-inline-start",
-  "-inline-end",
-];
 
 /**
  * The properties that draw a line rather than measure one: a rule between two
@@ -399,7 +385,47 @@ function restyled(line, utilities) {
   );
 }
 
-const UTILITIES = utilitiesOf(await readFile(join(SRC, "app.css"), "utf8"));
+const SURFACE = await readFile(join(SRC, "app.css"), "utf8");
+const UTILITIES = utilitiesOf(SURFACE);
+
+/** The custom properties that carry a colour. */
+const COLOURS = colourTokens(SURFACE);
+
+/** Every component a screen can draw, by the name of its file. */
+const COMPONENTS = new Map(
+  await Promise.all(
+    files
+      .filter((file) => isDrawn(file) && !isStory(file))
+      .map(async (file) => [
+        basename(file, ".svelte"),
+        await readFile(file, "utf8"),
+      ]),
+  ),
+);
+
+/** The components that draw the shape of a state or a severity. */
+const MARKS = marksAmong(COMPONENTS);
+
+/**
+ * The hooks that paint a part by something that is not a state, and what
+ * tells it to a reader who cannot see the colour.
+ */
+const NOT_A_STATE = new Map([
+  [
+    "src/components/Swatch.svelte style:background",
+    "the colour is what the swatch shows, and its name and token are written beside it",
+  ],
+  ...["biggest", "next", "other", "free"].map((ground) => [
+    `src/components/Treemap.svelte class:${ground}`,
+    "a share's rank is its area and its place in the list, and its name and amount are written on it",
+  ]),
+]);
+
+/** What the colour-alone rule finds bare in one piece of markup. */
+const bareIn = (markup) =>
+  coloured(markup, COLOURS, MARKS, "Proven").bare.map(
+    (one) => `${one.hook} at line ${String(one.line)}`,
+  );
 
 /**
  * A request made by hand: a fetch, a beacon, or a socket, stream or request
@@ -523,6 +549,26 @@ const REFUSES = [
     ],
   },
   {
+    rule: "a state told by colour alone",
+    find: bareIn,
+    refuses: [
+      "<span class:hot={urgent}>{n}</span><style>.hot { color: var(--alarm); }</style>",
+      '<td class:alarm={ink === "alarm"}><span>{text}</span></td><style>td.alarm { color: var(--alarm); background: var(--alarm-tint); }</style>',
+      "<b class:alarm={hot}>{n}</b><style>.alarm { --text: var(--alarm); }</style>",
+      '<button aria-pressed={on}>{label}</button><style>[aria-pressed="true"] { color: var(--text); }</style>',
+      "<i class:dim={!now}></i><style>@media (min-width: 40rem) { .wide .dim { border-color: var(--faint); } }</style>",
+      "<div style:background={ground}></div>",
+    ],
+    allows: [
+      '<span class:hot={urgent}>{#if urgent}<ToneMark tone="alarm" />{/if}{n}</span><style>.hot { color: var(--alarm); }</style>',
+      '<article class:alarm={hot}><Port tone="alarm" /></article><style>.alarm { background: var(--alarm-tint); }</style>',
+      '<li class:gap={at === "gap"}>{#if at === "gap"}<span>{m.gap()}</span>{/if}</li><style>.gap { color: var(--muted); }</style>',
+      "<div class:quiet={gone}></div><style>.quiet { border-style: dashed; border-color: var(--faint); }</style>",
+      "<span class:read></span><style>.read { border-bottom-style: dotted; border-bottom-color: var(--line); }</style>",
+      "<span class:tall={first}></span><style>.tall { grid-row: span 2; }</style>",
+    ],
+  },
+  {
     rule: "a component restyling a global class",
     find: (line) => restyled(line, ["said"]),
     refuses: ["  .said {", "  .said,", "  .lines .said {"],
@@ -586,6 +632,12 @@ for (const { rule, find, refuses: refused, allows } of REFUSES) {
 
 /** How many files drawing markup the compiler's word was read for. */
 let read = 0;
+
+/** How many hooks painting by a state the colour-alone rule judged. */
+let judged = 0;
+
+/** The hooks that paint by something not a state, as they were found. */
+const excused = new Set();
 
 const sources = await Promise.all(
   files.map(async (file) => [file, await readFile(file, "utf8")]),
@@ -759,6 +811,33 @@ for (const [file, text] of sources) {
     if (tree !== undefined) measure(tree.css);
   }
 
+  // No state is told by colour alone: a colour chosen by a state is drawn
+  // beside the shape of that state or its severity, or beside something drawn
+  // under the same condition.
+  if (isDrawn(file) && !story) {
+    const { told, bare } = coloured(
+      text,
+      COLOURS,
+      MARKS,
+      basename(file, ".svelte"),
+    );
+    judged += told.length;
+    for (const one of bare) {
+      const key = `${relative(ROOT, file)} ${one.hook}`;
+      if (NOT_A_STATE.has(key)) {
+        excused.add(key);
+        continue;
+      }
+      fail(
+        file,
+        one.line,
+        `${one.hook} tells a state by colour alone. Draw the state's mark ` +
+          "(`StateMark`) or its severity's (`ToneMark`) inside the element, or " +
+          "draw its words under the same condition that chooses the colour",
+      );
+    }
+  }
+
   // What the Svelte compiler says about a component, and what it makes of it.
   if (isDrawn(file)) {
     read += 1;
@@ -817,6 +896,20 @@ if (read !== draws) {
   );
 }
 
+// The colour-alone rule judges hooks this tree really has. One that found none
+// read nothing, and a hook excused as no state that is no longer there is a
+// reason kept for nothing.
+if (judged === 0)
+  failures.push(
+    "the colour-alone rule  judged no colour chosen by a state, so it read nothing",
+  );
+for (const key of NOT_A_STATE.keys()) {
+  if (!excused.has(key))
+    failures.push(
+      `the colour-alone rule  excuses ${key}, which paints nothing bare any more`,
+    );
+}
+
 // Brand states its dark palette only under `[data-lf-theme="ink"]`, and the
 // surface also has to answer `prefers-color-scheme`, which brand does not
 // cover. The surface's own severity palette is stated under both for the same
@@ -849,7 +942,7 @@ function declarations(css, opener) {
   return found;
 }
 
-const surface = await readFile(join(SRC, "app.css"), "utf8");
+const surface = SURFACE;
 const brandInk = declarations(
   await readFile(BRAND_TOKENS, "utf8"),
   '[data-lf-theme="ink"] {',

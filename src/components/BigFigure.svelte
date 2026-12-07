@@ -1,6 +1,7 @@
 <script lang="ts">
+  import ToneMark from "./ToneMark.svelte";
   import Value from "./Value.svelte";
-  import { showingFor, type State } from "../lib/state";
+  import { severityWord, showingFor, type State } from "../lib/state";
 
   interface Props {
     /** How much the figure can be trusted. */
@@ -19,7 +20,10 @@
     beside?: string | undefined;
     /** What the figure means, under it. */
     caption?: string | undefined;
-    /** Sets the figure in the ink of a thing that wants the operator. */
+    /**
+     * Sets the figure in the ink of a thing that wants the operator, with the
+     * severity's mark and word before it.
+     */
     alarm?: boolean | undefined;
   }
 
@@ -48,6 +52,9 @@
 
   A unit and a whole only ride along beside a numeral. Set after "not known"
   they would read as a measurement of it.
+
+  A figure that wants the operator is marked as well as inked, so the alarm is
+  not told by its colour alone.
 -->
 <div class="block">
   {#if eyebrow !== undefined}
@@ -55,6 +62,9 @@
   {/if}
   <div class="line">
     <span class="fig" class:alarm>
+      {#if alarm}
+        <ToneMark tone="alarm" label={severityWord("alarm")} />
+      {/if}
       <Value {state} {figure} {absent} />
       {#if numeral}
         {#if outOf !== undefined}
@@ -111,6 +121,13 @@
      and the figure follows it. */
   .alarm {
     --text: var(--alarm);
+    color: var(--alarm);
+  }
+
+  .fig :global(.tone) {
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-right: var(--sp-2);
   }
 
   /* The whole, not the part: it is what the figure is measured against, so it

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ToneMark from "./ToneMark.svelte";
   import type { Tone } from "../lib/state";
 
   interface Props {
@@ -19,35 +20,16 @@
   A fibre port on a faceplate. A row terminates one strand, and how full the
   tile is says how much it wants you.
 
-  The icon inside is a shape before it is a colour — a strand end, a note, a
-  warning triangle — so the tile survives greyscale. The tile replaces a
-  coloured bar down the left edge, which says severity in colour and nothing
-  else.
-
-  A calm port draws the strand seen end-on and claims nothing. A tick would
-  say "checked, and true", which is more than calm knows: a figure nothing has
-  ever measured is calm too, and it has been verified by no one.
+  The mark inside is the severity's shape before it is a colour, so the tile
+  survives greyscale. The tile replaces a coloured bar down the left edge,
+  which says severity in colour and nothing else.
 -->
 <span
   class="port"
   class:watch={tone === "watch"}
   class:alarm={tone === "alarm"}
 >
-  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
-    {#if tone === "calm"}
-      <circle cx="12" cy="12" r="7" />
-      <circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none" />
-    {:else if tone === "watch"}
-      <circle cx="12" cy="12" r="8.5" />
-      <path d="M12 11v5M12 8.2v.1" />
-    {:else}
-      <path d="M12 4.8 20.6 19.2H3.4Z" />
-      <path d="M12 10.2v4M12 16.8v.1" />
-    {/if}
-  </svg>
-  {#if label !== undefined}
-    <span class="said">{label}</span>
-  {/if}
+  <ToneMark {tone} {label} />
 </span>
 
 <style>
@@ -64,14 +46,10 @@
     color: var(--muted);
   }
 
-  .ic {
+  .port :global(.tone) {
     width: 1.0625rem;
     height: 1.0625rem;
-    fill: none;
-    stroke: currentColor;
     stroke-width: 1.6;
-    stroke-linecap: round;
-    stroke-linejoin: round;
   }
 
   /* Filled, not outlined: the one that wants you is the only tile with weight,

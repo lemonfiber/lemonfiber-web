@@ -27,7 +27,6 @@ import Checks from "../src/routes/Checks.svelte";
 import Dashboard from "../src/routes/Dashboard.svelte";
 import DeadNote from "../src/components/DeadNote.svelte";
 import Enclosure from "../src/components/Enclosure.svelte";
-import Icon from "../src/components/Icon.svelte";
 import Logs from "../src/routes/Logs.svelte";
 import Meter from "../src/components/Meter.svelte";
 import Requests from "../src/routes/Requests.svelte";
@@ -153,16 +152,6 @@ export function notAnswering(props: ComponentProps<typeof DeadNote>): Snippet {
 export function showing(props: ComponentProps<typeof Value>): Snippet {
   return holding((node) => {
     const made = mount(Value, { target: node, props });
-    return () => {
-      void unmount(made);
-    };
-  });
-}
-
-/** The mark sitting before a tag's words. */
-export function marking(props: ComponentProps<typeof Icon>): Snippet {
-  return holding((node) => {
-    const made = mount(Icon, { target: node, props });
     return () => {
       void unmount(made);
     };

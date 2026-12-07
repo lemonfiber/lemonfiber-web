@@ -1,12 +1,7 @@
-import { render, screen } from "@testing-library/svelte";
-import { createRawSnippet } from "svelte";
+import { render, screen, within } from "@testing-library/svelte";
 import { describe, expect, it } from "vitest";
 import Tag from "./Tag.svelte";
 import { everyState, everyTone, toneFor } from "../lib/state";
-
-const mark = createRawSnippet(() => ({
-  render: () => `<i data-mark="true"></i>`,
-}));
 
 /** The tag itself, whatever ground it took. */
 function tagIn(container: Element): Element | null {
@@ -24,16 +19,28 @@ describe("Tag", () => {
     expect(screen.getByText("+5 more")).toBeInTheDocument();
   });
 
-  it("puts the mark before the words", () => {
-    const { container } = render(Tag, { label: "sonarr", children: mark });
+  it.each(everyState)("puts the mark of %s before the words", (state) => {
+    const { container } = render(Tag, { label: "sonarr", state });
     const tag = tagIn(container);
-    expect(tag?.firstElementChild).toHaveAttribute("data-mark", "true");
+    expect(
+      within(tag as HTMLElement).getByRole("img", { name: "sonarr" }),
+    ).toBe(tag?.firstElementChild);
     expect(tag?.lastElementChild).toHaveTextContent("sonarr");
   });
 
-  it("carries the words alone where there is no mark", () => {
-    const { container } = render(Tag, { label: "usenet" });
-    expect(container.querySelector("[data-mark]")).toBeNull();
+  it.each(["watch", "alarm"] as const)(
+    "marks a tag that is only %s with the severity's shape",
+    (tone) => {
+      const { container } = render(Tag, { label: "Problem", tone });
+      const tag = tagIn(container);
+      expect(tag?.firstElementChild).toHaveClass("tone");
+      expect(tag?.firstElementChild).toHaveAttribute("aria-hidden", "true");
+    },
+  );
+
+  it("carries the words alone where nothing is wanted and no state is held", () => {
+    const { container } = render(Tag, { label: "usenet", tone: "calm" });
+    expect(container.querySelector("svg")).toBeNull();
     expect(tagIn(container)).toHaveTextContent("usenet");
   });
 });

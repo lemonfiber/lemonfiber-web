@@ -26,9 +26,9 @@
   How far along, as a length. The length is the whole of what it says: a bar
   that stops short says so at any size, in any colour, and with none.
 
-  A bar drawn from a figure nobody is measuring now loses its amber, and the
-  figure beside it is what says why — the bar repeats the state rather than
-  carrying it on its own.
+  A bar drawn from a figure nobody is measuring now loses its amber and its
+  solid line: it is drawn in the broken line every quiet thing on this surface
+  is drawn in, and the figure beside it is what says why.
 -->
 <div
   class="meter"
@@ -60,6 +60,7 @@
   }
 
   .dim {
-    background: var(--faint);
+    background: none;
+    border-block: 1px dashed var(--faint);
   }
 </style>

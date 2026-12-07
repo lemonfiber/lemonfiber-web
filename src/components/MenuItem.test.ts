@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import MenuItem from "./MenuItem.svelte";
 import { drawings } from "../lib/icons";
+import { severityWord } from "../lib/state";
 
 const overview = {
   href: "/overview",
@@ -73,11 +74,26 @@ describe("MenuItem", () => {
     );
   });
 
+  it("marks it in shape and words as well as in colour", () => {
+    const { container } = render(MenuItem, {
+      ...overview,
+      tally: "1",
+      urgent: true,
+    });
+    expect(container.querySelector(".tally .tone")).not.toBeNull();
+    expect(
+      screen.getByRole("link", {
+        name: `Overview ${severityWord("alarm")} 1`,
+      }),
+    ).toBeInTheDocument();
+  });
+
   it("leaves a tally that wants nothing quiet", () => {
     const { container } = render(MenuItem, { ...overview, tally: "3" });
     expect(container.querySelector(".tally")?.classList.contains("hot")).toBe(
       false,
     );
+    expect(container.querySelector(".tally .tone")).toBeNull();
   });
 
   it("draws the icon it was named", () => {
