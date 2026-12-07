@@ -50,6 +50,30 @@ const NAMES = /[\w-]/;
 /** One character of white space. */
 const SPACE = /\s/;
 
+/** Where a run of characters that `kind` matches, starting at `from`, ends. */
+function past(css, from, kind) {
+  let at = from;
+  while (at < css.length && kind.test(css[at])) at += 1;
+  return at;
+}
+
+/**
+ * The declaration whose name starts at `at`, where one does, and where to
+ * look for the next.
+ */
+function declarationAt(css, at) {
+  const end = past(css, at + 2, NAMES);
+  const colon = past(css, end, SPACE);
+  if (end === at + 2 || css[colon] !== ":") return { next: end };
+  const value = past(css, colon + 1, SPACE);
+  const close = css.indexOf(";", value);
+  if (close <= value) return { next: end };
+  return {
+    declared: [css.slice(at, end), css.slice(value, close)],
+    next: close + 1,
+  };
+}
+
 /**
  * Every custom property a stylesheet declares, with the value it is given,
  * read in one pass: a name, a colon, and a value up to its semicolon.
@@ -58,20 +82,9 @@ function declarations(css) {
   const found = [];
   let at = css.indexOf("--");
   while (at !== -1) {
-    let end = at + 2;
-    while (end < css.length && NAMES.test(css[end])) end += 1;
-    let next = end;
-    while (next < css.length && SPACE.test(css[next])) next += 1;
-    if (end > at + 2 && css[next] === ":") {
-      next += 1;
-      while (next < css.length && SPACE.test(css[next])) next += 1;
-      const close = css.indexOf(";", next);
-      if (close > next) {
-        found.push([css.slice(at, end), css.slice(next, close)]);
-        end = close + 1;
-      }
-    }
-    at = css.indexOf("--", end);
+    const { declared, next } = declarationAt(css, at);
+    if (declared !== undefined) found.push(declared);
+    at = css.indexOf("--", next);
   }
   return found;
 }
