@@ -1,7 +1,7 @@
 /**
  * The operator's acts on the household, and how the asking reads.
  *
- * Five requests, each named as the command line names it. Offering somebody
+ * Seven requests, each named as the command line names it. Offering somebody
  * an account is asked for twice: unconfirmed it makes nothing and answers with
  * the invitation it would make, and the yes is the same offer, confirmed, on
  * the terms that were read. Letting somebody set a new password takes the one
@@ -9,6 +9,12 @@
  * before it is sent. Saying what somebody, or the whole house, may ask for is
  * made at once and answered with the household as it now stands, and so is
  * letting a request through or turning it down, which needs a reason.
+ *
+ * Taking somebody out is read first too. Asked bare it removes nobody and
+ * answers with what it would take: their accounts, how many of their requests
+ * would be destroyed, and what becomes of their watch history. There is no
+ * bare yes: the yes carries the name that reading gave itself, so what goes
+ * is what was read, or lemonfiber refuses and says what moved.
  *
  * The words live in `messages/`. What lemonfiber writes into a report is its
  * own and is passed through unchanged.
@@ -31,6 +37,7 @@ export const everyTending: readonly Tending[] = [
   "household-approve",
   "household-decline",
   "household-handoff",
+  "remove",
 ];
 
 /** Whether a record is of something the household panel asked for. */
@@ -137,7 +144,11 @@ export type Tend =
       readonly reason: string;
     }
   /** A code for one person's device, or how far their sign-in has got. */
-  | { readonly doing: "household-handoff"; readonly name: string };
+  | { readonly doing: "household-handoff"; readonly name: string }
+  /** What taking somebody out would cost, with nobody removed. */
+  | { readonly doing: "remove"; readonly name: string }
+  /** Somebody taken out, agreed to under the reading that named itself. */
+  | { readonly doing: "remove"; readonly name: string; readonly offer: string };
 
 /** What an offer's terms send. */
 function termsGiven(terms: Terms): Arguments {
@@ -177,6 +188,10 @@ export function givenForTend(tend: Tend): Arguments {
       return { request: tend.request, reason: tend.reason };
     case "household-handoff":
       return { name: tend.name };
+    case "remove":
+      return "offer" in tend
+        ? { name: tend.name, offer: tend.offer }
+        : { name: tend.name };
   }
 }
 
@@ -220,6 +235,7 @@ export const tending: Family<Tend> = {
  */
 export function changedTheHousehold(came: Came): boolean {
   if (came.kind === "household") return true;
+  if (came.kind === "removal") return came.report.confirmed;
   return came.kind === "invitation" && !came.report.rehearsed;
 }
 
@@ -251,6 +267,28 @@ export function standingInvitation(
     name: came.report.name,
     terms: { ageLimit, holdUnrated: given.unrated !== "allow" },
   };
+}
+
+/** Somebody's removal read and standing for a yes, and the record it came on. */
+export interface Departing {
+  /** The record, which is what putting the reading away puts away. */
+  readonly id: string;
+  /** Who it is about, as the media server spells them. */
+  readonly name: string;
+  /** The name the reading gave itself, which the yes carries. */
+  readonly offer: string;
+}
+
+/**
+ * The reading of a removal standing on the screen, where one is: the newest
+ * removal asked for, answered with what it would take and nobody removed.
+ */
+export function standingRemoval(work: readonly Work[]): Departing | undefined {
+  const newest = work.find((one) => one.doing === "remove");
+  if (newest?.at !== "done") return undefined;
+  const { came } = newest;
+  if (came.kind !== "removal" || came.report.confirmed) return undefined;
+  return { id: newest.id, name: came.report.name, offer: came.report.offer };
 }
 
 /**

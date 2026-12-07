@@ -5,7 +5,9 @@ import {
   handedKit,
   letThrough,
   madeOffer,
+  madeRemoval,
   readOffer,
+  readRemoval,
   signedInKit,
   tender,
 } from "./tended";
@@ -151,6 +153,21 @@ export const ADeviceHandedOver: Story = {
 /** Kit's devices signed in, with nothing left to do. */
 export const ADeviceSignedIn: Story = {
   args: { tender: { ...tender, work: [signedInKit] } },
+};
+
+/**
+ * What taking Kit out would cost, read before anybody is removed: the
+ * accounts that would go, the requests that would be destroyed and what
+ * becomes of their watch history in the stack's words, with the yes naming
+ * that reading.
+ */
+export const ARemovalRead: Story = {
+  args: { tender: { ...tender, work: [readRemoval] } },
+};
+
+/** Kit taken out under that reading, and what went with them. */
+export const ARemovalMade: Story = {
+  args: { tender: { ...tender, work: [madeRemoval, readRemoval] } },
 };
 
 /**

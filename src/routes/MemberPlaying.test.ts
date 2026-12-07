@@ -1,7 +1,7 @@
-import { screen, waitFor, within } from "@testing-library/svelte";
+import { cleanup, screen, waitFor, within } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import type { ByKind, Sending } from "@lemonfiber/sdk-ts";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { enveloped } from "../api/bodies";
 import { serverSilentToMembers } from "../api/obstacles";
 import { PASS } from "../lib/played";
@@ -44,6 +44,11 @@ async function playArrival(): Promise<void> {
 describe("a member playing a title in this browser", () => {
   beforeEach(() => {
     globalThis.history.replaceState(undefined, "", "/held");
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
   });
 
   it("asks lemonfiber to play it on this browser's device, and asks nothing else", async () => {
@@ -99,6 +104,43 @@ describe("a member playing a title in this browser", () => {
       expect(
         sent.filter((one) => one.url.pathname === "/api/actions/play"),
       ).toHaveLength(2);
+    });
+  });
+
+  it("hands lemonfiber how far through it the member is when they pause", async () => {
+    const { sending, sent } = kitsReading({
+      "/api/actions/play": ok(enveloped("play", playing)),
+      "/api/actions/watched": ok(
+        enveloped("watched", {
+          id: "f01",
+          position: 754,
+          ended: false,
+          rehearsed: false,
+        }),
+      ),
+    });
+    vi.spyOn(HTMLMediaElement.prototype, "canPlayType").mockReturnValue(
+      "maybe",
+    );
+    vi.spyOn(HTMLMediaElement.prototype, "load").mockReturnValue();
+    signedIn(sending);
+    await playArrival();
+    const video = await waitFor(() => {
+      const drawn = document.querySelector("video");
+      if (drawn === null) throw new Error("no player drawn");
+      return drawn;
+    });
+
+    Object.defineProperty(video, "currentTime", { value: 754.4 });
+    video.dispatchEvent(new Event("pause"));
+
+    await waitFor(() => {
+      const kept = sent.filter(
+        (one) => one.url.pathname === "/api/actions/watched",
+      );
+      expect(kept.map((one) => one.body)).toEqual([
+        { id: "f01", position: 754, ended: false },
+      ]);
     });
   });
 

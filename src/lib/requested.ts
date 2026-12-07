@@ -65,7 +65,8 @@ export type Tending =
   | "household-allow"
   | "household-approve"
   | "household-decline"
-  | "household-handoff";
+  | "household-handoff"
+  | "remove";
 
 /**
  * Something the pairing panel can ask for, named as the endpoint names it.

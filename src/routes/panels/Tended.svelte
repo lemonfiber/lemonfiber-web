@@ -51,7 +51,8 @@
   What can be done for one person: let each request waiting on the operator
   through, or turn it down with a reason; let them set a new password; say
   what they may ask for; hand them a device, with a code for each app and the
-  steps to sign in; and see what they can watch.
+  steps to sign in; read what taking them out would cost; and see what they
+  can watch.
 
   Every control names the request or the person it is about, because a reader
   listing the controls on a screen is given the names and nothing around them.
@@ -151,6 +152,14 @@
       label={m.action_handoff({ name: member.name })}
       off={silent}
       onclick={handOver}
+    />
+    <Action
+      acts="remove"
+      label={m.action_remove_member({ name: member.name })}
+      off={silent}
+      onclick={() => {
+        tender.onask({ doing: "remove", name: member.name });
+      }}
     />
   </div>
 

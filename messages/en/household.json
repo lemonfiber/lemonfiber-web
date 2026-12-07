@@ -162,6 +162,8 @@
   "invite_unrated": "Hold back unrated",
   "invite_offer_title": "Offer for {name}",
   "invite_offer_prose": "Nothing has been made yet. What the offer would be is listed below.",
+  "departure_title": "Removing {name}",
+  "departure_prose": "Nothing has been removed yet. What removing them would take is listed below, and none of it can be undone. Saying yes agrees to this reading, named {offer}, and lemonfiber refuses, naming what moved, if anything has changed since.",
   "limits_policy_house": "House request policy",
   "limits_policy_member": "{name}'s request policy",
   "limits_requests": "Requests per period",
