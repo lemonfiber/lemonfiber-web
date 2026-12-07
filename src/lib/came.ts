@@ -9,9 +9,9 @@
  * A start, stop, switch, restart or fetch answers with what Compose ran and
  * what the services ended up doing; wiring the programs to each other, and
  * keeping the operator's own edits, answer with every connection attempted and
- * how each turned out. The checks answer with a run of them; a repair with what
- * it would do, or what it did; putting a repair back with what went back and
- * what did not. A backup, a restore and a support bundle are read in `./kept`,
+ * how each turned out. The checks answer with a run of them; a repair, read in
+ * `./repaired`, with what it would do, or what it did; putting a repair back
+ * with what went back and what did not. A backup, a restore and a support bundle are read in `./kept`,
  * the quality choice and fetching the library again in `./tuned`, a
  * setting changed in `./configured`, an account offered or the household as
  * an act on it left it in `./invited`, pairing material in `./paired`, how the
@@ -63,6 +63,7 @@ import { movedLines, type Moved } from "./moved";
 import { handoffCodes, handoffLines, type Handoff } from "./handoff";
 import { undoLines, type Undone } from "./undone";
 import { resetLines, type Reset } from "./reverted";
+import { repairLines, type Repaired } from "./repaired";
 import { pluggedLines, type Plugs } from "./plugged";
 import type { Inventory } from "./credentials";
 import { revokedLines } from "./revoked";
@@ -71,6 +72,7 @@ import { unvettedLines } from "./unvetted";
 import { subtitlesLines, type Subtitles } from "./subtitled";
 
 export type { Undone } from "./undone";
+export type { Offered, Repaired } from "./repaired";
 import {
   householdLines,
   invitationCodes,
@@ -97,15 +99,6 @@ type WiredAs = Wired["state"]["state"];
 
 /** What a run of the checks found. */
 export type Checked = ByKind["doctor"]["data"];
-
-/** What could be put right, or what putting it right came to. */
-export type Repaired = ByKind["repair"]["data"];
-
-/** One repair an offer holds: what it would do, and what else it changes. */
-export type Offered = Repaired["offered"][number];
-
-/** One repair carried out, and how the check read afterwards. */
-type Mended = Repaired["mended"][number];
 
 /** What one piece of finished work came to, as far as this page reads it. */
 export type Came =
@@ -377,52 +370,6 @@ function seedLines(report: Seeded): readonly string[] {
   if (others.length > 0) {
     lines.push(m.came_wiring_other({ connections: listed(others) }));
   }
-  return lines;
-}
-
-/** What one repair carried out came to, once the check was asked again. */
-function mendedLine(one: Mended): string {
-  const check = one.repair.check;
-  switch (one.outcome.outcome) {
-    case "fixed":
-      return m.came_repair_fixed({ check });
-    case "fix_failed":
-      return m.came_repair_fix_failed({ check });
-    case "stopped":
-      return m.came_repair_stopped({ check, leaving: one.outcome.leaving });
-    case "declined":
-      return m.came_repair_declined({ check });
-    case "would_overwrite":
-      return m.came_repair_would_overwrite({ check });
-    case "unmanaged":
-      return m.came_repair_unmanaged({ check });
-    default:
-      return m.came_repair_unknown({ check });
-  }
-}
-
-/**
- * What an offer holds, or what agreeing to one came to, line by line.
- *
- * An offer is what was read before agreeing, so each repair in it is said with
- * what it would do. What was carried out is said with how the check read once
- * it was asked again, and what has been tried too often is said with what is
- * left to the operator.
- */
-function repairLines(report: Repaired): readonly string[] {
-  const lines: string[] = [];
-  if (!report.acted) {
-    for (const one of report.offered) {
-      lines.push(m.came_repair_offered({ check: one.check, does: one.does }));
-    }
-  }
-  for (const one of report.mended) lines.push(mendedLine(one));
-  for (const one of report.beyond) {
-    lines.push(
-      m.came_repair_beyond({ check: one.check, action: one.remedy.action }),
-    );
-  }
-  if (lines.length === 0) lines.push(m.came_repair_nothing());
   return lines;
 }
 
