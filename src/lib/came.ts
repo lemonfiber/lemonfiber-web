@@ -426,6 +426,21 @@ function repairLines(report: Repaired): readonly string[] {
   return lines;
 }
 
+/** What putting the checks right, or reverting what was done, came to. */
+type Righted = Extract<Came, { readonly kind: "repair" | "undo" | "reset" }>;
+
+/** What putting the checks right, or reverting what was done, came to, line by line. */
+function rightedLines(came: Righted): readonly string[] {
+  switch (came.kind) {
+    case "repair":
+      return repairLines(came.report);
+    case "undo":
+      return undoLines(came.report);
+    case "reset":
+      return resetLines(came.report);
+  }
+}
+
 /** What acting on a plugin, a grant it holds or a setting came to. */
 type Plugged = Extract<
   Came,
@@ -459,11 +474,9 @@ export function linesOf(came: Came): readonly string[] {
     case "doctor":
       return [gradingOf(came.report.overall).lead, m.came_checks_shown()];
     case "repair":
-      return repairLines(came.report);
     case "undo":
-      return undoLines(came.report);
     case "reset":
-      return resetLines(came.report);
+      return rightedLines(came);
     case "backup":
     case "restore":
     case "bundle":
