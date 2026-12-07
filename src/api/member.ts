@@ -476,7 +476,7 @@ export async function heard<K extends Kind>(
  * An answer read as the kind it names, and refused as malformed where it is
  * not one.
  */
-function narrowed<K extends Kind>(
+export function narrowed<K extends Kind>(
   came: Answer<string>,
   kind: K,
 ): Answer<ByKind[K]["data"]> {

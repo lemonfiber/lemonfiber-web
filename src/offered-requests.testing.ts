@@ -177,6 +177,11 @@ export const WALKED: readonly {
     by: ["src/api/member.ts"],
   },
   {
+    list: ["device-approve"],
+    named: "approved",
+    by: ["src/api/approving.ts"],
+  },
+  {
     list: ["setup"],
     named: "movedBy",
     by: ["src/routes/setting.svelte.ts", "src/routes/Setup.svelte"],
@@ -295,6 +300,7 @@ export const OFFERED_REQUESTS: readonly Request[] = [
   "subtitle-flag",
   "tune",
   "watched",
+  "device-approve",
 ];
 
 /**

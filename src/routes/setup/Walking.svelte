@@ -56,9 +56,11 @@
   the steps still ahead, which a narrow screen counts rather than lists. Back
   sits first beside the step's own action. What proving a credential came to is said at the top
   of whichever step the answer moved on to, so the result is never lost when
-  setup moves on; where it left the credential unproven, going back to enter
-  it again is offered beside it. Review lists every setting apply will write,
-  and nothing is written until it is said yes to.
+  setup moves on; where the service did not accept it in full, going back to
+  enter it again is offered beside it. One the service refused, or that
+  nothing answered for, is refused under the step rather than kept. Review
+  lists every setting apply will write, and nothing is written until it is
+  said yes to.
 -->
 <div class="walking">
   <div class="rail"><WizardSteps steps={ahead} current={1} /></div>

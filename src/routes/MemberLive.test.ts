@@ -96,7 +96,7 @@ describe("a member's live TV", () => {
 
     await screen.findByText(m.member_door_title());
     await waitFor(() => {
-      expect(sending).toHaveBeenCalledTimes(5);
+      expect(sending).toHaveBeenCalledTimes(6);
     });
     expect(screen.queryByText(m.member_live_title())).toBeNull();
     expect(

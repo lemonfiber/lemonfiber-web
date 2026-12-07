@@ -72,3 +72,17 @@ export const ASecret: Story = {
     purpose: "secret",
   },
 };
+
+/**
+ * A code another device shows, typed as it is shown and set in the figure
+ * face, with nothing offered to fill it.
+ */
+export const ACodeShown: Story = {
+  args: {
+    label: m.member_device_code(),
+    value: "",
+    hint: m.member_device_hint(),
+    figure: true,
+    purpose: "code",
+  },
+};

@@ -96,6 +96,7 @@ describe("a household member signed in", () => {
     expect(await screen.findByText("Andor")).toBeInTheDocument();
     expect(asked(sending).map((url) => url.pathname)).toEqual([
       "/api/requests",
+      "/api/capabilities",
       "/api/notify/mine",
     ]);
   });

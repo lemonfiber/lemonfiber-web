@@ -23,11 +23,19 @@
      * and a path are typed as written, with no capital and no correction, and
      * an address brings up the keyboard for one. A search is offered as one, so
      * a phone's keyboard says so and a browser offers to clear it, and is kept
-     * by nothing. A box with no purpose, such as a port or a count, is left
-     * alone.
+     * by nothing. A code another device shows is typed as it is shown, with
+     * no capital and no correction, and is kept by nothing. A box with no
+     * purpose, such as a port or a count, is left alone.
      */
     purpose?:
-      "who" | "secret" | "key" | "address" | "path" | "search" | undefined;
+      | "who"
+      | "secret"
+      | "key"
+      | "address"
+      | "path"
+      | "search"
+      | "code"
+      | undefined;
     /** What typing in it asks for. */
     oninput?: ((value: string) => void) | undefined;
   }
@@ -49,6 +57,7 @@
     address: "off",
     path: "off",
     search: "off",
+    code: "off",
   } as const;
 
   const fills = $derived(purpose === undefined ? undefined : FILLS[purpose]);

@@ -74,6 +74,15 @@ export function drawn(able: Able | undefined, name: ActionName): boolean {
   return usable(able, actedAt(name));
 }
 
+/**
+ * Whether a control asking for the action named is offered only on the stack's
+ * word: drawn where the signed-in key may use it, and never while nothing was
+ * said.
+ */
+export function offered(able: Able | undefined, name: ActionName): boolean {
+  return standingAt(able, actedAt(name)) === "available";
+}
+
 /** Whether a control asking for a revocation, or a preview of it, may be drawn. */
 export function revocable(
   able: Able | undefined,
