@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   actedAt,
   drawn,
+  offered,
   readAt,
   revocable,
   revokedAt,
@@ -38,6 +39,19 @@ describe("a control asking for an action", () => {
     expect(drawn(readKeyAble, "quality-set")).toBe(false);
     expect(drawn(switchedOffAble, "quality-set")).toBe(false);
     expect(drawn(operatorAble, "restart")).toBe(false);
+  });
+});
+
+describe("a control offered only on the stack's word", () => {
+  it("is offered where the key may use the action", () => {
+    expect(offered(operatorAble, "quality-set")).toBe(true);
+  });
+
+  it("is not offered where nothing was said, the key may not, a setting is off, or the stack has no such action", () => {
+    expect(offered(undefined, "quality-set")).toBe(false);
+    expect(offered(readKeyAble, "quality-set")).toBe(false);
+    expect(offered(switchedOffAble, "quality-set")).toBe(false);
+    expect(offered(operatorAble, "restart")).toBe(false);
   });
 });
 

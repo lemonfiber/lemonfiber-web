@@ -136,6 +136,22 @@ describe("a box a search is typed into", () => {
   });
 });
 
+describe("a box a code another device shows is typed into", () => {
+  const asked = {
+    label: "Device code",
+    value: "",
+    purpose: "code",
+  } as const;
+
+  it("takes the code as it is shown, and is kept by nothing", () => {
+    render(Field, asked);
+    const box = screen.getByRole("textbox", { name: asked.label });
+    expect(box).toHaveAttribute("autocomplete", "off");
+    expect(box).toHaveAttribute("autocapitalize", "none");
+    expect(box).toHaveAttribute("type", "text");
+  });
+});
+
 describe("what typing in a box asks for", () => {
   it("hands over what the box now holds", async () => {
     const typed = vi.fn();

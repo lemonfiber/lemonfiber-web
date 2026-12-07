@@ -641,6 +641,7 @@ describe("what putting the last repair back came to", () => {
       m.came_undo_keep_copy(),
     ],
     [{ does: "leave", path: "compose.override.yml" }, m.came_undo_leave()],
+    [{ does: "let-in", member: "Kit" }, m.came_undo_let_in()],
     [
       { does: "rename-back", from: "JELLYFIN_MODE", to: "MEDIA_SERVER_MODE" },
       m.came_undo_rename_back(),

@@ -157,8 +157,8 @@ module.exports = {
         "Proving a plugin again and running its recipes, the plugin " +
         "catalogue, minting a key as a claim, the phones' hardware keys and " +
         "the phones that can be woken, updating or backing up one service, " +
-        "running a scheduled task and how its last run went, and what the " +
-        "signed-in key can use are " +
+        "running a scheduled task and how its last run went, and the " +
+        "console's read of what the signed-in key can use are " +
         "the operator's alone. Nothing a household member is shown may " +
         "reach what reads or draws them.",
       from: { path: "^src/routes/Member\\.svelte$" },

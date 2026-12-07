@@ -220,7 +220,10 @@ export function proofLine(proof: Proof, proving: Proving): string {
   }
 }
 
-/** Whether a proof leaves the credential unproven, so entering it again is offered. */
+/**
+ * Whether a proof leaves the credential short of accepted in full, kept but
+ * limited by its service or not proven, so entering it again is offered.
+ */
 export function unproven(proof: Proof): boolean {
   return proof.outcome !== "valid";
 }

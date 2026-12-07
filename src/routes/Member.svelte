@@ -3,6 +3,7 @@
   import Asked from "./Asked.svelte";
   import Away from "./Away.svelte";
   import Find from "./Find.svelte";
+  import LetIn from "./LetIn.svelte";
   import LiveTV from "./LiveTV.svelte";
   import Player from "./Player.svelte";
   import Shelf from "./Shelf.svelte";
@@ -10,6 +11,7 @@
   import WhereToWatch from "./WhereToWatch.svelte";
   import { Hearing } from "./hearing.svelte";
   import { Flagging } from "./flagging.svelte";
+  import { Approving } from "./approving.svelte";
   import { Live } from "./live.svelte";
   import { Screening } from "./screening.svelte";
   import type { Reaching } from "../api/asking";
@@ -95,6 +97,7 @@
   const screening = new Screening(() => ({ reaching, member }), turned);
   const live = new Live(() => ({ reaching, member }), turned);
   const flagging = new Flagging(() => ({ reaching, member }), turned);
+  const approving = new Approving(() => ({ reaching, member }), turned);
 
   /** How many searches this screen has made, which is what tells the latest. */
   let searching = 0;
@@ -400,6 +403,7 @@
 
     globalThis.addEventListener("popstate", back);
     void ask(where);
+    void approving.read();
     hearing.arrive(where);
     const clock = globalThis.setInterval(() => {
       now = Date.now();
@@ -416,7 +420,7 @@
 
 <!--
   What a household member is shown: what they asked for, what the household
-  holds that they can watch, and the live TV channels they may watch.
+  holds that they can watch, live TV, and letting a device in by its code.
 
   Which of the two surfaces is drawn is decided by who signed in, and this is
   the one a member gets whatever address they opened. At an address that is one
@@ -512,6 +516,7 @@
           onclose={live.close}
         />
         <WhereToWatch door={hearing.door} />
+        {#if approving.offered}<LetIn onapprove={approving.approve} />{/if}
       {/snippet}
     </Shelf>
     {#if screening.screen !== undefined}

@@ -169,6 +169,7 @@
   "came_undo_move_back": "a service's state was moved back to where it was",
   "came_undo_keep_copy": "the copy of a volume was kept, and the volume was never changed",
   "came_undo_leave": "the operator's own file was left as it is",
+  "came_undo_let_in": "a device a member let in was left as it is, since it holds its own place at the media server",
   "came_undo_rename_back": "a value went back to the key it was kept under",
   "came_undo_unreplaced": "the media server's internal certificate was left as it is",
   "came_undo_unsynced": "a curator was left as the quality sync left it; syncing again puts it back",

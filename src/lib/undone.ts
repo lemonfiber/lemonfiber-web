@@ -55,6 +55,8 @@ function reversalWords(action: Reversal): string {
       return m.came_undo_keep_copy();
     case "leave":
       return m.came_undo_leave();
+    case "let-in":
+      return m.came_undo_let_in();
     case "rename-back":
       return m.came_undo_rename_back();
     case "unreplaced":
