@@ -309,13 +309,14 @@ export const OFFERED_REQUESTS: readonly Request[] = [
  */
 export const ELSEWHERE_REQUESTS: Partial<Record<Request, string>> = {
   ui: "G1-R1 — a surface cannot start itself; the address bar is the equivalent, since being able to ask is proof it is already serving",
+  grant:
+    "G1-R1 — a page never holds a token, so a member's paired client asks for its own grant; the equivalent is letting the device in by the code it shows (`device-approve`, G10-R22)",
   "key-collect":
     "C10-R20 — a key is collected by the program that will hold it, with the claim its link carries; the console mints the claim and shows its link",
 };
 
 /** Requests nobody has offered here yet, each with the feature it belongs to. */
 export const NOT_YET_REQUESTS: Partial<Record<Request, Feature>> = {
-  grant: "D11",
   "push-woken": "ARCH-R404",
   "companion-certificate": "N1",
   "device-key-register": "C10",

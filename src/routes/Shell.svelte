@@ -13,13 +13,15 @@
     menu: Menu<P>;
     /** What pressing a place asks for. Left out where nothing answers it. */
     ongo?: ((place: P, event: MouseEvent) => void) | undefined;
+    /** What the menu says beside a place holding something new, by the place. */
+    tallies?: Partial<Record<P, string>> | undefined;
     /** What the chrome is headed with: the brand on the console, the house on a member's. */
     brand: Snippet;
     /** The screen the menu leads to. */
     children: Snippet;
   }
 
-  let { place, menu, ongo, brand, children }: Props = $props();
+  let { place, menu, ongo, tallies, brand, children }: Props = $props();
 
   /**
    * Bring the place being read into view in a menu that scrolls sideways, so
@@ -55,6 +57,7 @@
             href={menu.pathOf(one)}
             icon={menu.iconOf(one)}
             label={menu.nameOf(one)}
+            tally={tallies?.[one]}
             current={one === place}
             onclick={(event: MouseEvent) => {
               ongo?.(one, event);

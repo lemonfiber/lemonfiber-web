@@ -17,6 +17,7 @@
   import Told from "./panels/Told.svelte";
   import Tunnel from "./panels/Tunnel.svelte";
   import Waiting from "./panels/Waiting.svelte";
+  import WhatsNew from "./panels/WhatsNew.svelte";
   import Board from "./Board.svelte";
   import type { Reading } from "@lemonfiber/sdk-ts";
   import {
@@ -28,6 +29,7 @@
   } from "../lib/flow";
   import type { Freshness } from "../lib/freshness";
   import type { Hoster } from "../lib/hosting";
+  import type { Shown } from "./newsroom.svelte";
   import type { Playing as Watched } from "../lib/playing";
   import type { Hosted } from "../lib/removed";
   import type { Runner } from "../lib/scheduling";
@@ -68,6 +70,11 @@
      */
     playing?: Reading<Watched> | undefined;
     /**
+     * What is new since this browser last looked, what it saw, and taking it
+     * all as seen. Left out until the news read answers.
+     */
+    news?: Shown | undefined;
+    /**
      * What running a run-and-exit service now asks for, and what came of it.
      * Left out where nothing can be asked, which draws the services alone.
      */
@@ -90,6 +97,7 @@
     controls,
     hosting,
     playing,
+    news,
     runner,
     onretry,
   }: Props = $props();
@@ -123,7 +131,11 @@
   would otherwise read as current, so the reading lemonfiber sends about itself
   is drawn rather than inferred from the stream that carried it.
 
-  The tunnel stands directly under the grading. It is the one thing on this
+  What is new since this browser last looked stands directly under the
+  grading: the problems, requests and updates that arrived while nobody was
+  reading, which the menu marks on the screens that hold them.
+
+  The tunnel stands under that. It is the one thing on this
   screen with consequences outside the machine, and its panel is left out
   altogether where no tunnel is configured — a permanently red panel for a
   choice somebody made on purpose is a fault reported against the operator.
@@ -180,6 +192,15 @@
     <Standing {stack} health={moment?.health} freshness={graded} />
     <Space disk={moment?.storage} freshness={live} />
   </div>
+
+  {#if news !== undefined}
+    <WhatsNew
+      news={news.told}
+      noticed={news.noticed}
+      freshness={read}
+      onseen={news.onseen}
+    />
+  {/if}
 
   {#if tunnel !== null}
     <Tunnel {tunnel} freshness={live} />

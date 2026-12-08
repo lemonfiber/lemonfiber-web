@@ -6,7 +6,7 @@
  * whether each field is one the contract has rather than whoever wrote the
  * reader and the body agreeing with each other.
  */
-import type { CuratorSync, Tuned, Upgraded } from "../lib/tuned";
+import type { CuratorSync, Musical, Tuned, Upgraded } from "../lib/tuned";
 
 /** The file the quality choice is written into. */
 export const recyclarr = "/srv/lemonfiber/config/recyclarr/recyclarr.yml";
@@ -177,4 +177,27 @@ export const synced: Tuned = {
     { ...drifted, state: "waiting", applied: { outcome: "written" } },
     { ...holding, applied: { outcome: "unchanged" } },
   ],
+};
+
+/** Choosing lossless for music, read first and nothing recorded. */
+export const wouldChooseMusic: Musical = {
+  changes: "Music is fetched as FLAC from now on.",
+  choice: {
+    format: "lossless",
+    means: "Every detail the recording has.",
+    note: "Some players cannot play it.",
+    scope: "music",
+    size_per_hour: "300 MB",
+    targets: "FLAC",
+  },
+  disposition: "rehearsed",
+  rehearsed: true,
+};
+
+/** Lossless chosen for music, recorded and taken by the music service. */
+export const choseMusic: Musical = {
+  ...wouldChooseMusic,
+  disposition: "recorded",
+  outcome: { state: "started" },
+  rehearsed: false,
 };

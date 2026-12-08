@@ -15,6 +15,8 @@ import {
 import { doorNumbered, frontDoor, house, unaskedHouse } from "./house";
 import { serverSilent } from "../api/obstacles";
 import { playing } from "../api/playings";
+import { news, requestsUnread } from "../api/tidings";
+import { headsOfNews } from "../lib/news";
 import { everyFlow } from "../lib/flow";
 
 const answered = { kind: "answered", secondsAgo: 4 } as const;
@@ -445,4 +447,33 @@ export const NobodysRequestsWereRead: Story = {
  */
 export const WhatIsPlaying: Story = {
   args: { playing: { ok: true, value: playing } },
+};
+
+/**
+ * What is new since this browser last looked: a problem, one request and one
+ * release arrived ahead of the ones seen, and each is listed under its kind
+ * with a way to take them all as seen.
+ */
+export const WhatIsNew: Story = {
+  args: {
+    news: {
+      told: { ok: true, value: news },
+      noticed: { problems: [], requests: ["movies-7"], updates: ["0.19.0"] },
+      onseen: () => undefined,
+    },
+  },
+};
+
+/**
+ * Nothing is new, and the request service could not be read. The panel says
+ * so, rather than letting an empty list read as nothing new.
+ */
+export const NothingNewAndRequestsUnread: Story = {
+  args: {
+    news: {
+      told: { ok: true, value: requestsUnread },
+      noticed: headsOfNews(news),
+      onseen: () => undefined,
+    },
+  },
 };

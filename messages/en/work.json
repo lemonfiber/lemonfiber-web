@@ -283,6 +283,10 @@
   "came_upgrade_cost_unknown": "{kind} would be fetched again at {preset}. {why}",
   "came_upgrade_started": "{kind}: the search at {preset} has started.",
   "came_upgrade_not_started": "{kind}: the search did not start.",
+  "came_music_applied": "The music service took the format.",
+  "came_music_not_started": "The music service had not finished starting, so nothing was asked of it. Choosing the format again once it is up reaches it.",
+  "came_music_failed": "The music service did not take the format: {detail}",
+  "came_music_other": "What became of applying the format is something this page has no words for.",
   "came_upgrade_failed": "{kind}: the search could not start. {detail}",
   "came_upgrade_other": "{kind}: this page has no words for how it turned out.",
   "came_upgrade_unconfirmed": "Nothing has been fetched yet.",
@@ -564,5 +568,6 @@
   "came_subtitle_unfound": "{name}: found no {language}. {why}",
   "came_subtitles_nothing": "{name}: nothing was placed and nothing was missing.",
   "came_subtitles_would": "{name} would be fetched.",
-  "came_subtitles_unanswered": "{name}: the finder did not fetch. {why}"
+  "came_subtitles_unanswered": "{name}: the finder did not fetch. {why}",
+  "action_news_seen": "Mark all seen"
 }

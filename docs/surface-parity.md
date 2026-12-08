@@ -17,9 +17,10 @@ requirement is right and this page is a defect.
 
 G1 lists the exceptions rather than leaving them to judgement, and says what
 an action missing from a surface and missing from that list is: unbuilt, not
-excepted. Two of its rows name this surface: serving the web interface, because
-a surface cannot start itself, and machine-readable output, whose equivalent
-here is the web API itself.
+excepted. Three of its rows name this surface: serving the web interface,
+because a surface cannot start itself; machine-readable output, whose
+equivalent here is the web API itself; and granting a paired client the right
+to play, whose equivalent here is letting the device in by the code it shows.
 
 The web API is one half of this surface and the application is the other. The
 API is lemonfiber's, and the application can offer only what it serves. This
@@ -28,9 +29,9 @@ actually reach.
 
 ## The measurement
 
-The client carries 124 kinds of answer, and this console reads 99 of them.
+The client carries 124 kinds of answer, and this console reads 102 of them.
 Another surface can make 82 requests of the stack, and this console offers 74 of
-them. 13 kinds and 2 requests are offered elsewhere by rule, and 12 kinds and 6
+them. 14 kinds and 3 requests are offered elsewhere by rule, and 8 kinds and 5
 requests are not offered yet.
 
 [`src/offered.test.ts`](../src/offered.test.ts) and
@@ -103,6 +104,9 @@ no rehearsal or a bare yes, is held to what the contract says of it.
 | `log`                | the logs                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `migration`          | the checks: every project on this machine that is not lemonfiber's and its containers, the ports in the way, what taking each over would come to, what the layout costs, what may be done, and what is not carried                                                                                                                                                                                                                                                                       |
 | `minted-key`         | the settings: a key just minted, its secret shown once, as text and as a code, with the pin and the address a program needs, dropped when closed, on leaving the settings or on reload                                                                                                                                                                                                                                                                                                   |
+| `music`              | the settings: what choosing the music format came to, rehearsed first, then whether the music service took it                                                                                                                                                                                                                                                                                                                                                                            |
+| `news`               | every screen: the menu marks the checks, the requests and the settings with how many problems, requests and updates are new since this browser last looked, from the stream alone                                                                                                                                                                                                                                                                                                        |
+| `news-items`         | the overview: every problem, request and update new since this browser last looked, under its kind, a kind that could not be read said so, and taking them all as seen                                                                                                                                                                                                                                                                                                                   |
 | `notify`             | the settings: where delivery of alerts stands, each way they go with what it speaks, where it reaches, who chose it, how far it is proven, its newest delivery, every failure since its last confirmed one and a retry to come, and each record that could not be read                                                                                                                                                                                                                   |
 | `notify-mine`        | a household member's list of what they asked for: “Tell me when…”, each way the operator offered by its household name, switched on where they are told, and whether their phone is set up                                                                                                                                                                                                                                                                                               |
 | `outbound`           | the settings: every request lemonfiber makes on its own account, where it goes, what travels, whether it is allowed, the setting that switches it off and what that costs; and every request the stack's services make, with whose it is                                                                                                                                                                                                                                                 |
@@ -160,23 +164,24 @@ no rehearsal or a bare yes, is held to what the contract says of it.
 | `wizard`             | first-run setup, in place of the console on a machine with nothing configured: each step, what it asks, what the tunnel service needs asked in order with each value offered only under the answers before it and each key typed hidden, the review of what will be written, and the way out of an apply that stopped part-way                                                                                                                                                           |
 | `error`              | every refusal, read by the client and handed over as a sentence                                                                                                                                                                                                                                                                                                                                                                                                                          |
 
-## Kinds served by no endpoint
+## Kinds not read here by rule
 
-| Kind                 | Rule       | Why                                                                                                                                                                  |
-| -------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `caller`             | `ARCH-R42` | who the session or key a request carried proves to be, which the web API asks the core through dispatch before it answers anything; no route serves it               |
-| `logs`               | `G1-R1`    | what `lemonfiber logs` writes under `--json` once its scrollback ends; G1 lists `--json` as unsuited to the web, and the console reads the lines themselves as `log` |
-| `notify-heard`       | `N1-R80`   | the web surface handing on an event a service posted to it, which the core answers the surface alone; no route serves it                                             |
-| `password`           | `G1-R1`    | what setting this surface's password came to, which `lemonfiber ui` asks for before it serves; G1 lists serving the web interface as unsuited to it                  |
-| `plugin-claims`      | `G1-R1`    | what `lemonfiber plugin claims` writes under `--json`: a plugin author's read of their own source, answered with no stack, which no route serves                     |
-| `plugin-conformance` | `G1-R1`    | what `lemonfiber plugin conform` writes under `--json`: a plugin author's read of their own recordings, answered with no stack, which no route serves                |
-| `plugin-provenance`  | `G1-R1`    | what `lemonfiber plugin provenance` writes under `--json`: a plugin author's read of their own images, answered with no stack, which no route serves                 |
-| `plugin-recording`   | `G1-R1`    | what `lemonfiber plugin record` writes under `--json`: a plugin author's recordings of their own adapters, made with no stack, which no route serves                 |
-| `pull`               | `G1-R1`    | the lines the command line writes while it fetches, under `--json`; G1 lists `--json` as unsuited to the web, and fetching is offered through the `pull` request     |
-| `renewed`            | `N1-R80`   | the web surface renewing the grant to play of a member whose client spoke to it, which the core answers the surface alone; no route serves it                        |
-| `setup`              | `G1-R1`    | what the command line's own setup writes under `--json`; the setup a browser walks answers with `wizard`                                                             |
-| `standing`           | `ARCH-R42` | what the web API composes its routes and its answers from, which it reads from the core through dispatch; no route serves it                                         |
-| `untuned`            | `N1-R80`   | the web surface closing the live streams whose passes lapsed unrenewed, which the core answers the surface alone; no route serves it                                 |
+| Kind                 | Rule       | Why                                                                                                                                                                                                                                                        |
+| -------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `caller`             | `ARCH-R42` | who the session or key a request carried proves to be, which the web API asks the core through dispatch before it answers anything; no route serves it                                                                                                     |
+| `grant`              | `G1-R1`    | a grant to play, which a member's paired client asks for the device it plays on; G1 names granting it as not the web's, because a page never holds a token, and letting the device in by the code it shows (`device-approve`, `G10-R22`) is the equivalent |
+| `logs`               | `G1-R1`    | what `lemonfiber logs` writes under `--json` once its scrollback ends; G1 lists `--json` as unsuited to the web, and the console reads the lines themselves as `log`                                                                                       |
+| `notify-heard`       | `N1-R80`   | the web surface handing on an event a service posted to it, which the core answers the surface alone; no route serves it                                                                                                                                   |
+| `password`           | `G1-R1`    | what setting this surface's password came to, which `lemonfiber ui` asks for before it serves; G1 lists serving the web interface as unsuited to it                                                                                                        |
+| `plugin-claims`      | `G1-R1`    | what `lemonfiber plugin claims` writes under `--json`: a plugin author's read of their own source, answered with no stack, which no route serves                                                                                                           |
+| `plugin-conformance` | `G1-R1`    | what `lemonfiber plugin conform` writes under `--json`: a plugin author's read of their own recordings, answered with no stack, which no route serves                                                                                                      |
+| `plugin-provenance`  | `G1-R1`    | what `lemonfiber plugin provenance` writes under `--json`: a plugin author's read of their own images, answered with no stack, which no route serves                                                                                                       |
+| `plugin-recording`   | `G1-R1`    | what `lemonfiber plugin record` writes under `--json`: a plugin author's recordings of their own adapters, made with no stack, which no route serves                                                                                                       |
+| `pull`               | `G1-R1`    | the lines the command line writes while it fetches, under `--json`; G1 lists `--json` as unsuited to the web, and fetching is offered through the `pull` request                                                                                           |
+| `renewed`            | `N1-R80`   | the web surface renewing the grant to play of a member whose client spoke to it, which the core answers the surface alone; no route serves it                                                                                                              |
+| `setup`              | `G1-R1`    | what the command line's own setup writes under `--json`; the setup a browser walks answers with `wizard`                                                                                                                                                   |
+| `standing`           | `ARCH-R42` | what the web API composes its routes and its answers from, which it reads from the core through dispatch; no route serves it                                                                                                                               |
+| `untuned`            | `N1-R80`   | the web surface closing the live streams whose passes lapsed unrenewed, which the core answers the surface alone; no route serves it                                                                                                                       |
 
 ## Kinds not read yet
 
@@ -185,11 +190,7 @@ no rehearsal or a bare yes, is held to what the contract says of it.
 | `certificate`       | N1        | Companion app: what replacing the certificate a paired phone pins came to; lemonfiber serves no endpoint                                                      |
 | `device-challenge`  | C10       | Integration keys: a fresh challenge for a registered device key, good for one mint within a minute                                                            |
 | `device-key`        | C10       | Integration keys: a device key just registered, its fingerprint and where it lives                                                                            |
-| `grant`             | D11       | Watching what the house holds: a grant to play on the member's own account, which a member's paired client asks for the device it plays on                    |
 | `logs-exported`     | B4        | Logs: where an export of the log viewer was written, or would be; lemonfiber serves no endpoint                                                               |
-| `music`             | D2        | Quality presets: the music format                                                                                                                             |
-| `news`              | N27       | What's new: the newest of each kind, from the stream                                                                                                          |
-| `news-items`        | N27       | What's new: everything newer than what was last seen, asked for                                                                                               |
 | `push-endpoint`     | ARCH-R282 | Waking a phone: a push endpoint just registered, its name, the host its address reaches and the address's fingerprint                                         |
 | `sign-in-code`      | ARCH-R441 | Signing in by a code: the code a member approves and where, when it lapses, and the handle that finishes signing in                                           |
 | `walkthrough-offer` | D3        | First content: whether a walkthrough is worth offering this stack once setup finishes, and which one, or what is missing first; lemonfiber serves no endpoint |
@@ -289,16 +290,16 @@ refuses a recipe that asks for any, naming it.
 
 ## Requests unsuited to this surface
 
-| Request       | Rule      | The equivalent                                                                                                                     |
-| ------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `ui`          | `G1-R1`   | the address bar: a surface cannot start itself, and being able to ask is proof it is already serving                               |
-| `key-collect` | `C10-R20` | the program that will hold the key collects it with the claim its link carries, and the console mints the claim and shows its link |
+| Request       | Rule      | The equivalent                                                                                                                                           |
+| ------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ui`          | `G1-R1`   | the address bar: a surface cannot start itself, and being able to ask is proof it is already serving                                                     |
+| `grant`       | `G1-R1`   | letting the device in by the code it shows (`device-approve`, `G10-R22`): a page never holds a token, so a member's paired client asks for its own grant |
+| `key-collect` | `C10-R20` | the program that will hold the key collects it with the claim its link carries, and the console mints the claim and shows its link                       |
 
 ## Requests not offered yet
 
 | Request                  | Feature   | What it is                                                                                                                       |
 | ------------------------ | --------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `grant`                  | D11       | Watching what the house holds: a grant to play, which a member's paired client asks for the device it plays on                   |
 | `push-woken`             | ARCH-R404 | Waking a phone: the phone a wake reached sends back its id, which marks that delivery confirmed                                  |
 | `companion-certificate`  | N1        | Companion app: replace the certificate a paired phone pins; lemonfiber takes it at the command line only                         |
 | `device-key-register`    | C10       | Integration keys: register a phone's hardware key with its platform's attestation of where it lives, which a browser cannot give |

@@ -24,7 +24,7 @@ import {
 import { household } from "../routes/house";
 import { removedKit } from "./departures";
 import { outcomeOf } from "./outcome";
-import { costed, reapplied } from "./qualities";
+import { choseMusic, costed, reapplied } from "./qualities";
 import { ran } from "../routes/fixture";
 import { allWell } from "../routes/findings";
 import { offer, undone, wasReset } from "../routes/mended";
@@ -121,6 +121,10 @@ describe("what an envelope says a piece of work came to", () => {
     expect(outcomeOf(sealed("upgrade", costed))).toStrictEqual({
       kind: "upgrade",
       report: costed,
+    });
+    expect(outcomeOf(sealed("music", choseMusic))).toStrictEqual({
+      kind: "music",
+      report: choseMusic,
     });
   });
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Keeping } from "./keeping";
+import { keptIn as kept, refusing } from "./keeping.testing";
 import {
   keepShown,
   keptAt,
@@ -22,27 +22,6 @@ const yours = {
     },
   ],
 } as unknown as Household;
-
-/** A browser's storage, held in a map. */
-function kept(held: Record<string, string> = {}): Keeping {
-  const map = new Map(Object.entries(held));
-  return {
-    getItem: (key) => map.get(key) ?? null,
-    setItem: (key, value) => {
-      map.set(key, value);
-    },
-  };
-}
-
-/** A browser that throws wherever its storage is touched. */
-const refusing: Keeping = {
-  getItem: () => {
-    throw new Error("storage is switched off");
-  },
-  setItem: () => {
-    throw new Error("storage is switched off");
-  },
-};
 
 describe("which of a member's requests are new", () => {
   it("is where each request stands, by its id", () => {

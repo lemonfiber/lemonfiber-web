@@ -1,15 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { linesOf } from "./came";
 import {
+  musicLines,
   qualityLines,
   syncLines,
   titleOfTuning,
   upgradeLines,
   type CuratorSync,
+  type Musical,
   type Tuned,
   type Upgraded,
 } from "./tuned";
 import {
+  choseMusic,
   costed,
   curated,
   drifted,
@@ -19,6 +22,7 @@ import {
   reapplied,
   recyclarr,
   synced,
+  wouldChooseMusic,
   wouldSync,
 } from "../api/qualities";
 import * as m from "../paraglide/messages.js";
@@ -251,5 +255,49 @@ describe("what holding the curators to the choice would change, or changed", () 
 
   it("heads its record as bringing the curators to the choice", () => {
     expect(titleOfTuning("quality-sync")).toBe(m.doing_sync_title());
+  });
+});
+
+describe("what choosing a format for music came to", () => {
+  const said = [
+    m.quality_music({ format: "lossless" }),
+    "Every detail the recording has.",
+    m.quality_music_facts({ targets: "FLAC", size: "300 MB" }),
+    "Music is fetched as FLAC from now on.",
+  ];
+
+  it("says what the format would mean, with nothing applied", () => {
+    expect(musicLines(wouldChooseMusic)).toStrictEqual([
+      m.came_rehearsed(),
+      ...said,
+    ]);
+    expect(linesOf({ kind: "music", report: wouldChooseMusic })).toStrictEqual(
+      musicLines(wouldChooseMusic),
+    );
+  });
+
+  it("says what became of applying it to the music service", () => {
+    expect(musicLines(choseMusic)).toStrictEqual([
+      m.came_quality_recorded(),
+      ...said,
+      m.came_music_applied(),
+    ]);
+    expect(
+      musicLines({ ...choseMusic, outcome: { state: "not-started" } }).at(-1),
+    ).toBe(m.came_music_not_started());
+    expect(
+      musicLines({
+        ...choseMusic,
+        outcome: { state: "failed", detail: "Lidarr refused it." },
+      }).at(-1),
+    ).toBe(m.came_music_failed({ detail: "Lidarr refused it." }));
+    expect(
+      musicLines({
+        ...choseMusic,
+        outcome: { state: "elsewhere" } as unknown as NonNullable<
+          Musical["outcome"]
+        >,
+      }).at(-1),
+    ).toBe(m.came_music_other());
   });
 });

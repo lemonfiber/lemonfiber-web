@@ -80,7 +80,7 @@ function either(names: readonly string[]): string {
 
 /** The headings the page's six tables stand under. */
 const KINDS_OFFERED = "Kinds read here";
-const KINDS_ELSEWHERE = "Kinds served by no endpoint";
+const KINDS_ELSEWHERE = "Kinds not read here by rule";
 const KINDS_WAITING = "Kinds not read yet";
 const REQUESTS_OFFERED = "Requests offered here";
 const REQUESTS_ELSEWHERE = "Requests unsuited to this surface";

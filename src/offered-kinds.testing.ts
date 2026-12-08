@@ -50,6 +50,9 @@ export const OFFERED_KINDS: readonly Kind[] = [
   "log",
   "migration",
   "minted-key",
+  "music",
+  "news",
+  "news-items",
   "notify",
   "notify-mine",
   "outbound",
@@ -119,12 +122,15 @@ export const THROUGH_THE_CLIENT: Partial<Record<Kind, string>> = {
 };
 
 /**
- * Kinds no endpoint serves, each with the requirement that says why none has
- * to.
+ * Kinds this page does not read by rule, each with the requirement that says
+ * why it need not: no endpoint serves most of them, and the rest are named
+ * among the interface tiers' exceptions as not the web's.
  */
 export const ELSEWHERE_KINDS: Partial<Record<Kind, string>> = {
   caller:
     "ARCH-R42 — who the session or key a request carried proves to be, which the web API asks the core through dispatch before it answers anything; no route serves it",
+  grant:
+    "G1-R1 — a grant to play, which a member's paired client asks for the device it plays on; G1 names granting it as not the web's, because a page never holds a token, and letting the device in by the code it shows (`device-approve`, G10-R22) is the equivalent",
   logs: "G1-R1 — what `lemonfiber logs` writes under `--json` once its scrollback ends, which is how a command writes its answer to a pipe; the console reads the lines themselves as `log`",
   "notify-heard":
     "N1-R80 — the web surface handing on an event a service posted to it, which the core answers the surface alone; no route serves it",
@@ -164,11 +170,7 @@ export const NOT_YET_KINDS: Partial<Record<Kind, Feature>> = {
   certificate: "N1",
   "device-challenge": "C10",
   "device-key": "C10",
-  grant: "D11",
   "logs-exported": "B4",
-  music: "D2",
-  news: "N27",
-  "news-items": "N27",
   "push-endpoint": "ARCH-R282",
   "sign-in-code": "ARCH-R441",
   "walkthrough-offer": "D3",

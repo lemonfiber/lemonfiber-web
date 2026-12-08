@@ -1,31 +1,9 @@
 import { unreachable } from "@lemonfiber/sdk-ts";
 import { describe, expect, it } from "vitest";
 import { Explained, KEPT } from "./explained.svelte";
-import { browserKeeping, type Keeping } from "./keeping";
+import { browserKeeping } from "./keeping";
+import { keptIn as kept, refusing } from "./keeping.testing";
 import { seed, vocabulary } from "../api/vocabularies";
-
-/** A browser's storage, held in a map. */
-function kept(held: Record<string, string> = {}): Keeping & {
-  readonly held: Record<string, string>;
-} {
-  return {
-    held,
-    getItem: (key) => held[key] ?? null,
-    setItem: (key, value) => {
-      held[key] = value;
-    },
-  };
-}
-
-/** A browser that keeps nothing, and says so by throwing. */
-const refusing: Keeping = {
-  getItem: () => {
-    throw new Error("denied");
-  },
-  setItem: () => {
-    throw new Error("denied");
-  },
-};
 
 describe("whether this browser explains terms", () => {
   it("does until the reader says otherwise, and keeps what they said", () => {
