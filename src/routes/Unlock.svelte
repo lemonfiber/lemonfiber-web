@@ -2,7 +2,9 @@
   import Action from "../components/Action.svelte";
   import Banner from "../components/Banner.svelte";
   import Field from "../components/Field.svelte";
-  import type { Admitting } from "../api/admitting";
+  import ByCode from "./ByCode.svelte";
+  import type { Admitting, SigningIn } from "../api/admitting";
+  import type { Pausing } from "../api/redeeming";
   import * as m from "../paraglide/messages.js";
 
   interface Props {
@@ -17,6 +19,13 @@
      */
     onsignin?: Admitting | undefined;
     /**
+     * How a code to sign in by is asked for and followed. Left out where
+     * nothing answers it.
+     */
+    onsigningin?: SigningIn | undefined;
+    /** How the wait between asking whether a code was approved is taken. */
+    pausing?: Pausing | undefined;
+    /**
      * Whether this screen replaced a console the run turned away, rather than
      * being the first thing a tab was shown.
      */
@@ -28,7 +37,14 @@
     said?: string | undefined;
   }
 
-  let { onopen, onsignin, refused = false, said }: Props = $props();
+  let {
+    onopen,
+    onsignin,
+    onsigningin,
+    pausing,
+    refused = false,
+    said,
+  }: Props = $props();
 
   let name = $state("");
   let password = $state("");
@@ -98,7 +114,8 @@
 </script>
 
 <!--
-  The one thing the page cannot find out for itself, asked two ways.
+  The one thing the page cannot find out for itself, asked two ways, and a
+  third for a house whose members sign in by a code.
 
   A password is exchanged once for a session, and the same form takes the
   operator's own and a household member's: which of the two a pair belongs to is
@@ -110,6 +127,11 @@
   the whole of what somebody who is needs, so it is asked for below rather than
   instead, folded behind the question of whether the page was opened from a
   terminal: a household member signing in never meets it unless they open it.
+
+  A house whose accounts an outside service keeps signs its members in by a
+  code that service approves. Nothing on this screen can tell which kind of
+  house it is, so where lemonfiber answers codes the code is offered beside the
+  password, and a house of passwords answers the ask with its own sentence.
 
   Where this screen replaced a console the run turned away, it says so where a
   reader who cannot see the screen change is told, and takes the focus the
@@ -191,6 +213,10 @@
         />
       </form>
     </section>
+  {/if}
+
+  {#if onsigningin !== undefined}
+    <ByCode onask={onsigningin} {onopen} {pausing} />
   {/if}
 
   <section>

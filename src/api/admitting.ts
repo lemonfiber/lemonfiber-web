@@ -1,5 +1,5 @@
 /**
- * Being let in by a password, for somebody who is not at the terminal.
+ * Being let in by a password or a code, for somebody who is not at the terminal.
  *
  * The per-run key answers one question — is this the machine's own operator —
  * and it answers it by having been printed on the terminal that started the
@@ -8,11 +8,14 @@
  * the same header the per-run key does, so everything above here holds one thing
  * rather than two and every read is made the same way whichever way in was used.
  *
- * One request, carrying no key. It is the one endpoint this surface reaches
- * without one, since somebody holding a password and nothing else carries none
- * by definition — which is why it is not made through `./reached`, whose whole
- * business is that the key travels by having been written rather than by whoever
- * wrote the request having remembered it.
+ * A member of a house whose accounts an outside service keeps has no password
+ * the house knows, and signs in by a code that service approves instead.
+ *
+ * Both go to the door carrying no key. They are the endpoints this surface
+ * reaches without one, since somebody holding a password or a code and nothing
+ * else carries none by definition — which is why they are not made through
+ * `./reached`, whose whole business is that the key travels by having been
+ * written rather than by whoever wrote the request having remembered it.
  *
  * The status is read before the body is. `401` is the wrong pair and `403` is a
  * request this server will not answer at all, and the client package reads both
@@ -38,11 +41,15 @@ import {
   parse,
   refusalIn,
   unreachable,
+  type ByKind,
   type Sending,
 } from "@lemonfiber/sdk-ts";
 
 /** Where a credential is exchanged for a session. */
 const SESSION = "/api/session";
+
+/** Where a code to sign in by is asked for, and finished. */
+const SESSION_CODE = "/api/session/code";
 
 /** The status a pair this run does not hold is answered with. */
 const NOT_RECOGNISED = 401;
@@ -68,6 +75,25 @@ export interface Offered {
   readonly password: string;
 }
 
+/** Let in, and what every request after this one carries. */
+type Admitted = Extract<Arrived, { at: "admitted" }>;
+
+/** Not let in, and why, in lemonfiber's words. */
+type Declined = Extract<Arrived, { at: "declined" }>;
+
+/** A code to sign in by, as lemonfiber answered it. */
+export type SignInCode = ByKind["sign-in-code"]["data"];
+
+/** What became of asking for a code, or asking whether it was approved. */
+export type Coded =
+  | Admitted
+  | Declined
+  /** The code waits on the member's approval. */
+  | { readonly at: "waiting"; readonly code: SignInCode };
+
+/** Asking for a code, or after the one waiting, handed to a screen so a story can answer it. */
+export type SigningIn = (waiting?: string) => Promise<Coded>;
+
 /** What became of one attempt at the door. */
 export type Arrived =
   /**
@@ -90,6 +116,48 @@ export type Arrived =
 /** Asking to be let in, handed to a screen so a story can answer it. */
 export type Admitting = (offered: Offered) => Promise<Arrived>;
 
+/** What one request at the door came back with, or why nothing did. */
+type Answered =
+  | { readonly at: "answered"; readonly status: number; readonly said: string }
+  | { readonly at: "declined"; readonly said: string };
+
+/** Post one body to the door, carrying no key. */
+async function knocked(
+  arriving: Arriving,
+  path: string,
+  body: unknown,
+): Promise<Answered> {
+  const where = address(arriving.at);
+  if (!where.ok) return { at: "declined", said: where.problem.message };
+
+  try {
+    const answer = await arriving.sending(`${where.base}${path}`, {
+      method: "POST",
+      redirect: "error",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS),
+    });
+    return { at: "answered", status: answer.status, said: await answer.text() };
+  } catch {
+    return { at: "declined", said: unreachable().message };
+  }
+}
+
+/** The session a successful answer carries, or why it carries none. */
+function admitted(said: string): Admitted | Declined {
+  const read = parse(said);
+  if (!read.ok) return { at: "declined", said: read.problem.message };
+  if (!isKind(read.value, "admission")) {
+    return { at: "declined", said: malformed().message };
+  }
+  const { token, member } = read.value.data;
+  return { at: "admitted", token, member: member ?? undefined };
+}
+
 /**
  * Hand over a credential, and read what came back.
  */
@@ -97,44 +165,51 @@ export async function admitting(
   arriving: Arriving,
   offered: Offered,
 ): Promise<Arrived> {
-  const where = address(arriving.at);
-  if (!where.ok) return { at: "declined", said: where.problem.message };
-
   const given =
     offered.name === undefined
       ? { password: offered.password }
       : { name: offered.name, password: offered.password };
 
-  let status: number;
-  let said: string;
-  try {
-    const answer = await arriving.sending(`${where.base}${SESSION}`, {
-      method: "POST",
-      redirect: "error",
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(given),
-      signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS),
-    });
-    status = answer.status;
-    said = await answer.text();
-  } catch {
-    return { at: "declined", said: unreachable().message };
+  const answer = await knocked(arriving, SESSION, given);
+  if (answer.at === "declined") return answer;
+  if (answer.status === NOT_RECOGNISED) return { at: "not-recognised" };
+  if (answer.status < 200 || answer.status >= 300) {
+    return {
+      at: "declined",
+      said: refusalIn(answer.status, answer.said).message,
+    };
   }
+  return admitted(answer.said);
+}
 
-  if (status === NOT_RECOGNISED) return { at: "not-recognised" };
-  if (status < 200 || status >= 300) {
-    return { at: "declined", said: refusalIn(status, said).message };
+/**
+ * Ask for a code to sign in by, or ask whether the one waiting was approved.
+ *
+ * Asked with nothing, the answer carries the code, where it is approved and
+ * when it lapses. Asked with the handle it carried, the answer is the same
+ * kind while the code waits, and a member's session once it was approved.
+ * Every refusal, a lapsed or spent handle among them, is said in lemonfiber's
+ * words, which is all a member is shown of it.
+ */
+export async function signingIn(
+  arriving: Arriving,
+  waiting?: string,
+): Promise<Coded> {
+  const answer = await knocked(
+    arriving,
+    SESSION_CODE,
+    waiting === undefined ? {} : { waiting },
+  );
+  if (answer.at === "declined") return answer;
+  if (answer.status < 200 || answer.status >= 300) {
+    return {
+      at: "declined",
+      said: refusalIn(answer.status, answer.said).message,
+    };
   }
-
-  const read = parse(said);
-  if (!read.ok) return { at: "declined", said: read.problem.message };
-  if (!isKind(read.value, "admission")) {
-    return { at: "declined", said: malformed().message };
+  const read = parse(answer.said);
+  if (read.ok && isKind(read.value, "sign-in-code")) {
+    return { at: "waiting", code: read.value.data };
   }
-
-  const { token, member } = read.value.data;
-  return { at: "admitted", token, member: member ?? undefined };
+  return admitted(answer.said);
 }

@@ -20,6 +20,7 @@
   import { Listening } from "./listening.svelte";
   import { Newsroom } from "./newsroom.svelte";
   import { Tracing } from "./tracing.svelte";
+  import { Defining } from "./defining.svelte";
   import { shelving } from "./shelving";
   import { Keying } from "./keying.svelte";
   import { Abling } from "./abling.svelte";
@@ -356,6 +357,8 @@
   const saver = $derived(saving.saver);
   const tracing = new Tracing(handing);
   const tracer = $derived(tracing.tracer);
+  const defining = new Defining(handing);
+  const definer = $derived(defining.definer);
 
   /** Follow one item to its trace, which the requests screen draws. */
   function follow(sought: Sought): void {
@@ -523,6 +526,7 @@
       {...setup}
       quality={setup?.quality}
       glossary={explained.glossary}
+      {definer}
       freshness={stamped}
       tuner={asks.tune.asker}
       subtitler={asks.subtitle.asker}

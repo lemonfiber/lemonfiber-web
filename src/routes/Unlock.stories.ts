@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/svelte-vite";
 import Unlock from "./Unlock.svelte";
 import type { Arrived } from "../api/admitting";
+import { codeAsked } from "../api/signings";
 
 const session = ["a", "session", "secret"].join("-");
 
@@ -74,5 +75,17 @@ export const AfterAMemberWasSignedOut: Story = {
   args: {
     refused: true,
     said: "This request carried no token or session this run admits.",
+  },
+};
+
+/**
+ * A house that also signs its members in by a code. Pressing for one shows the
+ * code, where it is approved as a link and a code to scan, and when it lapses,
+ * and the screen asks every few seconds whether it was approved.
+ */
+export const WithACode: Story = {
+  args: {
+    onsigningin: () => Promise.resolve({ at: "waiting", code: codeAsked }),
+    pausing: () => new Promise(() => undefined),
   },
 };
