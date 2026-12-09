@@ -23,6 +23,9 @@ import * as m from "../paraglide/messages.js";
 /** The choice in force, or what putting it back came to. */
 export type Tuned = ByKind["quality"]["data"];
 
+/** What choosing a format for music came to. */
+export type Musical = ByKind["music"]["data"];
+
 /** What fetching the library again would cost, or what it started. */
 export type Upgraded = ByKind["upgrade"]["data"];
 
@@ -228,5 +231,59 @@ export function titleOfTuning(doing: Tuning): string {
       return m.doing_upgrade_title();
     case "quality-sync":
       return m.doing_sync_title();
+  }
+}
+
+/** What applying a music format to the music service came to. */
+function appliedWords(outcome: NonNullable<Musical["outcome"]>): string {
+  switch (outcome.state) {
+    case "started":
+      return m.came_music_applied();
+    case "not-started":
+      return m.came_music_not_started();
+    case "failed":
+      return m.came_music_failed({ detail: outcome.detail });
+    default:
+      return m.came_music_other();
+  }
+}
+
+/**
+ * What choosing a format for music came to: what became of the choice, the
+ * format with what it means and costs, what it changes, and what became of
+ * applying it to the music service where it was applied.
+ */
+export function musicLines(report: Musical): readonly string[] {
+  const { choice, outcome } = report;
+  const lines = [
+    dispositionWords(report.disposition),
+    m.quality_music({ format: choice.format }),
+    choice.means,
+    m.quality_music_facts({
+      targets: choice.targets,
+      size: choice.size_per_hour,
+    }),
+    report.changes,
+  ];
+  if (outcome !== undefined && outcome !== null)
+    lines.push(appliedWords(outcome));
+  return lines;
+}
+
+/** What a change to the quality came to, by what was changed. */
+export type Retuned =
+  | { readonly kind: "quality"; readonly report: Tuned }
+  | { readonly kind: "music"; readonly report: Musical }
+  | { readonly kind: "upgrade"; readonly report: Upgraded };
+
+/** What a change to the quality came to, line by line. */
+export function retunedLines(retuned: Retuned): readonly string[] {
+  switch (retuned.kind) {
+    case "quality":
+      return qualityLines(retuned.report);
+    case "music":
+      return musicLines(retuned.report);
+    case "upgrade":
+      return upgradeLines(retuned.report);
   }
 }

@@ -12,6 +12,7 @@ import {
 } from "./tuning";
 import type { Work } from "./work";
 import {
+  choseMusic,
   costed,
   fetched,
   heldBack,
@@ -19,6 +20,7 @@ import {
   synced,
   wouldChoose,
   wouldReapply,
+  wouldChooseMusic,
   wouldSync,
 } from "../api/qualities";
 
@@ -90,6 +92,10 @@ describe("what the quality panel asks for", () => {
       false,
     );
     expect(changedTheQuality({ kind: "upgrade", report: fetched })).toBe(false);
+    expect(changedTheQuality({ kind: "music", report: choseMusic })).toBe(true);
+    expect(changedTheQuality({ kind: "music", report: wouldChooseMusic })).toBe(
+      false,
+    );
   });
 });
 
@@ -125,6 +131,26 @@ describe("a choice standing on the screen", () => {
         answered("8", "quality-set", { kind: "quality", report: heldBack }),
       ])?.preset,
     ).toBe("");
+  });
+
+  it("is a format for music read first, as music answers it", () => {
+    const music = { preset: "lossless", media_type: "music" };
+    const read = answered(
+      "9",
+      "quality-set",
+      { kind: "music", report: wouldChooseMusic },
+      music,
+    );
+    expect(standingChoice([read])).toStrictEqual({
+      id: "9",
+      ...music,
+      held: false,
+    });
+    expect(
+      standingChoice([
+        answered("10", "quality-set", { kind: "music", report: choseMusic }),
+      ]),
+    ).toBeUndefined();
   });
 
   it("is gone once the choice was recorded, and nothing where none was read", () => {

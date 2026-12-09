@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import Checks from "./Checks.svelte";
   import Raised from "./Raised.svelte";
   import Dashboard from "./Dashboard.svelte";
@@ -18,6 +18,7 @@
   import { asksAt } from "./asks";
   import { Saving } from "./saving.svelte";
   import { Listening } from "./listening.svelte";
+  import { Newsroom } from "./newsroom.svelte";
   import { Tracing } from "./tracing.svelte";
   import { shelving } from "./shelving";
   import { Keying } from "./keying.svelte";
@@ -169,7 +170,7 @@
   async function askFor(where: Place): Promise<void> {
     switch (where) {
       case "overview":
-        await ask();
+        await Promise.all([ask(), newsroom.read()]);
         return;
       case "checks": {
         checked = all(where, await readChecks(reaching));
@@ -340,6 +341,17 @@
   });
 
   const keeper = $derived(asks.keep.asker);
+  const newsroom = new Newsroom(handing);
+  const tallies = $derived(newsroom.talliesOf(stream.newest));
+  $effect(() => {
+    const newest = stream.newest;
+    if (newest === undefined) return;
+    untrack(() => {
+      newsroom.heard(newest);
+      if (place === "overview" && newsroom.told !== undefined)
+        void newsroom.read();
+    });
+  });
   const saving = new Saving(handing);
   const saver = $derived(saving.saver);
   const tracing = new Tracing(handing);
@@ -437,7 +449,7 @@
   kept on it and the accounting of its completed downloads come off readings
   asked for together.
 -->
-<Shell {place} menu={consoleMenu} ongo={go}>
+<Shell {place} menu={consoleMenu} ongo={go} {tallies}>
   {#snippet brand()}<Lockup />{/snippet}
   {#if stream.told !== undefined}
     <Raised
@@ -459,6 +471,7 @@
       {controls}
       hosting={{ hoster: asks.host.asker, hosted }}
       {playing}
+      news={newsroom.shown}
       runner={asks.run.asker}
       onretry={stream.listening
         ? undefined

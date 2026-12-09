@@ -5,7 +5,8 @@
  * The stream carries the figures the overview and the disk are drawn from, the
  * line a wait says while it is still waiting, each step a walk takes while it
  * takes it, each alert as it starts and as it ends, a backup or restore while
- * it runs, and whether the alerts sent again after a break are all of them. A
+ * it runs, whether the alerts sent again after a break are all of them, and the
+ * newest of what a surface marks as new. A
  * connection that carried figures and stopped leaves them in place and dates
  * them; one that never carried any has nothing to date. Whether anything is
  * still listening is held, so the screen can offer to open it again only when
@@ -15,6 +16,7 @@ import type { Arrival, Kind } from "@lemonfiber/sdk-ts";
 import { carrying, watching, type Reaching } from "../api/asking";
 import type { Copying } from "../lib/copying";
 import type { Flow } from "../lib/flow";
+import type { Newest } from "../lib/news";
 import { heardWith, type Heard } from "../lib/stepping";
 import type { Alert, Moment } from "../lib/wire";
 
@@ -35,6 +37,9 @@ const COPYING = "copying" satisfies Kind;
 
 /** What the stream calls its word on whether a replay holds every alert. */
 const REPLAY = "replay" satisfies Kind;
+
+/** What the stream calls the newest of each kind a surface marks as new. */
+const NEWS = "news" satisfies Kind;
 
 /** The live connection, as the console holds it. */
 export class Listening {
@@ -58,6 +63,9 @@ export class Listening {
 
   /** The backup or restore running now, as the stream last said it. */
   copying = $state<Copying | undefined>(undefined);
+
+  /** The newest of each kind marked as new, as the stream last named them. */
+  newest = $state<Newest | undefined>(undefined);
 
   /** Whether alerts raised during a break may be missing, until seen. */
   missing = $state(false);
@@ -107,6 +115,8 @@ export class Listening {
           }
         } else if (carrying(arrival, WAITING)) {
           this.waitingSaid = arrival.data;
+        } else if (carrying(arrival, NEWS)) {
+          this.newest = arrival.data;
         } else if (arrival.at === "live") {
           this.#heard(arrival);
         }

@@ -1,20 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { deviceAt, deviceOf, PASS, passIn, renewalIn } from "./played";
 import type { Keeping } from "./keeping";
+import { keptIn as keeping } from "./keeping.testing";
 
 /** Built rather than written, so no scanner reads it as a real address. */
 const at = (query: string): string =>
   ["https:", "", "door.example.test", `master.m3u8${query}`].join("/");
-
-/** Storage holding `held`, recording what is set. */
-function keeping(held: Record<string, string> = {}): Keeping {
-  return {
-    getItem: (key) => held[key] ?? null,
-    setItem: (key, value) => {
-      held[key] = value;
-    },
-  };
-}
 
 describe("the pass in an address", () => {
   it("is read from the one parameter a pass travels in", () => {

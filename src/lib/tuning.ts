@@ -30,7 +30,7 @@
 import type { Arguments } from "../api/acting";
 import { sameDoing, type Asker, type Family } from "./asker";
 import type { Came } from "./came";
-import type { Tuned, Upgraded } from "./tuned";
+import type { Musical, Tuned, Upgraded } from "./tuned";
 import type { Requested, Tuning, Work } from "./work";
 
 /** Every request the quality panel makes. */
@@ -110,7 +110,9 @@ export const tuning: Family<Tune> = {
  * what the quality panel draws. A rehearsal changed nothing.
  */
 export function changedTheQuality(came: Came): boolean {
-  return came.kind === "quality" && !came.report.rehearsed;
+  return (
+    (came.kind === "quality" || came.kind === "music") && !came.report.rehearsed
+  );
 }
 
 /** What fetching the library again would cost, and the record it came on. */
@@ -135,17 +137,25 @@ export function standingCost(work: readonly Work[]): Costed | undefined {
   return { id: newest.id, media: came.report.media };
 }
 
-/** The newest rehearsal of one request, and what it answered. */
+/**
+ * The newest rehearsal of one request, and what it answered: a format for
+ * music answers apart from a preset, and is read as one.
+ */
 function rehearsalOf(
   work: readonly Work[],
   doing: Tuning,
 ):
-  | { readonly id: string; readonly report: Tuned; readonly given: Arguments }
+  | {
+      readonly id: string;
+      readonly report: Tuned | Musical;
+      readonly given: Arguments;
+    }
   | undefined {
   const newest = work.find((one) => one.doing === doing);
   if (newest?.at !== "done") return undefined;
   const { came } = newest;
-  if (came.kind !== "quality" || !came.report.rehearsed) return undefined;
+  if (came.kind !== "quality" && came.kind !== "music") return undefined;
+  if (!came.report.rehearsed) return undefined;
   return { id: newest.id, report: came.report, given: newest.given };
 }
 

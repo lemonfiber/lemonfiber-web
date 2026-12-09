@@ -24,6 +24,7 @@ import {
 import { memberMenu } from "../lib/rooms";
 import { everyPlace } from "../lib/places";
 import { consoleMenu } from "../lib/route";
+import * as m from "../paraglide/messages.js";
 
 const answered = { kind: "answered", secondsAgo: 4 } as const;
 
@@ -85,6 +86,19 @@ type Story = StoryObj<typeof meta>;
  * down it, and whether it reaches 320 pixels without going sideways.
  */
 export const TheConsole: Story = {};
+
+/**
+ * The console with something new on two screens. Each mark is words beside
+ * the screen's name, so it is announced with the link and not told by colour.
+ */
+export const WithSomethingNew: Story = {
+  args: {
+    tallies: {
+      requests: m.news_tally({ count: 2 }),
+      checks: m.news_tally_beyond({ count: 10 }),
+    },
+  },
+};
 
 /**
  * The checks, in the chrome. Exactly one row of the menu says

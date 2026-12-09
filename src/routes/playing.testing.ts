@@ -3,6 +3,7 @@
  * when the suite says so, and storage holding Kit's device.
  */
 import type { Keeping } from "../lib/keeping";
+import { keptIn } from "../lib/keeping.testing";
 import { deviceAt } from "../lib/played";
 import type { Clock } from "./screening.svelte";
 
@@ -32,12 +33,5 @@ export function clock(at: number): Clock & {
 }
 
 /** Storage holding Kit's device. */
-export const kept = (): Keeping => {
-  const held: Record<string, string> = { [deviceAt("kit")]: "kits-browser-1" };
-  return {
-    getItem: (key) => held[key] ?? null,
-    setItem: (key, value) => {
-      held[key] = value;
-    },
-  };
-};
+export const kept = (): Keeping =>
+  keptIn({ [deviceAt("kit")]: "kits-browser-1" });

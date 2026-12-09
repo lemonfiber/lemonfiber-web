@@ -146,6 +146,9 @@ function ofTheSettings(envelope: Envelope): Came | undefined {
   if (isKind(envelope, "quality")) {
     return { kind: "quality", report: envelope.data };
   }
+  if (isKind(envelope, "music")) {
+    return { kind: "music", report: envelope.data };
+  }
   if (isKind(envelope, "upgrade")) {
     return { kind: "upgrade", report: envelope.data };
   }

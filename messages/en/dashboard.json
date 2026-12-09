@@ -215,5 +215,19 @@
   "scheduled_rehearsal_title": "Running {name} now",
   "scheduled_rehearsal_prose": "Nothing has run yet. Saying yes runs it now, whether or not one of its times has come.",
   "scheduled_rehearsal_held": "Nothing has run, and nothing can run now. What holds it back is below. Preview it again once that has changed.",
-  "panel_subtitles": "Subtitles"
+  "panel_subtitles": "Subtitles",
+  "panel_news": "What's new",
+  "news_none": "Nothing is new since this browser last looked.",
+  "news_tally": "{count} new",
+  "news_tally_beyond": "{count}+ new",
+  "news_kind_problems": "Problems",
+  "news_kind_requests": "Requests",
+  "news_kind_updates": "Updates",
+  "news_unread_problems": "The checks could not be read, so no problem is marked as new.",
+  "news_unread_requests": "The requests could not be read, so no request is marked as new.",
+  "news_unread_updates": "The record of releases could not be read, so no update is marked as new.",
+  "news_problem_since": "Wrong since {when}",
+  "news_request": "{title}, asked for by {by}",
+  "news_request_unnamed": "Request {request}, asked for by {by}",
+  "news_update": "Version {version}"
 }
