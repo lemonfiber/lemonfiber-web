@@ -33,14 +33,7 @@
  */
 import type { ByKind } from "@lemonfiber/sdk-ts";
 import { keptLines, type Kept } from "./kept";
-import {
-  musicLines,
-  qualityLines,
-  upgradeLines,
-  type Musical,
-  type Tuned,
-  type Upgraded,
-} from "./tuned";
+import { retunedLines, type Retuned } from "./tuned";
 import { configLines, type Configured } from "./configured";
 import { pairingLines, type Paired } from "./paired";
 import { lineLines, type Shared } from "./shared";
@@ -117,9 +110,7 @@ export type Came =
   | { readonly kind: "undo"; readonly report: Undone }
   | { readonly kind: "reset"; readonly report: Reset }
   | Kept
-  | { readonly kind: "quality"; readonly report: Tuned }
-  | { readonly kind: "music"; readonly report: Musical }
-  | { readonly kind: "upgrade"; readonly report: Upgraded }
+  | Retuned
   | { readonly kind: "config"; readonly report: Configured }
   | { readonly kind: "invitation"; readonly report: Invited }
   | { readonly kind: "removal"; readonly report: Departure }
@@ -439,11 +430,9 @@ export function linesOf(came: Came): readonly string[] {
     case "bundle":
       return keptLines(came);
     case "quality":
-      return qualityLines(came.report);
     case "music":
-      return musicLines(came.report);
     case "upgrade":
-      return upgradeLines(came.report);
+      return retunedLines(came);
     case "config":
       return configLines(came.report);
     case "invitation":

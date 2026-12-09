@@ -269,3 +269,21 @@ export function musicLines(report: Musical): readonly string[] {
     lines.push(appliedWords(outcome));
   return lines;
 }
+
+/** What a change to the quality came to, by what was changed. */
+export type Retuned =
+  | { readonly kind: "quality"; readonly report: Tuned }
+  | { readonly kind: "music"; readonly report: Musical }
+  | { readonly kind: "upgrade"; readonly report: Upgraded };
+
+/** What a change to the quality came to, line by line. */
+export function retunedLines(retuned: Retuned): readonly string[] {
+  switch (retuned.kind) {
+    case "quality":
+      return qualityLines(retuned.report);
+    case "music":
+      return musicLines(retuned.report);
+    case "upgrade":
+      return upgradeLines(retuned.report);
+  }
+}
