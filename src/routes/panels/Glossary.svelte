@@ -79,8 +79,7 @@
       <form
         onsubmit={(event: SubmitEvent) => {
           event.preventDefault();
-          const word = typed.trim();
-          if (word !== "") asking.onlook(word);
+          asking.onlook(typed.trim());
         }}
       >
         <p>{m.glossary_look_prose()}</p>
