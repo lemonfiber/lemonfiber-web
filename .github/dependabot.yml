@@ -59,9 +59,8 @@ updates:
       # `ERESOLVE`. A partial upgrade is a state nobody chose, and here it is not
       # even a state that can be reached, in either order.
       #
-      # Majors are grouped for that reason, as they are for the pages pipeline in
-      # `website-docs.lemonfiber.app`. `@vitest/eslint-plugin` is left out on
-      # purpose: it peers on `vitest: "*"` and carries its own major line, so
+      # Majors are grouped for that reason. `@vitest/eslint-plugin` is left out
+      # on purpose: it peers on `vitest: "*"` and carries its own major line, so
       # grouping it would hold an upgrade back rather than make one possible.
       vitest:
         patterns:
