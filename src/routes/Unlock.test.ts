@@ -3,7 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { HOUSEHOLD_WORDS } from "@lemonfiber/sdk-ts/contract";
 import Unlock from "./Unlock.svelte";
-import type { Admitting, Arrived } from "../api/admitting";
+import type { Admitting, Arrived, SigningIn } from "../api/admitting";
+import { codeAsked } from "../api/signings";
 import * as m from "../paraglide/messages.js";
 
 /** Built rather than written, so no scanner reads it as a real one. */
@@ -348,6 +349,25 @@ describe("arriving because lemonfiber turned a household member away", () => {
   });
 });
 
+/** A door that answers a code to approve, and keeps it waiting. */
+const coding: SigningIn = () =>
+  Promise.resolve({ at: "waiting", code: codeAsked });
+
+describe("signing in by a code at the door", () => {
+  it("is offered where the door answers it, and not otherwise", () => {
+    const { unmount } = render(Unlock, { onopen: vi.fn() });
+    expect(
+      screen.queryByRole("heading", { name: m.wayin_code_title() }),
+    ).toBeNull();
+    unmount();
+
+    render(Unlock, { onopen: vi.fn(), onsigningin: coding });
+    expect(
+      screen.getByRole("heading", { level: 2, name: m.wayin_code_title() }),
+    ).toBeVisible();
+  });
+});
+
 describe("the door, read by the household", () => {
   const forbidden = [...HOUSEHOLD_WORDS.names, ...HOUSEHOLD_WORDS.terms];
 
@@ -378,13 +398,25 @@ describe("the door, read by the household", () => {
       shown.push(named(container));
       unmount();
     }
-    const { container } = render(Unlock, {
+    const { container, unmount: done } = render(Unlock, {
       onopen: vi.fn(),
       onsignin: answering({ at: "declined", said: "" }),
     });
     await signIn(password);
     await screen.findByText(m.wayin_declined_lead());
     shown.push(named(container));
+    done();
+
+    const coded = render(Unlock, {
+      onopen: vi.fn(),
+      onsigningin: coding,
+      pausing: () => new Promise(() => undefined),
+    });
+    await userEvent.click(
+      screen.getByRole("button", { name: m.wayin_code_ask() }),
+    );
+    await screen.findByLabelText(m.wayin_code_said());
+    shown.push(named(coded.container));
 
     expect(shown.flat()).toEqual([]);
   });

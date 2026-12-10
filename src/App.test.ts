@@ -206,7 +206,7 @@ function aMembersRun(state: { removed: boolean }): Sending {
         status,
         text: () => Promise.resolve(body),
       });
-    if (path === "/api/session")
+    if (path === "/api/session" || path === "/api/session/code")
       return answer(
         200,
         enveloped("admission", {
@@ -257,6 +257,19 @@ describe("what is drawn follows who signed in", () => {
     expect(
       screen.queryByRole("link", { name: new RegExp(nameOf("logs")) }),
     ).toBeNull();
+    expect(memberOf(sessionStorage)).toBe(kitsId);
+  });
+
+  // A house whose accounts an outside service keeps signs its members in by a
+  // code that service approves, and what that opens is the member's own.
+  it("opens a household member's own surface once a code let them in", async () => {
+    app(aMembersRun({ removed: false }));
+
+    await userEvent.click(
+      screen.getByRole("button", { name: m.wayin_code_ask() }),
+    );
+
+    expect(await screen.findByText("Andor")).toBeInTheDocument();
     expect(memberOf(sessionStorage)).toBe(kitsId);
   });
 

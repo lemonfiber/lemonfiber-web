@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Action from "../../components/Action.svelte";
+  import Field from "../../components/Field.svelte";
   import ShowAll from "../../components/ShowAll.svelte";
   import Panel from "../../components/Panel.svelte";
   import Skeleton from "../../components/Skeleton.svelte";
@@ -10,15 +12,21 @@
   import { entryLines, type Vocabulary } from "../../lib/glossary";
   import { SHORT_DETAILED, Shortening } from "../../lib/shortening.svelte";
   import * as m from "../../paraglide/messages.js";
+  import type { Definer } from "../defining.svelte";
 
   interface Props {
     /** Every word lemonfiber explains, or why they could not be read. */
     glossary: Reading<Vocabulary> | undefined;
     /** When this panel's source last answered. */
     freshness: Freshness;
+    /** What asking lemonfiber about one word asks for. Left out where nothing answers it. */
+    definer?: Definer | undefined;
   }
 
-  let { glossary, freshness }: Props = $props();
+  let { glossary, freshness, definer }: Props = $props();
+
+  /** The word as typed so far. */
+  let typed = $state("");
 
   const explained = explainedHere();
 
@@ -39,6 +47,10 @@
   table, and nothing here keeps a copy of them. Where the console explains
   terms where they stand, the switch here turns that off or on again, for this
   browser alone.
+
+  One word can also be asked of lemonfiber as it was met, in whatever case and
+  form, and the answer is its entry or lemonfiber's own words for what it
+  explains instead.
 -->
 <Panel
   title={m.panel_words()}
@@ -61,6 +73,42 @@
           }}
         />
       </div>
+    {/if}
+    {#if definer !== undefined}
+      {@const asking = definer}
+      <form
+        onsubmit={(event: SubmitEvent) => {
+          event.preventDefault();
+          asking.onlook(typed.trim());
+        }}
+      >
+        <p>{m.glossary_look_prose()}</p>
+        <Field
+          label={m.glossary_look_word()}
+          value={typed}
+          oninput={(word: string) => {
+            typed = word;
+          }}
+        />
+        <Action
+          label={m.glossary_look()}
+          off={asking.busy || typed.trim() === ""}
+          submits
+        />
+      </form>
+      {#if asking.reading?.ok === true}
+        {@const entry = asking.reading.value}
+        <div class="looked" role="status">
+          <h3>{entry.word}</h3>
+          {#each entryLines(entry) as line, at (at)}
+            <p><span class="word">{line}</span></p>
+          {/each}
+        </div>
+      {:else if asking.reading !== undefined}
+        <div role="status">
+          <Value state="unknown" absent={asking.reading.problem.message} />
+        </div>
+      {/if}
     {/if}
     {#if words === undefined && problem !== undefined}
       <Value state="unknown" absent={problem} />
@@ -100,6 +148,18 @@
     font-size: var(--text-prose);
     color: var(--muted);
     max-width: 76ch;
+  }
+
+  form {
+    display: grid;
+    gap: var(--sp-2);
+    justify-items: start;
+  }
+
+  .looked {
+    display: grid;
+    gap: var(--sp-1);
+    overflow-wrap: anywhere;
   }
 
   .switching {

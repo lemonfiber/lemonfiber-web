@@ -4,7 +4,7 @@
   import Member from "./routes/Member.svelte";
   import Unlock from "./routes/Unlock.svelte";
   import type { Fetching, Sending } from "@lemonfiber/sdk-ts";
-  import { admitting, type Offered } from "./api/admitting";
+  import { admitting, signingIn, type Offered } from "./api/admitting";
   import { forget, memberOf, remember, remembered } from "./api/token";
   import * as m from "./paraglide/messages.js";
 
@@ -79,6 +79,7 @@
     {refused}
     {said}
     onsignin={(offered: Offered) => admitting({ at, sending }, offered)}
+    onsigningin={(waiting?: string) => signingIn({ at, sending }, waiting)}
     onopen={(given: string, whose?: string) => {
       remember(store, given, whose);
       token = given;

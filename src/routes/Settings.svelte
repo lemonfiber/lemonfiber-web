@@ -58,6 +58,7 @@
   import type { Plugins as Installs } from "../lib/plugins";
   import type { PluginCatalogue } from "../lib/catalogued";
   import type { Vocabulary } from "../lib/glossary";
+  import type { Definer } from "./defining.svelte";
   import * as m from "../paraglide/messages.js";
 
   interface Props {
@@ -101,6 +102,8 @@
     values?: Reading<Read> | undefined;
     /** Every word lemonfiber explains, or why they could not be read. */
     glossary?: Reading<Vocabulary> | undefined;
+    /** What asking lemonfiber about one word asks for. Left out where nothing answers it. */
+    definer?: Definer | undefined;
     /** When this screen's sources last answered. */
     freshness: Freshness;
     /**
@@ -157,6 +160,7 @@
     offering,
     values,
     glossary,
+    definer,
     freshness,
     tuner,
     subtitler,
@@ -277,5 +281,5 @@
     <Phones {keyer} {freshness} />
     <Woken {keyer} {freshness} />
   {/if}
-  <Glossary {glossary} {freshness} />
+  <Glossary {glossary} {freshness} {definer} />
 </Board>

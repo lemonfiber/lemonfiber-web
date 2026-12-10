@@ -83,6 +83,7 @@ export const OFFERED_KINDS: readonly Kind[] = [
   "served",
   "settings",
   "settled",
+  "sign-in-code",
   "space",
   "stack",
   "start",
@@ -108,6 +109,7 @@ export const OFFERED_KINDS: readonly Kind[] = [
   "watcher",
   "wiring",
   "wizard",
+  "word",
 ];
 
 /**
@@ -172,9 +174,7 @@ export const NOT_YET_KINDS: Partial<Record<Kind, Feature>> = {
   "device-key": "C10",
   "logs-exported": "B4",
   "push-endpoint": "ARCH-R282",
-  "sign-in-code": "ARCH-R441",
   "walkthrough-offer": "D3",
-  word: "G2",
 };
 
 /** Every kind placed in a list. */

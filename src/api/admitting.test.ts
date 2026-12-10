@@ -1,7 +1,14 @@
 import { unreachable, type Sending } from "@lemonfiber/sdk-ts";
 import { describe, expect, it, vi } from "vitest";
-import { admitting } from "./admitting";
-import { enveloped, notFromLemonfiber, proxyPage, replying } from "./bodies";
+import { admitting, signingIn } from "./admitting";
+import { codeAsked, stillWaiting } from "./signings";
+import {
+  enveloped,
+  notFromLemonfiber,
+  proxyPage,
+  refusedAs,
+  replying,
+} from "./bodies";
 
 const here = "http://127.0.0.1:7777";
 
@@ -104,8 +111,8 @@ describe("handing over a credential at the door", () => {
     );
   });
 
-  // The one endpoint reached without a key: somebody holding a password and
-  // nothing else carries none.
+  // An endpoint reached without a key: somebody holding a password and nothing
+  // else carries none.
   it("carries no key", async () => {
     let carried: Record<string, string> | undefined;
     const sending: Sending = (_url, init) => {
@@ -190,5 +197,79 @@ describe("handing over a credential at the door", () => {
 
     expect(got.at).toBe("admitted");
     expect(away.at).toBe("declined");
+  });
+});
+
+describe("signing in by a code at the door", () => {
+  it("asks for a code with nothing, and carries no key", async () => {
+    const sending = answering(200, enveloped("sign-in-code", codeAsked));
+    const got = await signingIn(arriving(sending));
+
+    expect(got).toEqual({ at: "waiting", code: codeAsked });
+    expect(sending).toHaveBeenCalledWith(
+      `${here}/api/session/code`,
+      expect.objectContaining({ method: "POST", body: "{}" }),
+    );
+    expect(vi.mocked(sending).mock.calls[0]?.[1].headers).toEqual({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    });
+  });
+
+  it("asks after the code with its handle, in the body", async () => {
+    const sending = answering(200, enveloped("sign-in-code", stillWaiting));
+    const got = await signingIn(arriving(sending), stillWaiting.waiting);
+
+    expect(got).toEqual({ at: "waiting", code: stillWaiting });
+    expect(sending).toHaveBeenCalledWith(
+      `${here}/api/session/code`,
+      expect.objectContaining({
+        body: JSON.stringify({ waiting: stillWaiting.waiting }),
+      }),
+    );
+  });
+
+  it("takes the member's session once the code was approved", async () => {
+    const got = await signingIn(
+      arriving(
+        answering(
+          200,
+          enveloped("admission", {
+            member: "b41c9e",
+            token: session,
+            until: 1_789_851_600,
+          }),
+        ),
+      ),
+      stillWaiting.waiting,
+    );
+
+    expect(got).toEqual({ at: "admitted", token: session, member: "b41c9e" });
+  });
+
+  it("hands on a lapsed, spent or unknown handle in lemonfiber's words", async () => {
+    const said = "That code is no longer waiting. Ask for a new one.";
+    const got = await signingIn(
+      arriving(answering(401, refusedAs("CODE_NOT_WAITING", said))),
+      stillWaiting.waiting,
+    );
+
+    expect(got).toEqual({ at: "declined", said });
+  });
+
+  it("reports a run that never answered", async () => {
+    const got = await signingIn(
+      arriving(() => Promise.reject(new Error("no route"))),
+    );
+
+    expect(got).toEqual({ at: "declined", said: unreachable().message });
+  });
+
+  it("refuses a body that is neither kind", async () => {
+    const got = await signingIn(
+      arriving(answering(200, notFromLemonfiber("job", { job: "9f2c" }))),
+    );
+
+    expect(got.at).toBe("declined");
   });
 });
