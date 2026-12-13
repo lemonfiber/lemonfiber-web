@@ -2,13 +2,15 @@
  * What a member's rooms read beside what they asked for: the kinds they may
  * ask for on Find, where to watch and the live TV channels beside the shelf,
  * with the guide to them once it is opened, and how they are told on the list
- * of what they asked for, with which of their requests are new.
+ * of what they asked for, this device among them while the house lets a
+ * browser be woken, with which of their requests are new.
  *
  * Each is read on the way into the room it is drawn in and dropped on the way
  * out. An answer for a room since left dates nothing and is dropped; being
  * turned away is passed on wherever the member has gone.
  */
 import type { Reaching } from "../api/asking";
+import { keyFor, toldHere } from "../api/devicewaking";
 import {
   channelsOf,
   chose,
@@ -16,6 +18,7 @@ import {
   guideOf,
   heard,
   kindsOf,
+  saidNo,
   toldOf,
   type Answer,
   type Heard,
@@ -34,6 +37,15 @@ import {
 import { toggled, type Telling } from "../lib/telling";
 import type { Door } from "../lib/ways";
 import type { Household } from "../lib/wire";
+import * as m from "../paraglide/messages.js";
+
+/**
+ * Being told on this device, where it is offered: not yet asked, being asked,
+ * told, or what asking came to where it did not go through.
+ */
+export type Device =
+  | { readonly at: "offered" | "sending" | "told" }
+  | { readonly at: "unchosen"; readonly said: string | undefined };
 
 /** What choosing how they are told came to, where it did not come to the ways since. */
 export type Choosing = "sending" | Exclude<Heard<Telling>, { at: "answered" }>;
@@ -51,6 +63,7 @@ export class Hearing {
   guide = $state<Heard<Guide> | "asking" | undefined>(undefined);
   telling = $state<Heard<Telling> | undefined>(undefined);
   choosing = $state<Choosing | undefined>(undefined);
+  device = $state<Device | undefined>(undefined);
   fresh = $state<readonly string[]>([]);
   #picked = $state<string | undefined>(undefined);
 
@@ -77,6 +90,7 @@ export class Hearing {
   #guiding = 0;
   #room = "";
   #before: Shown | undefined;
+  #key: string | undefined;
 
   constructor(
     asker: () => Asker,
@@ -97,6 +111,8 @@ export class Hearing {
     this.guide = undefined;
     this.telling = undefined;
     this.choosing = undefined;
+    this.device = undefined;
+    this.#key = undefined;
     this.fresh = [];
     this.#picked = undefined;
     this.#room = "room" in to ? to.room : "";
@@ -120,14 +136,58 @@ export class Hearing {
         },
       );
     }
-    if (this.#room === "asked")
+    if (this.#room === "asked") {
       void this.#take(
         heard(reaching, toldOf(member), "notify-mine"),
         (answer) => {
           this.telling = answer;
         },
       );
+      if (reaching.subscribing !== undefined)
+        void this.#take(keyFor(reaching), (answer) => {
+          if (answer.at !== "answered") return;
+          this.#key = answer.value.public_key;
+          this.device = { at: "offered" };
+        });
+    }
   }
+
+  /** Be told on this device, as its offer asks. */
+  readonly onDevice = (): void => {
+    void this.tellDevice();
+  };
+
+  /** Be told on this device: subscribe this browser and register it as their own. */
+  async tellDevice(): Promise<void> {
+    const key = this.#key;
+    const { subscribing } = this.#asker().reaching;
+    if (key === undefined || subscribing === undefined) return;
+    if (this.device?.at === "sending") return;
+    const arrival = this.#arrival;
+    this.device = { at: "sending" };
+    const told = await toldHere(this.#asker().reaching, subscribing, key);
+    if (arrival !== this.#arrival) return;
+    if (told.at === "unsubscribed") {
+      this.device = {
+        at: "unchosen",
+        said:
+          told.why === "declined"
+            ? m.member_device_declined()
+            : m.member_device_unanswered(),
+      };
+      return;
+    }
+    if (this.#away(told)) return;
+    this.device =
+      told.at === "answered"
+        ? { at: "told" }
+        : { at: "unchosen", said: saidNo(told) };
+  }
+
+  /** Switch one way of being told the other way, as the list's switch asks. */
+  readonly onTick = (id: string): void => {
+    void this.tick(id);
+  };
 
   /**
    * Open the guide to the channels they may watch, read as it is opened, where

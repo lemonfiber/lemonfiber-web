@@ -1,7 +1,7 @@
 <script lang="ts">
   import Board from "./Board.svelte";
   import TellMeWhen from "./TellMeWhen.svelte";
-  import type { Choosing } from "./hearing.svelte";
+  import type { Choosing, Device } from "./hearing.svelte";
   import Action from "../components/Action.svelte";
   import Banner from "../components/Banner.svelte";
   import DataTable from "../components/DataTable.svelte";
@@ -41,6 +41,10 @@
     telling?: Heard<Telling> | undefined;
     choosing?: Choosing | undefined;
     ontick?: ((id: string) => void) | undefined;
+    /** Being told on this device, where the house lets a browser be woken. */
+    device?: Device | undefined;
+    /** Ask to be told on this device. */
+    ondevice?: (() => void) | undefined;
   }
 
   let {
@@ -53,6 +57,8 @@
     telling,
     choosing,
     ontick,
+    device,
+    ondevice,
   }: Props = $props();
 
   const columns: readonly Column[] = [
@@ -179,7 +185,7 @@
   {/if}
 
   {#if ontick !== undefined}
-    <TellMeWhen {telling} {choosing} {ontick} />
+    <TellMeWhen {telling} {choosing} {ontick} {device} {ondevice} />
   {/if}
 </Board>
 

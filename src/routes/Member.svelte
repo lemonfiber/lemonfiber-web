@@ -541,9 +541,9 @@
       fresh={hearing.fresh}
       telling={hearing.telling}
       choosing={hearing.choosing}
-      ontick={(id: string) => {
-        void hearing.tick(id);
-      }}
+      ontick={hearing.onTick}
+      device={hearing.device}
+      ondevice={hearing.onDevice}
     />
   {/if}
 </Shell>

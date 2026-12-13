@@ -2,6 +2,7 @@ import { cleanup, screen, waitFor, within } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { enveloped } from "../api/bodies";
+import { browserWoken, pushKey } from "../api/keylists";
 import { didAsk, firstPage, wouldAsk } from "./found";
 import { addressAt, kitsDoor, kitsKinds, kitsTelling } from "../api/hearings";
 import { kitsNothingPartWay, kitsShelf, yours } from "./mine";
@@ -252,6 +253,29 @@ describe("tell me when", () => {
     expect(chose).toHaveLength(1);
     expect(chose[0]?.method).toBe("POST");
     expect(chose[0]?.body).toEqual({ backends: ["family-chat", "phones"] });
+  });
+
+  it("tells this device too, once asked, where the house lets a browser be woken", async () => {
+    const { sending, sent } = answering((one) => {
+      if (one.url.pathname === "/api/push-endpoints/key")
+        return ok(enveloped("push-key", pushKey));
+      if (one.url.pathname === "/api/push-endpoints")
+        return ok(enveloped("push-endpoint", { ...browserWoken, note: null }));
+      return answers()(one);
+    });
+    signedIn(sending, {
+      subscribe: () =>
+        Promise.resolve({
+          endpoint: ["https:", "", "push.example.test", "kits"].join("/"),
+          keys: { p256dh: "cHVi", auth: "c2Vj" },
+        }),
+    });
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: m.member_device_tell() }),
+    );
+    expect(await screen.findByText(m.member_device_told())).toBeInTheDocument();
+    expect(to("/api/push-endpoints", sent)).toHaveLength(1);
   });
 
   it("says a choice did not go through, and moves nothing", async () => {

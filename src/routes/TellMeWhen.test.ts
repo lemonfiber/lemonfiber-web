@@ -86,4 +86,66 @@ describe("tell me when", () => {
     });
     expect(screen.getByText(m.member_tell_unread())).toBeInTheDocument();
   });
+
+  it("offers being told on this device, and asks for it", async () => {
+    const ondevice = vi.fn();
+    render(TellMeWhen, {
+      telling: answered,
+      ontick: vi.fn(),
+      device: { at: "offered" },
+      ondevice,
+    });
+    expect(screen.getByText(m.member_device_lead())).toBeInTheDocument();
+    await userEvent.click(
+      screen.getByRole("button", { name: m.member_device_tell() }),
+    );
+    expect(ondevice).toHaveBeenCalled();
+  });
+
+  it("offers nothing more while it is asked, and says it is told once it is", () => {
+    const { unmount } = render(TellMeWhen, {
+      telling: answered,
+      ontick: vi.fn(),
+      device: { at: "sending" },
+      ondevice: vi.fn(),
+    });
+    expect(
+      screen.getByRole("button", { name: m.member_device_tell() }),
+    ).toHaveAttribute("aria-disabled", "true");
+    unmount();
+    render(TellMeWhen, {
+      telling: answered,
+      ontick: vi.fn(),
+      device: { at: "told" },
+      ondevice: vi.fn(),
+    });
+    expect(screen.getByText(m.member_device_told())).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: m.member_device_tell() }),
+    ).toBeNull();
+  });
+
+  it("says why it did not go through, in the house's words where lemonfiber gave none", () => {
+    const { unmount } = render(TellMeWhen, {
+      telling: answered,
+      ontick: vi.fn(),
+      device: { at: "unchosen", said: m.member_device_declined() },
+      ondevice: vi.fn(),
+    });
+    expect(screen.getByText(m.member_device_declined())).toBeInTheDocument();
+    unmount();
+    render(TellMeWhen, {
+      telling: answered,
+      ontick: vi.fn(),
+      device: { at: "unchosen", said: undefined },
+      ondevice: vi.fn(),
+    });
+    expect(screen.getByText(m.member_tell_unchosen())).toBeInTheDocument();
+  });
+
+  it("shows no push service, address or key, and offers nothing where the house does not", () => {
+    render(TellMeWhen, { telling: answered, ontick: vi.fn() });
+    expect(screen.queryByText(m.member_device_lead())).toBeNull();
+    expect(document.body.textContent).not.toMatch(/push|endpoint|key/i);
+  });
 });

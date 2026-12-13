@@ -100,7 +100,7 @@
   />
 {:else}
   <Member
-    reaching={{ at, token, sending, fetching }}
+    reaching={{ at, token, sending, fetching, subscribing }}
     {member}
     onrefused={turnedAway}
   />

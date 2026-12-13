@@ -54,7 +54,7 @@ export interface Reaching {
   readonly fetching: Fetching;
   /** This browser's authenticator, handed to the operator's console alone, where it has one. */
   readonly authenticating?: Authenticating | undefined;
-  /** This browser's push manager, where it has one and the screen may subscribe it. */
+  /** This browser's push manager, where it has one. */
   readonly subscribing?: Subscribing | undefined;
 }
 
