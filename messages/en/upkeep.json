@@ -313,6 +313,8 @@
   "phones_strongbox": "Kept in a separate secure chip on an Android phone, as its hardware attested.",
   "phones_enclave": "Kept in an iPhone's Secure Enclave. Apple vouched that the genuine app placed it there; the hardware itself did not prove it.",
   "phones_tee": "Kept in the protected part of an Android phone's processor, out of the system's reach but with no chip of its own, as its hardware attested.",
+  "phones_security_key": "Kept on a security key attached to the device the browser runs on, as the authenticator metadata says of its model.",
+  "phones_platform": "Kept in an authenticator built into the device the browser runs on, as the authenticator metadata says of its model.",
   "phones_backing_other": "Where the phone keeps it is something this page has no word for.",
   "phones_registered": "Registered {when}.",
   "phones_used": "Last proved a mint {when}.",
