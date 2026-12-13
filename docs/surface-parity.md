@@ -29,9 +29,9 @@ actually reach.
 
 ## The measurement
 
-The client carries 124 kinds of answer, and this console reads 104 of them.
-Another surface can make 82 requests of the stack, and this console offers 74 of
-them. 14 kinds and 3 requests are offered elsewhere by rule, and 6 kinds and 5
+The client carries 127 kinds of answer, and this console reads 104 of them.
+Another surface can make 86 requests of the stack, and this console offers 74 of
+them. 14 kinds and 3 requests are offered elsewhere by rule, and 9 kinds and 9
 requests are not offered yet.
 
 [`src/offered.test.ts`](../src/offered.test.ts) and
@@ -187,17 +187,17 @@ no rehearsal or a bare yes, is held to what the contract says of it.
 
 ## Kinds not read yet
 
-| Kind                | Feature   | What it is                                                                                                                                                    |
-| ------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `certificate`       | N1        | Companion app: what replacing the certificate a paired phone pins came to; lemonfiber serves no endpoint                                                      |
-| `device-challenge`  | C10       | Integration keys: a fresh challenge for a registered device key, good for one mint within a minute                                                            |
-| `device-key`        | C10       | Integration keys: a device key just registered, its fingerprint and where it lives                                                                            |
-| `logs-exported`     | B4        | Logs: where an export of the log viewer was written, or would be; lemonfiber serves no endpoint                                                               |
-| `push-endpoint`     | ARCH-R282 | Waking a phone: a push endpoint just registered, its name, the host its address reaches and the address's fingerprint                                         |
-| `walkthrough-offer` | D3        | First content: whether a walkthrough is worth offering this stack once setup finishes, and which one, or what is missing first; lemonfiber serves no endpoint |
-
-No endpoint answers with `certificate`, `logs-exported` or `walkthrough-offer`,
-so these wait on lemonfiber rather than on this surface.
+| Kind                  | Feature   | What it is                                                                                                                                      |
+| --------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `certificate`         | N1        | Companion app: what replacing the certificate a paired phone pins came to                                                                       |
+| `device-challenge`    | C10       | Integration keys: a fresh challenge for a registered device key, good for one mint within a minute                                              |
+| `device-key`          | C10       | Integration keys: a device key just registered, its fingerprint and where it lives                                                              |
+| `device-key-metadata` | C10       | Integration keys: what importing the authenticator metadata came to, its serial, when the next file is published and the device keys it revoked |
+| `logs-exported`       | B4        | Logs: where an export of the log viewer was written, or would be                                                                                |
+| `push-endpoint`       | ARCH-R282 | Waking a phone: a push endpoint just registered, its name, the host its address reaches and the address's fingerprint                           |
+| `push-key`            | ARCH-R503 | Waking a phone: the public half of the key pair every wake the stack sends is signed with                                                       |
+| `wake`                | ARCH-R506 | Waking a phone: what one wake was sent to say, with its title and when it was sent                                                              |
+| `walkthrough-offer`   | D3        | First content: whether a walkthrough is worth offering this stack once setup finishes, and which one, or what is missing first                  |
 
 ## Requests offered here
 
@@ -298,10 +298,14 @@ refuses a recipe that asks for any, naming it.
 
 ## Requests not offered yet
 
-| Request                  | Feature   | What it is                                                                                                                       |
-| ------------------------ | --------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `push-woken`             | ARCH-R404 | Waking a phone: the phone a wake reached sends back its id, which marks that delivery confirmed                                  |
-| `companion-certificate`  | N1        | Companion app: replace the certificate a paired phone pins; lemonfiber takes it at the command line only                         |
-| `device-key-register`    | C10       | Integration keys: register a phone's hardware key with its platform's attestation of where it lives, which a browser cannot give |
-| `device-key-challenge`   | C10       | Integration keys: a challenge a registered device key signs to prove the operator for one mint                                   |
-| `push-endpoint-register` | ARCH-R282 | Waking a phone: register a push endpoint by name, with its `https` address and the keys a wake is encrypted to                   |
+| Request                      | Feature   | What it is                                                                                                                       |
+| ---------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `push-woken`                 | ARCH-R404 | Waking a phone: the phone a wake reached sends back its id, which marks that delivery confirmed                                  |
+| `companion-certificate`      | N1        | Companion app: replace the certificate a paired phone pins                                                                       |
+| `device-key-register`        | C10       | Integration keys: register a phone's hardware key with its platform's attestation of where it lives, which a browser cannot give |
+| `device-key-challenge`       | C10       | Integration keys: a challenge a registered device key signs to prove the operator for one mint                                   |
+| `device-key-metadata-import` | C10       | Integration keys: import the file the FIDO Metadata Service publishes, which says where each model of device key keeps it        |
+| `logs-export`                | B4        | Logs: write the lines the log viewer selects, redacted, to a file beneath the stack's directory                                  |
+| `push-endpoint-register`     | ARCH-R282 | Waking a phone: register a push endpoint by name, with its `https` address and the keys a wake is encrypted to                   |
+| `push-key-read`              | ARCH-R503 | Waking a phone: read the public key every wake the stack sends is signed with                                                    |
+| `wake-read`                  | ARCH-R506 | Waking a phone: read what one wake was sent to say, which the phone it reached asks for                                          |

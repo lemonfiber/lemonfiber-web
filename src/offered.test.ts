@@ -21,7 +21,7 @@
  *
  * What is said of lemonfiber is held to what it serves. The client exports every
  * read the contract lists as `READS`, with the kinds each answers with, so a kind
- * said to be served by no endpoint is one no read answers with.
+ * offered elsewhere by rule is one no read answers with.
  *
  * The lists are in `./offered-kinds.testing.ts` and
  * `./offered-requests.testing.ts`, and `./parity.test.ts` holds
@@ -30,10 +30,8 @@
 import { ACTIONS } from "@lemonfiber/sdk-ts";
 import {
   ELSEWHERE_KINDS,
-  NOT_YET_KINDS,
   OFFERED_KINDS,
   THROUGH_THE_CLIENT,
-  UNSERVED_KINDS,
   kinds,
 } from "./offered-kinds.testing";
 import {
@@ -145,6 +143,10 @@ describe("every action the contract lists", () => {
 });
 
 describe("what is offered elsewhere", () => {
+  it("reads the reads off the client rather than finding none", () => {
+    expect(everyKindServed().length).toBeGreaterThan(0);
+  });
+
   it("is answered by no read the contract lists", () => {
     expect(among(Object.keys(ELSEWHERE_KINDS), everyKindServed())).toEqual([]);
   });
@@ -157,19 +159,5 @@ describe("what is offered elsewhere", () => {
     for (const because of excuses) {
       expect(because).toMatch(/^[A-Z]+\d*-R\d+ — \S/);
     }
-  });
-});
-
-describe("what waits on lemonfiber", () => {
-  it("reads the reads off the client rather than finding none", () => {
-    expect(everyKindServed().length).toBeGreaterThan(0);
-  });
-
-  it("is not read here yet", () => {
-    expect(without(UNSERVED_KINDS, Object.keys(NOT_YET_KINDS))).toEqual([]);
-  });
-
-  it("is answered by no read the contract lists", () => {
-    expect(among(UNSERVED_KINDS, everyKindServed())).toEqual([]);
   });
 });

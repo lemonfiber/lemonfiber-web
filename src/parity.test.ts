@@ -1,7 +1,7 @@
 /**
  * `docs/surface-parity.md` held to the lists the console's offer is measured
  * by: every figure it states, every row it names, and what it says of an
- * action, of what waits on lemonfiber and of what only the command line takes.
+ * action.
  */
 /// <reference types="vite/client" />
 import {
@@ -16,7 +16,6 @@ import {
   NOT_YET_KINDS,
   OFFERED_KINDS,
   THROUGH_THE_CLIENT,
-  UNSERVED_KINDS,
 } from "./offered-kinds.testing";
 import {
   ELSEWHERE_REQUESTS,
@@ -24,7 +23,7 @@ import {
   NOT_YET_REQUESTS,
   OFFERED_REQUESTS,
 } from "./offered-requests.testing";
-import { among, everyKind } from "./offered.testing";
+import { everyKind } from "./offered.testing";
 
 /**
  * What the page may say of an action, each held to what the contract says of
@@ -40,9 +39,6 @@ const SAID_OF_ACTIONS: readonly {
     holds: (action) => action.consent.length === 0,
   },
 ];
-
-/** What a row of the page says lemonfiber takes from no surface but the command line. */
-const COMMAND_LINE_ONLY = "lemonfiber takes it at the command line only";
 
 /**
  * The page as the units a claim is made in: each table row, and each sentence
@@ -72,12 +68,6 @@ function counted(count: number, noun: string): string {
   return `${String(count)} ${noun}${count === 1 ? "" : "s"}`;
 }
 
-/** Names as a sentence offers a choice of them: `a`, `b` or `c`. */
-function either(names: readonly string[]): string {
-  const quoted = names.map((name) => `\`${name}\``);
-  return `${quoted.slice(0, -1).join(", ")} or ${quoted.slice(-1).join("")}`;
-}
-
 /** The headings the page's six tables stand under. */
 const KINDS_OFFERED = "Kinds read here";
 const KINDS_ELSEWHERE = "Kinds not read here by rule";
@@ -102,16 +92,6 @@ function under(heading: string): string {
   if (from === -1) return "";
   const to = written.indexOf("\n## ", from + 1);
   return flattened(written.slice(from, to === -1 ? undefined : to));
-}
-
-/** What a waiting row says lemonfiber does not serve. */
-const UNSERVED = "lemonfiber serves no endpoint";
-
-/** The rows of a table under one heading whose last column says something. */
-function rowsSaying(heading: string, said: string): readonly string[] {
-  return [...under(heading).matchAll(/\| `([^`]+)` \| [^|]* \| ([^|]*) \|/g)]
-    .filter((row) => (row[2] ?? "").includes(said))
-    .map((row) => row[1] ?? "");
 }
 
 /** The rows a table under one heading holds, by the name each leads with. */
@@ -140,19 +120,6 @@ describe("the parity page", () => {
       }
     },
   );
-
-  it("says lemonfiber takes a request at the command line only of no action", () => {
-    const rows = rowsSaying(REQUESTS_WAITING, COMMAND_LINE_ONLY);
-    expect(rows.length).toBeGreaterThan(0);
-    expect(among(rows, Object.keys(ACTIONS))).toEqual([]);
-  });
-
-  it("says lemonfiber serves no endpoint only of what waits on it", () => {
-    expect(rowsSaying(KINDS_WAITING, UNSERVED)).toEqual(UNSERVED_KINDS);
-    expect(page()).toContain(
-      `No endpoint answers with ${either(UNSERVED_KINDS)}, so these wait on lemonfiber rather than on this surface.`,
-    );
-  });
 
   it("states what these lists come to", () => {
     const said = page();
