@@ -30,6 +30,7 @@ import {
   type Sending,
 } from "@lemonfiber/sdk-ts";
 import type { Logged } from "../lib/wire";
+import type { Authenticating } from "./webauthn";
 
 /**
  * Where the stream is served.
@@ -50,6 +51,8 @@ export interface Reaching {
   readonly token: string;
   readonly sending: Sending;
   readonly fetching: Fetching;
+  /** This browser's authenticator, handed to the operator's console alone, where it has one. */
+  readonly authenticating?: Authenticating | undefined;
 }
 
 /** What a reader on the console is handed: where to ask, and what a refused key asks for. */

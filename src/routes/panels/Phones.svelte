@@ -1,6 +1,7 @@
 <script lang="ts">
   import Said from "../../components/Said.svelte";
   import Action from "../../components/Action.svelte";
+  import BrowserKey from "./BrowserKey.svelte";
   import Panel from "../../components/Panel.svelte";
   import Revocation from "./Revocation.svelte";
   import Skeleton from "../../components/Skeleton.svelte";
@@ -46,7 +47,8 @@
   says yes to a question naming the phone; the keys it proved stay. The question
   offers a preview of the revocation beside the yes, which the yes does not wait
   for. Where the signed-in key may not keep them, lemonfiber's sentence says why
-  in place of the list, and nothing can be pressed.
+  in place of the list, and nothing can be pressed. Beneath the list, this
+  browser's own key can be registered and the authenticator metadata imported.
 -->
 <Panel title={m.panel_phones()} {freshness} flush>
   <div class="scope">
@@ -131,6 +133,12 @@
         </li>
       {/each}
     </ul>
+  {/if}
+  {#if phones !== undefined}
+    <BrowserKey
+      {keyer}
+      metadataKept={phones.metadata !== undefined && phones.metadata !== null}
+    />
   {/if}
 </Panel>
 

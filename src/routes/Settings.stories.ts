@@ -24,18 +24,6 @@ import { alerts } from "../api/alerting";
 import { notified } from "../api/health";
 import { wiring } from "../api/wirings";
 import { filler, fillOffer } from "./fillings";
-import {
-  claimed,
-  keyPreviewed,
-  keyer,
-  made as justMinted,
-  phonePreviewed,
-  previewRefused,
-  previewUnnamed,
-  unpaired,
-  unwoken,
-  wokenPreviewed,
-} from "./keyings";
 import { plugins } from "../api/installs";
 import {
   installMade,
@@ -307,115 +295,6 @@ export const ChoosingWhatFills: Story = {
     wiring: { ok: true, value: wiring },
     filler: { ...filler, work: [fillOffer] },
   },
-};
-
-/** The integration keys: three listed, the mint form, and nothing minted. */
-export const IntegrationKeys: Story = {
-  args: { keyer },
-};
-
-/** A key just minted, its secret shown once with its pin and address. */
-export const AKeyJustMinted: Story = {
-  args: { keyer: { ...keyer, minted: justMinted } },
-};
-
-/** A key just minted as a claim, its link shown once as text and as a code, and no secret. */
-export const AKeyJustClaimed: Story = {
-  args: { keyer: { ...keyer, claimed } },
-};
-
-/** The phones' hardware keys, just after one was revoked. */
-export const APhoneKeyRevoked: Story = {
-  args: { keyer: { ...keyer, phones: { ok: true, value: unpaired } } },
-};
-
-/** The phones' hardware keys, where the signed-in key may not keep them. */
-export const PhoneKeysNotForAKey: Story = {
-  args: {
-    keyer: {
-      ...keyer,
-      phones: {
-        ok: false,
-        problem: {
-          kind: "declined",
-          message:
-            "A key may not register, list or revoke device keys, whatever its scope.",
-        },
-      },
-    },
-  },
-};
-
-/** The phones that can be woken, just after one was removed. */
-export const APhoneNoLongerWoken: Story = {
-  args: { keyer: { ...keyer, woken: { ok: true, value: unwoken } } },
-};
-
-/** The phones that can be woken, where a removal was not carried out, in lemonfiber's words. */
-export const APhoneNotRemoved: Story = {
-  args: {
-    keyer: {
-      ...keyer,
-      wokenSaid: "No push endpoint is named iphone",
-    },
-  },
-};
-
-/** The phones that can be woken, where none has asked to be. */
-export const NoPhoneWoken: Story = {
-  args: {
-    keyer: {
-      ...keyer,
-      woken: { ok: true, value: { endpoints: [], rehearsed: false } },
-    },
-  },
-};
-
-/** The phones that can be woken, while their reading is on its way. */
-export const PhonesWokenWaiting: Story = {
-  args: { keyer: { ...keyer, woken: undefined } },
-};
-
-/** The phones that can be woken, where the signed-in key may not keep them. */
-export const PhonesWokenNotForAKey: Story = {
-  args: {
-    keyer: {
-      ...keyer,
-      woken: {
-        ok: false,
-        problem: {
-          kind: "declined",
-          message:
-            "A key may not register, list or remove push endpoints, whatever its scope.",
-        },
-      },
-    },
-  },
-};
-
-/** Revoking a key, previewed under its question, the yes still offered. */
-export const AKeyRevokePreviewed: Story = {
-  args: { keyer: { ...keyer, previewed: keyPreviewed } },
-};
-
-/** Revoking a phone's key, previewed under its question, the yes still offered. */
-export const APhoneKeyRevokePreviewed: Story = {
-  args: { keyer: { ...keyer, previewed: phonePreviewed } },
-};
-
-/** Revoking a phone's key, previewed and answered without naming it. */
-export const APhoneKeyPreviewUnnamed: Story = {
-  args: { keyer: { ...keyer, previewed: previewUnnamed } },
-};
-
-/** No longer waking a phone, previewed under its question, the yes still offered. */
-export const APhoneRemovalPreviewed: Story = {
-  args: { keyer: { ...keyer, previewed: wokenPreviewed } },
-};
-
-/** No longer waking a phone, its preview refused in lemonfiber's words, the yes still offered. */
-export const APhoneRemovalPreviewRefused: Story = {
-  args: { keyer: { ...keyer, previewed: previewRefused } },
 };
 
 /**

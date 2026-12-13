@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetching, sending } from "./browser";
+import { authenticatorOf, fetching, sending } from "./browser";
 
 const where = "http://127.0.0.1:7777/api/status";
 
@@ -43,5 +43,25 @@ describe("the transport", () => {
 
     expect(got).toBe(answer);
     expect(asked).toHaveBeenCalledWith(where, init);
+  });
+});
+
+describe("the authenticator", () => {
+  it("is none where the browser offers no credentials", () => {
+    expect(authenticatorOf(undefined)).toBeUndefined();
+  });
+
+  it("hands each asking to the browser's credentials", async () => {
+    const made = { type: "public-key" } as Credential;
+    const create = vi.fn(() => Promise.resolve(made));
+    const get = vi.fn(() => Promise.resolve(made));
+    const credentials = { create, get } as unknown as CredentialsContainer;
+    const authenticating = authenticatorOf(credentials);
+    const creating: CredentialCreationOptions = {};
+    const getting: CredentialRequestOptions = {};
+    expect(await authenticating?.create(creating)).toBe(made);
+    expect(await authenticating?.get(getting)).toBe(made);
+    expect(create).toHaveBeenCalledWith(creating);
+    expect(get).toHaveBeenCalledWith(getting);
   });
 });

@@ -9,7 +9,7 @@
   import Skeleton from "../../components/Skeleton.svelte";
   import Value from "../../components/Value.svelte";
   import { onDestroy } from "svelte";
-  import type { Minting } from "@lemonfiber/sdk-ts";
+  import type { Mint } from "@lemonfiber/sdk-ts";
   import type { Freshness } from "../../lib/freshness";
   import {
     claimedLines,
@@ -26,6 +26,7 @@
     type Purpose,
     type ScopeChoice,
   } from "../../lib/keys";
+  import { provable } from "../../lib/phones";
   import type { Keyer } from "../keying.svelte";
   import * as m from "../../paraglide/messages.js";
 
@@ -38,6 +39,9 @@
 
   let { keyer, freshness }: Props = $props();
 
+  /** The proof that is the password rather than a browser key. */
+  const PASSWORD = "";
+
   const mintId = $props.id();
   const madeId = `${mintId}-made`;
   const claimId = `${mintId}-claim`;
@@ -48,6 +52,9 @@
   let purpose = $state<Purpose>("home-assistant");
   let handing = $state<Handing>("shown");
   let password = $state("");
+
+  /** What proves it is the operator: the password, or a browser key by its name. */
+  let proving = $state<string>(PASSWORD);
 
   /** The key about to be revoked, asked about before it is. */
   let revoking = $state<string | undefined>(undefined);
@@ -64,22 +71,47 @@
     keyer.listing?.ok === false ? keyer.listing.problem.message : undefined,
   );
 
-  /** The mint as typed, or nothing while any part of it is missing. */
-  const typed = $derived.by((): Minting | undefined => {
+  /** The browser keys that can prove it is the operator, where this console may ask one. */
+  const browsers = $derived(
+    keyer.keyable
+      ? provable(keyer.phones?.ok === true ? keyer.phones.value : undefined)
+      : [],
+  );
+  const browser = $derived(browsers.find((one) => one.name === proving));
+
+  /** The key as typed, or nothing while any part of it is missing. */
+  const minted = $derived.by((): Mint | undefined => {
     const named = name.trim();
     const member = account.trim();
-    if (named === "" || password === "") return undefined;
-    if (scope !== "member") return { name: named, scope, purpose, password };
+    if (named === "") return undefined;
+    if (scope !== "member") return { name: named, scope, purpose };
     if (member === "") return undefined;
-    return { name: named, scope: `member:${member}`, purpose, password };
+    return { name: named, scope: `member:${member}`, purpose };
   });
 
+  /** The mint as typed, with what proves it, or nothing while any part of it is missing. */
+  const typed = $derived(
+    minted === undefined || (browser === undefined && password === "")
+      ? undefined
+      : minted,
+  );
+
   /** Mint the key typed, as it is to be handed over, letting go of the password at once. */
-  function mint(minting: Minting): void {
-    keyer.onask({
-      doing: handing === "claim" ? "key-claim" : "key-mint",
-      minting,
-    });
+  function mint(asked: Mint): void {
+    const claim = handing === "claim";
+    if (browser === undefined) {
+      keyer.onask({
+        doing: claim ? "key-claim" : "key-mint",
+        minting: { ...asked, password },
+      });
+    } else {
+      keyer.onask({
+        doing: "device-key-challenge",
+        mint: asked,
+        claim,
+        key: browser,
+      });
+    }
     password = "";
     name = "";
   }
@@ -281,14 +313,33 @@
         handing = handingChosen(value, handing);
       }}
     />
-    <Field
-      label={m.keys_password()}
-      value={password}
-      purpose="secret"
-      oninput={(value: string) => {
-        password = value;
-      }}
-    />
+    {#if browsers.length > 0}
+      <Segmented
+        label={m.keys_prove_said()}
+        options={[
+          { value: PASSWORD, label: m.keys_prove_password() },
+          ...browsers.map((one) => ({
+            value: one.name,
+            label: m.keys_prove_browser({ name: one.name }),
+          })),
+        ]}
+        selected={browser === undefined ? PASSWORD : browser.name}
+        onselect={(value: string) => {
+          proving = value;
+          password = "";
+        }}
+      />
+    {/if}
+    {#if browser === undefined}
+      <Field
+        label={m.keys_password()}
+        value={password}
+        purpose="secret"
+        oninput={(value: string) => {
+          password = value;
+        }}
+      />
+    {/if}
     <div class="acts">
       {#if typed === undefined}
         <Action label={m.action_keys_mint()} weight="firm" off />

@@ -2,7 +2,9 @@
  * Keeping integration keys: listing them, minting one, with its secret or as
  * a claim a program collects it with, and revoking one; and the phones'
  * hardware keys that prove the operator: listing them and revoking one; and the
- * phones that can be woken: listing them and removing one. Each of the three
+ * phones that can be woken: listing them and removing one; and this browser's
+ * own key: registering it, importing the authenticator metadata it is read
+ * against, and proving a mint with it in place of the password. Each of the three
  * revocations can be previewed first, and the preview is kept beside the
  * question it was asked from until it is answered or left as it is; the yes
  * never waits for one.
@@ -15,7 +17,16 @@
  * leaving the panel does too, and a reload, or leaving the console, loses it
  * with everything else this page holds.
  */
-import type { Minting, Reading } from "@lemonfiber/sdk-ts";
+import type { Mint, Minting, Reading, RefusalCode } from "@lemonfiber/sdk-ts";
+import {
+  importingOf,
+  provingOf,
+  registeringOf,
+  type Keyed,
+} from "../api/browserkeys";
+import type { Authenticating } from "../api/webauthn";
+import { keyableHost } from "../lib/keyable";
+import { listed } from "../lib/listed";
 import { turnedAway, type Handing } from "../api/asking";
 import {
   claimingOf,
@@ -28,8 +39,9 @@ import {
   wokenRemovingOf,
 } from "../api/keying";
 import type { Claimed, Listing, Minted } from "../lib/keys";
-import type { Phones } from "../lib/phones";
+import type { BrowserKey, Phones } from "../lib/phones";
 import { previewOf, type Previewed, type Revocation } from "../lib/previewed";
+import * as m from "../paraglide/messages.js";
 import type { Woken } from "../lib/woken";
 
 /** One revocation asked for by name, or previewed where `dryRun` says so. */
@@ -38,6 +50,21 @@ interface Revoking<D extends Revocation> {
   readonly name: string;
   readonly dryRun?: boolean;
 }
+
+/** What the browser giving nothing comes to, as the panel says it. */
+const failing = {
+  declined: m.browser_declined,
+  unanswered: m.browser_unanswered,
+  unsignable: m.browser_unsignable,
+} as const;
+
+/** The refusals of a browser's registration that name the authenticator metadata. */
+const METADATA_NAMED: ReadonlySet<RefusalCode | undefined> = new Set([
+  "DEVICE-15",
+  "DEVICE-16",
+  "DEVICE-17",
+  "DEVICE-18",
+] as const);
 
 /** One thing the keys panel asks for, named as the parity names it. */
 export type KeyAsking =
@@ -48,7 +75,23 @@ export type KeyAsking =
   | { readonly doing: "device-key-list" }
   | Revoking<"device-key-revoke">
   | { readonly doing: "push-endpoint-list" }
-  | Revoking<"push-endpoint-remove">;
+  | Revoking<"push-endpoint-remove">
+  | {
+      readonly doing: "device-key-register";
+      readonly name: string;
+      readonly password: string;
+    }
+  | {
+      readonly doing: "device-key-metadata-import";
+      readonly metadata: string;
+      readonly password: string;
+    }
+  | {
+      readonly doing: "device-key-challenge";
+      readonly mint: Mint;
+      readonly claim: boolean;
+      readonly key: BrowserKey;
+    };
 
 /** Every request the keys panel makes. */
 export const everyKeying: readonly KeyAsking["doing"][] = [
@@ -60,6 +103,9 @@ export const everyKeying: readonly KeyAsking["doing"][] = [
   "device-key-revoke",
   "push-endpoint-list",
   "push-endpoint-remove",
+  "device-key-register",
+  "device-key-metadata-import",
+  "device-key-challenge",
 ];
 
 /** What the keys panel is handed to keep keys with. */
@@ -80,6 +126,12 @@ export interface Keyer {
   readonly wokenSaid: string | undefined;
   /** Why the last mint or revoke was not carried out, in lemonfiber's words. */
   readonly said: string | undefined;
+  /** Whether this browser's key can be registered from where the console is reached. */
+  readonly keyable: boolean;
+  /** What registering this browser's key or importing metadata last came to, as a sentence. */
+  readonly browserSaid: string | undefined;
+  /** Whether the last registration was refused for want of authenticator metadata. */
+  readonly metadataNamed: boolean;
   /** What the last preview of a revocation answered, until it is answered or left as it is. */
   readonly previewed: Previewed | undefined;
   /** Whether a mint, a revoke or a preview is under way, which silences the controls. */
@@ -103,6 +155,8 @@ export class Keying {
   woken = $state<Reading<Woken> | undefined>(undefined);
   wokenSaid = $state<string | undefined>(undefined);
   previewed = $state<Previewed | undefined>(undefined);
+  browserSaid = $state<string | undefined>(undefined);
+  metadataNamed = $state(false);
   busy = $state(false);
 
   readonly #handing: Handing;
@@ -112,6 +166,94 @@ export class Keying {
 
   constructor(handing: Handing) {
     this.#handing = handing;
+  }
+
+  /** This browser's authenticator, as the console holds it now. */
+  #authenticator(): Authenticating | undefined {
+    return this.#handing.reaching().authenticating;
+  }
+
+  /** The host this browser's key is made for, where one can be made here. */
+  get #host(): string | undefined {
+    if (this.#authenticator() === undefined) return undefined;
+    return keyableHost(this.#handing.reaching().at);
+  }
+
+  /** Why a browser's asking was not carried out, as the sentence the panel shows. */
+  #sentence(answer: Exclude<Keyed<unknown>, { ok: true }>): string {
+    if ("authenticator" in answer) return failing[answer.authenticator]();
+    if (turnedAway(answer)) this.#handing.onrefused();
+    return answer.problem.message;
+  }
+
+  /** Register this browser's key under `name`, then read the device keys again. */
+  async register(name: string, password: string): Promise<void> {
+    const host = this.#host;
+    const authenticating = this.#authenticator();
+    if (host === undefined || authenticating === undefined) return;
+    this.busy = true;
+    const answer = await registeringOf(
+      this.#handing.reaching(),
+      authenticating,
+      host,
+      name,
+      password,
+    );
+    this.busy = false;
+    this.metadataNamed =
+      !answer.ok &&
+      "problem" in answer &&
+      METADATA_NAMED.has(answer.problem.code);
+    this.browserSaid = answer.ok
+      ? m.browser_registered({ name: answer.value.name })
+      : this.#sentence(answer);
+    if (answer.ok) await this.readPhones();
+  }
+
+  /** Import the authenticator metadata file as it was read, then read the device keys again. */
+  async importMetadata(metadata: string, password: string): Promise<void> {
+    this.busy = true;
+    const answer = await importingOf(
+      this.#handing.reaching(),
+      metadata,
+      password,
+    );
+    this.busy = false;
+    if (!answer.ok) {
+      this.browserSaid = this.#sentence(answer);
+      return;
+    }
+    this.metadataNamed = false;
+    const imported = m.metadata_imported({ serial: answer.value.serial });
+    this.browserSaid =
+      answer.value.revoked.length === 0
+        ? imported
+        : `${imported} ${m.metadata_revoked({ names: listed(answer.value.revoked) })}`;
+    await this.readPhones();
+  }
+
+  /** Mint one key, or one as a claim, proved by this browser's key. */
+  async prove(mint: Mint, claim: boolean, key: BrowserKey): Promise<void> {
+    const host = this.#host;
+    const authenticating = this.#authenticator();
+    if (host === undefined || authenticating === undefined) return;
+    this.busy = true;
+    this.said = undefined;
+    const proof = await provingOf(
+      this.#handing.reaching(),
+      authenticating,
+      host,
+      key,
+      mint,
+      claim,
+    );
+    this.busy = false;
+    if (!proof.ok) {
+      this.said = this.#sentence(proof);
+      return;
+    }
+    const minting = { ...mint, ...proof.value };
+    await (claim ? this.claim(minting) : this.mint(minting));
   }
 
   /** Take an answer, passing on a refused key. */
@@ -270,6 +412,15 @@ export class Keying {
       case "push-endpoint-remove":
         await this.removeWoken(asking.name, asking.dryRun === true);
         return;
+      case "device-key-register":
+        await this.register(asking.name, asking.password);
+        return;
+      case "device-key-metadata-import":
+        await this.importMetadata(asking.metadata, asking.password);
+        return;
+      case "device-key-challenge":
+        await this.prove(asking.mint, asking.claim, asking.key);
+        return;
     }
   }
 
@@ -309,6 +460,9 @@ export class Keying {
       claimed: this.claimed,
       phones: this.phones,
       said: this.said,
+      keyable: this.#host !== undefined,
+      browserSaid: this.browserSaid,
+      metadataNamed: this.metadataNamed,
       phoneSaid: this.phoneSaid,
       woken: this.woken,
       wokenSaid: this.wokenSaid,

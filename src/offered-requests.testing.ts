@@ -171,6 +171,7 @@ export const WALKED: readonly {
     by: [
       "src/routes/panels/Keys.svelte",
       "src/routes/panels/Phones.svelte",
+      "src/routes/panels/BrowserKey.svelte",
       "src/routes/panels/Woken.svelte",
     ],
   },
@@ -284,6 +285,9 @@ export const OFFERED_REQUESTS: readonly Request[] = [
   "key-revoke",
   "device-key-list",
   "device-key-revoke",
+  "device-key-register",
+  "device-key-challenge",
+  "device-key-metadata-import",
   "push-endpoint-list",
   "push-endpoint-remove",
   "plugin-install",
@@ -322,9 +326,6 @@ export const ELSEWHERE_REQUESTS: Partial<Record<Request, string>> = {
 /** Requests nobody has offered here yet, each with the feature it belongs to. */
 export const NOT_YET_REQUESTS: Partial<Record<Request, Feature>> = {
   "push-woken": "ARCH-R404",
-  "device-key-register": "C10",
-  "device-key-challenge": "C10",
-  "device-key-metadata-import": "C10",
   "logs-export": "B4",
   "push-endpoint-register": "ARCH-R282",
   "push-key-read": "ARCH-R503",
