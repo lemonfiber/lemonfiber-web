@@ -481,6 +481,8 @@
   "action_keys_list": "List keys again",
   "action_keys_close_claim": "Close the link",
   "action_phones_list": "List phones again",
+  "action_browser_register": "Register this browser",
+  "action_metadata_import": "Import metadata",
   "action_phones_revoke": "Revoke {name}",
   "action_phones_revoke_yes": "Yes, revoke {name}",
   "action_phones_revoke_preview": "Preview revoking {name}",

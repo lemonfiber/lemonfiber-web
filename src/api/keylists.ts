@@ -5,6 +5,7 @@
  * whether each field is one the contract has rather than whoever wrote the
  * reader and the body agreeing with each other.
  */
+import { base64url, type ByKind } from "@lemonfiber/sdk-ts";
 import type { Claimed, Listed, Listing, Minted } from "../lib/keys";
 import type { Phone, Phones } from "../lib/phones";
 import type { Wakeable, Woken } from "../lib/woken";
@@ -156,4 +157,45 @@ export const unwoken: Woken = {
   endpoints: [pixelWoken, tabletWoken],
   rehearsed: false,
   removed: "iphone",
+};
+
+/** A security key this browser registered, never used. */
+export const yubikey: Phone = {
+  name: "yubikey",
+  app: "lemonfiber.home.arpa",
+  fingerprint: "ef".repeat(32),
+  backing: "security-key",
+  credential: base64url(new TextEncoder().encode("credential")),
+  registered: 1_790_000_300,
+};
+
+/** The phones' keys beside this browser's, with authenticator metadata kept. */
+export const browsing: Phones = {
+  keys: [pixel, yubikey, { ...yubikey, name: "old", revoked: 1_790_000_600 }],
+  metadata: { imported: 1_790_000_000, next_update: 1_792_000_000, serial: 71 },
+  rehearsed: false,
+};
+
+/** The key this browser just registered, as the registration answers it. */
+export const registered: ByKind["device-key"]["data"] = {
+  name: "yubikey",
+  app: "lemonfiber.home.arpa",
+  fingerprint: "ef".repeat(32),
+  backing: "security-key",
+  registered: 1_790_000_300,
+};
+
+/** Authenticator metadata imported, revoking nothing. */
+export const imported: ByKind["device-key-metadata"]["data"] = {
+  imported: 1_790_000_000,
+  next_update: 1_792_000_000,
+  serial: 72,
+  rehearsed: false,
+  revoked: [],
+};
+
+/** A challenge the core issued, for a registration or a mint. */
+export const challenged: ByKind["device-challenge"]["data"] = {
+  challenge: "Y2hhbGxlbmdl",
+  expires: 1_790_000_060,
 };

@@ -30,6 +30,9 @@ export const OFFERED_KINDS: readonly Kind[] = [
   "copying",
   "credentials",
   "dashboard",
+  "device-challenge",
+  "device-key",
+  "device-key-metadata",
   "device-keys",
   "doctor",
   "ended",
@@ -160,9 +163,6 @@ export const ELSEWHERE_KINDS: Partial<Record<Kind, string>> = {
 
 /** Kinds nobody here reads yet, each with the feature it belongs to. */
 export const NOT_YET_KINDS: Partial<Record<Kind, Feature>> = {
-  "device-challenge": "C10",
-  "device-key": "C10",
-  "device-key-metadata": "C10",
   "logs-exported": "B4",
   "push-endpoint": "ARCH-R282",
   "push-key": "ARCH-R503",

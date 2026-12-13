@@ -1,6 +1,6 @@
 import { mount } from "svelte";
 import App from "./App.svelte";
-import { fetching, sending } from "./api/browser";
+import { authenticatorOf, fetching, sending } from "./api/browser";
 import "./app.css";
 
 const target = document.querySelector("#app");
@@ -14,5 +14,6 @@ export default mount(App, {
     store: globalThis.sessionStorage,
     sending,
     fetching,
+    authenticating: authenticatorOf(globalThis.navigator.credentials),
   },
 });

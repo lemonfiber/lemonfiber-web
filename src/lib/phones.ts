@@ -16,6 +16,12 @@ import * as m from "../paraglide/messages.js";
 /** Every phone's hardware key, and what a revoke came to. */
 export type Phones = ByKind["device-keys"]["data"];
 
+/** A browser's key a mint can be proved with: its name, and the credential the browser asks for. */
+export interface BrowserKey {
+  readonly name: string;
+  readonly credential: string;
+}
+
 /** One phone's hardware key, as the listing names it. */
 export type Phone = Phones["keys"][number];
 
@@ -63,4 +69,16 @@ export function phoneLines(phone: Phone): readonly string[] {
 export function revokedLine(phones: Phones | undefined): string | undefined {
   const name = phones?.revoked;
   return said(name) ? m.phones_revoked({ name }) : undefined;
+}
+
+/** The browser keys that may prove the operator in a mint: each one standing that a browser made. */
+export function provable(phones: Phones | undefined): readonly BrowserKey[] {
+  const keys: BrowserKey[] = [];
+  for (const phone of phones?.keys ?? []) {
+    const credential = phone.credential;
+    if (standing(phone) && said(credential)) {
+      keys.push({ name: phone.name, credential });
+    }
+  }
+  return keys;
 }
