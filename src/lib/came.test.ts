@@ -647,6 +647,8 @@ describe("what putting the last repair back came to", () => {
       m.came_undo_rename_back(),
     ],
     [{ does: "unreplaced", service: "jellyfin" }, m.came_undo_unreplaced()],
+    [{ does: "unrepinned" }, m.came_undo_unrepinned()],
+    [{ does: "keep-metadata", serial: 74 }, m.came_undo_keep_metadata()],
     [{ does: "unsynced", curator: "radarr" }, m.came_undo_unsynced()],
     [
       {

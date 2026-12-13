@@ -30,16 +30,16 @@ import { named, type Feature } from "./offered.testing";
 /**
  * Every request another surface can make of the stack that is not an action:
  * the setup walk its own endpoints serve, serving this surface, which the
- * command line does, replacing the certificate a paired phone pins, which only
- * the command line offers, then minting, listing and revoking keys, minting one
- * as a claim and collecting it, then registering, challenging, listing and
- * revoking device keys, then registering, listing and removing push endpoints,
- * which the core serves at routes of their own.
+ * command line does, then minting, listing and revoking keys, minting one as a
+ * claim and collecting it, then registering, challenging, listing and revoking
+ * device keys and importing the authenticator metadata they are judged by, then
+ * registering, listing and removing push endpoints, reading the key every wake
+ * is signed with and reading what a wake was sent to say, which the core serves
+ * at routes of their own.
  */
 export const NOT_ACTIONS = [
   "setup",
   "ui",
-  "companion-certificate",
   "key-mint",
   "key-list",
   "key-revoke",
@@ -49,9 +49,12 @@ export const NOT_ACTIONS = [
   "device-key-challenge",
   "device-key-list",
   "device-key-revoke",
+  "device-key-metadata-import",
   "push-endpoint-register",
   "push-endpoint-list",
   "push-endpoint-remove",
+  "push-key-read",
+  "wake-read",
 ] as const;
 
 /** One request another surface can make. */
@@ -321,7 +324,11 @@ export const NOT_YET_REQUESTS: Partial<Record<Request, Feature>> = {
   "companion-certificate": "N1",
   "device-key-register": "C10",
   "device-key-challenge": "C10",
+  "device-key-metadata-import": "C10",
+  "logs-export": "B4",
   "push-endpoint-register": "ARCH-R282",
+  "push-key-read": "ARCH-R503",
+  "wake-read": "ARCH-R506",
 };
 
 /** Every request placed in a list. */

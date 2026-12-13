@@ -157,23 +157,16 @@ export const ELSEWHERE_KINDS: Partial<Record<Kind, string>> = {
     "N1-R80 — the web surface closing the live streams whose passes lapsed unrenewed, which the core answers the surface alone; no route serves it",
 };
 
-/**
- * Kinds nobody here reads yet that no endpoint answers with, so that they wait
- * on lemonfiber rather than on this surface.
- */
-export const UNSERVED_KINDS: readonly Kind[] = [
-  "certificate",
-  "logs-exported",
-  "walkthrough-offer",
-];
-
 /** Kinds nobody here reads yet, each with the feature it belongs to. */
 export const NOT_YET_KINDS: Partial<Record<Kind, Feature>> = {
   certificate: "N1",
   "device-challenge": "C10",
   "device-key": "C10",
+  "device-key-metadata": "C10",
   "logs-exported": "B4",
   "push-endpoint": "ARCH-R282",
+  "push-key": "ARCH-R503",
+  wake: "ARCH-R506",
   "walkthrough-offer": "D3",
 };
 

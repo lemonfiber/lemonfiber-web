@@ -28,6 +28,10 @@ export function backingLine(backing: Phone["backing"]): string {
       return m.phones_enclave();
     case "tee":
       return m.phones_tee();
+    case "security-key":
+      return m.phones_security_key();
+    case "platform":
+      return m.phones_platform();
     default:
       return m.phones_backing_other();
   }

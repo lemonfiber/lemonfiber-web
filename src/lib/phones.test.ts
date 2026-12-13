@@ -36,6 +36,8 @@ describe("one phone's hardware key", () => {
     expect(backingLine("strongbox")).toBe(m.phones_strongbox());
     expect(backingLine("enclave")).toBe(m.phones_enclave());
     expect(backingLine("tee")).toBe(m.phones_tee());
+    expect(backingLine("security-key")).toBe(m.phones_security_key());
+    expect(backingLine("platform")).toBe(m.phones_platform());
     expect(backingLine("vault" as Phone["backing"])).toBe(
       m.phones_backing_other(),
     );
