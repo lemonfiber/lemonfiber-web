@@ -38,6 +38,7 @@ export const keyer: Keyer = {
   wokenSaid: undefined,
   previewed: undefined,
   busy: false,
+  waker: { wakeable: true, said: undefined, busy: false, onwake: nothing },
   onask: nothing,
   onclose: nothing,
   onleave: nothing,

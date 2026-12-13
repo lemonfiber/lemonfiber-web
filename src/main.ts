@@ -1,6 +1,12 @@
 import { mount } from "svelte";
 import App from "./App.svelte";
-import { authenticatorOf, fetching, sending } from "./api/browser";
+import {
+  authenticatorOf,
+  fetching,
+  sending,
+  subscriberOf,
+} from "./api/browser";
+import worker from "./waking?worker&url";
 import "./app.css";
 
 const target = document.querySelector("#app");
@@ -15,5 +21,6 @@ export default mount(App, {
     sending,
     fetching,
     authenticating: authenticatorOf(globalThis.navigator.credentials),
+    subscribing: subscriberOf(globalThis.navigator.serviceWorker, worker),
   },
 });

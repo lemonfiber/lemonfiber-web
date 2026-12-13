@@ -181,6 +181,11 @@ export const WALKED: readonly {
     by: ["src/api/member.ts"],
   },
   {
+    list: ["push-key-read", "push-endpoint-register"],
+    named: "wakingOf",
+    by: ["src/api/waking.ts"],
+  },
+  {
     list: ["device-approve"],
     named: "approved",
     by: ["src/api/approving.ts"],
@@ -290,6 +295,8 @@ export const OFFERED_REQUESTS: readonly Request[] = [
   "device-key-metadata-import",
   "push-endpoint-list",
   "push-endpoint-remove",
+  "push-key-read",
+  "push-endpoint-register",
   "plugin-install",
   "plugin-update",
   "plugin-prove",
@@ -327,8 +334,6 @@ export const ELSEWHERE_REQUESTS: Partial<Record<Request, string>> = {
 export const NOT_YET_REQUESTS: Partial<Record<Request, Feature>> = {
   "push-woken": "ARCH-R404",
   "logs-export": "B4",
-  "push-endpoint-register": "ARCH-R282",
-  "push-key-read": "ARCH-R503",
   "wake-read": "ARCH-R506",
 };
 

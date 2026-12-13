@@ -15,6 +15,7 @@
   import Keys from "./panels/Keys.svelte";
   import Phones from "./panels/Phones.svelte";
   import Woken from "./panels/Woken.svelte";
+  import Waking from "./panels/Waking.svelte";
   import type { Keyer } from "./keying.svelte";
   import Quality from "./panels/Quality.svelte";
   import Subtitles from "./panels/Subtitles.svelte";
@@ -196,7 +197,8 @@
   comes from, what it wires to what, the plugins on this machine and what the
   plugin catalogue offers, this copy of
   lemonfiber, pairing the companion app, the integration keys, the phones'
-  hardware keys and the phones that can be woken, and every word
+  hardware keys and the phones that can be woken, whether a browser may be
+  woken and waking this one, and every word
   lemonfiber explains.
 
   The readings are asked for together on the way in, and stamped together.
@@ -280,6 +282,7 @@
     <Keys {keyer} {freshness} />
     <Phones {keyer} {freshness} />
     <Woken {keyer} {freshness} />
+    <Waking {values} {freshness} {valuer} waker={keyer.waker} />
   {/if}
   <Glossary {glossary} {freshness} {definer} />
 </Board>

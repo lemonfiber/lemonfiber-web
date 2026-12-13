@@ -14,6 +14,7 @@
  */
 import type { ByKind } from "@lemonfiber/sdk-ts";
 import { listed } from "./listed";
+import { SWITCHED_OFF, SWITCHED_ON } from "./switched";
 import * as m from "../paraglide/messages.js";
 
 /** Everything that leaves this machine. */
@@ -69,16 +70,10 @@ export function theirsLines(one: Theirs): readonly string[] {
   return lines;
 }
 
-/** The value a reach setting takes to let its request leave the machine. */
-const REACH_ON = "on";
-
-/** The value a reach setting takes to keep its request on the machine. */
-const REACH_OFF = "off";
-
 /** The setting that switches one of lemonfiber's own requests, and the value that flips it. */
 export function flipOf(one: Ours): {
   readonly key: string;
   readonly value: string;
 } {
-  return { key: one.switch, value: one.allowed ? REACH_OFF : REACH_ON };
+  return { key: one.switch, value: one.allowed ? SWITCHED_OFF : SWITCHED_ON };
 }
