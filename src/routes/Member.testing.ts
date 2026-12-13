@@ -9,6 +9,7 @@ import { enveloped, replying } from "../api/bodies";
 import { kitsDoor, kitsTelling } from "../api/hearings";
 import Member from "./Member.svelte";
 import { arrival, kitsId, kitsNothingPartWay, kitsShelf, yours } from "./mine";
+import type { Subscribing } from "../api/webpush";
 
 /** Built rather than written, so no scanner reads it as a real one. */
 export const session = ["a", "session", "secret"].join("-");
@@ -82,13 +83,16 @@ export const fetching: Fetching = vi.fn(() =>
   Promise.resolve({ ok: false, status: 500, body: null }),
 );
 
-/** The household view, opened for Kit over `sending`. */
-export function signedIn(sending: Sending): {
+/** The household view, opened for Kit over `sending`, with this browser's push manager where it has one. */
+export function signedIn(
+  sending: Sending,
+  subscribing?: Subscribing,
+): {
   onrefused: ReturnType<typeof vi.fn>;
 } {
   const onrefused = vi.fn();
   render(Member, {
-    reaching: { at: here, token: session, sending, fetching },
+    reaching: { at: here, token: session, sending, fetching, subscribing },
     member: kitsId,
     onrefused,
   });

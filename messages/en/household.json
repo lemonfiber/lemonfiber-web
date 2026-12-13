@@ -283,5 +283,10 @@
   "member_tell_no_phone": "No phone of yours is set up to be told yet.",
   "member_tell_unread": "How you are told could not be read just now.",
   "member_tell_unchosen": "That did not go through, so nothing changed. Try again when the house answers.",
+  "member_device_lead": "You can also be told on this device.",
+  "member_device_tell": "Tell this device",
+  "member_device_told": "This device is told too.",
+  "member_device_declined": "Notifications are turned off for this page, so this device is not told.",
+  "member_device_unanswered": "This device could not be set up to be told just now.",
   "woke_said": "There is news from home."
 }

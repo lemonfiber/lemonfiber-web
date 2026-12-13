@@ -168,6 +168,7 @@ const OPENS_A_STRUCTURE = /^[<[{]/;
 const LEAVES_THE_SESSION: ReadonlySet<string> = new Set([
   "NOT_YOURS",
   "UNCONFIRMED",
+  "BROWSER_PUSH_OFF",
 ]);
 
 /** What one read came to. */
