@@ -10,3 +10,12 @@ declare module "*?url" {
   const url: string;
   export default url;
 }
+
+/**
+ * A worker imported with `?worker&url` is built on its own, and this is the
+ * address the build serves it at.
+ */
+declare module "*?worker&url" {
+  const url: string;
+  export default url;
+}

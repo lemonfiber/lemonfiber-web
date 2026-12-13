@@ -5,6 +5,7 @@
   import Unlock from "./routes/Unlock.svelte";
   import type { Fetching, Sending } from "@lemonfiber/sdk-ts";
   import type { Authenticating } from "./api/webauthn";
+  import type { Subscribing } from "./api/webpush";
   import { admitting, signingIn, type Offered } from "./api/admitting";
   import { forget, memberOf, remember, remembered } from "./api/token";
   import * as m from "./paraglide/messages.js";
@@ -18,9 +19,12 @@
     fetching: Fetching;
     /** This browser's authenticator, where it has one. */
     authenticating?: Authenticating | undefined;
+    /** This browser's push manager, where it has one. */
+    subscribing?: Subscribing | undefined;
   }
 
-  let { at, store, sending, fetching, authenticating }: Props = $props();
+  let { at, store, sending, fetching, authenticating, subscribing }: Props =
+    $props();
 
   // Read once. Where the key is kept is settled before the page draws, and a
   // page that re-read it would take back a key the run has since refused.
@@ -91,7 +95,7 @@
   />
 {:else if member === undefined}
   <Setup
-    reaching={{ at, token, sending, fetching, authenticating }}
+    reaching={{ at, token, sending, fetching, authenticating, subscribing }}
     onrefused={turnedAway}
   />
 {:else}

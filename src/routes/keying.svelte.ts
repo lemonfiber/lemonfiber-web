@@ -4,10 +4,11 @@
  * hardware keys that prove the operator: listing them and revoking one; and the
  * phones that can be woken: listing them and removing one; and this browser's
  * own key: registering it, importing the authenticator metadata it is read
- * against, and proving a mint with it in place of the password. Each of the three
- * revocations can be previewed first, and the preview is kept beside the
- * question it was asked from until it is answered or left as it is; the yes
- * never waits for one.
+ * against, and proving a mint with it in place of the password; and this
+ * browser woken by the stack, listed with the phones once it is registered.
+ * Each of the three revocations can be previewed first, and the preview is
+ * kept beside the question it was asked from until it is answered or left as
+ * it is; the yes never waits for one.
  *
  * The one credential write this surface makes, and not an action: keys are
  * kept through routes of their own, so none of it goes through the desk the
@@ -43,6 +44,7 @@ import type { BrowserKey, Phones } from "../lib/phones";
 import { previewOf, type Previewed, type Revocation } from "../lib/previewed";
 import * as m from "../paraglide/messages.js";
 import type { Woken } from "../lib/woken";
+import { Waking, type Waker } from "./waking.svelte";
 
 /** One revocation asked for by name, or previewed where `dryRun` says so. */
 interface Revoking<D extends Revocation> {
@@ -136,6 +138,8 @@ export interface Keyer {
   readonly previewed: Previewed | undefined;
   /** Whether a mint, a revoke or a preview is under way, which silences the controls. */
   readonly busy: boolean;
+  /** What waking this browser asks for, and what came of it. */
+  readonly waker: Waker;
   /** List the keys again, mint one, or revoke one. */
   readonly onask: (asking: KeyAsking) => void;
   /** Close the key or the claim just minted, dropping its secret or its link. */
@@ -160,12 +164,14 @@ export class Keying {
   busy = $state(false);
 
   readonly #handing: Handing;
+  readonly #waking: Waking;
 
   /** Which question a preview's answer is still kept for; leaving one moves it on. */
   #asked = 0;
 
   constructor(handing: Handing) {
     this.#handing = handing;
+    this.#waking = new Waking(handing, () => this.readWoken());
   }
 
   /** This browser's authenticator, as the console holds it now. */
@@ -468,6 +474,7 @@ export class Keying {
       wokenSaid: this.wokenSaid,
       previewed: this.previewed,
       busy: this.busy,
+      waker: this.#waking.waker,
       onask: (asking) => {
         void this.ask(asking);
       },

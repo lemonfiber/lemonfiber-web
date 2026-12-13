@@ -282,5 +282,6 @@
   "member_tell_phone": "Your phone is set up to be told.",
   "member_tell_no_phone": "No phone of yours is set up to be told yet.",
   "member_tell_unread": "How you are told could not be read just now.",
-  "member_tell_unchosen": "That did not go through, so nothing changed. Try again when the house answers."
+  "member_tell_unchosen": "That did not go through, so nothing changed. Try again when the house answers.",
+  "woke_said": "There is news from home."
 }

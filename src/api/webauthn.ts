@@ -69,8 +69,8 @@ function publicKey(
   return credential?.type === "public-key";
 }
 
-/** Why an authenticator gave nothing: the reader turned it down, or it could not answer. */
-function failed(error: unknown): "declined" | "unanswered" {
+/** Why the browser gave nothing: the reader turned it down, or it could not answer. */
+export function failed(error: unknown): "declined" | "unanswered" {
   return error instanceof DOMException && error.name === "NotAllowedError"
     ? "declined"
     : "unanswered";

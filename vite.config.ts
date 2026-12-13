@@ -2,14 +2,17 @@ import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { defineConfig } from "vitest/config";
 
+/** The messages compiled for the page and for the worker it registers. */
+const messages = () =>
+  paraglideVitePlugin({
+    project: "./project.inlang",
+    outdir: "./src/paraglide",
+  });
+
 export default defineConfig({
-  plugins: [
-    svelte(),
-    paraglideVitePlugin({
-      project: "./project.inlang",
-      outdir: "./src/paraglide",
-    }),
-  ],
+  plugins: [svelte(), messages()],
+
+  worker: { plugins: () => [messages()] },
 
   // Without this, Vite resolves Svelte's server build and mount() throws
   // lifecycle_function_unavailable under Vitest.
@@ -37,6 +40,7 @@ export default defineConfig({
         "src/**/*.stories.ts",
         "src/**/*.stories.svelte",
         "src/main.ts",
+        "src/waking.ts",
         "src/paraglide/**",
       ],
       reporter: ["text", "lcov"],

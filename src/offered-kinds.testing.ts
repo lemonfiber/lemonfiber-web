@@ -72,7 +72,9 @@ export const OFFERED_KINDS: readonly Kind[] = [
   "plugin-catalogue",
   "preview",
   "provenance",
+  "push-endpoint",
   "push-endpoints",
+  "push-key",
   "quality",
   "queue",
   "ran",
@@ -164,8 +166,6 @@ export const ELSEWHERE_KINDS: Partial<Record<Kind, string>> = {
 /** Kinds nobody here reads yet, each with the feature it belongs to. */
 export const NOT_YET_KINDS: Partial<Record<Kind, Feature>> = {
   "logs-exported": "B4",
-  "push-endpoint": "ARCH-R282",
-  "push-key": "ARCH-R503",
   wake: "ARCH-R506",
   "walkthrough-offer": "D3",
 };

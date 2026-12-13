@@ -199,3 +199,22 @@ export const challenged: ByKind["device-challenge"]["data"] = {
   challenge: "Y2hhbGxlbmdl",
   expires: 1_790_000_060,
 };
+
+/** The note lemonfiber gives with every browser it is let wake. */
+export const vendorNote =
+  "A wake sent to a browser goes through its vendor's push service.";
+
+/** This browser just registered to be woken, with the note a browser's endpoint carries. */
+export const browserWoken: ByKind["push-endpoint"]["data"] = {
+  name: "laptop",
+  host: "push.example.test",
+  fingerprint: "5b1e0f7a9c3d2864",
+  registered: 1_790_000_400,
+  note: vendorNote,
+  rehearsed: false,
+};
+
+/** The stack's public key, as a browser subscribes with it. */
+export const pushKey: ByKind["push-key"]["data"] = {
+  public_key: base64url(new Uint8Array(65).fill(4)),
+};

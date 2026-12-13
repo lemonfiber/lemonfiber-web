@@ -31,6 +31,7 @@ import {
 } from "@lemonfiber/sdk-ts";
 import type { Logged } from "../lib/wire";
 import type { Authenticating } from "./webauthn";
+import type { Subscribing } from "./webpush";
 
 /**
  * Where the stream is served.
@@ -53,6 +54,8 @@ export interface Reaching {
   readonly fetching: Fetching;
   /** This browser's authenticator, handed to the operator's console alone, where it has one. */
   readonly authenticating?: Authenticating | undefined;
+  /** This browser's push manager, where it has one and the screen may subscribe it. */
+  readonly subscribing?: Subscribing | undefined;
 }
 
 /** What a reader on the console is handed: where to ask, and what a refused key asks for. */
