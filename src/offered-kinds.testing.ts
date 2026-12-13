@@ -25,6 +25,7 @@ export const OFFERED_KINDS: readonly Kind[] = [
   "clients",
   "capabilities",
   "catalogue",
+  "certificate",
   "config",
   "copying",
   "credentials",
@@ -159,7 +160,6 @@ export const ELSEWHERE_KINDS: Partial<Record<Kind, string>> = {
 
 /** Kinds nobody here reads yet, each with the feature it belongs to. */
 export const NOT_YET_KINDS: Partial<Record<Kind, Feature>> = {
-  certificate: "N1",
   "device-challenge": "C10",
   "device-key": "C10",
   "device-key-metadata": "C10",

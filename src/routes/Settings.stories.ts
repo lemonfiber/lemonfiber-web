@@ -19,7 +19,7 @@ import {
   syncedCurators,
   tuner,
 } from "./tuned";
-import { made, pairer } from "./paired";
+import { made, pairer, read, repinned } from "./paired";
 import { alerts } from "../api/alerting";
 import { notified } from "../api/health";
 import { wiring } from "../api/wirings";
@@ -160,6 +160,20 @@ export const WhatAChangeWouldCost: Story = {
  */
 export const PairingAPhone: Story = {
   args: { pairer: { ...pairer, work: [made] } },
+};
+
+/**
+ * Replacing the certificate phones pin, read first: what it means for every
+ * paired phone and for a browser, the phones paired again, and the yes that
+ * asks for the operator password.
+ */
+export const ReplacingTheCertificate: Story = {
+  args: { pairer: { ...pairer, work: [read, made] } },
+};
+
+/** The certificate replaced, and the new material drawn as its code at once. */
+export const TheCertificateReplaced: Story = {
+  args: { pairer: { ...pairer, work: [repinned, read, made] } },
 };
 
 /**

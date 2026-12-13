@@ -29,9 +29,9 @@ actually reach.
 
 ## The measurement
 
-The client carries 127 kinds of answer, and this console reads 104 of them.
-Another surface can make 86 requests of the stack, and this console offers 74 of
-them. 14 kinds and 3 requests are offered elsewhere by rule, and 9 kinds and 9
+The client carries 127 kinds of answer, and this console reads 105 of them.
+Another surface can make 86 requests of the stack, and this console offers 75 of
+them. 14 kinds and 3 requests are offered elsewhere by rule, and 8 kinds and 8
 requests are not offered yet.
 
 [`src/offered.test.ts`](../src/offered.test.ts) and
@@ -51,7 +51,7 @@ kinds each answers with, and every action, with the arguments it takes, the
 consent it asks for and whether it can be rehearsed. A new action is
 unclassified until this page says where it is offered. The requests that are
 not actions are listed beside them: the setup walk, serving this surface,
-replacing the certificate a paired phone pins, and minting, listing and
+and minting, listing and
 revoking keys, minting one as a claim and collecting it, and registering,
 challenging, listing and revoking device keys, and registering, listing and
 removing push endpoints. What this page says an action takes, that it takes
@@ -79,6 +79,7 @@ no rehearsal or a bare yes, is held to what the contract says of it.
 | `clients`            | the requests: which app to watch on for each kind of device, how well each is served and what to do instead, where playback will struggle on this machine, and what to do when it does not work                                                                                                                                                                                                                                                                                          |
 | `capabilities`       | every screen: what the signed-in key can use, read once a session; a panel whose read it may not use is drawn silenced with one sentence saying why, in lemonfiber's words where the read was refused with them, and a control asking for an action it may not use is not drawn                                                                                                                                                                                                          |
 | `catalogue`          | the settings: every service the stack holds, what it does, what going without it costs and how much that matters, and every service the stack dropped with why and what took its place                                                                                                                                                                                                                                                                                                   |
+| `certificate`        | the settings, beside the pairing material: replacing the certificate paired phones pin, read first with the short form of the certificate presented now, what it means for every paired phone and for a browser, and the device keys and push endpoints of each phone paired again; then what the replacement came to, with the new material drawn as its code                                                                                                                           |
 | `config`             | the settings: every setting, where each value came from, and what changing one came to                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `copying`            | the disk: a backup or restore while it runs, as the stream says it every few seconds, with how much it has written of how much it will, the part it is writing and whether it is working, slowed on purpose to the limit set or stalled since it last wrote                                                                                                                                                                                                                              |
 | `credentials`        | the settings: every credential the stack holds, where it stands, who made it, whose it is, where its value lives, the setting it is recorded under and what signs in with it, with no value; and what keeping them in files protects against and what it does not                                                                                                                                                                                                                        |
@@ -189,7 +190,6 @@ no rehearsal or a bare yes, is held to what the contract says of it.
 
 | Kind                  | Feature   | What it is                                                                                                                                      |
 | --------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `certificate`         | N1        | Companion app: what replacing the certificate a paired phone pins came to                                                                       |
 | `device-challenge`    | C10       | Integration keys: a fresh challenge for a registered device key, good for one mint within a minute                                              |
 | `device-key`          | C10       | Integration keys: a device key just registered, its fingerprint and where it lives                                                              |
 | `device-key-metadata` | C10       | Integration keys: what importing the authenticator metadata came to, its serial, when the next file is published and the device keys it revoked |
@@ -232,6 +232,7 @@ no rehearsal or a bare yes, is held to what the contract says of it.
 | `household-handoff`            | the requests, under each person: a code for each app pointing it at the media server, and asking again whether a device signed in                                                                                                                                                                                                                                                                                    |
 | `remove`                       | the requests, under each person: what taking them out would cost, read first, then removed on a yes under the name that reading gave itself                                                                                                                                                                                                                                                                          |
 | `companion-pair`               | the settings: fresh pairing material for the companion app, made at once, since it carries no credential and admits nobody                                                                                                                                                                                                                                                                                           |
+| `companion-certificate`        | the settings, beside the pairing material: what replacing the certificate paired phones pin would do, read first, then replaced on a yes naming that reading and carrying the operator password, which no record keeps; the new material is drawn as its code as soon as it is answered                                                                                                                              |
 | `bandwidth`                    | the settings: the limits typed, as they were typed, made at once; or the limits lifted for the minutes typed                                                                                                                                                                                                                                                                                                         |
 | `downloads-pause`              | the settings: every download client paused at once, since a pause holds until it is resumed                                                                                                                                                                                                                                                                                                                          |
 | `downloads-resume`             | the settings: every download client resumed at once, with whatever would stop them again                                                                                                                                                                                                                                                                                                                             |
@@ -301,7 +302,6 @@ refuses a recipe that asks for any, naming it.
 | Request                      | Feature   | What it is                                                                                                                       |
 | ---------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | `push-woken`                 | ARCH-R404 | Waking a phone: the phone a wake reached sends back its id, which marks that delivery confirmed                                  |
-| `companion-certificate`      | N1        | Companion app: replace the certificate a paired phone pins                                                                       |
 | `device-key-register`        | C10       | Integration keys: register a phone's hardware key with its platform's attestation of where it lives, which a browser cannot give |
 | `device-key-challenge`       | C10       | Integration keys: a challenge a registered device key signs to prove the operator for one mint                                   |
 | `device-key-metadata-import` | C10       | Integration keys: import the file the FIDO Metadata Service publishes, which says where each model of device key keeps it        |
