@@ -72,7 +72,7 @@ export type Tending =
  * Something the pairing panel can ask for, named as the endpoint names it.
  * What it takes and how it is asked about is in `./pairing`.
  */
-export type Pairing = "companion-pair";
+export type Pairing = "companion-pair" | "companion-certificate";
 
 /**
  * Something the line panel can ask for, named as the endpoint names it. What

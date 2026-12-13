@@ -14,7 +14,8 @@
  * with what went back and what did not. A backup, a restore and a support bundle are read in `./kept`,
  * the quality choice and fetching the library again in `./tuned`, a
  * setting changed in `./configured`, an account offered or the household as
- * an act on it left it in `./invited`, pairing material in `./paired`, how the
+ * an act on it left it in `./invited`, pairing material and replacing the
+ * certificate phones pin in `./paired`, how the
  * line is shared in `./shared`, pausing or resuming every download in
  * `./paused`, moving onto this build's pins in
  * `./updated`, where one item is, a walk through and a guard in
@@ -35,7 +36,12 @@ import type { ByKind } from "@lemonfiber/sdk-ts";
 import { keptLines, type Kept } from "./kept";
 import { retunedLines, type Retuned } from "./tuned";
 import { configLines, type Configured } from "./configured";
-import { pairingLines, type Paired } from "./paired";
+import {
+  certificateLines,
+  pairingLines,
+  type Paired,
+  type Repinned,
+} from "./paired";
 import { lineLines, type Shared } from "./shared";
 import { pausingLines, type Paused } from "./paused";
 import {
@@ -117,6 +123,7 @@ export type Came =
   | { readonly kind: "handoff"; readonly report: Handoff }
   | { readonly kind: "household"; readonly report: Housed }
   | { readonly kind: "pairing"; readonly report: Paired }
+  | { readonly kind: "certificate"; readonly report: Repinned }
   | { readonly kind: "bandwidth"; readonly report: Shared }
   | { readonly kind: "pausing"; readonly report: Paused }
   | { readonly kind: "update"; readonly report: Updated }
@@ -445,6 +452,8 @@ export function linesOf(came: Came): readonly string[] {
       return householdLines(came.report);
     case "pairing":
       return pairingLines(came.report);
+    case "certificate":
+      return certificateLines(came.report);
     case "bandwidth":
       return lineLines(came.report);
     case "pausing":

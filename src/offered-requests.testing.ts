@@ -259,6 +259,7 @@ export const OFFERED_REQUESTS: readonly Request[] = [
   "household-handoff",
   "remove",
   "companion-pair",
+  "companion-certificate",
   "bandwidth",
   "downloads-pause",
   "downloads-resume",
@@ -321,7 +322,6 @@ export const ELSEWHERE_REQUESTS: Partial<Record<Request, string>> = {
 /** Requests nobody has offered here yet, each with the feature it belongs to. */
 export const NOT_YET_REQUESTS: Partial<Record<Request, Feature>> = {
   "push-woken": "ARCH-R404",
-  "companion-certificate": "N1",
   "device-key-register": "C10",
   "device-key-challenge": "C10",
   "device-key-metadata-import": "C10",

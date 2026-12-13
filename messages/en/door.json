@@ -60,5 +60,7 @@
   "pairing_title": "Pairing code",
   "pairing_written": "Scan the code with the phone, or type or paste this line:",
   "pairing_code_said": "Code: pairing line",
-  "pairing_compare": "Before the phone trusts this machine, check it shows:"
+  "pairing_compare": "Before the phone trusts this machine, check it shows:",
+  "pairing_certificate_title": "Replacing the certificate",
+  "pairing_certificate_prose": "Nothing has been replaced yet. This is everything replacing the certificate phones pin would do, as lemonfiber read it. Saying yes with your password agrees to this reading, named {offer}, and lemonfiber refuses if the certificate has changed since."
 }

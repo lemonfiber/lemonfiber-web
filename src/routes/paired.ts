@@ -5,11 +5,18 @@
  * this. The report inside the record is the one a suite stands in for a
  * running lemonfiber, in `../api/pairings`.
  */
-import { material } from "../api/pairings";
+import { material, reading, replaced } from "../api/pairings";
 import type { Pairer } from "../lib/pairing";
 import type { Work } from "../lib/work";
 
-export { material, zeroesForm } from "../api/pairings";
+export {
+  effsForm,
+  material,
+  reading,
+  repaired,
+  replaced,
+  zeroesForm,
+} from "../api/pairings";
 
 /** A record of pairing material made. */
 export const made: Work = {
@@ -20,6 +27,28 @@ export const made: Work = {
   at: "done",
   job: undefined,
   came: { kind: "pairing", report: material },
+};
+
+/** A record of replacing the certificate phones pin, read with nothing replaced. */
+export const read: Work = {
+  id: "64",
+  doing: "companion-certificate",
+  scoped: false,
+  given: {},
+  at: "done",
+  job: undefined,
+  came: { kind: "certificate", report: reading },
+};
+
+/** A record of the certificate replaced under that reading. */
+export const repinned: Work = {
+  id: "65",
+  doing: "companion-certificate",
+  scoped: false,
+  given: { offer: "c2d3b1eb" },
+  at: "done",
+  job: undefined,
+  came: { kind: "certificate", report: replaced },
 };
 
 /** What pressing anything asks for, where nothing answers it. */

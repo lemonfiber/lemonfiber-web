@@ -158,6 +158,9 @@ function ofTheSettings(envelope: Envelope): Came | undefined {
   if (isKind(envelope, "pairing")) {
     return { kind: "pairing", report: envelope.data };
   }
+  if (isKind(envelope, "certificate")) {
+    return { kind: "certificate", report: envelope.data };
+  }
   if (isKind(envelope, "bandwidth")) {
     return { kind: "bandwidth", report: envelope.data };
   }

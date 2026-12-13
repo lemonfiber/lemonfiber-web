@@ -16,14 +16,17 @@ import type { Reaching } from "../api/asking";
 import { BETWEEN_ASKS, redeeming, type Pausing } from "../api/redeeming";
 import { recordAfter, recordOf, type Requested, type Work } from "../lib/work";
 
+/** The fields a record never keeps: a recipe's inputs, and a password. */
+const UNKEPT: readonly string[] = ["inputs", "password"];
+
 /**
  * What a record keeps of what was sent: all of it but the values given for a
- * recipe's inputs, any of which may be a secret.
+ * recipe's inputs, any of which may be a secret, and the operator password.
  */
 export function keptOf(given: Arguments): Arguments {
-  if (given.inputs === undefined) return given;
+  if (!UNKEPT.some((field) => field in given)) return given;
   return Object.fromEntries(
-    Object.entries(given).filter(([field]) => field !== "inputs"),
+    Object.entries(given).filter(([field]) => !UNKEPT.includes(field)),
   );
 }
 

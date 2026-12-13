@@ -52,6 +52,8 @@ export function titleOfDoing(doing: Requested, scoped: boolean): string {
       return titleOfTending(doing);
     case "companion-pair":
       return m.doing_pair_title();
+    case "companion-certificate":
+      return m.doing_certificate_title();
     case "bandwidth":
       return m.doing_bandwidth_title();
     case "downloads-pause":

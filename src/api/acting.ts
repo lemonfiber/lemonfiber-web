@@ -147,6 +147,8 @@ export interface Arguments {
   readonly values?: Readonly<Record<string, string>>;
   /** Each setting whose operator value one act takes away, by its name. */
   readonly settings?: readonly string[];
+  /** The operator password, given again with a yes that asks for it. */
+  readonly password?: string;
 }
 
 /**
