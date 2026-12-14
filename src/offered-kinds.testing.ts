@@ -166,6 +166,7 @@ export const ELSEWHERE_KINDS: Partial<Record<Kind, string>> = {
 /** Kinds nobody here reads yet, each with the feature it belongs to. */
 export const NOT_YET_KINDS: Partial<Record<Kind, Feature>> = {
   "logs-exported": "B4",
+  "signed-out": "ARCH-R907",
   wake: "ARCH-R506",
   "walkthrough-offer": "D3",
 };
