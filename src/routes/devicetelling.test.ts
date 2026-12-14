@@ -1,7 +1,7 @@
 import type { Sending } from "@lemonfiber/sdk-ts";
 import { describe, expect, it, vi } from "vitest";
 import { enveloped, refusedAs, replying } from "../api/bodies";
-import { deviceName } from "../api/devicewaking";
+import { deviceName } from "../lib/devicename";
 import { Hearing } from "./hearing.svelte";
 import { kitsTelling } from "../api/hearings";
 import { browserWoken, pushKey } from "../api/keylists";

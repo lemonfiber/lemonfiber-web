@@ -11,6 +11,7 @@
 import { REFUSAL_CODES, type ByKind } from "@lemonfiber/sdk-ts";
 import { heard, knocked, narrowed, type Answer } from "./member";
 import { subscribed, type Subscribed, type Subscribing } from "./webpush";
+import { deviceName } from "../lib/devicename";
 import type { Reaching } from "./asking";
 
 /** Where the stack's public key is read. */
@@ -18,9 +19,6 @@ const KEY = "/api/push-endpoints/key";
 
 /** Where a push endpoint is registered. */
 const ENDPOINTS = "/api/push-endpoints";
-
-/** What a member's push endpoint is named from: lower-case hex digits of its address's digest. */
-const NAMED_DIGITS = 16;
 
 /** The refusal of a name another endpoint already holds, by the name the client package lists it under. */
 const NAME_TAKEN = "PUSH_NAME_TAKEN";
@@ -30,18 +28,6 @@ export function keyFor(
   reaching: Reaching,
 ): Promise<Answer<ByKind["push-key"]["data"]>> {
   return heard(reaching, KEY, "push-key");
-}
-
-/** The name this device's endpoint is registered under, drawn from its address. */
-export async function deviceName(endpoint: string): Promise<string> {
-  const digest = await crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(endpoint),
-  );
-  const hex = [...new Uint8Array(digest)]
-    .map((byte) => byte.toString(16).padStart(2, "0"))
-    .join("");
-  return `browser-${hex.slice(0, NAMED_DIGITS)}`;
 }
 
 /** What asking to be told on this device came to. */
