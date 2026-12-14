@@ -29,9 +29,9 @@ actually reach.
 
 ## The measurement
 
-The client carries 127 kinds of answer, and this console reads 110 of them.
+The client carries 128 kinds of answer, and this console reads 110 of them.
 Another surface can make 86 requests of the stack, and this console offers 80 of
-them. 14 kinds and 3 requests are offered elsewhere by rule, and 3 kinds and 3
+them. 14 kinds and 3 requests are offered elsewhere by rule, and 4 kinds and 3
 requests are not offered yet.
 
 [`src/offered.test.ts`](../src/offered.test.ts) and
@@ -196,6 +196,7 @@ no rehearsal or a bare yes, is held to what the contract says of it.
 | Kind                | Feature   | What it is                                                                                                                     |
 | ------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `logs-exported`     | B4        | Logs: where an export of the log viewer was written, or would be                                                               |
+| `signed-out`        | ARCH-R907 | Signing out: whether a session this run held was ended                                                                         |
 | `wake`              | ARCH-R506 | Waking a phone: what one wake was sent to say, with its title and when it was sent                                             |
 | `walkthrough-offer` | D3        | First content: whether a walkthrough is worth offering this stack once setup finishes, and which one, or what is missing first |
 
