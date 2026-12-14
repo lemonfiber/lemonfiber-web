@@ -82,13 +82,28 @@ interface Said {
   readonly says: string;
 }
 
-/** The id a push carries, where it is a wake the stack sent. */
-function idOf(pushed: Pushed): string | undefined {
+/** What a wake the stack sent carries: its id, and the name its endpoint was registered under where it says one. */
+interface Sealed {
+  readonly id: string;
+  readonly name: string | undefined;
+}
+
+/** `value` where it is a string that is not empty. */
+function filled(value: unknown): string | undefined {
+  return typeof value === "string" && value !== "" ? value : undefined;
+}
+
+/** What a push carries, where it is a wake the stack sent. */
+function sealedIn(pushed: Pushed): Sealed | undefined {
   try {
     const sealed: unknown = pushed.data?.json();
     if (typeof sealed !== "object" || sealed === null) return undefined;
-    const id = (sealed as { readonly id?: unknown }).id;
-    return typeof id === "string" && id !== "" ? id : undefined;
+    const { id, name } = sealed as {
+      readonly id?: unknown;
+      readonly name?: unknown;
+    };
+    const wake = filled(id);
+    return wake === undefined ? undefined : { id: wake, name: filled(name) };
   } catch {
     return undefined;
   }
@@ -99,11 +114,23 @@ function on({ scope }: Serving, path: string): string {
   return new URL(path, scope.registration.scope).href;
 }
 
-/** Confirm the wake `id` as this browser's own endpoint's, by the cookie. */
-async function confirmed(serving: Serving, id: string): Promise<void> {
+/** The name this browser's endpoint was registered under: the one `sealed` carries, else the one drawn from its subscription. */
+async function nameOf(
+  serving: Serving,
+  sealed: Sealed,
+): Promise<string | undefined> {
+  if (sealed.name !== undefined) return sealed.name;
   const subscription =
     await serving.scope.registration.pushManager.getSubscription();
-  if (subscription === null) return;
+  return subscription === null
+    ? undefined
+    : await deviceName(subscription.endpoint);
+}
+
+/** Confirm the wake `sealed` carries as this browser's own endpoint's, by the cookie. */
+async function confirmed(serving: Serving, sealed: Sealed): Promise<void> {
+  const name = await nameOf(serving, sealed);
+  if (name === undefined) return;
   await serving.sending(on(serving, WOKEN), {
     method: "POST",
     redirect: "error",
@@ -112,10 +139,7 @@ async function confirmed(serving: Serving, id: string): Promise<void> {
       "content-type": "application/json",
       [SESSION_HEADER]: BY_COOKIE,
     },
-    body: JSON.stringify({
-      name: await deviceName(subscription.endpoint),
-      id,
-    }),
+    body: JSON.stringify({ name, id: sealed.id }),
   });
 }
 
@@ -139,13 +163,13 @@ async function said(serving: Serving, id: string): Promise<Said | undefined> {
 
 /** Confirm the wake a push carries and show what it said, or the household's sentence. */
 async function woken(serving: Serving, pushed: Pushed): Promise<void> {
-  const id = idOf(pushed);
+  const sealed = sealedIn(pushed);
   const read =
-    id === undefined
+    sealed === undefined
       ? undefined
       : await Promise.allSettled([
-          confirmed(serving, id),
-          said(serving, id),
+          confirmed(serving, sealed),
+          said(serving, sealed.id),
         ]).then(([, reading]) =>
           reading.status === "fulfilled" ? reading.value : undefined,
         );

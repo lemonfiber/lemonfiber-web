@@ -106,6 +106,36 @@ describe("the surface's worker", () => {
     });
   });
 
+  it("confirms a wake under the name it carries, as one the console registered under a typed name", async () => {
+    const { listeners, sent } = served(answering(200, SAID), null);
+    await pushed(
+      listeners,
+      sealing(() => ({ wake: true, id: "w1", name: "kitchen-laptop" })),
+    );
+    expect(sent).toHaveBeenCalledWith(
+      "http://localhost:7777/api/actions/push-woken",
+      expect.objectContaining({
+        body: JSON.stringify({ name: "kitchen-laptop", id: "w1" }),
+      }),
+    );
+  });
+
+  it("confirms a wake under the name drawn from its subscription where it carries no name", async () => {
+    for (const name of ["", 7, null]) {
+      const { listeners, sent } = served(answering(200, SAID));
+      await pushed(
+        listeners,
+        sealing(() => ({ wake: true, id: "w1", name })),
+      );
+      expect(sent).toHaveBeenCalledWith(
+        "http://localhost:7777/api/actions/push-woken",
+        expect.objectContaining({
+          body: JSON.stringify({ name: await deviceName(ENDPOINT), id: "w1" }),
+        }),
+      );
+    }
+  });
+
   it("shows the household's one sentence where no session reads for it", async () => {
     const { listeners, showNotification, sent } = served(
       answering(401, { api_version: 1, kind: "error", data: {} }),
