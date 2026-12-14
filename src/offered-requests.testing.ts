@@ -335,6 +335,11 @@ export const NOT_YET_REQUESTS: Partial<Record<Request, Feature>> = {
   "push-woken": "ARCH-R404",
   "logs-export": "B4",
   "wake-read": "ARCH-R506",
+  "cross-seed-search": "H1",
+  "cross-seed-prove": "H1",
+  "announce-reload": "H2",
+  "announce-replay": "H2",
+  "announce-prove": "H2",
 };
 
 /** Every request placed in a list. */
