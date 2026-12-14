@@ -51,6 +51,8 @@ export type Feature =
   | "G5"
   | "G6"
   | "G8"
+  | "H1"
+  | "H2"
   | "H4"
   | "H5"
   | "K2"

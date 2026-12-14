@@ -29,9 +29,9 @@ actually reach.
 
 ## The measurement
 
-The client carries 128 kinds of answer, and this console reads 110 of them.
-Another surface can make 86 requests of the stack, and this console offers 80 of
-them. 14 kinds and 3 requests are offered elsewhere by rule, and 4 kinds and 3
+The client carries 130 kinds of answer, and this console reads 110 of them.
+Another surface can make 91 requests of the stack, and this console offers 80 of
+them. 14 kinds and 3 requests are offered elsewhere by rule, and 6 kinds and 8
 requests are not offered yet.
 
 [`src/offered.test.ts`](../src/offered.test.ts) and
@@ -193,12 +193,14 @@ no rehearsal or a bare yes, is held to what the contract says of it.
 
 ## Kinds not read yet
 
-| Kind                | Feature   | What it is                                                                                                                     |
-| ------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `logs-exported`     | B4        | Logs: where an export of the log viewer was written, or would be                                                               |
-| `signed-out`        | ARCH-R907 | Signing out: whether a session this run held was ended                                                                         |
-| `wake`              | ARCH-R506 | Waking a phone: what one wake was sent to say, with its title and when it was sent                                             |
-| `walkthrough-offer` | D3        | First content: whether a walkthrough is worth offering this stack once setup finishes, and which one, or what is missing first |
+| Kind                | Feature   | What it is                                                                                                                                                           |
+| ------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `announce`          | H2        | Announce-driven grabbing: the automation's state and proof, each channel and when it last delivered a line, each filter's grabs against its cap, and each match held |
+| `cross-seed`        | H1        | Cross-seeding: the automation's state and proof, the last pass with each indexer it asked, and each item it matched with what became of the match                    |
+| `logs-exported`     | B4        | Logs: where an export of the log viewer was written, or would be                                                                                                     |
+| `signed-out`        | ARCH-R907 | Signing out: whether a session this run held was ended                                                                                                               |
+| `wake`              | ARCH-R506 | Waking a phone: what one wake was sent to say, with its title and when it was sent                                                                                   |
+| `walkthrough-offer` | D3        | First content: whether a walkthrough is worth offering this stack once setup finishes, and which one, or what is missing first                                       |
 
 ## Requests offered here
 
@@ -305,8 +307,13 @@ refuses a recipe that asks for any, naming it.
 
 ## Requests not offered yet
 
-| Request       | Feature   | What it is                                                                                      |
-| ------------- | --------- | ----------------------------------------------------------------------------------------------- |
-| `push-woken`  | ARCH-R404 | Waking a phone: the phone a wake reached sends back its id, which marks that delivery confirmed |
-| `logs-export` | B4        | Logs: write the lines the log viewer selects, redacted, to a file beneath the stack's directory |
-| `wake-read`   | ARCH-R506 | Waking a phone: read what one wake was sent to say, which the phone it reached asks for         |
+| Request             | Feature   | What it is                                                                                      |
+| ------------------- | --------- | ----------------------------------------------------------------------------------------------- |
+| `push-woken`        | ARCH-R404 | Waking a phone: the phone a wake reached sends back its id, which marks that delivery confirmed |
+| `logs-export`       | B4        | Logs: write the lines the log viewer selects, redacted, to a file beneath the stack's directory |
+| `wake-read`         | ARCH-R506 | Waking a phone: read what one wake was sent to say, which the phone it reached asks for         |
+| `cross-seed-search` | H1        | Cross-seeding: start a pass, or rehearse one that adds nothing                                  |
+| `cross-seed-prove`  | H1        | Cross-seeding: run the wiring proof                                                             |
+| `announce-reload`   | H2        | Announce-driven grabbing: reload the filters                                                    |
+| `announce-replay`   | H2        | Announce-driven grabbing: say which filter would catch an announce line, grabbing nothing       |
+| `announce-prove`    | H2        | Announce-driven grabbing: run the wiring proof                                                  |
