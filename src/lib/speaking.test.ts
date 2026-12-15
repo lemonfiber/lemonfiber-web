@@ -81,14 +81,14 @@ describe("a member's page saying it is in use", () => {
 });
 
 describe("what says a member's page is in use", () => {
-  it("is the page, which draws a member's screens", () => {
+  it("is the page a member signs in to, as the session it holds", () => {
     expect(reachedFrom("src/main.ts")).toContain("src/lib/speaking.ts");
-    expect(read("src/routes/Member.svelte")).toMatch(/\bspeaking\(/);
+    expect(read("src/App.svelte")).toMatch(/\binUse\(/);
   });
 
   it("is never the worker", () => {
     const worker = [...reachedFrom("src/waking.ts")].map(read).join("\n");
 
-    expect(worker).not.toMatch(/\bspoken\b|\bspeaking\b|actions\/spoke/);
+    expect(worker).not.toMatch(/\binUse\b|\bspoken\b|\bspeaking\b|"spoke"/);
   });
 });

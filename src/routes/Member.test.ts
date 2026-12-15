@@ -5,7 +5,6 @@ import type { Sending } from "@lemonfiber/sdk-ts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Member from "./Member.svelte";
 import { enveloped, refusedAs, replying } from "../api/bodies";
-import { SPOKE } from "../api/member";
 import {
   arrival,
   kit,
@@ -95,27 +94,11 @@ describe("a household member signed in", () => {
     signedIn(sending);
 
     expect(await screen.findByText("Andor")).toBeInTheDocument();
-    const paths = asked(sending).map((url) => url.pathname);
-    expect(paths.filter((path) => path !== SPOKE)).toEqual([
+    expect(asked(sending).map((url) => url.pathname)).toEqual([
       "/api/requests",
       "/api/capabilities",
       "/api/notify/mine",
     ]);
-  });
-
-  it("says the page is in use as it opens, naming nothing", async () => {
-    const sending = answering(answers());
-    signedIn(sending);
-
-    await waitFor(() => {
-      expect(asked(sending).map((url) => url.pathname)).toContain(SPOKE);
-    });
-    const said = vi
-      .mocked(sending)
-      .mock.calls.filter(([url]) => new URL(url).pathname === SPOKE);
-    expect(said).toHaveLength(1);
-    expect(said[0]?.[1]?.method).toBe("POST");
-    expect(JSON.parse(said[0]?.[1]?.body ?? "")).toEqual({});
   });
 
   // No lifecycle controls, no logs, no credentials, no diagnostics.

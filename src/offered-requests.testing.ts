@@ -176,15 +176,7 @@ export const WALKED: readonly {
     ],
   },
   {
-    list: [
-      "ask",
-      "notify-choose",
-      "play",
-      "spoke",
-      "subtitle-flag",
-      "tune",
-      "watched",
-    ],
+    list: ["ask", "notify-choose", "play", "subtitle-flag", "tune", "watched"],
     named: "movedBy",
     by: ["src/api/member.ts"],
   },
@@ -192,6 +184,11 @@ export const WALKED: readonly {
     list: ["push-key-read", "push-endpoint-register"],
     named: "wakingOf",
     by: ["src/api/waking.ts"],
+  },
+  {
+    list: ["spoke"],
+    named: "inUse",
+    by: ["src/api/inuse.ts"],
   },
   {
     list: ["device-approve"],
