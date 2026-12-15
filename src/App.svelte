@@ -8,6 +8,7 @@
   import type { Authenticating } from "./api/webauthn";
   import type { Subscribing } from "./api/webpush";
   import { admitting, signingIn, type Offered } from "./api/admitting";
+  import { inUse } from "./api/inuse";
   import { signedOut, type Parting } from "./api/signingout";
   import { forget, memberOf, remember, remembered } from "./api/token";
   import * as m from "./paraglide/messages.js";
@@ -41,6 +42,11 @@
       token !== undefined && member === undefined
         ? m.product_name()
         : m.member_house();
+  });
+
+  $effect(() => {
+    if (token === undefined || member === undefined) return;
+    return inUse({ at, token, sending, fetching });
   });
 
   /** Put away whatever was drawn, and what this tab held to draw it. */

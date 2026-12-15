@@ -186,6 +186,11 @@ export const WALKED: readonly {
     by: ["src/api/waking.ts"],
   },
   {
+    list: ["spoke"],
+    named: "inUse",
+    by: ["src/api/inuse.ts"],
+  },
+  {
     list: ["device-approve"],
     named: "approved",
     by: ["src/api/approving.ts"],
@@ -312,6 +317,7 @@ export const OFFERED_REQUESTS: readonly Request[] = [
   "subtitles-prove",
   "notify-choose",
   "play",
+  "spoke",
   "subtitle-flag",
   "tune",
   "watched",

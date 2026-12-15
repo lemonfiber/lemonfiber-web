@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/svelte";
+import { cleanup, render, screen } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import {
   API_VERSION,
@@ -290,6 +290,29 @@ describe("what is drawn follows who signed in", () => {
     expect(
       screen.queryByRole("region", { name: m.panel_scrollback() }),
     ).toBeNull();
+  });
+
+  it("says a member's page is in use once they are in, and the operator's never", async () => {
+    const theirs = aMembersRun({ removed: false });
+    app(theirs);
+    await signIn("Kit");
+    await screen.findByText("Andor");
+
+    const spoke = (sent: Sending): number =>
+      vi
+        .mocked(sent)
+        .mock.calls.filter(
+          ([url]) => new URL(url).pathname === "/api/actions/spoke",
+        ).length;
+    expect(spoke(theirs)).toBe(1);
+    cleanup();
+    sessionStorage.clear();
+
+    const operators = vi.fn(admitting);
+    app(operators);
+    await signIn();
+    await screen.findByText(worstService.name);
+    expect(spoke(operators)).toBe(0);
   });
 
   it("opens the console where lemonfiber said the operator signed in", async () => {

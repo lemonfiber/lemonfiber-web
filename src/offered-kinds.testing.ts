@@ -79,6 +79,7 @@ export const OFFERED_KINDS: readonly Kind[] = [
   "queue",
   "ran",
   "removal",
+  "renewed",
   "repair",
   "replacement",
   "replay",
@@ -154,14 +155,14 @@ export const ELSEWHERE_KINDS: Partial<Record<Kind, string>> = {
   "plugin-recording":
     "G1-R1 — what `lemonfiber plugin record` writes under `--json`, a plugin author's recordings of their own adapters made with no stack, which no route serves",
   pull: "G1-R1 — the lines the command line writes while it fetches, under `--json`, which is how a command writes its answer to a pipe; the web offers fetching through the `pull` request, answered with `lifecycle`",
-  renewed:
-    "N1-R80 — the web surface renewing the grant to play of a member whose client spoke to it, which the core answers the surface alone; no route serves it",
   setup:
     "G1-R1 — what the command line's own setup writes under `--json`; the setup a browser walks answers with `wizard`",
   standing:
     "ARCH-R42 — what the web API composes its routes and its answers from, which it reads from the core through dispatch; no route serves it",
   untuned:
     "N1-R80 — the web surface closing the live streams whose passes lapsed unrenewed, which the core answers the surface alone; no route serves it",
+  upkeep:
+    "N1-R80 — what `lemonfiber upkeep` writes at each hourly wake, which the core answers its command line alone; the operating system's service manager runs it, handed it through `hosting`, and no route serves it",
 };
 
 /** Kinds nobody here reads yet, each with the feature it belongs to. */
