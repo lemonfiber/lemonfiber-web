@@ -1,6 +1,11 @@
 import { render, screen } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
-import { API_VERSION, type Fetching, type Sending } from "@lemonfiber/sdk-ts";
+import {
+  API_VERSION,
+  TOKEN_HEADER,
+  type Fetching,
+  type Sending,
+} from "@lemonfiber/sdk-ts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App.svelte";
 import { memberOf, remember, remembered } from "./api/token";
@@ -340,5 +345,150 @@ describe("what is drawn follows who signed in", () => {
     expect(heading).toHaveFocus();
     expect(remembered(sessionStorage)).toBeUndefined();
     expect(memberOf(sessionStorage)).toBeUndefined();
+  });
+});
+
+/**
+ * A run that answers signing out the way it is told to, and every other read
+ * the way `others` does. `unreachable` is a house that never answers it.
+ */
+function leaving(
+  ended: boolean | "unreachable",
+  others: Sending = answering,
+): Sending {
+  return vi.fn((url: string, init: Parameters<Sending>[1]) => {
+    if (new URL(url).pathname !== "/api/session" || init.method !== "DELETE")
+      return others(url, init);
+    if (ended === "unreachable")
+      return Promise.reject(new TypeError("Failed to fetch"));
+    return Promise.resolve({
+      ok: true,
+      status: 200,
+      text: () => Promise.resolve(enveloped("signed-out", { ended })),
+    });
+  });
+}
+
+/** Every time signing out was asked, with the header it carried. */
+const signingOut = (sent: Sending): (string | undefined)[] =>
+  vi
+    .mocked(sent)
+    .mock.calls.filter(
+      ([url, init]) =>
+        new URL(url).pathname === "/api/session" && init.method === "DELETE",
+    )
+    .map(([, init]) => init.headers[TOKEN_HEADER]);
+
+describe("signing out", () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+    globalThis.history.replaceState(undefined, "", "/");
+  });
+
+  const signOut = async (): Promise<HTMLElement> => {
+    await userEvent.click(
+      await screen.findByRole("button", { name: m.shell_sign_out() }),
+    );
+    return screen.findByRole("heading", { level: 1, name: m.member_house() });
+  };
+
+  it.each([true, false])(
+    "asks the house to end what this tab holds, forgets it, and says so (ended %s)",
+    async (ended) => {
+      const sent = leaving(ended);
+      remember(sessionStorage, key);
+      app(sent);
+      await screen.findByText(worstService.name);
+
+      const heading = await signOut();
+
+      expect(signingOut(sent)).toEqual([key]);
+      expect(screen.getByRole("status")).toHaveTextContent(
+        m.unlock_left_lead(),
+      );
+      expect(screen.getByText(m.unlock_left_prose())).toBeInTheDocument();
+      expect(screen.queryByRole("alert")).toBeNull();
+      expect(heading).toHaveFocus();
+      expect(screen.queryByText(worstService.name)).toBeNull();
+      expect(remembered(sessionStorage)).toBeUndefined();
+    },
+  );
+
+  it("forgets what this tab holds where the house cannot be told, and says it was not", async () => {
+    remember(sessionStorage, key);
+    app(leaving("unreachable"));
+    await screen.findByText(worstService.name);
+
+    await signOut();
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      m.unlock_left_untold_lead(),
+    );
+    expect(screen.getByText(m.unlock_left_untold_prose())).toBeInTheDocument();
+    expect(remembered(sessionStorage)).toBeUndefined();
+  });
+
+  it("signs a household member out of their own surface", async () => {
+    const sent = leaving(true, aMembersRun({ removed: false }));
+    remember(sessionStorage, session, kitsId);
+    app(sent);
+    await screen.findByText("Andor");
+
+    await signOut();
+
+    expect(signingOut(sent)).toEqual([session]);
+    expect(screen.getByRole("status")).toHaveTextContent(m.unlock_left_lead());
+    expect(screen.queryByText("Andor")).toBeNull();
+    expect(remembered(sessionStorage)).toBeUndefined();
+    expect(memberOf(sessionStorage)).toBeUndefined();
+  });
+
+  it("keeps saying they signed out when a read asked before it is refused after", async () => {
+    let refuse: () => void = () => undefined;
+    const late: Sending = (url, init) =>
+      new URL(url).pathname === "/api/requests"
+        ? new Promise((resolve) => {
+            refuse = () => {
+              resolve({
+                ok: false,
+                status: 403,
+                text: () => Promise.resolve(nobody),
+              });
+            };
+          })
+        : aMembersRun({ removed: false })(url, init);
+    remember(sessionStorage, session, kitsId);
+    app(leaving(true, late));
+
+    await signOut();
+    refuse();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByRole("status")).toHaveTextContent(m.unlock_left_lead());
+  });
+
+  it("opens again for whoever signs in after", async () => {
+    app(leaving(true, admitting));
+    await userEvent.type(
+      screen.getByLabelText(m.wayin_password_label()),
+      password,
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: m.wayin_signin() }),
+    );
+    await screen.findByText(worstService.name);
+    await signOut();
+
+    await userEvent.type(
+      screen.getByLabelText(m.wayin_password_label()),
+      password,
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: m.wayin_signin() }),
+    );
+
+    expect(await screen.findByText(worstService.name)).toBeInTheDocument();
+    expect(screen.queryByText(m.unlock_left_lead())).toBeNull();
   });
 });

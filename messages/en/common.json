@@ -223,5 +223,6 @@
   "overlay_unvetted": "Your own overlay at {overlay} changes {services}. Nothing in it is held to what lemonfiber checks, so it is unvetted.",
   "able_unpermitted": "The key signed in here may not read this.",
   "able_unconfigured": "A setting this machine has switched off has to be turned back on before this can be read.",
-  "able_absent": "This is not served here."
+  "able_absent": "This is not served here.",
+  "shell_sign_out": "Sign out"
 }

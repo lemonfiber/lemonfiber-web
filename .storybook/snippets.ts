@@ -32,12 +32,15 @@ import Meter from "../src/components/Meter.svelte";
 import Requests from "../src/routes/Requests.svelte";
 import SchematicNode from "../src/components/Node.svelte";
 import Shelf from "../src/routes/Shelf.svelte";
+import Shell from "../src/routes/Shell.svelte";
+import { SIGN_OUT, type SigningOut } from "../src/routes/signout";
 import StateTag from "../src/components/StateTag.svelte";
 import Storage from "../src/routes/Storage.svelte";
 import Switch from "../src/components/Switch.svelte";
 import Tag from "../src/components/Tag.svelte";
 import Value from "../src/components/Value.svelte";
 import Wire from "../src/components/Wire.svelte";
+import type { Room } from "../src/lib/rooms";
 
 /** Puts something into the node a snippet holds, and takes it away again. */
 type Fill = (node: Element) => () => void;
@@ -120,6 +123,23 @@ export function asking(props: ComponentProps<typeof Asked>): Snippet {
 export function shelving(props: ComponentProps<typeof Shelf>): Snippet {
   return holding((node) => {
     const made = mount(Shelf, { target: node, props });
+    return () => {
+      void unmount(made);
+    };
+  });
+}
+
+/** A household member's chrome, with signing out held above it. */
+export function signedIn(
+  props: ComponentProps<typeof Shell<Room>>,
+  signingOut: SigningOut,
+): Snippet {
+  return holding((node) => {
+    const made = mount(Shell<Room>, {
+      target: node,
+      props,
+      context: new Map([[SIGN_OUT, signingOut]]),
+    });
     return () => {
       void unmount(made);
     };

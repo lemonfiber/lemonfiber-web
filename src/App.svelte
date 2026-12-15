@@ -2,11 +2,13 @@
   import { untrack } from "svelte";
   import Setup from "./routes/Setup.svelte";
   import Member from "./routes/Member.svelte";
+  import SignedIn from "./routes/SignedIn.svelte";
   import Unlock from "./routes/Unlock.svelte";
   import type { Fetching, Sending } from "@lemonfiber/sdk-ts";
   import type { Authenticating } from "./api/webauthn";
   import type { Subscribing } from "./api/webpush";
   import { admitting, signingIn, type Offered } from "./api/admitting";
+  import { signedOut, type Parting } from "./api/signingout";
   import { forget, memberOf, remember, remembered } from "./api/token";
   import * as m from "./paraglide/messages.js";
 
@@ -32,6 +34,7 @@
   let member = $state<string | undefined>(untrack(() => memberOf(store)));
   let refused = $state(false);
   let said = $state<string | undefined>(undefined);
+  let left = $state<Parting | undefined>(undefined);
 
   $effect(() => {
     document.title =
@@ -40,18 +43,38 @@
         : m.member_house();
   });
 
+  /** Put away whatever was drawn, and what this tab held to draw it. */
+  function putAway(): void {
+    forget(store);
+    token = undefined;
+    member = undefined;
+  }
+
   /**
    * Put away whatever was drawn, and ask at the door again.
    *
    * What lemonfiber said is carried where it said something a member can
    * read; the console's refusals are the key's, and the door says that itself.
+   * A refusal arriving once this tab holds nothing puts nothing away.
    */
   function turnedAway(words?: string): void {
-    forget(store);
-    token = undefined;
-    member = undefined;
+    if (token === undefined) return;
+    putAway();
     refused = true;
     said = words;
+    left = undefined;
+  }
+
+  /**
+   * Ask the house to end what this tab holds, then put it away whatever the
+   * house answered, or whether it answered at all.
+   */
+  async function signOut(held: string): Promise<void> {
+    const out = await signedOut({ at, token: held, sending, fetching });
+    putAway();
+    refused = false;
+    said = undefined;
+    left = out.ok ? "told" : "untold";
   }
 </script>
 
@@ -85,6 +108,7 @@
   <Unlock
     {refused}
     {said}
+    {left}
     onsignin={(offered: Offered) => admitting({ at, sending }, offered)}
     onsigningin={(waiting?: string) => signingIn({ at, sending }, waiting)}
     onopen={(given: string, whose?: string) => {
@@ -93,15 +117,19 @@
       member = whose;
     }}
   />
-{:else if member === undefined}
-  <Setup
-    reaching={{ at, token, sending, fetching, authenticating, subscribing }}
-    onrefused={turnedAway}
-  />
 {:else}
-  <Member
-    reaching={{ at, token, sending, fetching, subscribing }}
-    {member}
-    onrefused={turnedAway}
-  />
+  <SignedIn {token} onsignout={signOut}>
+    {#if member === undefined}
+      <Setup
+        reaching={{ at, token, sending, fetching, authenticating, subscribing }}
+        onrefused={turnedAway}
+      />
+    {:else}
+      <Member
+        reaching={{ at, token, sending, fetching, subscribing }}
+        {member}
+        onrefused={turnedAway}
+      />
+    {/if}
+  </SignedIn>
 {/if}

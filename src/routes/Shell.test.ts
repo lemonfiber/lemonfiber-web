@@ -1,8 +1,9 @@
 import { render, screen } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { createRawSnippet } from "svelte";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import Shell from "./Shell.svelte";
+import { SIGN_OUT } from "./signout";
 import { everyRoom, memberMenu, nameOfRoom, pathOfRoom } from "../lib/rooms";
 import { everyPlace, pathOf } from "../lib/places";
 import { consoleMenu, nameOf } from "../lib/route";
@@ -146,5 +147,57 @@ describe("Shell", () => {
       children: body,
     });
     expect(screen.queryAllByRole("link", { current: "page" })).toHaveLength(0);
+  });
+
+  it("offers signing out in the header, and asks for it on the press", async () => {
+    const leave = vi.fn(() => Promise.resolve());
+    render(Shell, {
+      props: { menu: memberMenu, place: "asked", brand, children: body },
+      context: new Map([[SIGN_OUT, leave]]),
+    });
+
+    const button = screen.getByRole("button", { name: m.shell_sign_out() });
+    expect(screen.getByRole("banner")).toContainElement(button);
+    await userEvent.click(button);
+
+    expect(leave).toHaveBeenCalledOnce();
+  });
+
+  it("asks nothing more while signing out is being asked", async () => {
+    let done: () => void = () => undefined;
+    const leave = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          done = resolve;
+        }),
+    );
+    render(Shell, {
+      props: { menu: consoleMenu, place: "overview", brand, children: body },
+      context: new Map([[SIGN_OUT, leave]]),
+    });
+
+    const button = screen.getByRole("button", { name: m.shell_sign_out() });
+    await userEvent.click(button);
+    await userEvent.click(button);
+
+    expect(leave).toHaveBeenCalledOnce();
+    expect(button).toHaveAttribute("aria-disabled", "true");
+    done();
+    await vi.waitFor(() => {
+      expect(button).toHaveAttribute("aria-disabled", "false");
+    });
+  });
+
+  it("offers no signing out where nothing answers it", () => {
+    render(Shell, {
+      menu: consoleMenu,
+      place: "overview",
+      brand,
+      children: body,
+    });
+
+    expect(
+      screen.queryByRole("button", { name: m.shell_sign_out() }),
+    ).toBeNull();
   });
 });
