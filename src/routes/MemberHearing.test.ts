@@ -22,6 +22,7 @@ import {
 } from "./Member.testing";
 import { kitsId } from "./mine";
 import * as m from "../paraglide/messages.js";
+import { SPOKE } from "../api/member";
 
 const album: FoundTitle = {
   id: "mbid-blue",
@@ -358,7 +359,10 @@ describe("what's new", () => {
     const marks = await screen.findAllByText(m.member_new());
     expect(marks).toHaveLength(1);
 
-    for (const one of [...first.sent, ...again.sent]) {
+    const sent = [...first.sent, ...again.sent].filter(
+      (one) => one.url.pathname !== SPOKE,
+    );
+    for (const one of sent) {
       expect(one.method).toBe("GET");
       expect(one.url.origin).toBe(here);
       expect(one.body).toBeUndefined();

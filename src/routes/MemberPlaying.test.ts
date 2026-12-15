@@ -8,6 +8,7 @@ import { PASS } from "../lib/played";
 import { nameOfRoom } from "../lib/rooms";
 import { kitsReading, ok, signedIn, type Sent } from "./Member.testing";
 import * as m from "../paraglide/messages.js";
+import { SPOKE } from "../api/member";
 
 /** Built rather than written, so no scanner reads it as a real address. */
 const source = ["https:", "", "watch.house.example", `f01.m3u8?${PASS}=p`].join(
@@ -61,7 +62,9 @@ describe("a member playing a title in this browser", () => {
         true,
       );
     });
-    const asked = sent.filter((one) => one.method === "POST");
+    const asked = sent.filter(
+      (one) => one.method === "POST" && one.url.pathname !== SPOKE,
+    );
     expect(asked.map((one) => one.url.pathname)).toEqual(["/api/actions/play"]);
     expect(asked[0]?.body).toMatchObject({ id: "f01" });
     expect(String(asked[0]?.body?.["device"])).toMatch(/^[0-9a-f]{32}$/);

@@ -94,6 +94,12 @@ const FLAGGING = "subtitle-flag";
 /** Where a member flags the subtitle placed for a title in one language as wrong. */
 const FLAG = `/api/actions/${FLAGGING}`;
 
+/** The action a member's surface says it is in use with. */
+const SPEAKING = "spoke";
+
+/** Where a member's surface says it is in use, renewing their grant to play. */
+export const SPOKE = `/api/actions/${SPEAKING}`;
+
 /** The action a member asks for one title with. */
 const ASKING = "ask";
 
@@ -394,6 +400,21 @@ export async function recorded(
     }),
   });
   return narrowed(came, "watched");
+}
+
+/**
+ * Say the member this session is for is using their surface. lemonfiber names
+ * the member from the session, renews their grant to play, and answers until
+ * when it holds.
+ */
+export async function spoken(
+  reaching: Reaching,
+): Promise<Answer<ByKind["renewed"]["data"]>> {
+  const came = await knocked(reaching, SPOKE, {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
+  return narrowed(came, "renewed");
 }
 
 /**

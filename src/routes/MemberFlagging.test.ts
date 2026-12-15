@@ -12,6 +12,7 @@ import {
   type Sent,
 } from "./Member.testing";
 import * as m from "../paraglide/messages.js";
+import { SPOKE } from "../api/member";
 
 /** The household's subtitle languages, by name. */
 const spoken: ByKind["subtitle-languages"]["data"] = {
@@ -71,7 +72,9 @@ describe("a member flagging a wrong subtitle", () => {
     expect(
       await screen.findByText(m.member_subtitle_looking()),
     ).toBeInTheDocument();
-    const asked = sent.filter((one) => one.method === "POST");
+    const asked = sent.filter(
+      (one) => one.method === "POST" && one.url.pathname !== SPOKE,
+    );
     expect(asked.map((one) => one.url.pathname)).toEqual([
       "/api/actions/subtitle-flag",
     ]);

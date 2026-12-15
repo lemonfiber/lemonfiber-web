@@ -26,6 +26,8 @@ import {
   REQUESTS,
   saidNo,
   shelfOf,
+  spoken,
+  SPOKE,
   takingArtwork,
   takingFoundPoster,
   wished,
@@ -519,6 +521,32 @@ describe("flagging a subtitle", () => {
         "e2",
         "Dutch",
       ),
+    ).toEqual({ at: "unanswered", problem: malformed() });
+  });
+});
+
+describe("saying a member's page is in use", () => {
+  it("posts nothing but the action, and answers until when the grant holds", async () => {
+    const said = {
+      member: "kit",
+      lasts_until: "2027-01-14",
+      rehearsed: false,
+    } as const;
+    const sending = saying(200, enveloped("renewed", said));
+
+    const came = await spoken(reaching(sending));
+
+    expect(came).toEqual({ at: "answered", value: said });
+    const [url, init] = vi.mocked(sending).mock.calls[0] ?? [];
+    expect(url).toBe(`${here}${SPOKE}`);
+    expect(SPOKE).toBe("/api/actions/spoke");
+    expect(init?.method).toBe("POST");
+    expect(JSON.parse(init?.body ?? "")).toEqual({});
+  });
+
+  it("refuses an answer calling itself something else", async () => {
+    expect(
+      await spoken(reaching(saying(200, enveloped("household", yours)))),
     ).toEqual({ at: "unanswered", problem: malformed() });
   });
 });

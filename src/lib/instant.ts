@@ -17,6 +17,9 @@ export const A_MINUTE = 60;
 /** An hour, in seconds. */
 export const AN_HOUR = 3600;
 
+/** A day, in seconds. */
+export const A_DAY = 24 * AN_HOUR;
+
 /** An instant, written in the reader's own language in the style given. */
 function written(at: Instant, style: Intl.DateTimeFormatOptions): string {
   return new Intl.DateTimeFormat(getLocale(), style).format(

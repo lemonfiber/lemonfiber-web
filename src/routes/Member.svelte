@@ -22,6 +22,7 @@
     knocked,
     REQUESTS,
     shelfOf,
+    spoken,
     takingArtwork,
     takingFoundPoster,
     titleOf,
@@ -39,6 +40,7 @@
   import { answeredAt } from "../lib/freshness";
   import { accessOf, stampOf, UNSTAMPED } from "./held";
   import { A_SECOND } from "../lib/instant";
+  import { speaking } from "../lib/speaking";
   import {
     memberMenu,
     pathOfRoom,
@@ -408,8 +410,12 @@
     const clock = globalThis.setInterval(() => {
       now = Date.now();
     }, A_TICK);
+    const quiet = speaking(() => {
+      void spoken(reaching);
+    });
 
     return () => {
+      quiet();
       globalThis.clearInterval(clock);
       globalThis.removeEventListener("popstate", back);
       screening.close();

@@ -6,6 +6,7 @@ import { enveloped } from "../api/bodies";
 import { actedAt, type Able } from "../lib/able";
 import { kitsReading, ok, signedIn, type Replied } from "./Member.testing";
 import * as m from "../paraglide/messages.js";
+import { SPOKE } from "../api/member";
 
 /** What Kit's session may use, letting a device in among it or not. */
 const kitsAble = (approving: Able["capabilities"][string]): Able => ({
@@ -44,7 +45,9 @@ describe("a member letting another device in", () => {
     );
 
     expect(await screen.findByText(m.member_device_in())).toBeVisible();
-    const asked = sent.filter((one) => one.method === "POST");
+    const asked = sent.filter(
+      (one) => one.method === "POST" && one.url.pathname !== SPOKE,
+    );
     expect(asked.map((one) => one.url.pathname)).toEqual([
       "/api/actions/device-approve",
     ]);
