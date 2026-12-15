@@ -4,6 +4,7 @@
   import Banner from "../components/Banner.svelte";
   import Skeleton from "../components/Skeleton.svelte";
   import Console from "./Console.svelte";
+  import SignOut from "./SignOut.svelte";
   import Recovering from "./setup/Recovering.svelte";
   import Walking from "./setup/Walking.svelte";
   import Written from "./setup/Written.svelte";
@@ -48,10 +49,18 @@
   one that is set up gets the console. Setup written from here ends on the
   screen that starts and connects the stack, with the console one press away.
   An answer that cannot be read is said as that, and nothing is drawn over it.
+  The wizard's heading offers signing out, as the console's header does.
 -->
+{#snippet heading()}
+  <div class="head">
+    <h1>{m.wizard_title()}</h1>
+    <SignOut />
+  </div>
+{/snippet}
+
 {#if setting.written && !opened}
   <main class="setup">
-    <h1>{m.wizard_title()}</h1>
+    {@render heading()}
     <Written
       {reaching}
       {onrefused}
@@ -65,7 +74,7 @@
   <Console {reaching} {onrefused} {pausing} />
 {:else}
   <main class="setup">
-    <h1>{m.wizard_title()}</h1>
+    {@render heading()}
     {#if setting.read?.ok === true && entry === "recovery"}
       <Recovering
         wizard={setting.read.value}
@@ -111,6 +120,13 @@
     max-width: 64rem;
     margin: 0 auto;
     padding: var(--sp-6) var(--sp-4);
+  }
+
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-3);
   }
 
   h1 {

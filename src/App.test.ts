@@ -10,7 +10,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App.svelte";
 import { memberOf, remember, remembered } from "./api/token";
 import { stack, worstService } from "./routes/fixture";
-import { setUp } from "./api/setups";
+import { fresh, setUp } from "./api/setups";
 import { kitsId, kitsShelf, yours } from "./routes/mine";
 import { nameOfRoom } from "./lib/rooms";
 import { nameOf } from "./lib/route";
@@ -425,6 +425,33 @@ describe("signing out", () => {
       m.unlock_left_untold_lead(),
     );
     expect(screen.getByText(m.unlock_left_untold_prose())).toBeInTheDocument();
+    expect(remembered(sessionStorage)).toBeUndefined();
+  });
+
+  it("signs the operator out of the setup wizard, from its heading", async () => {
+    const unset: Sending = (url, init) =>
+      new URL(url).pathname === "/api/setup"
+        ? Promise.resolve({
+            ok: true,
+            status: 200,
+            text: () => Promise.resolve(enveloped("wizard", fresh)),
+          })
+        : answering(url, init);
+    const sent = leaving(true, unset);
+    remember(sessionStorage, key);
+    app(sent);
+    const title = await screen.findByRole("heading", {
+      level: 1,
+      name: m.wizard_title(),
+    });
+
+    expect(title.parentElement).toContainElement(
+      screen.getByRole("button", { name: m.shell_sign_out() }),
+    );
+    await signOut();
+
+    expect(signingOut(sent)).toEqual([key]);
+    expect(screen.getByRole("status")).toHaveTextContent(m.unlock_left_lead());
     expect(remembered(sessionStorage)).toBeUndefined();
   });
 
