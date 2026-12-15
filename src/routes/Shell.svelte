@@ -1,7 +1,10 @@
 <script lang="ts" generics="P extends string">
   import type { Snippet } from "svelte";
+  import Action from "../components/Action.svelte";
   import MenuItem from "../components/MenuItem.svelte";
   import type { Menu } from "../lib/places";
+  import { signOutHere, type SigningOut } from "./signout";
+  import * as m from "../paraglide/messages.js";
 
   interface Props {
     /**
@@ -23,6 +26,16 @@
 
   let { place, menu, ongo, tallies, brand, children }: Props = $props();
 
+  const signingOut = signOutHere();
+
+  let asking = $state(false);
+
+  async function signOut(leave: SigningOut): Promise<void> {
+    asking = true;
+    await leave();
+    asking = false;
+  }
+
   /**
    * Bring the place being read into view in a menu that scrolls sideways, so
    * a phone opened on the last screen still shows which one it is.
@@ -35,7 +48,8 @@
 <!--
   The chrome every screen sits in: what it is headed with, the menu, and the
   screen. The console and a household member are handed different headings and
-  menus, and the chrome is the same for both.
+  menus, and the chrome is the same for both, signing out at the end of its
+  header included wherever the sign-in is held above it.
 
   The menu is a list of links to addresses, so a screen can be typed in, opened
   in a second tab and left behind by the back button. The page answers the plain
@@ -47,6 +61,17 @@
     <p class="mark">
       {@render brand()}
     </p>
+    {#if signingOut !== undefined}
+      <div class="leave">
+        <Action
+          label={m.shell_sign_out()}
+          off={asking}
+          onclick={() => {
+            void signOut(signingOut);
+          }}
+        />
+      </div>
+    {/if}
   </header>
 
   <nav class="menu" aria-label={menu.named()}>
@@ -97,6 +122,10 @@
   .mark {
     margin: 0;
     display: flex;
+  }
+
+  .leave {
+    margin-inline-start: auto;
   }
 
   .menu {

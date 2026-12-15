@@ -71,8 +71,7 @@ export type Feature =
   | "ARCH-R441"
   | "ARCH-R448"
   | "ARCH-R503"
-  | "ARCH-R506"
-  | "ARCH-R907";
+  | "ARCH-R506";
 
 /**
  * Every file under `src`, as written, by its path from the repository's root.

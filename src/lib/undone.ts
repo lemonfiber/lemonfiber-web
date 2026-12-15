@@ -67,6 +67,8 @@ function reversalWords(action: Reversal): string {
       return m.came_undo_keep_metadata();
     case "unsynced":
       return m.came_undo_unsynced();
+    case "unrouted":
+      return m.came_undo_unrouted();
     case "reseed":
       return m.came_undo_reseed();
     case "unmoved":

@@ -175,6 +175,7 @@
   "came_undo_unrepinned": "the certificate paired phones pin was left as it is, since a phone paired against the one it replaced is paired again instead",
   "came_undo_keep_metadata": "the authenticator metadata was left as it was imported, since an older file would bring back what the newer one changed",
   "came_undo_unsynced": "a curator was left as the quality sync left it; syncing again puts it back",
+  "came_undo_unrouted": "a service's way out of the machine was left as an apply handed it; the next apply hands it the route the stack comes to",
   "came_undo_reseed": "a plugin's secret was written back into its starting file",
   "came_undo_unmoved": "one of lemonfiber's own guards stays on its plugin, for good",
   "came_undo_regrab": "a release it dropped was grabbed again",

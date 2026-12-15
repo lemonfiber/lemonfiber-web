@@ -5,6 +5,7 @@
   import ByCode from "./ByCode.svelte";
   import type { Admitting, SigningIn } from "../api/admitting";
   import type { Pausing } from "../api/redeeming";
+  import type { Parting } from "../api/signingout";
   import * as m from "../paraglide/messages.js";
 
   interface Props {
@@ -35,6 +36,8 @@
      * where it said something. The member is told that, in its words.
      */
     said?: string | undefined;
+    /** How this tab was signed out, where it was signed out by its own sign-out. */
+    left?: Parting | undefined;
   }
 
   let {
@@ -44,6 +47,7 @@
     pausing,
     refused = false,
     said,
+    left,
   }: Props = $props();
 
   let name = $state("");
@@ -78,7 +82,7 @@
    * title is where the answer begins, so that is where they are put.
    */
   function landing(node: HTMLElement): void {
-    if (refused) node.focus();
+    if (refused || left !== undefined) node.focus();
   }
 
   /**
@@ -136,7 +140,9 @@
   Where this screen replaced a console the run turned away, it says so where a
   reader who cannot see the screen change is told, and takes the focus the
   swapped-out screen dropped. Where it replaced a household member's surface, it
-  says they have been signed out and what lemonfiber said about it.
+  says they have been signed out and what lemonfiber said about it. Where the
+  reader signed out themselves, it says they did, and where the house could not
+  be told, that the sign-in keeps working elsewhere until it runs out.
 
   Both are forms, so either is completed by the enter key, and each is named by
   the heading above it — two unnamed forms on one screen are two of the same
@@ -144,7 +150,23 @@
 -->
 <main class="ask">
   <h1 tabindex="-1" use:landing>{m.member_house()}</h1>
-  {#if refused}
+  {#if left === "told"}
+    <div class="why">
+      <Banner
+        tone="calm"
+        lead={m.unlock_left_lead()}
+        prose={m.unlock_left_prose()}
+      />
+    </div>
+  {:else if left === "untold"}
+    <div class="why">
+      <Banner
+        tone="watch"
+        lead={m.unlock_left_untold_lead()}
+        prose={m.unlock_left_untold_prose()}
+      />
+    </div>
+  {:else if refused}
     <div class="why">
       {#if said === undefined}
         <Banner

@@ -29,9 +29,9 @@ actually reach.
 
 ## The measurement
 
-The client carries 130 kinds of answer, and this console reads 110 of them.
+The client carries 130 kinds of answer, and this console reads 111 of them.
 Another surface can make 91 requests of the stack, and this console offers 80 of
-them. 14 kinds and 3 requests are offered elsewhere by rule, and 6 kinds and 8
+them. 14 kinds and 3 requests are offered elsewhere by rule, and 5 kinds and 8
 requests are not offered yet.
 
 [`src/offered.test.ts`](../src/offered.test.ts) and
@@ -144,6 +144,7 @@ no rehearsal or a bare yes, is held to what the contract says of it.
 | `settings`            | the settings: every setting the services read from the operator, whose it is, what it holds or the default each reader falls back on, where it was filed from, the values it accepts with whether each is a choice now, and each service that reads it and what it waits for; every secret they read, whose it is, whether one is held and where it came from, never its value; each service held back with what it waits for; and what moving or clearing settings would do and came to |
 | `settled`             | the settings: where the library is kept, each way of downloading set up or not, the user and group the services run as and where each came from, and whether the stack is set up                                                                                                                                                                                                                                                                                                         |
 | `sign-in-code`        | the door a code opens: the code as lemonfiber answered it, where it is approved as a link and as a code to scan, and when it lapses, asked after every three seconds while it is shown until it lets the member in                                                                                                                                                                                                                                                                       |
+| `signed-out`          | every signed-in screen, from the end of the header: signing out of this tab, said the same on the door whether a session was ended or not, and said as this browser alone where the house could not be told                                                                                                                                                                                                                                                                              |
 | `space`               | the disk: the completed downloads the accounting names, what each takes up, where it stands and what removing it costs; every part that could be got back with what it would cost; and what taking back what costs nothing took and could not; the rest of the accounting is not drawn yet                                                                                                                                                                                               |
 | `stack`               | the settings: which stack runs and where, the project folder and its settings file, the exact words that start it without lemonfiber to copy whole, how any action runs without questions, and each part those words do not bring up with why                                                                                                                                                                                                                                            |
 | `start`               | what a start is still waiting for, from the stream                                                                                                                                                                                                                                                                                                                                                                                                                                       |
@@ -198,7 +199,6 @@ no rehearsal or a bare yes, is held to what the contract says of it.
 | `announce`          | H2        | Announce-driven grabbing: the automation's state and proof, each channel and when it last delivered a line, each filter's grabs against its cap, and each match held |
 | `cross-seed`        | H1        | Cross-seeding: the automation's state and proof, the last pass with each indexer it asked, and each item it matched with what became of the match                    |
 | `logs-exported`     | B4        | Logs: where an export of the log viewer was written, or would be                                                                                                     |
-| `signed-out`        | ARCH-R907 | Signing out: whether a session this run held was ended                                                                                                               |
 | `wake`              | ARCH-R506 | Waking a phone: what one wake was sent to say, with its title and when it was sent                                                                                   |
 | `walkthrough-offer` | D3        | First content: whether a walkthrough is worth offering this stack once setup finishes, and which one, or what is missing first                                       |
 

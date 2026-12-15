@@ -90,6 +90,7 @@ export const OFFERED_KINDS: readonly Kind[] = [
   "settings",
   "settled",
   "sign-in-code",
+  "signed-out",
   "space",
   "stack",
   "start",
@@ -168,7 +169,6 @@ export const NOT_YET_KINDS: Partial<Record<Kind, Feature>> = {
   announce: "H2",
   "cross-seed": "H1",
   "logs-exported": "B4",
-  "signed-out": "ARCH-R907",
   wake: "ARCH-R506",
   "walkthrough-offer": "D3",
 };
