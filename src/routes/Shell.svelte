@@ -1,10 +1,8 @@
 <script lang="ts" generics="P extends string">
   import type { Snippet } from "svelte";
-  import Action from "../components/Action.svelte";
   import MenuItem from "../components/MenuItem.svelte";
   import type { Menu } from "../lib/places";
-  import { signOutHere, type SigningOut } from "./signout";
-  import * as m from "../paraglide/messages.js";
+  import SignOut from "./SignOut.svelte";
 
   interface Props {
     /**
@@ -25,16 +23,6 @@
   }
 
   let { place, menu, ongo, tallies, brand, children }: Props = $props();
-
-  const signingOut = signOutHere();
-
-  let asking = $state(false);
-
-  async function signOut(leave: SigningOut): Promise<void> {
-    asking = true;
-    await leave();
-    asking = false;
-  }
 
   /**
    * Bring the place being read into view in a menu that scrolls sideways, so
@@ -61,17 +49,7 @@
     <p class="mark">
       {@render brand()}
     </p>
-    {#if signingOut !== undefined}
-      <div class="leave">
-        <Action
-          label={m.shell_sign_out()}
-          off={asking}
-          onclick={() => {
-            void signOut(signingOut);
-          }}
-        />
-      </div>
-    {/if}
+    <SignOut />
   </header>
 
   <nav class="menu" aria-label={menu.named()}>
@@ -122,10 +100,6 @@
   .mark {
     margin: 0;
     display: flex;
-  }
-
-  .leave {
-    margin-inline-start: auto;
   }
 
   .menu {
