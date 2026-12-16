@@ -101,6 +101,25 @@ describe("a title a member's search found", () => {
     expect(captionOfFound(arrivalFound)).toBe(m.member_medium_film());
   });
 
+  it("says it is approximate where lemonfiber answered it so, and only there", () => {
+    const author: FoundTitle = { ...dune, kind: "books", unit: "author" };
+    const approximate = m.found_approximate({
+      kind: m.member_medium_author(),
+    });
+    expect(captionOfFound({ ...author, approximate: true })).toBe(
+      m.member_shelf_caption({ kind: approximate, year: 2021 }),
+    );
+    expect(captionOfFound({ ...author, year: null, approximate: true })).toBe(
+      approximate,
+    );
+    expect(captionOfFound({ ...author, approximate: false })).toBe(
+      m.member_shelf_caption({ kind: m.member_medium_author(), year: 2021 }),
+    );
+    expect(captionOfFound(author)).toBe(
+      m.member_shelf_caption({ kind: m.member_medium_author(), year: 2021 }),
+    );
+  });
+
   it("says where it stands, in the household's words", () => {
     expect(standsOf("here")).toBe(m.found_here());
     expect(standsOf("partly-here")).toBe(m.found_partly_here());

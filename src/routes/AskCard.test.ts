@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { unreachable, type Problem } from "@lemonfiber/sdk-ts";
 import { describe, expect, it, vi } from "vitest";
 import AskCard from "./AskCard.svelte";
-import { didAsk, dune, duneTwo, wouldAsk } from "./found";
+import { didAsk, dune, duneTwo, herbert, wouldAsk } from "./found";
 import type { Heard } from "../api/member";
 import type { Asked, FoundTitle } from "../lib/askable";
 import * as m from "../paraglide/messages.js";
@@ -51,6 +51,15 @@ describe("a found title, opened", () => {
     expect(card()).toHaveAttribute("open");
     expect(within(card()).getByText(/Film · 2021/)).toBeInTheDocument();
     expect(within(card()).getByText(m.found_askable())).toBeInTheDocument();
+  });
+
+  it("says it is approximate where lemonfiber answered it so", () => {
+    opened({ title: herbert });
+    expect(
+      within(card("Frank Herbert")).getByText(
+        m.found_approximate({ kind: m.member_medium_author() }),
+      ),
+    ).toBeInTheDocument();
   });
 
   it("draws its poster where the search has one", () => {
