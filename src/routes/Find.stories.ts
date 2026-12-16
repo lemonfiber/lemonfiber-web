@@ -1,6 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/svelte-vite";
 import Find from "./Find.svelte";
-import { dune, firstPage, lastPage, nothingFound, wouldAsk } from "./found";
+import {
+  dune,
+  firstPage,
+  herbert,
+  lastPage,
+  nothingFound,
+  wouldAsk,
+} from "./found";
 
 const answered = { kind: "answered", secondsAgo: 8 } as const;
 
@@ -61,4 +68,9 @@ export const CouldNotSearch: Story = {
 /** A title opened over the search, with what asking for it would come to. */
 export const Opened: Story = {
   args: { opened: dune, rehearsal: { at: "answered", value: wouldAsk } },
+};
+
+/** An author put together from what the search found, said to be approximate. */
+export const Approximate: Story = {
+  args: { pages: [{ ...firstPage, titles: [herbert, dune], next: null }] },
 };

@@ -170,6 +170,8 @@ export const NOT_YET_KINDS: Partial<Record<Kind, Feature>> = {
   announce: "H2",
   "cross-seed": "H1",
   "logs-exported": "B4",
+  "playback-stats": "H8",
+  "viewing-history": "H8",
   wake: "ARCH-R506",
   "walkthrough-offer": "D3",
 };

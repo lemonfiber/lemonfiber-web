@@ -29,9 +29,9 @@ actually reach.
 
 ## The measurement
 
-The client carries 131 kinds of answer, and this console reads 112 of them.
-Another surface can make 92 requests of the stack, and this console offers 81 of
-them. 14 kinds and 3 requests are offered elsewhere by rule, and 5 kinds and 8
+The client carries 133 kinds of answer, and this console reads 112 of them.
+Another surface can make 95 requests of the stack, and this console offers 81 of
+them. 14 kinds and 3 requests are offered elsewhere by rule, and 7 kinds and 11
 requests are not offered yet.
 
 [`src/offered.test.ts`](../src/offered.test.ts) and
@@ -200,6 +200,8 @@ no rehearsal or a bare yes, is held to what the contract says of it.
 | `announce`          | H2        | Announce-driven grabbing: the automation's state and proof, each channel and when it last delivered a line, each filter's grabs against its cap, and each match held |
 | `cross-seed`        | H1        | Cross-seeding: the automation's state and proof, the last pass with each indexer it asked, and each item it matched with what became of the match                    |
 | `logs-exported`     | B4        | Logs: where an export of the log viewer was written, or would be                                                                                                     |
+| `playback-stats`    | H8        | Playback statistics: whether the record of viewing works, its proof, the backfill's progress and each day's totals, naming nobody                                    |
+| `viewing-history`   | H8        | Playback statistics: a member's own viewing history, each title with when it was watched and how far through, or that it is off or hidden                            |
 | `wake`              | ARCH-R506 | Waking a phone: what one wake was sent to say, with its title and when it was sent                                                                                   |
 | `walkthrough-offer` | D3        | First content: whether a walkthrough is worth offering this stack once setup finishes, and which one, or what is missing first                                       |
 
@@ -309,13 +311,16 @@ refuses a recipe that asks for any, naming it.
 
 ## Requests not offered yet
 
-| Request             | Feature   | What it is                                                                                      |
-| ------------------- | --------- | ----------------------------------------------------------------------------------------------- |
-| `push-woken`        | ARCH-R404 | Waking a phone: the phone a wake reached sends back its id, which marks that delivery confirmed |
-| `logs-export`       | B4        | Logs: write the lines the log viewer selects, redacted, to a file beneath the stack's directory |
-| `wake-read`         | ARCH-R506 | Waking a phone: read what one wake was sent to say, which the phone it reached asks for         |
-| `cross-seed-search` | H1        | Cross-seeding: start a pass, or rehearse one that adds nothing                                  |
-| `cross-seed-prove`  | H1        | Cross-seeding: run the wiring proof                                                             |
-| `announce-reload`   | H2        | Announce-driven grabbing: reload the filters                                                    |
-| `announce-replay`   | H2        | Announce-driven grabbing: say which filter would catch an announce line, grabbing nothing       |
-| `announce-prove`    | H2        | Announce-driven grabbing: run the wiring proof                                                  |
+| Request                   | Feature   | What it is                                                                                      |
+| ------------------------- | --------- | ----------------------------------------------------------------------------------------------- |
+| `push-woken`              | ARCH-R404 | Waking a phone: the phone a wake reached sends back its id, which marks that delivery confirmed |
+| `logs-export`             | B4        | Logs: write the lines the log viewer selects, redacted, to a file beneath the stack's directory |
+| `wake-read`               | ARCH-R506 | Waking a phone: read what one wake was sent to say, which the phone it reached asks for         |
+| `cross-seed-search`       | H1        | Cross-seeding: start a pass, or rehearse one that adds nothing                                  |
+| `cross-seed-prove`        | H1        | Cross-seeding: run the wiring proof                                                             |
+| `announce-reload`         | H2        | Announce-driven grabbing: reload the filters                                                    |
+| `announce-replay`         | H2        | Announce-driven grabbing: say which filter would catch an announce line, grabbing nothing       |
+| `announce-prove`          | H2        | Announce-driven grabbing: run the wiring proof                                                  |
+| `playback-stats-backfill` | H8        | Playback statistics: ask the recorder to fill in the history from before it started             |
+| `playback-stats-prove`    | H8        | Playback statistics: run the proof, which reads the most recent play back from the record       |
+| `watched-hide`            | H8        | Playback statistics: a member hides their own viewing history, or shows it again                |

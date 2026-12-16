@@ -243,6 +243,7 @@
   "found_on_its_way": "On its way",
   "found_askable": "You can ask for it",
   "found_unrecognised": "Where this stands is not something this page has a word for.",
+  "found_approximate": "{kind}, approximate",
   "found_ask": "Ask for it",
   "found_asking": "Asking…",
   "found_ask_unanswered": "That did not go through, so nothing was asked for. Try again when the house answers.",

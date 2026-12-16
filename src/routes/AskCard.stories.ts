@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/svelte-vite";
 import AskCard from "./AskCard.svelte";
-import { didAsk, dune, duneTwo, wouldAsk } from "./found";
+import { didAsk, dune, duneTwo, herbert, wouldAsk } from "./found";
 
 const meta = {
   title: "Surfaces/AskCard",
@@ -46,3 +46,6 @@ export const Unanswered: Story = {
 
 /** A title already on its way: its action stays, unusable, naming where it stands. */
 export const OnItsWay: Story = { args: { title: duneTwo } };
+
+/** An author put together from what the search found, said to be approximate. */
+export const Approximate: Story = { args: { title: herbert } };

@@ -346,6 +346,9 @@ export const NOT_YET_REQUESTS: Partial<Record<Request, Feature>> = {
   "announce-reload": "H2",
   "announce-replay": "H2",
   "announce-prove": "H2",
+  "playback-stats-backfill": "H8",
+  "playback-stats-prove": "H8",
+  "watched-hide": "H8",
 };
 
 /** Every request placed in a list. */

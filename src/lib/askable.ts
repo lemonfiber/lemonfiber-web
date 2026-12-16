@@ -80,9 +80,14 @@ export function kindOfFound(title: FoundTitle): string {
   return unit === undefined ? nounOfKind(title.kind) : nounOfUnit(unit);
 }
 
-/** What a found title is and when it came out, in a few words. */
+/**
+ * What a found title is and when it came out, in a few words, saying it is
+ * approximate where lemonfiber answered it so.
+ */
 export function captionOfFound(title: FoundTitle): string {
-  const kind = kindOfFound(title);
+  const named = kindOfFound(title);
+  const kind =
+    title.approximate === true ? m.found_approximate({ kind: named }) : named;
   const year = title.year ?? undefined;
   return year === undefined ? kind : m.member_shelf_caption({ kind, year });
 }

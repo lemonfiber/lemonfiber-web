@@ -3,7 +3,14 @@ import userEvent from "@testing-library/user-event";
 import { unreachable, type Problem } from "@lemonfiber/sdk-ts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import Find from "./Find.svelte";
-import { dune, firstPage, lastPage, nothingFound, wouldAsk } from "./found";
+import {
+  dune,
+  firstPage,
+  herbert,
+  lastPage,
+  nothingFound,
+  wouldAsk,
+} from "./found";
 import type { Heard } from "../api/member";
 import type { Asked, Found, FoundTitle } from "../lib/askable";
 import type { Freshness } from "../lib/freshness";
@@ -176,6 +183,15 @@ describe("what a search found", () => {
     ).toBeInTheDocument();
     expect(found()).toHaveTextContent(m.found_partly_here());
     expect(found()).toHaveTextContent(m.found_on_its_way());
+  });
+
+  it("says beside what a title is that it is approximate, where lemonfiber answered it so", () => {
+    drawn({ pages: [{ ...firstPage, titles: [herbert, dune] }] });
+    const [author, film] = within(found()).getAllByRole("listitem");
+    expect(author).toHaveTextContent(
+      m.found_approximate({ kind: m.member_medium_author() }),
+    );
+    expect(film).not.toHaveTextContent(/approximate/);
   });
 
   it("opens a title on a press", async () => {

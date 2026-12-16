@@ -42,6 +42,16 @@ export const arrivalFound: FoundTitle = {
   stands: "here",
 };
 
+/** An author put together from the books the search found. */
+export const herbert: FoundTitle = {
+  id: "OL79034A",
+  kind: "books",
+  unit: "author",
+  title: "Frank Herbert",
+  stands: "askable",
+  approximate: true,
+};
+
 /** The first page of a search for "dune", with a page after it. */
 export const firstPage: Found = {
   member: "Kit",
