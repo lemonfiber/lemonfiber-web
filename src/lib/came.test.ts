@@ -667,6 +667,10 @@ describe("what putting the last repair back came to", () => {
       m.came_undo_regrab(),
     ],
     [
+      { does: "leave-cleaned", path: "/media/movies/Sintel (2010)/Sintel.mkv" },
+      m.came_undo_leave_cleaned(),
+    ],
+    [
       {
         does: "unask",
         unit: { medium: "music", unit: "album" },

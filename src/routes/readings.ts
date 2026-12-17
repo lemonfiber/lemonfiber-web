@@ -20,6 +20,7 @@ import type { Served, Settled, Stack } from "../lib/machine";
 import type { Catalogue, Provenance } from "../lib/catalogue";
 import type { Configured } from "../lib/configured";
 import type { Standing, Versions } from "../lib/copy";
+import type { Cleanup } from "../lib/cleaned";
 import type { Copying } from "../lib/copying";
 import type { Inventory } from "../lib/credentials";
 import type { Archives } from "../lib/kept";
@@ -63,6 +64,8 @@ export interface StorageRead {
   readonly archives: Reading<Archives>;
   /** The disk accounting. */
   readonly space: Reading<Reckoned>;
+  /** Where library cleanup stands, and the plan waiting for a yes. */
+  readonly cleanup: Reading<Cleanup>;
   /** The backup or restore running now, or none. */
   readonly copying: Reading<Copying>;
   /** Each service, which one can be backed up alone. */
@@ -162,16 +165,18 @@ export async function readChecks(
 export async function readStorage(
   reaching: Reaching,
 ): Promise<Answered<StorageRead>> {
-  const [diagnosis, archives, space, copying, services] = await Promise.all([
-    asked(reaching, "storage", "doctor"),
-    asked(reaching, "backups", "archives"),
-    asked(reaching, "space", "space"),
-    asked(reaching, "copying", "copying"),
-    asked(reaching, "services", "status"),
-  ]);
+  const [diagnosis, archives, space, cleanup, copying, services] =
+    await Promise.all([
+      asked(reaching, "storage", "doctor"),
+      asked(reaching, "backups", "archives"),
+      asked(reaching, "space", "space"),
+      asked(reaching, "cleanup", "cleanup"),
+      asked(reaching, "copying", "copying"),
+      asked(reaching, "services", "status"),
+    ]);
   return {
-    read: { diagnosis, archives, space, copying, services },
-    refused: turnedAway(diagnosis, archives, space, copying, services),
+    read: { diagnosis, archives, space, cleanup, copying, services },
+    refused: turnedAway(diagnosis, archives, space, cleanup, copying, services),
   };
 }
 

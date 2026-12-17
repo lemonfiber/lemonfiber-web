@@ -75,6 +75,8 @@ function reversalWords(action: Reversal): string {
       return m.came_undo_unmoved();
     case "regrab":
       return m.came_undo_regrab();
+    case "leave-cleaned":
+      return m.came_undo_leave_cleaned();
     case "unask":
       return action.whole
         ? m.came_undo_unask_whole()

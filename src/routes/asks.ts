@@ -11,6 +11,7 @@ import { moving, type Move } from "../lib/moving";
 import { pairing, type Pair } from "../lib/pairing";
 import { plugging, type Plug } from "../lib/plugging";
 import { reclaiming, type Reclaim } from "../lib/reclaiming";
+import { cleaning, type Clean } from "../lib/cleaning";
 import { removing, type Remove } from "../lib/removing";
 import { revoking, type Revoke } from "../lib/revoking";
 import { scheduling, type Run } from "../lib/scheduling";
@@ -45,6 +46,7 @@ export interface Asks {
   readonly remove: Asked<Remove>;
   readonly letGo: Asked<Letting>;
   readonly reclaim: Asked<Reclaim>;
+  readonly clean: Asked<Clean>;
   readonly run: Asked<Run>;
 }
 
@@ -70,6 +72,7 @@ export function asksAt(desk: Desk): Asks {
     remove: new Asked(desk, removing),
     letGo: new Asked(desk, lettingGo),
     reclaim: new Asked(desk, reclaiming),
+    clean: new Asked(desk, cleaning),
     run: new Asked(desk, scheduling),
   };
 }

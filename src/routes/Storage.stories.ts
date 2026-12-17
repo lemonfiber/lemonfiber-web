@@ -6,6 +6,14 @@ import { keeper, kept, readListing, tookBackup } from "./keeping";
 import { remover, storedRecord, surveyRecord } from "./removals";
 import { letter, offerRecord, reckoned } from "./lettings";
 import { reclaimedRecord, reclaimer, roomy } from "./reclaims";
+import {
+  appliedRecord,
+  awaiting,
+  changed,
+  cleaner,
+  held,
+  nothing,
+} from "./cleanups";
 import { backingUp, stalledRestore } from "../api/copyings";
 
 const answered = { kind: "answered", secondsAgo: 4 } as const;
@@ -150,6 +158,41 @@ export const RoomToGetBack: Story = {
       reclaimer: { ...reclaimer, work: [reclaimedRecord] },
       space: { ok: true, value: roomy },
     },
+  },
+};
+
+/**
+ * A cleanup plan waiting for a yes: every title and file it removes with why
+ * each was chosen, the yes carrying the plan's id under it, and what an
+ * earlier apply came to.
+ */
+export const ACleanupPlanWaiting: Story = {
+  args: {
+    cleaning: {
+      cleaner: { ...cleaner, work: [appliedRecord] },
+      cleanup: { ok: true, value: awaiting },
+    },
+  },
+};
+
+/** A plan refused because the library changed, shown again as it now stands. */
+export const ACleanupPlanChanged: Story = {
+  args: {
+    cleaning: { cleaner, cleanup: { ok: true, value: changed } },
+  },
+};
+
+/** A plan drawn while cleanup is held, with no yes under it. */
+export const CleanupHeld: Story = {
+  args: {
+    cleaning: { cleaner, cleanup: { ok: true, value: held } },
+  },
+};
+
+/** A plan that matched nothing, said as such rather than as an empty yes. */
+export const CleanupMatchingNothing: Story = {
+  args: {
+    cleaning: { cleaner, cleanup: { ok: true, value: nothing } },
   },
 };
 

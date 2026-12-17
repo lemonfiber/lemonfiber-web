@@ -22,6 +22,7 @@
  * `./traced`, what this machine keeps running, what lemonfiber keeps and
  * taking it off the machine in `./removed`, letting a download go in
  * `./letting`, taking back the room that costs nothing in `./reclaimed`,
+ * library cleanup in `./cleaned`,
  * choosing which service fills a capability in `./substituted`, and acting on
  * a setup already here in `./moved`, and fetching subtitles or proving their
  * wiring in `./subtitled`.
@@ -64,6 +65,7 @@ import {
 } from "./removed";
 import { lettingLines, type Let, type Reckoned } from "./letting";
 import { reclaimedLines } from "./reclaimed";
+import { cleanedLines, type Cleanup } from "./cleaned";
 import { substitutedLines, type Substituted } from "./substituted";
 import { movedLines, type Moved } from "./moved";
 import { handoffCodes, handoffLines, type Handoff } from "./handoff";
@@ -138,6 +140,7 @@ export type Came =
   | { readonly kind: "uninstall"; readonly report: Uninstalled }
   | { readonly kind: "stop-seeding"; readonly report: Let }
   | { readonly kind: "space"; readonly report: Reckoned }
+  | { readonly kind: "cleanup"; readonly report: Cleanup }
   | { readonly kind: "substitution"; readonly report: Substituted }
   | { readonly kind: "ran"; readonly report: Ran }
   | { readonly kind: "subtitles"; readonly report: Subtitles }
@@ -480,6 +483,8 @@ export function linesOf(came: Came): readonly string[] {
       return lettingLines(came.report);
     case "space":
       return reclaimedLines(came.report);
+    case "cleanup":
+      return cleanedLines(came.report);
     case "substitution":
       return substitutedLines(came.report);
     case "ran":

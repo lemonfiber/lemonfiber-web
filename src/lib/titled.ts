@@ -78,6 +78,12 @@ export function titleOfDoing(doing: Requested, scoped: boolean): string {
       return m.doing_let_go_title();
     case "space":
       return m.doing_reclaim_title();
+    case "cleanup-plan":
+      return m.doing_cleanup_plan_title();
+    case "cleanup-apply":
+      return m.doing_cleanup_apply_title();
+    case "cleanup-prove":
+      return m.doing_cleanup_prove_title();
     case "wiring-fill":
       return m.doing_fill_title();
     case "migrate-adopt":

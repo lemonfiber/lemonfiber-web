@@ -117,6 +117,12 @@ export type Seeding = "stop-seeding";
 export type Reclaiming = "space";
 
 /**
+ * Something the cleanup panel can ask for, named as the endpoint names it.
+ * What it takes and how it is asked about is in `./cleaning`.
+ */
+export type Cleaning = "cleanup-plan" | "cleanup-apply" | "cleanup-prove";
+
+/**
  * Something the wiring panel can ask for, named as the endpoint names it. What
  * it takes and how it is asked about is in `./filling`.
  */
@@ -180,6 +186,7 @@ export type Requested =
   | Removing
   | Seeding
   | Reclaiming
+  | Cleaning
   | Filling
   | Moving
   | Plugging

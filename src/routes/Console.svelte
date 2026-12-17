@@ -45,6 +45,7 @@
   import { agreedStart, type Unanswered } from "../lib/offline";
   import { stoppingForms } from "../lib/inflight";
   import { placeChangedBy } from "../lib/rereading";
+  import { unapplied } from "../lib/cleaning";
   import { ours, pathOf, placeAt, type Place } from "../lib/places";
   import { consoleMenu } from "../lib/route";
   import type {
@@ -298,9 +299,12 @@
    *
    * A run of the checks is the reading the checks screen draws, so one that
    * came back replaces it. Anything else that changed a screen's reading has
-   * that screen read again.
+   * that screen read again. Applying a cleanup plan that ended without being
+   * applied has the disk screen read again, so the plan as it now stands is the
+   * one shown.
    */
   function settled(record: Work): void {
+    if (unapplied(record)) void askFor("storage");
     if (record.at !== "done") return;
     if (record.came.kind === "doctor") {
       diagnosis = noted("checks", { ok: true, value: record.came.report });
@@ -503,6 +507,7 @@
       remover={asks.remove.asker}
       letting={{ letter: asks.letGo.asker, space: disk?.space }}
       reclaiming={{ reclaimer: asks.reclaim.asker, space: disk?.space }}
+      cleaning={{ cleaner: asks.clean.asker, cleanup: disk?.cleanup }}
       copying={running === undefined
         ? undefined
         : { running, freshness: copied }}
