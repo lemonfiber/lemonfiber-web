@@ -417,6 +417,19 @@ function pluggingLines(came: Plugged): readonly string[] {
   }
 }
 
+/** What getting room on the disk back, or cleaning the library, came to. */
+type Roomed = Extract<Came, { readonly kind: "space" | "cleanup" }>;
+
+/** What getting room on the disk back, or cleaning the library, came to, line by line. */
+function roomLines(came: Roomed): readonly string[] {
+  switch (came.kind) {
+    case "space":
+      return reclaimedLines(came.report);
+    case "cleanup":
+      return cleanedLines(came.report);
+  }
+}
+
 /**
  * What a record of finished work says it came to, line by line.
  *
@@ -482,9 +495,8 @@ export function linesOf(came: Came): readonly string[] {
     case "stop-seeding":
       return lettingLines(came.report);
     case "space":
-      return reclaimedLines(came.report);
     case "cleanup":
-      return cleanedLines(came.report);
+      return roomLines(came);
     case "substitution":
       return substitutedLines(came.report);
     case "ran":
