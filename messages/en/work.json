@@ -506,7 +506,7 @@
   "action_reclaim_yes": "Take back {size}",
   "action_cleanup_plan": "Draw a plan",
   "action_cleanup_prove": "Prove it",
-  "action_cleanup_apply": "Remove these, giving back {size}",
+  "action_cleanup_apply": "Remove {size}",
   "action_stuck_follow": "Follow {title}",
   "doing_plug_install_title": "Installing a plugin",
   "doing_plug_update_title": "Updating a plugin",

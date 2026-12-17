@@ -115,7 +115,7 @@ describe("library cleanup, on the disk screen", () => {
     expect(
       within(panel()).getByText(m.cleanup_nothing_matches()),
     ).toBeVisible();
-    expect(screen.queryByRole("button", { name: /remove these/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^remove /i })).toBeNull();
   });
 
   it("offers no yes while cleanup is held, and says so", () => {
@@ -183,9 +183,7 @@ describe("drawing, proving and applying a plan", () => {
     const onask = vi.fn();
     cleaning({ onask }, { ok: true, value: changed });
 
-    await userEvent.click(
-      screen.getByRole("button", { name: /remove these/i }),
-    );
+    await userEvent.click(screen.getByRole("button", { name: /^remove /i }));
 
     expect(onask).toHaveBeenCalledWith({
       doing: "cleanup-apply",
