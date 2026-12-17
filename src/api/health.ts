@@ -1,7 +1,7 @@
 /**
  * The machine's health, as a suite stands it in for a running lemonfiber:
  * starting with the machine, what watches the stack from outside, the
- * self-healing of stuck downloads and where alerts go.
+ * self-healing of stuck downloads, where alerts go and the metrics pipeline.
  *
  * Declared as the payload each kind carries, so the compiler asks whether
  * each field is one the contract has.
@@ -11,6 +11,7 @@ import type { Healing, Run, Wedged } from "../lib/healing";
 import type { Backend, Notified } from "../lib/notifying";
 import type { Monitor, Watcher } from "../lib/watcher";
 import type { Automations } from "../lib/automations";
+import type { Metrics, Target } from "../lib/metrics";
 
 /** A check after a start that brought everything back. */
 export const passed: Verification = {
@@ -225,3 +226,57 @@ export const automated: Automations = {
 
 /** A stack running no automation. */
 export const unautomated: Automations = { automations: [] };
+
+/** A service answering its scrape, with a series missing and some dropped. */
+export const scraped: Target = {
+  service: "sonarr",
+  state: "up",
+  last_scrape: 1_791_400_500,
+  missing: ["sonarr_queue_total"],
+  dropped: 12,
+};
+
+/** A service not answering its scrape. */
+export const refusing: Target = {
+  service: "radarr",
+  state: "down",
+  last_scrape: 1_791_400_440,
+  why: "The connection was refused.",
+  dropped: 0,
+};
+
+/** A service declaring no exporter. */
+export const unmonitored: Target = {
+  service: "bazarr",
+  state: "unmonitored",
+  dropped: 0,
+};
+
+/** A service never scraped. */
+export const unscraped: Target = {
+  service: "sonarr",
+  state: "down",
+  dropped: 0,
+};
+
+/** A metrics pipeline with one service answering, one not, and one unmonitored. */
+export const gathered: Metrics = {
+  state: "partial",
+  hosted: true,
+  keep_days: 30,
+  bytes: 52_428_800,
+  projected_bytes: 314_572_800,
+  rehearsed: false,
+  targets: [scraped, refusing, unmonitored],
+};
+
+/** A metrics pipeline whose store cannot be written, on another machine. */
+export const unkept: Metrics = {
+  state: "unconfigured-store",
+  hosted: false,
+  keep_days: 30,
+  bytes: 0,
+  projected_bytes: 0,
+  rehearsed: false,
+  targets: [unscraped],
+};

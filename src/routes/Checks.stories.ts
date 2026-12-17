@@ -6,10 +6,12 @@ import { mender, offered, putBack, resetMade, resetRead } from "./mended";
 import {
   automated,
   blind,
+  gathered,
   healing,
   notBack,
   quiet,
   unautomated,
+  unkept,
   watched,
 } from "../api/health";
 import { changed } from "../api/histories";
@@ -204,7 +206,8 @@ export const MovingIn: Story = {
  * The machine's health: a start with no check after it and a stack that has
  * not come back, what watches it from outside with a heartbeat nothing checks
  * in with, stuck downloads healed by strikes, each followed to its trace, and
- * the automations the stack runs, one proved and one never run.
+ * the automations the stack runs, one proved and one never run, and the
+ * metrics pipeline with a service answering, one not and one unmonitored.
  */
 export const HowTheMachineStands: Story = {
   args: {
@@ -212,18 +215,21 @@ export const HowTheMachineStands: Story = {
     watcher: { ok: true, value: watched },
     healing: { ok: true, value: healing },
     automations: { ok: true, value: automated },
+    metrics: { ok: true, value: gathered },
     onfollow: () => undefined,
   },
 };
 
 /**
  * A watcher that does not answer, which is no all-clear, healing that only
- * looks, with nothing unhealthy, and a stack running no automation.
+ * looks, with nothing unhealthy, a stack running no automation, and a metrics
+ * store that cannot be written, which keeps nothing.
  */
 export const NothingSeenFromOutside: Story = {
   args: {
     watcher: { ok: true, value: blind },
     healing: { ok: true, value: quiet },
     automations: { ok: true, value: unautomated },
+    metrics: { ok: true, value: unkept },
   },
 };

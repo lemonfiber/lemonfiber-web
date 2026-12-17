@@ -4,7 +4,14 @@ import { describe, expect, it, vi } from "vitest";
 import Member from "./Member.svelte";
 import { saying } from "./Console.testing";
 import { enveloped, replying } from "../api/bodies";
-import { automated, booted, healing, notified, watched } from "../api/health";
+import {
+  automated,
+  booted,
+  gathered,
+  healing,
+  notified,
+  watched,
+} from "../api/health";
 import { everySetting } from "../api/configs";
 import { twoComing } from "../api/inflights";
 import { servedPlain, settledDone, shipped } from "../api/machines";
@@ -20,6 +27,7 @@ const OPERATOR_ONLY = [
   "/api/watcher",
   "/api/queue",
   "/api/automations",
+  "/api/metrics",
   "/api/notify",
   "/api/in-flight",
   "/api/served",
@@ -40,6 +48,7 @@ function answering(): Sending {
     "/api/watcher": enveloped("watcher", watched),
     "/api/queue": enveloped("queue", healing),
     "/api/automations": enveloped("automations", automated),
+    "/api/metrics": enveloped("metrics", gathered),
     "/api/notify": enveloped("notify", notified),
     "/api/in-flight": enveloped("in-flight", twoComing),
     "/api/served": enveloped("served", servedPlain),
@@ -78,6 +87,7 @@ describe("what only the operator is shown, where a member is shown", () => {
       m.panel_watcher(),
       m.panel_queue(),
       m.panel_automations(),
+      m.panel_metrics(),
       m.panel_notify(),
       m.panel_served(),
       m.panel_stack(),

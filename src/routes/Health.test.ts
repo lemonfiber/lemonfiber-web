@@ -7,15 +7,18 @@ import {
   automated,
   blind,
   booted,
+  gathered,
   healing,
   notified,
   unautomated,
+  unkept,
   watched,
 } from "../api/health";
 import { automationsReadout } from "../lib/automations";
 import { bootReadout } from "../lib/boot";
 import type { Freshness } from "../lib/freshness";
 import { healingReadout } from "../lib/healing";
+import { metricsReadout } from "../lib/metrics";
 import { notifiedReadout } from "../lib/notifying";
 import { watcherReadout } from "../lib/watcher";
 import * as m from "../paraglide/messages.js";
@@ -33,6 +36,7 @@ describe("the machine's health, on the checks screen", () => {
       m.panel_watcher(),
       m.panel_queue(),
       m.panel_automations(),
+      m.panel_metrics(),
     ]) {
       expect(screen.queryByRole("region", { name })).toBeNull();
     }
@@ -66,6 +70,39 @@ describe("the machine's health, on the checks screen", () => {
     });
     expect(
       within(region(m.panel_automations())).getByText(m.automations_none()),
+    ).toBeVisible();
+  });
+
+  it("lists each service the metrics pipeline gathers from, and says a store that keeps nothing is no all-clear", () => {
+    const { unmount } = render(Checks, {
+      diagnosis: undefined,
+      freshness: answered,
+      metrics: { ok: true, value: gathered },
+    });
+    const listed = within(region(m.panel_metrics())).getByRole("list", {
+      name: m.metrics_said(),
+    });
+    expect(
+      within(listed)
+        .getAllByRole("heading")
+        .map((one) => one.textContent),
+    ).toStrictEqual(["sonarr", "radarr", "bazarr"]);
+    for (const entry of metricsReadout(gathered).entries) {
+      for (const line of entry.lines) {
+        expect(within(listed).getByText(line)).toBeVisible();
+      }
+    }
+    unmount();
+
+    render(Checks, {
+      diagnosis: undefined,
+      freshness: answered,
+      metrics: { ok: true, value: unkept },
+    });
+    expect(
+      within(region(m.panel_metrics())).getByText(
+        m.metrics_unconfigured_store(),
+      ),
     ).toBeVisible();
   });
 

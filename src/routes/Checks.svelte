@@ -13,6 +13,7 @@
   import type { Sought } from "../lib/finding";
   import type { Freshness } from "../lib/freshness";
   import { healingReadout, type Healing } from "../lib/healing";
+  import { metricsReadout, type Metrics } from "../lib/metrics";
   import { toldBy } from "../lib/readout";
   import { watcherReadout, type Watcher } from "../lib/watcher";
   import type { History as Changes } from "../lib/history";
@@ -78,6 +79,11 @@
      */
     automations?: Reading<Automations> | undefined;
     /**
+     * Where the metrics pipeline stands, or why it could not be read. Left out
+     * until it answers.
+     */
+    metrics?: Reading<Metrics> | undefined;
+    /**
      * What following an unhealthy download to its trace asks for. Left out
      * where nothing answers it.
      */
@@ -97,6 +103,7 @@
     watcher,
     healing,
     automations,
+    metrics,
     onfollow,
   }: Props = $props();
 
@@ -104,6 +111,7 @@
   const watched = $derived(toldBy(watcher, watcherReadout));
   const healed = $derived(toldBy(healing, healingReadout));
   const automated = $derived(toldBy(automations, automationsReadout));
+  const gathered = $derived(toldBy(metrics, metricsReadout));
 
   /** The run's own grading, and how loudly it is drawn. */
   const graded = $derived(
@@ -129,8 +137,8 @@
 
   What can be done about the findings stands under them, so what is on offer is
   read after what it is for. Starting with the machine, what watches the stack
-  from outside, the self-healing of stuck downloads and the automations the
-  stack runs follow, then everything
+  from outside, the self-healing of stuck downloads, the automations the
+  stack runs and the metrics pipeline follow, then everything
   lemonfiber changed, then what else is on this machine.
   Gathering what somebody helping would need comes last, being what is left
   when nothing here puts it right.
@@ -190,6 +198,16 @@
       prose={m.automations_prose()}
       named={m.automations_said()}
       readout={automated}
+      {freshness}
+    />
+  {/if}
+  {#if gathered !== undefined}
+    <Readout
+      title={m.panel_metrics()}
+      reads="metrics"
+      prose={m.metrics_prose()}
+      named={m.metrics_said()}
+      readout={gathered}
       {freshness}
     />
   {/if}

@@ -52,6 +52,7 @@ export const OFFERED_KINDS: readonly Kind[] = [
   "keys",
   "lifecycle",
   "log",
+  "metrics",
   "migration",
   "minted-key",
   "music",
