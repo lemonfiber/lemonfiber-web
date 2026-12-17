@@ -24,6 +24,7 @@ import type { Copying } from "../lib/copying";
 import type { Inventory } from "../lib/credentials";
 import type { Archives } from "../lib/kept";
 import type { Leaving } from "../lib/leaving";
+import type { Metrics } from "../lib/metrics";
 import type { Reckoned } from "../lib/letting";
 import type { Shared } from "../lib/shared";
 import type { Subtitles } from "../lib/subtitled";
@@ -50,6 +51,8 @@ export interface ChecksRead {
   readonly healing: Reading<Healing>;
   /** Each automation the stack runs, and whether it works. */
   readonly automations: Reading<Automations>;
+  /** Where the metrics pipeline stands. */
+  readonly metrics: Reading<Metrics>;
 }
 
 /** What the disk screen is drawn from, beside the figures the stream carries. */
@@ -128,11 +131,29 @@ export async function readChecks(
     asked(reaching, "watcher", "watcher"),
     asked(reaching, "queue", "queue"),
     asked(reaching, "automations", "automations"),
+    asked(reaching, "metrics", "metrics"),
   ]);
-  const [diagnosis, history, survey, boot, watcher, healing, automations] =
-    read;
+  const [
+    diagnosis,
+    history,
+    survey,
+    boot,
+    watcher,
+    healing,
+    automations,
+    metrics,
+  ] = read;
   return {
-    read: { diagnosis, history, survey, boot, watcher, healing, automations },
+    read: {
+      diagnosis,
+      history,
+      survey,
+      boot,
+      watcher,
+      healing,
+      automations,
+      metrics,
+    },
     refused: turnedAway(...read),
   };
 }
