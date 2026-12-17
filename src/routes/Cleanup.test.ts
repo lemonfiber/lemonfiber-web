@@ -239,4 +239,14 @@ describe("drawing, proving and applying a plan", () => {
     expect(ondrop).toHaveBeenCalledWith(appliedRecord.id);
     expect(asked()).toHaveFocus();
   });
+
+  it("presses to nothing where nothing answers the control", async () => {
+    cleaning();
+    await userEvent.click(
+      screen.getByRole("button", { name: m.action_cleanup_plan() }),
+    );
+    expect(
+      within(asked()).queryByText(m.doing_cleanup_plan_title()),
+    ).toBeNull();
+  });
 });
