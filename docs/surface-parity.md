@@ -29,9 +29,9 @@ actually reach.
 
 ## The measurement
 
-The client carries 135 kinds of answer, and this console reads 114 of them.
-Another surface can make 99 requests of the stack, and this console offers 85 of
-them. 14 kinds and 3 requests are offered elsewhere by rule, and 7 kinds and 11
+The client carries 136 kinds of answer, and this console reads 114 of them.
+Another surface can make 101 requests of the stack, and this console offers 85 of
+them. 14 kinds and 3 requests are offered elsewhere by rule, and 8 kinds and 13
 requests are not offered yet.
 
 [`src/offered.test.ts`](../src/offered.test.ts) and
@@ -202,6 +202,7 @@ no rehearsal or a bare yes, is held to what the contract says of it.
 | `announce`          | H2        | Announce-driven grabbing: the automation's state and proof, each channel and when it last delivered a line, each filter's grabs against its cap, and each match held |
 | `cross-seed`        | H1        | Cross-seeding: the automation's state and proof, the last pass with each indexer it asked, and each item it matched with what became of the match                    |
 | `logs-exported`     | B4        | Logs: where an export of the log viewer was written, or would be                                                                                                     |
+| `metrics-dashboard` | K1        | Metrics: one dashboard generated from the stack, drawn over a range ending now, each panel with its series point by point, or why its query was refused              |
 | `playback-stats`    | H8        | Playback statistics: whether the record of viewing works, its proof, the backfill's progress and each day's totals, naming nobody                                    |
 | `viewing-history`   | H8        | Playback statistics: a member's own viewing history, each title with when it was watched and how far through, or that it is off or hidden                            |
 | `wake`              | ARCH-R506 | Waking a phone: what one wake was sent to say, with its title and when it was sent                                                                                   |
@@ -330,3 +331,5 @@ refuses a recipe that asks for any, naming it.
 | `playback-stats-backfill` | H8        | Playback statistics: ask the recorder to fill in the history from before it started             |
 | `playback-stats-prove`    | H8        | Playback statistics: run the proof, which reads the most recent play back from the record       |
 | `watched-hide`            | H8        | Playback statistics: a member hides their own viewing history, or shows it again                |
+| `metrics-regenerate`      | K1        | Metrics: write the scrape targets and the dashboards again from the stack, then run the proof   |
+| `metrics-prove`           | K1        | Metrics: run the pipeline's proof and answer what it found                                      |
