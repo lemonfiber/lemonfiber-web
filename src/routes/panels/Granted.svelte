@@ -1,7 +1,7 @@
 <script lang="ts">
   import Said from "../../components/Said.svelte";
   import Action from "../../components/Action.svelte";
-  import type { Granted } from "../../lib/credentials";
+  import { waits, type Granted } from "../../lib/credentials";
   import type { Revoker } from "../../lib/revoking";
   import * as m from "../../paraglide/messages.js";
 
@@ -19,11 +19,29 @@
 
 <!--
   One grant of a credential to a plugin, in a line, and where acting is given
-  the control that reads what ending it would do.
+  the control that reads what ending it would do; or one a plugin waits for,
+  and the control that reads what granting it would do, nothing given yet.
 -->
 <li>
   <Said text={line} />
-  {#if revoker !== undefined}
+  {#if revoker !== undefined && waits(grant)}
+    {@const acting = revoker}
+    <Action
+      acts="credentials-grant"
+      label={m.action_grant_give({
+        plugin: grant.plugin,
+        credential: grant.credential,
+      })}
+      off={acting.busy}
+      onclick={() => {
+        acting.onask({
+          doing: "credentials-grant",
+          plugin: grant.plugin,
+          credential: grant.credential,
+        });
+      }}
+    />
+  {:else if revoker !== undefined}
     {@const acting = revoker}
     <Action
       acts="credentials-revoke"

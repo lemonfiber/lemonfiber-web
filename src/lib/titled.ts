@@ -98,6 +98,8 @@ export function titleOfDoing(doing: Requested, scoped: boolean): string {
       return titleOfPlug(doing);
     case "credentials-revoke":
       return m.doing_revoke_grant_title();
+    case "credentials-grant":
+      return m.doing_grant_title();
     case "internal-certificate-replace":
       return m.doing_replace_certificate_title();
     case "settings-set":

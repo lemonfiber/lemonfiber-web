@@ -7,13 +7,16 @@
  * installed and what the stack's own checks then make of it, and every value a
  * recipe would carry elsewhere, a released one with the service it was read
  * from and why it leaves. An update is read as one account and a removal says
- * what stops and what it leaves unfilled before either happens.
+ * what stops and what it leaves unfilled before either happens. Each grant of
+ * a credential an act ends is named, read and done, with whether the plugin may
+ * still hold the credential.
  *
  * What lemonfiber writes into a report is its own and is passed through
  * unchanged. The words around it live in `messages/`.
  */
 import type { ByKind } from "@lemonfiber/sdk-ts";
 import { listed } from "./listed";
+import { endedLines } from "./ended";
 import { heldLines } from "./waiting";
 import { installedLines } from "./plugins";
 import type { Plugging } from "./requested";
@@ -280,14 +283,19 @@ export function takingLines(taking: PluginTaking): readonly string[] {
 
 /**
  * One credential that would cross to the plugin, in a line: the setting it is
- * held under, whose it is and what it would fill. No value is carried.
+ * held under, whose it is, and what it would fill or the plugin's service whose
+ * ask would carry it and what that asks for. No value is carried.
  */
 export function grantingLine(granting: PluginGranting): string {
-  return m.plug_granting({
+  const said = {
     credential: granting.credential,
     of: granting.of,
     capability: granting.for,
-  });
+  };
+  const service = granting.asks;
+  return service === undefined || service === null
+    ? m.plug_granting(said)
+    : m.plug_granting_asked({ ...said, service });
 }
 
 /** When a recipe runs, where it is not as part of the install or the update. */
@@ -375,6 +383,7 @@ export function removalLines(removal: PluginRemoval): readonly string[] {
     ...removal.leaves.map((one) =>
       m.plug_leaves({ capability: one.capability, plugin: one.filled_by }),
     ),
+    ...endedLines(removal.ended, false),
     ...undoLines(removal.went_back),
   ];
 }
@@ -398,6 +407,7 @@ function installedOutcome(install: PluginInstall): readonly string[] {
     lines.push(m.plug_broke({ title: one.now.title }));
   }
   if (said(install.secured)) lines.push(install.secured);
+  lines.push(...endedLines(install.ended, install.recorded));
   lines.push(...heldLines(install.waiting));
   const { reversed } = install;
   if (reversed !== undefined && reversed !== null) {
@@ -414,6 +424,7 @@ function updatedOutcome(update: PluginUpdate): readonly string[] {
       : m.plug_updated_not({ plugin: update.plugin, from: update.from }),
   ];
   if (said(update.stopped)) lines.push(update.stopped);
+  lines.push(...endedLines(update.install.ended, update.install.recorded));
   lines.push(...heldLines(update.install.waiting));
   const { restored } = update;
   if (restored !== undefined && restored !== null) {
@@ -463,6 +474,7 @@ function outcomeLines(report: Plugs): readonly string[] {
       removal.removed
         ? m.plug_removed({ plugin: removal.plugin })
         : m.plug_removed_not({ plugin: removal.plugin }),
+      ...endedLines(removal.ended, removal.removed),
       ...undoLines(removal.went_back),
     ];
   }

@@ -15,13 +15,18 @@ import {
 } from "./served";
 import {
   certified,
+  giveOffer,
+  givenGrant,
   inventory,
   komgaGrant,
   replacedCertificate,
   replaceOffer,
   revokedGrant,
   revokeOffer,
+  waiting,
+  waitingGrant,
   webPassword,
+  wouldGive,
   wouldReplace,
   wouldRevoke,
 } from "../api/credentials";
@@ -231,5 +236,69 @@ describe("replacing the internal certificate, from the settings screen", () => {
       name: m.credential_readings_asked(),
     });
     expect(await within(asked).findByText(moved)).toBeInTheDocument();
+  });
+});
+
+describe("granting a credential that waits, from the settings screen", () => {
+  it("reads the grant first as nothing given yet, gives it on a yes naming the reading, and reads the credentials again", async () => {
+    const sent = fresh();
+    revoking(
+      sent,
+      {
+        "credentials-grant": [
+          { status: 200, body: enveloped("credentials", wouldGive) },
+          { status: 200, body: enveloped("credentials", givenGrant) },
+        ],
+      },
+      waiting,
+    );
+
+    await userEvent.click(
+      await screen.findByRole("button", {
+        name: m.action_grant_give({
+          plugin: waitingGrant.plugin,
+          credential: waitingGrant.credential,
+        }),
+      }),
+    );
+    const asked = screen.getByRole("status", {
+      name: m.credential_readings_asked(),
+    });
+    expect(
+      await within(asked).findByText(
+        m.credential_grant_prose({ offer: giveOffer }),
+      ),
+    ).toBeInTheDocument();
+    await userEvent.click(
+      await within(asked).findByRole("button", {
+        name: m.action_grant_give_yes({ offer: giveOffer }),
+      }),
+    );
+    expect(
+      await within(asked).findByText(
+        m.came_grant_given({
+          plugin: waitingGrant.plugin,
+          credential: waitingGrant.credential,
+        }),
+      ),
+    ).toBeInTheDocument();
+    expect(sent.posted).toStrictEqual([
+      {
+        at: "/api/actions/credentials-grant",
+        body: JSON.stringify({
+          plugin: "comic-shelf",
+          credential: "qbittorrent.password",
+        }),
+      },
+      {
+        at: "/api/actions/credentials-grant",
+        body: JSON.stringify({
+          plugin: "comic-shelf",
+          credential: "qbittorrent.password",
+          offer: giveOffer,
+        }),
+      },
+    ]);
+    expect(times(sent, credentials)).toBe(2);
   });
 });

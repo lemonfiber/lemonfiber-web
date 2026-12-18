@@ -317,6 +317,7 @@ export const OFFERED_REQUESTS: readonly Request[] = [
   "plugin-run",
   "plugin-remove",
   "credentials-revoke",
+  "credentials-grant",
   "internal-certificate-replace",
   "settings-set",
   "settings-clear",

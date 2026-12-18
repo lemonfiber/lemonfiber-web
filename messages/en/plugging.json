@@ -116,5 +116,8 @@
   "plug_catalogue_off_setting": "Asking the catalogue is switched off. Setting {key} to {value} switches it on.",
   "plug_catalogue_failed": "The catalogue could not be read.",
   "plug_catalogue_empty": "The catalogue lists no plugin.",
-  "plug_catalogue_said": "Catalogue plugins"
+  "plug_catalogue_said": "Catalogue plugins",
+  "plug_granting_asked": "Would carry {credential}, a credential of {of}, to {service}, which asks for {capability}.",
+  "plug_granting_prose": "Each credential crosses only where its switch is on. One left off is declined, and the plugin goes on without it.",
+  "plug_section_ending": "Grants it ends"
 }

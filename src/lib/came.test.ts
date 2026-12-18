@@ -323,6 +323,18 @@ describe("what wiring the programs to each other came to", () => {
       }),
     ],
     [
+      {
+        state: "not-granted",
+        credential: "LIBRARY_CURATE_TV_API_KEY",
+        cure: "lemonfiber credentials grant comic-shelf LIBRARY_CURATE_TV_API_KEY",
+      },
+      m.came_wiring_not_granted({
+        connection: "SABnzbd into Sonarr",
+        credential: "LIBRARY_CURATE_TV_API_KEY",
+        cure: "lemonfiber credentials grant comic-shelf LIBRARY_CURATE_TV_API_KEY",
+      }),
+    ],
+    [
       { state: "restarted", service: "sonarr" },
       m.came_wiring_restarted({
         connection: "SABnzbd into Sonarr",

@@ -8,12 +8,14 @@
  * value could go in, so nothing here can draw one. Beside the credentials comes
  * lemonfiber's own account of what keeping them in files protects against and
  * what it does not, passed on as written. Each credential granted to a
- * third-party plugin names the plugin, what it was granted for and when.
+ * third-party plugin names the plugin, what it was granted for and when; each
+ * one a plugin asks for and is not granted names the plugin, its service that
+ * asks and what for.
  *
  * What lemonfiber writes into the inventory is its own and is passed through
  * unchanged. The words around it live in `messages/`.
  */
-import type { ByKind } from "@lemonfiber/sdk-ts";
+import type { ByKind, Reading } from "@lemonfiber/sdk-ts";
 import { stamped, whenOf } from "./instant";
 import { listed } from "./listed";
 import * as m from "../paraglide/messages.js";
@@ -112,11 +114,47 @@ export function strayGrants(inventory: Inventory): readonly Granted[] {
   return inventory.grants.filter((grant) => !settings.has(grant.credential));
 }
 
+/** Whether a grant waits to be given rather than being held. */
+export function waits(grant: Granted): boolean {
+  return grant.state === "waiting";
+}
+
+/** Each grant `reading` names waiting to be given, or none where it was not read. */
+export function waitingIn(
+  reading: Reading<Inventory> | undefined,
+): readonly Granted[] {
+  return reading?.ok === true ? reading.value.grants.filter(waits) : [];
+}
+
+/**
+ * One credential a plugin asks for and is not granted, in a line: the plugin,
+ * its service that asks, where one does, and what for.
+ */
+function waitingLine(grant: Granted, stray: boolean): string {
+  const said = {
+    credential: grant.credential,
+    of: grant.of,
+    plugin: grant.plugin,
+    capability: grant.for,
+  };
+  const service = grant.asks;
+  if (service === undefined || service === null) {
+    return stray
+      ? m.credential_waiting_stray(said)
+      : m.credential_waiting(said);
+  }
+  return stray
+    ? m.credential_waiting_stray_asked({ ...said, service })
+    : m.credential_waiting_asked({ ...said, service });
+}
+
 /**
  * One grant beside the credential it crosses, in a line: the plugin it is
- * granted to, what for, and when it was approved.
+ * granted to, what for, and when it was approved; or the plugin waiting for
+ * it.
  */
 export function grantLine(grant: Granted): string {
+  if (waits(grant)) return waitingLine(grant, false);
   const held = { plugin: grant.plugin, capability: grant.for };
   return stamped(grant.at)
     ? m.credential_granted({ ...held, when: whenOf(grant.at) })
@@ -125,6 +163,7 @@ export function grantLine(grant: Granted): string {
 
 /** One grant on its own, in a line that also names the credential and whose it is. */
 export function strayGrantLine(grant: Granted): string {
+  if (waits(grant)) return waitingLine(grant, true);
   const held = {
     credential: grant.credential,
     of: grant.of,

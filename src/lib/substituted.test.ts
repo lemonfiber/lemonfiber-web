@@ -4,6 +4,8 @@ import { filled, wouldFill, wouldLeave } from "../api/substitutions";
 import * as m from "../paraglide/messages.js";
 import { overlaid } from "../api/overlays";
 import { unvettedLines } from "./unvetted";
+import { endedLines } from "./ended";
+import { endedCarried } from "../api/plugs";
 
 describe("what choosing a filler would come to", () => {
   it("says what would fill it, that nothing does now, what asks, the setting and the reason", () => {
@@ -80,5 +82,19 @@ describe("what choosing a filler would come to", () => {
       substitution: { ...wouldFill.substitution, why: "" },
     };
     expect(substitutedLines(unsaid)).not.toContain(m.fill_why({ why: "" }));
+  });
+});
+
+describe("each grant a choice of filler ends", () => {
+  it("is named as it would end, then as ended once the choice is written", () => {
+    const ending = { ...wouldLeave, ended: [endedCarried] };
+    expect(substitutedLines(ending)).toContain(
+      endedLines([endedCarried], false).at(0),
+    );
+    expect(
+      substitutedLines({ ...ending, applied: true, rehearsed: false }),
+    ).toStrictEqual(
+      expect.arrayContaining([...endedLines([endedCarried], true)]),
+    );
   });
 });

@@ -16,6 +16,7 @@ import type {
   PluginUpdate,
   Plugs,
 } from "../lib/plugged";
+import type { Ended } from "../lib/ended";
 import { plugins, subtitles } from "./installs";
 
 /** The name the install's reading gives itself. */
@@ -178,6 +179,30 @@ export const crossing: PluginGranting = {
   of: "sonarr",
   for: "subtitles",
   approval: "sonarr.api_key@subtitle-fetch",
+};
+
+/** The torrent client's password, which the fetcher's search would carry. */
+export const carried: PluginGranting = {
+  credential: "qbittorrent.password",
+  of: "qbittorrent",
+  for: "download.torrent",
+  asks: "subfetch",
+  approval: "qbittorrent.password@subtitle-fetch",
+};
+
+/** The grant of that password, which an act ends while the fetcher may still hold it. */
+export const endedCarried: Ended = {
+  grant: {
+    plugin: "subtitle-fetch",
+    credential: "qbittorrent.password",
+    of: "qbittorrent",
+    for: "download.torrent",
+    asks: "subfetch",
+    state: "granted",
+    at: 1_790_000_000,
+  },
+  held: true,
+  rotate: "lemonfiber credentials --rotate qbittorrent.password",
 };
 
 /** What installing the fetcher would come to, were that key to cross to it. */

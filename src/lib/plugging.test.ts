@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   approvables,
   changedByPlugging,
+  declinedOf,
   everyPlugging,
   givenForPlug,
   installOf,
@@ -99,6 +100,32 @@ describe("what each asking sends", () => {
         offer: "plugin-remove:1",
       }),
     ).toStrictEqual({ plugin: "komga", offer: "plugin-remove:1" });
+  });
+  it("carries each credential declined beside those approved", () => {
+    expect(
+      givenForPlug({
+        doing: "plugin-install",
+        source: "komga",
+        offer: installOffer,
+        approved: [],
+        declined: [crossing.approval],
+      }),
+    ).toStrictEqual({
+      source: "komga",
+      offer: installOffer,
+      approved: [],
+      declined: [crossing.approval],
+    });
+  });
+
+  it("declines each credential a reading would grant that is left unapproved", () => {
+    expect(declinedOf(wouldInstallGranting, [])).toStrictEqual([
+      crossing.approval,
+    ]);
+    expect(declinedOf(wouldInstallGranting, [crossing.approval])).toStrictEqual(
+      [],
+    );
+    expect(declinedOf(undefined, [])).toStrictEqual([]);
   });
 });
 

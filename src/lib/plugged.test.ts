@@ -35,7 +35,10 @@ import {
   wouldRemove,
   wouldUpdate,
   crossing,
+  carried,
+  endedCarried,
 } from "../api/plugs";
+import { endedLines } from "./ended";
 import { plugins } from "../api/installs";
 import * as m from "../paraglide/messages.js";
 import { overlaid } from "../api/overlays";
@@ -635,5 +638,59 @@ describe("a credential that would cross to the plugin", () => {
         capability: "subtitles",
       }),
     );
+  });
+  it("names the plugin's service whose ask would carry it, and what that asks for", () => {
+    expect(grantingLine(carried)).toBe(
+      m.plug_granting_asked({
+        credential: "qbittorrent.password",
+        of: "qbittorrent",
+        service: "subfetch",
+        capability: "download.torrent",
+      }),
+    );
+  });
+});
+
+describe("each grant an act ends", () => {
+  const held = m.grant_held({
+    plugin: "subtitle-fetch",
+    rotate: "lemonfiber credentials --rotate qbittorrent.password",
+  });
+  const named = {
+    plugin: "subtitle-fetch",
+    credential: "qbittorrent.password",
+    of: "qbittorrent",
+  };
+
+  it("is named as it would end, and that the plugin may still hold it", () => {
+    expect(endedLines([endedCarried], false)).toStrictEqual([
+      m.grant_would_end(named),
+      held,
+    ]);
+  });
+
+  it("is named as ended once done, saying nothing of a copy never handed over", () => {
+    expect(endedLines([{ ...endedCarried, held: false }], true)).toStrictEqual([
+      m.came_grant_ends(named),
+    ]);
+    expect(endedLines(undefined, true)).toStrictEqual([]);
+  });
+
+  it("is read with a removal and said once it ran", () => {
+    const removal = { ...wouldRemove, ended: [endedCarried] };
+    expect(removalLines(removal)).toContain(held);
+    expect(
+      pluggedLines({ ...plugins, removal: { ...removal, removed: true } }),
+    ).toContain(m.came_grant_ends(named));
+  });
+
+  it("is said of an install and an update that ran", () => {
+    const ending = { ...installed, ended: [endedCarried] };
+    expect(pluggedLines({ ...plugins, install: ending })).toContain(
+      m.came_grant_ends(named),
+    );
+    expect(
+      pluggedLines({ ...plugins, update: { ...wouldUpdate, install: ending } }),
+    ).toContain(held);
   });
 });

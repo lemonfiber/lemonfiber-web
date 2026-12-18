@@ -1,12 +1,12 @@
 /**
- * Ending a third-party plugin's grant of another service's credential, and
- * replacing the certificate the media server presents inside the stack, and
- * how each asking reads.
+ * Ending a third-party plugin's grant of another service's credential, giving
+ * one that waits for a grant, and replacing the certificate the media server
+ * presents inside the stack, and how each asking reads.
  *
- * Two requests, each named as the endpoint names it, each asked for twice.
+ * Three requests, each named as the endpoint names it, each asked for twice.
  * Asked bare it changes nothing and answers with its reading: the grant it
- * would end and what would restart, or what replacing the certificate would do
- * and who is handed the new one, and the name that reading goes by. There is no
+ * would end or give and what would restart, or what replacing the certificate
+ * would do and who is handed the new one, and the name that reading goes by. There is no
  * bare yes. The yes is the same request carrying that name, so what changes is
  * what was read, or lemonfiber refuses and says what moved.
  */
@@ -15,8 +15,10 @@ import { sameDoing, type Asker, type Family } from "./asker";
 import type { Came } from "./came";
 import type { Inventory } from "./credentials";
 import {
+  giveLines,
   replaceLines,
   revokeLines,
+  type Given,
   type Revoked,
   type Rotation,
 } from "./revoked";
@@ -27,6 +29,7 @@ import * as m from "../paraglide/messages.js";
 /** Every request the credentials panel makes. */
 export const everyRevoking: readonly Revoking[] = [
   "credentials-revoke",
+  "credentials-grant",
   "internal-certificate-replace",
 ];
 
@@ -36,9 +39,12 @@ export function isRevoking(doing: Requested): doing is Revoking {
   return revoking.includes(doing);
 }
 
-/** The grant asked about: the plugin that holds it, and the credential it is of. */
+/**
+ * The grant asked about, to end or to give: the plugin that holds it or waits
+ * for it, and the credential it is of.
+ */
 interface Grant {
-  readonly doing: "credentials-revoke";
+  readonly doing: "credentials-revoke" | "credentials-grant";
   readonly plugin: string;
   readonly credential: string;
 }
@@ -50,9 +56,9 @@ interface Certificate {
 
 /** One asking. */
 export type Revoke =
-  /** What ending the grant would come to, with nothing ended. */
+  /** What ending or giving the grant would come to, with nothing changed. */
   | Grant
-  /** The grant ended, agreed to under the reading that named itself. */
+  /** The grant ended or given, agreed to under the reading that named itself. */
   | (Grant & { readonly offer: string })
   /** What replacing the certificate would come to, with nothing replaced. */
   | Certificate
@@ -108,6 +114,21 @@ export interface OfferedGrant {
   readonly revoked: Revoked;
 }
 
+/** A reading of giving a grant that waits standing for a yes, and its record. */
+export interface OfferedGiving {
+  readonly doing: "credentials-grant";
+  /** The record, which is what putting the reading away puts away. */
+  readonly id: string;
+  /** The name the reading gave itself, which the yes carries. */
+  readonly offer: string;
+  /** The plugin waiting for the grant. */
+  readonly plugin: string;
+  /** The credential the grant is of. */
+  readonly credential: string;
+  /** What giving it would come to. */
+  readonly given: Given;
+}
+
 /** A reading of replacing the certificate standing for a yes, and its record. */
 export interface OfferedReplacement {
   readonly doing: "internal-certificate-replace";
@@ -120,7 +141,7 @@ export interface OfferedReplacement {
 }
 
 /** A reading standing for a yes. */
-export type Offered = OfferedGrant | OfferedReplacement;
+export type Offered = OfferedGrant | OfferedGiving | OfferedReplacement;
 
 /** The reading a report holds for the grant asked about, where it holds one. */
 function grantOffered(
@@ -141,6 +162,27 @@ function grantOffered(
     plugin,
     credential,
     revoked,
+  };
+}
+
+/** The reading a report holds for the grant asked to be given, where it holds one. */
+function givingOffered(
+  id: string,
+  given: Work["given"],
+  report: Inventory,
+): OfferedGiving | undefined {
+  const { granted } = report;
+  const { plugin, credential } = given;
+  if (!report.rehearsed) return undefined;
+  if (granted === undefined || granted === null) return undefined;
+  if (plugin === undefined || credential === undefined) return undefined;
+  return {
+    doing: "credentials-grant",
+    id,
+    offer: granted.agreement,
+    plugin,
+    credential,
+    given: granted,
   };
 }
 
@@ -167,8 +209,11 @@ export function standingRevoke(work: readonly Work[]): Offered | undefined {
     return undefined;
   }
   const { report } = newest.came;
-  return newest.doing === "internal-certificate-replace"
-    ? replacementOffered(newest.id, report)
+  if (newest.doing === "internal-certificate-replace") {
+    return replacementOffered(newest.id, report);
+  }
+  return newest.doing === "credentials-grant"
+    ? givingOffered(newest.id, newest.given, report)
     : grantOffered(newest.id, newest.given, report);
 }
 
@@ -199,6 +244,15 @@ export function drawnOffer(offered: Offered): Drawn {
     };
   }
   const { plugin, credential } = offered;
+  if (offered.doing === "credentials-grant") {
+    return {
+      title: m.credential_grant_title(),
+      prose: m.credential_grant_prose({ offer }),
+      lines: giveLines(offered.given),
+      yes: m.action_grant_give_yes({ offer }),
+      agreed: { doing: offered.doing, plugin, credential, offer },
+    };
+  }
   return {
     title: m.credential_revoke_title(),
     prose: m.credential_revoke_prose({ offer }),

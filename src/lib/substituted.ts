@@ -7,13 +7,14 @@
  * what fills it now, every service that asks for it, the setting it writes,
  * what the operator said about it, and, most of all, anything it would leave with
  * nothing filling it: a service filling two capabilities that is replaced for
- * one stops filling the other. The same lines are said in the past once the
- * choice is written.
+ * one stops filling the other, and each grant of a credential it ends. The same
+ * lines are said in the past once the choice is written.
  *
  * What lemonfiber writes into the report is its own and is passed through
  * unchanged. The words around it live in `messages/`.
  */
 import type { ByKind } from "@lemonfiber/sdk-ts";
+import { endedLines } from "./ended";
 import { listed } from "./listed";
 import { unvettedLines } from "./unvetted";
 import * as m from "../paraglide/messages.js";
@@ -81,6 +82,7 @@ export function substitutedLines(report: Substituted): readonly string[] {
     ...leavesLines(change, done),
     ...partsLines(report),
     m.fill_setting({ setting: change.setting }),
+    ...endedLines(report.ended, done),
   );
   if (why !== undefined && why !== null && why !== "") {
     lines.push(m.fill_why({ why }));

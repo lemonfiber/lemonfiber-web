@@ -1,3 +1,4 @@
+import { unreachable } from "@lemonfiber/sdk-ts";
 import { describe, expect, it } from "vitest";
 import {
   grantLine,
@@ -5,6 +6,8 @@ import {
   heldLines,
   strayGrantLine,
   strayGrants,
+  waitingIn,
+  waits,
   wordOfMaker,
   wordOfOwner,
   wordOfState,
@@ -15,6 +18,8 @@ import {
   inventory,
   komgaGrant,
   staleKey,
+  waiting,
+  waitingGrant,
   webPassword,
 } from "../api/credentials";
 import * as m from "../paraglide/messages.js";
@@ -142,6 +147,62 @@ describe("each grant of a credential to a plugin", () => {
         of: "sonarr",
         plugin: "comic-shelf",
         capability: "library.read",
+      }),
+    );
+  });
+});
+
+describe("each credential a plugin asks for and is not granted", () => {
+  const unasked = { ...waitingGrant, asks: null };
+
+  it("waits, beside the credential it is of", () => {
+    expect(waits(waitingGrant)).toBe(true);
+    expect(waits(komgaGrant)).toBe(false);
+    expect(grantsOf(webPassword, [komgaGrant, waitingGrant])).toStrictEqual([
+      waitingGrant,
+    ]);
+  });
+
+  it("is each one a reading names, and none where nothing was read", () => {
+    expect(waitingIn({ ok: true, value: waiting })).toStrictEqual([
+      waitingGrant,
+    ]);
+    expect(waitingIn({ ok: false, problem: unreachable() })).toStrictEqual([]);
+    expect(waitingIn(undefined)).toStrictEqual([]);
+  });
+
+  it("names the plugin, its service that asks and what for", () => {
+    expect(grantLine(waitingGrant)).toBe(
+      m.credential_waiting_asked({
+        plugin: "comic-shelf",
+        service: "fetcher",
+        capability: "download.torrent",
+      }),
+    );
+    expect(grantLine(unasked)).toBe(
+      m.credential_waiting({
+        plugin: "comic-shelf",
+        capability: "download.torrent",
+      }),
+    );
+  });
+
+  it("names the credential and whose it is where it is listed nowhere else", () => {
+    expect(strayGrantLine(waitingGrant)).toBe(
+      m.credential_waiting_stray_asked({
+        credential: "qbittorrent.password",
+        of: "qbittorrent",
+        plugin: "comic-shelf",
+        service: "fetcher",
+        capability: "download.torrent",
+      }),
+    );
+    expect(strayGrantLine(unasked)).toBe(
+      m.credential_waiting_stray({
+        credential: "qbittorrent.password",
+        of: "qbittorrent",
+        plugin: "comic-shelf",
+        capability: "download.torrent",
       }),
     );
   });

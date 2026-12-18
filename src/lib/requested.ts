@@ -150,7 +150,8 @@ export type Plugging =
  * Something the credentials panel can ask for, named as the endpoint names it.
  * What each takes and how it is asked about is in `./revoking`.
  */
-export type Revoking = "credentials-revoke" | "internal-certificate-replace";
+export type Revoking =
+  "credentials-revoke" | "credentials-grant" | "internal-certificate-replace";
 
 /**
  * Something the settings panel can ask for, named as the endpoint names it.

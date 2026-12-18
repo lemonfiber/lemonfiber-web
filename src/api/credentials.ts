@@ -7,7 +7,7 @@
  * reader and the body agreeing with each other.
  */
 import type { Granted, Held, Inventory } from "../lib/credentials";
-import type { Revoked, Rotation } from "../lib/revoked";
+import type { Given, Revoked, Rotation } from "../lib/revoked";
 
 /** A password the operator supplied, in use by two consumers. */
 export const webPassword: Held = {
@@ -39,7 +39,21 @@ export const komgaGrant: Granted = {
   credential: staleKey.setting,
   of: "komga",
   for: "library.read",
+  state: "granted",
   at: 1_790_000_000,
+};
+
+/**
+ * The qBittorrent password, which the comic shelf's fetcher asks for to reach
+ * the torrent client, and is not granted.
+ */
+export const waitingGrant: Granted = {
+  plugin: "comic-shelf",
+  credential: webPassword.setting,
+  of: "qbittorrent",
+  for: "download.torrent",
+  asks: "fetcher",
+  state: "waiting",
 };
 
 /** Every credential, and what keeping them in files protects against. */
@@ -63,6 +77,8 @@ export const endingKomga: Revoked = {
   ended: false,
   grant: komgaGrant,
   restarts: ["comic-shelf"],
+  held: true,
+  rotate: "lemonfiber credentials --rotate komga.api_key",
 };
 
 /** What ending the Komga grant would come to, with nothing ended. */
@@ -77,6 +93,40 @@ export const revokedGrant: Inventory = {
   ...inventory,
   grants: [],
   revoked: { ...endingKomga, ended: true },
+};
+
+/** Every credential, with the qBittorrent password waiting for a grant. */
+export const waiting: Inventory = {
+  ...inventory,
+  grants: [komgaGrant, waitingGrant],
+};
+
+/** The name the reading of granting the qBittorrent password goes by. */
+export const giveOffer = "credentials-grant:9d1c";
+
+/** What granting the qBittorrent password would come to, as its reading names it. */
+export const givingPassword: Given = {
+  agreement: giveOffer,
+  given: false,
+  grant: waitingGrant,
+  restarts: ["comic-shelf"],
+};
+
+/** What granting the qBittorrent password would come to, with nothing given. */
+export const wouldGive: Inventory = {
+  ...waiting,
+  rehearsed: true,
+  granted: givingPassword,
+};
+
+/** The qBittorrent password granted under that reading. */
+export const givenGrant: Inventory = {
+  ...inventory,
+  grants: [
+    komgaGrant,
+    { ...waitingGrant, state: "granted", at: 1_790_000_600 },
+  ],
+  granted: { ...givingPassword, given: true },
 };
 
 /** The certificate the media server presents inside the stack, made by lemonfiber. */
