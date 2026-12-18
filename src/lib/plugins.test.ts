@@ -57,6 +57,80 @@ describe("one installed plugin", () => {
     );
   });
 
+  it("says each credential declined to it, and where it is granted after all", () => {
+    const declined = {
+      ...subtitles,
+      declined: [
+        {
+          credential: "qbittorrent.password",
+          of: "qbittorrent",
+          for: "download.torrent",
+          asks: "subfetch",
+        },
+      ],
+    };
+    expect(installedLines(declined, [])).toContain(
+      m.plugin_declined({
+        credential: "qbittorrent.password",
+        of: "qbittorrent",
+        capability: "download.torrent",
+      }),
+    );
+  });
+
+  it("says each other credential it waits for, beside those declined, and nothing of another plugin's", () => {
+    const declined = {
+      credential: "qbittorrent.password",
+      of: "qbittorrent",
+      for: "download.torrent",
+    };
+    const waiting = {
+      plugin: "subtitle-fetch",
+      credential: "radarr.api_key",
+      of: "radarr",
+      for: "library.curate",
+      asks: "subfetch",
+      state: "waiting",
+    } as const;
+    const lines = installedLines(
+      { ...subtitles, declined: [declined] },
+      [],
+      [
+        waiting,
+        { ...waiting, ...declined, asks: null },
+        { ...waiting, plugin: "comic-shelf" },
+        { ...waiting, asks: null, credential: "lidarr.api_key", of: "lidarr" },
+      ],
+    );
+    expect(lines).toContain(
+      m.plugin_waiting_asked({
+        credential: "radarr.api_key",
+        of: "radarr",
+        service: "subfetch",
+        capability: "library.curate",
+      }),
+    );
+    expect(lines).toContain(
+      m.plugin_waiting({
+        credential: "lidarr.api_key",
+        of: "lidarr",
+        capability: "library.curate",
+      }),
+    );
+    expect(
+      lines.filter((line) => line.includes("qbittorrent.password")),
+    ).toStrictEqual([
+      m.plugin_declined({
+        credential: "qbittorrent.password",
+        of: "qbittorrent",
+        capability: "download.torrent",
+      }),
+    ]);
+    expect(
+      lines.filter((line) => line.includes("radarr.api_key")),
+    ).toHaveLength(1);
+  });
+
   it("leaves out what its record does not say, and says it runs and fills nothing", () => {
     expect(installedLines(bare, plugins.sources ?? [])).toStrictEqual([
       m.plugin_version({ version: "0.1.0" }),

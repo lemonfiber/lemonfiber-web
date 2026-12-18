@@ -1,14 +1,16 @@
 /**
- * What ending a plugin's grant of a credential, or replacing the media
- * server's internal certificate, would come to, or came to, in lines a reader
- * can carry.
+ * What ending a plugin's grant of a credential, giving one that waits, or
+ * replacing the media server's internal certificate, would come to, or came to,
+ * in lines a reader can carry.
  *
  * A reading names the grant it would end, the plugin's services that would
  * restart once the credential is withdrawn, that the plugin stays installed
- * with what the credential was for left unfilled, and that a value already
- * handed is taken back only by rotating the credential. What a revoke that ran
- * came to says whether the grant ended, what restarted, and why nothing did
- * where lemonfiber says so.
+ * with what the credential was for left unfilled, and, where the plugin was
+ * handed the credential, that it may still hold it and that rotating it at the
+ * terminal takes the copy back. What a revoke that ran came to says whether the
+ * grant ended, what restarted, and why nothing did where lemonfiber says so. A
+ * grant that waits is read the same way: what it gives, what restarts, and that
+ * the next seed hands it on.
  *
  * A reading of the replacement says what a real run would do, where the
  * certificate that would be written over is kept, what would still be owed
@@ -32,16 +34,62 @@ export type Rotation = NonNullable<Inventory["rotated"]>;
 /** How far a replacement reached one thing that reads it. */
 type Propagation = Rotation["consumers"][number];
 
-/** What stays once a grant is ended, line by line. */
+/** What giving one grant that waits would come to, or came to. */
+export type Given = NonNullable<Inventory["granted"]>;
+
+/**
+ * What stays once a grant is ended, line by line, and where the plugin may
+ * still hold the credential, that rotating it at the terminal takes the copy
+ * back.
+ */
 function afterLines(revoked: Revoked): readonly string[] {
   const { grant } = revoked;
-  return [
+  const lines = [
     m.credential_revoke_stays({
       plugin: grant.plugin,
       capability: grant.for,
     }),
-    m.credential_revoke_rotate({ credential: grant.credential }),
   ];
+  if (revoked.held) {
+    lines.push(m.grant_held({ plugin: grant.plugin, rotate: revoked.rotate }));
+  }
+  return lines;
+}
+
+/**
+ * What giving a grant that waits would do, line by line: the grant it gives,
+ * what restarts, and that the next seed hands it to the plugin's connections.
+ */
+export function giveLines(given: Given): readonly string[] {
+  const { grant, restarts } = given;
+  return [
+    m.credential_grant_gives({
+      plugin: grant.plugin,
+      credential: grant.credential,
+      of: grant.of,
+      capability: grant.for,
+    }),
+    restarts.length === 0
+      ? m.credential_grant_restarts_none()
+      : m.credential_grant_restarts({ services: listed(restarts) }),
+    m.credential_grant_seed(),
+  ];
+}
+
+/** What a grant that was given came to, line by line. */
+function givenLines(given: Given): readonly string[] {
+  const { grant, restarts, unrestarted } = given;
+  const named = { plugin: grant.plugin, credential: grant.credential };
+  const lines = [
+    given.given ? m.came_grant_given(named) : m.came_grant_not_given(named),
+  ];
+  if (restarts.length > 0) {
+    lines.push(m.came_grant_restarted({ services: listed(restarts) }));
+  }
+  if (unrestarted !== undefined && unrestarted !== null) {
+    lines.push(m.came_grant_unrestarted({ why: unrestarted }));
+  }
+  return lines;
 }
 
 /**
@@ -146,13 +194,14 @@ function replacedLines(rotation: Rotation): readonly string[] {
  * drawn whole beside its yes.
  */
 export function revokedLines(report: Inventory): readonly string[] {
-  const { revoked, rotated } = report;
+  const { revoked, rotated, granted } = report;
   if (rotated !== undefined && rotated !== null) return replacedLines(rotated);
-  if (revoked === undefined || revoked === null) {
+  const asked = revoked ?? granted;
+  if (asked === undefined || asked === null) {
     return [m.came_credentials_read({ count: report.held.length })];
   }
   if (report.rehearsed) {
-    return [m.came_rehearsed(), m.reading_named({ offer: revoked.agreement })];
+    return [m.came_rehearsed(), m.reading_named({ offer: asked.agreement })];
   }
-  return endedLines(revoked);
+  return "given" in asked ? givenLines(asked) : endedLines(asked);
 }

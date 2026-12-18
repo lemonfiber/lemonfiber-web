@@ -6,6 +6,7 @@ import {
   installMade,
   installOffer,
   installRead,
+  installReadEnding,
   installReadGranting,
   installReadGuarded,
   installReadWaiting,
@@ -20,7 +21,14 @@ import type { Freshness } from "../lib/freshness";
 import type { Plugger } from "../lib/plugging";
 import type { Installed } from "../lib/plugins";
 import { grantingLine, takingLines, writesLines } from "../lib/plugged";
-import { crossing, guarding, readInstall, wouldInstall } from "../api/plugs";
+import {
+  crossing,
+  endedCarried,
+  guarding,
+  readInstall,
+  wouldInstall,
+} from "../api/plugs";
+import { endedLines } from "../lib/ended";
 import * as m from "../paraglide/messages.js";
 
 const answered: Freshness = { kind: "answered", secondsAgo: 5 };
@@ -268,7 +276,7 @@ describe("acting on a plugin, on the settings screen", () => {
     expect(screen.getByText(m.plug_granting_none())).toBeVisible();
   });
 
-  it("draws each credential that would cross, off until approved on its own switch, and agreeing to the reading approves none", async () => {
+  it("draws each credential that would cross, off until approved on its own switch, and agreeing to the reading declines each left off", async () => {
     const onask = vi.fn();
     drawn({ ...plugger, work: [installReadGranting], onask });
     const offer = within(asked()).getByRole("region", {
@@ -288,14 +296,33 @@ describe("acting on a plugin, on the settings screen", () => {
 
     await press(m.action_plug_install_yes({ offer: installOffer }));
     expect(onask).toHaveBeenLastCalledWith(
-      expect.objectContaining({ approved: [] }),
+      expect.objectContaining({
+        approved: [],
+        declined: ["sonarr.api_key@subtitle-fetch"],
+      }),
     );
 
     await userEvent.click(screen.getByRole("button", { name: approval }));
     await press(m.action_plug_install_yes({ offer: installOffer }));
     expect(onask).toHaveBeenLastCalledWith(
+      expect.not.objectContaining({ declined: expect.anything() }),
+    );
+    expect(onask).toHaveBeenLastCalledWith(
       expect.objectContaining({ approved: ["sonarr.api_key@subtitle-fetch"] }),
     );
+  });
+
+  it("names each grant the install would end, and that the plugin may still hold the credential", () => {
+    drawn({ ...plugger, work: [installReadEnding] });
+    const offer = within(asked()).getByRole("region", {
+      name: m.plug_offer_title(),
+    });
+    expect(
+      within(offer).getByRole("heading", { name: m.plug_section_ending() }),
+    ).toBeVisible();
+    for (const line of endedLines([endedCarried], false)) {
+      expect(within(offer).getByText(line)).toBeVisible();
+    }
   });
 
   it("asks again for a grant on every update, off even where the plugin already holds it, and off again on a reading opened anew", async () => {
@@ -322,6 +349,7 @@ describe("acting on a plugin, on the settings screen", () => {
       source: "example.org/subtitle-fetch.git",
       offer: "plugin-update:6a31",
       approved: [],
+      declined: [crossing.approval],
     });
 
     await userEvent.click(screen.getByRole("button", { name: approval }));

@@ -6,6 +6,7 @@
  * running lemonfiber, in `../api/plugs`.
  */
 import {
+  endedCarried,
   installOffer,
   madeInstall,
   readInstall,
@@ -13,6 +14,7 @@ import {
   wouldInstallGuarded,
   wouldRemove,
   wouldInstallWaiting,
+  wouldInstall,
   wouldUpdate,
 } from "../api/plugs";
 import { readProve, readRun } from "../api/proofs";
@@ -49,6 +51,19 @@ export const installReadGranting: Work = {
   came: {
     kind: "plugins",
     report: { ...readInstall, install: wouldInstallGranting },
+  },
+};
+
+/** A record of reading an install that would end a grant the plugin was handed. */
+export const installReadEnding: Work = {
+  ...installRead,
+  id: "56",
+  came: {
+    kind: "plugins",
+    report: {
+      ...readInstall,
+      install: { ...wouldInstall, ended: [endedCarried] },
+    },
   },
 };
 

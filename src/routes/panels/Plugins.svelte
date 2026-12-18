@@ -17,6 +17,7 @@
   import Plugging from "./Plugging.svelte";
   import PlugCatalogue from "./PlugCatalogue.svelte";
   import type { PluginCatalogue } from "../../lib/catalogued";
+  import type { Granted } from "../../lib/credentials";
   import * as m from "../../paraglide/messages.js";
 
   interface Props {
@@ -28,9 +29,11 @@
     offering?: Reading<PluginCatalogue> | undefined;
     /** What acting on a plugin asks for, where this page may act. */
     plugger?: Plugger | undefined;
+    /** Each credential a plugin waits for a grant of, as the credentials read names it. */
+    waiting?: readonly Granted[] | undefined;
   }
 
-  let { plugins, freshness, offering, plugger }: Props = $props();
+  let { plugins, freshness, offering, plugger, waiting }: Props = $props();
 
   const substitutedId = $props.id();
 
@@ -44,8 +47,9 @@
 
 <!--
   Every plugin on this machine: each under its name, with what it does, the
-  version installed, where it came from, what it runs and fills, and whether
-  its source still answers where that was asked; and every capability a
+  version installed, where it came from, what it runs and fills, each
+  credential it holds or waits for a grant of, and whether its source still
+  answers where that was asked; and every capability a
   plugin's service fills in place of the stack's own; and what the plugin
   catalogue offers. Where acting is given, each plugin can be updated,
   removed, proved again or have a recipe it runs by name run, and another
@@ -76,7 +80,7 @@
         <li>
           <h3>{nameOf(plugin)}</h3>
           <ul class="lines">
-            {#each installedLines(plugin, sources) as line, at (at)}
+            {#each installedLines(plugin, sources, waiting) as line, at (at)}
               <li><Said text={line} /></li>
             {/each}
           </ul>

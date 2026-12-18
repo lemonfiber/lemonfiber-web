@@ -5,8 +5,10 @@
  * is installed under where its record carries no name. Its lines say what it
  * does in its author's words, the version installed, the source it came from
  * and the commit that source resolved to, what signed it, when it went on,
- * the services it placed and the capabilities they fill, and each credential
- * of another service it was granted, with when. Where the reading
+ * the services it placed and the capabilities they fill, each credential of
+ * another service it was granted, with when, and each it waits for: declined
+ * at its install, or of a service an ask of it came to reach after, which the
+ * credentials read names. Where the reading
  * asked each plugin's source whether it still answers, that is said too: a
  * source that has gone leaves the plugin running as it was installed, and
  * takes away the way to a newer version. Every capability the operator chose
@@ -17,6 +19,7 @@
  * unchanged. The words around it live in `messages/`.
  */
 import type { ByKind } from "@lemonfiber/sdk-ts";
+import type { Granted } from "./credentials";
 import { stamped, whenOf } from "./instant";
 import { listed } from "./listed";
 import { said } from "./said";
@@ -90,23 +93,59 @@ function placedLines(plugin: Installed): readonly string[] {
 
 /**
  * One installed plugin, line by line: what it does, the version installed,
- * where it came from, what it runs and fills, each grant it holds, and whether
+ * where it came from, what it runs and fills, each grant it holds, each one
+ * declined, each other credential `waiting` names it waiting for, and whether
  * its source still answers where the reading asked.
  */
 export function installedLines(
   plugin: Installed,
   sources: readonly Source[],
+  waiting: readonly Granted[] | undefined = [],
 ): readonly string[] {
   const { description } = plugin;
   const source = sources.find((one) => one.plugin === plugin.plugin);
+  const declined = plugin.declined ?? [];
   return [
     ...(said(description) ? [description] : []),
     m.plugin_version({ version: plugin.version }),
     ...originLines(plugin),
     ...placedLines(plugin),
     ...(plugin.granted ?? []).map((grant) => grantedLine(grant)),
+    ...declined.map((grant) => declinedLine(grant)),
+    ...waiting
+      .filter(
+        (grant) =>
+          grant.plugin === plugin.plugin &&
+          !declined.some((one) => sameAsk(one, grant)),
+      )
+      .map((grant) => waitingLine(grant)),
     ...(source === undefined ? [] : [sourceLine(source)]),
   ];
+}
+
+/** Whether a declined credential and a waiting one are the same ask. */
+function sameAsk(declined: Grant, waiting: Granted): boolean {
+  return (
+    declined.credential === waiting.credential &&
+    declined.of === waiting.of &&
+    declined.for === waiting.for
+  );
+}
+
+/**
+ * One credential of another service the plugin waits for, in a line, with
+ * its service that asks where one does, and where it is granted.
+ */
+function waitingLine(grant: Granted): string {
+  const named = {
+    credential: grant.credential,
+    of: grant.of,
+    capability: grant.for,
+  };
+  const service = grant.asks;
+  return service === undefined || service === null
+    ? m.plugin_waiting(named)
+    : m.plugin_waiting_asked({ ...named, service });
 }
 
 /** One credential of another service the plugin holds, in a line. */
@@ -119,6 +158,18 @@ function grantedLine(grant: Grant): string {
   return stamped(grant.at)
     ? m.plugin_granted({ ...held, when: whenOf(grant.at) })
     : m.plugin_granted_unapproved(held);
+}
+
+/**
+ * One credential of another service the operator declined to grant the plugin,
+ * in a line, and where it is granted after all.
+ */
+function declinedLine(grant: Grant): string {
+  return m.plugin_declined({
+    credential: grant.credential,
+    of: grant.of,
+    capability: grant.for,
+  });
 }
 
 /** A capability a plugin's service fills by the operator's choice. */

@@ -6,10 +6,10 @@
  * Asked bare, each writes nothing and answers with its reading: everything it
  * would write, reach, prove and stop, and the name that reading goes by. There
  * is no bare yes. The yes is the same request carrying that name, with every
- * value a recipe would carry elsewhere, every privileged shape and every
- * credential of another service that would cross to the plugin approved one
- * by one, so what runs is what was read, or lemonfiber refuses and says what
- * moved. An update names the source it updates from, which is the one the
+ * value a recipe would carry elsewhere and every privileged shape approved one
+ * by one, and every credential of another service that would cross to the
+ * plugin approved or declined one by one, so what runs is what was read, or
+ * lemonfiber refuses and says what moved. An update names the source it updates from, which is the one the
  * plugin's record keeps.
  */
 import type { Arguments } from "../api/acting";
@@ -45,12 +45,14 @@ export function isPlugging(doing: Requested): doing is Plugging {
 }
 
 /**
- * The yes to a reading: the name it went by, each value approved, and what
- * was given for each input its recipes ask, as `name=value`.
+ * The yes to a reading: the name it went by, each value approved, each
+ * credential declined, and what was given for each input its recipes ask, as
+ * `name=value`.
  */
 interface Yes {
   readonly offer: string;
   readonly approved: readonly string[];
+  readonly declined?: readonly string[];
   readonly inputs?: readonly string[];
 }
 
@@ -119,7 +121,13 @@ export function givenForPlug(plug: Plug): Arguments {
   const named = namedBy(plug);
   if (!("offer" in plug)) return named;
   if (!("approved" in plug)) return { ...named, offer: plug.offer };
-  const yes = { ...named, offer: plug.offer, approved: [...plug.approved] };
+  const declined = plug.declined ?? [];
+  const yes = {
+    ...named,
+    offer: plug.offer,
+    approved: [...plug.approved],
+    ...(declined.length === 0 ? {} : { declined: [...declined] }),
+  };
   const inputs = plug.inputs ?? [];
   return inputs.length === 0 ? yes : { ...yes, inputs: [...inputs] };
 }
@@ -311,3 +319,16 @@ export function installOf(offered: Offered): PluginInstall | undefined {
  * controls asks for.
  */
 export type Plugger = Asker<Plug>;
+
+/**
+ * Each credential a reading would grant that is not among `approved`, as its
+ * approval is written, which the yes carries as declined.
+ */
+export function declinedOf(
+  install: PluginInstall | undefined,
+  approved: readonly string[],
+): readonly string[] {
+  return (install?.granting ?? [])
+    .map((granting) => granting.approval)
+    .filter((approval) => !approved.includes(approval));
+}

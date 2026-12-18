@@ -8,11 +8,14 @@ import {
   revoking,
   standingRevoke,
 } from "./revoking";
-import { replaceLines, revokeLines } from "./revoked";
+import { giveLines, replaceLines, revokeLines } from "./revoked";
 import type { Work } from "./work";
 import {
   certified,
   endingKomga,
+  giveOffer,
+  givenGrant,
+  givingPassword,
   inventory,
   komgaGrant,
   replacedCertificate,
@@ -20,6 +23,8 @@ import {
   replacingCertificate,
   revokedGrant,
   revokeOffer,
+  waitingGrant,
+  wouldGive,
   wouldReplace,
   wouldRevoke,
 } from "../api/credentials";
@@ -50,6 +55,17 @@ const revokeMade: Work = {
   came: { kind: "credentials", report: revokedGrant },
 };
 
+/** A record of what granting the qBittorrent password would come to. */
+const giveRead: Work = {
+  id: "91",
+  doing: "credentials-grant",
+  scoped: false,
+  given: { plugin: waitingGrant.plugin, credential: waitingGrant.credential },
+  at: "done",
+  job: undefined,
+  came: { kind: "credentials", report: wouldGive },
+};
+
 /** A record of what replacing the internal certificate would come to. */
 const replaceRead: Work = {
   id: "81",
@@ -75,6 +91,7 @@ describe("what the credentials panel asks for", () => {
     expect(isRevoking("plugin-remove")).toBe(false);
     expect(revoking.owns("credentials-revoke")).toBe(true);
     expect(revoking.owns("internal-certificate-replace")).toBe(true);
+    expect(revoking.owns("credentials-grant")).toBe(true);
   });
 
   it("asks nothing before a reading, which is itself the question", () => {
@@ -282,5 +299,78 @@ describe("the reading standing for a yes", () => {
       given: { credential: "komga.api_key" },
     };
     expect(standingRevoke([nobody])).toBeUndefined();
+  });
+});
+
+describe("a grant that waits", () => {
+  it("is read by the plugin and the credential, and given carrying its reading's name", () => {
+    const giving = {
+      doing: "credentials-grant",
+      plugin: waitingGrant.plugin,
+      credential: waitingGrant.credential,
+    } as const;
+    expect(givenForRevoke(giving)).toStrictEqual({
+      plugin: "comic-shelf",
+      credential: "qbittorrent.password",
+    });
+    expect(revoking.given({ ...giving, offer: giveOffer })).toStrictEqual({
+      plugin: "comic-shelf",
+      credential: "qbittorrent.password",
+      offer: giveOffer,
+    });
+  });
+
+  it("stands as the newest reading, labelled as nothing given yet, with a yes giving it", () => {
+    const standing = standingRevoke([giveRead]);
+    expect(standing).toStrictEqual({
+      doing: "credentials-grant",
+      id: giveRead.id,
+      offer: giveOffer,
+      plugin: "comic-shelf",
+      credential: "qbittorrent.password",
+      given: givingPassword,
+    });
+    expect(
+      standing === undefined ? undefined : drawnOffer(standing),
+    ).toStrictEqual({
+      title: m.credential_grant_title(),
+      prose: m.credential_grant_prose({ offer: giveOffer }),
+      lines: giveLines(givingPassword),
+      yes: m.action_grant_give_yes({ offer: giveOffer }),
+      agreed: {
+        doing: "credentials-grant",
+        plugin: "comic-shelf",
+        credential: "qbittorrent.password",
+        offer: giveOffer,
+      },
+    });
+  });
+
+  it("stands no longer once given, nor where the reading names no plugin", () => {
+    const made: Work = {
+      ...giveRead,
+      id: "92",
+      came: { kind: "credentials", report: givenGrant },
+    };
+    expect(standingRevoke([made, giveRead])).toBeUndefined();
+    const nobody: Work = {
+      ...giveRead,
+      given: { credential: "qbittorrent.password" },
+    };
+    expect(standingRevoke([nobody])).toBeUndefined();
+    const plain: Work = {
+      ...giveRead,
+      came: { kind: "credentials", report: { ...inventory, rehearsed: true } },
+    };
+    expect(standingRevoke([plain])).toBeUndefined();
+  });
+
+  it("changes the settings once given, and not on its reading", () => {
+    expect(changedByRevoking({ kind: "credentials", report: givenGrant })).toBe(
+      true,
+    );
+    expect(changedByRevoking({ kind: "credentials", report: wouldGive })).toBe(
+      false,
+    );
   });
 });

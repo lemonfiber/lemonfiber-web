@@ -421,7 +421,6 @@
   "credential_revoke_restarts": "Restarts {services} once the credential is withdrawn.",
   "credential_revoke_restarts_none": "Restarts none of the plugin's services.",
   "credential_revoke_stays": "{plugin} stays installed, with {capability} left unfilled.",
-  "credential_revoke_rotate": "A value already handed is taken back only by rotating {credential}.",
   "reading_named": "This reading is named {offer}.",
   "credential_readings_asked": "Credential readings",
   "credential_replace_title": "Replacing the internal certificate",
@@ -736,5 +735,18 @@
   "subtitles_item_episode": "Series {id}, season {season} episode {number}",
   "subtitles_lacks": "Lacks {languages}.",
   "subtitles_controls": "Subtitle controls",
-  "subtitles_asked": "Subtitle requests"
+  "subtitles_asked": "Subtitle requests",
+  "plugin_declined": "It was not granted {credential}, a credential of {of}, for {capability}; the credentials panel grants it.",
+  "plugin_waiting": "It waits for {credential}, a credential of {of}, for {capability}; the credentials panel grants it.",
+  "plugin_waiting_asked": "It waits for {credential}, a credential of {of}, which its {service} asks for {capability}; the credentials panel grants it.",
+  "credential_waiting": "Asked for by the plugin {plugin} for {capability}, and not granted yet.",
+  "credential_waiting_asked": "Asked for by the plugin {plugin}, whose {service} asks for {capability}, and not granted yet.",
+  "credential_waiting_stray": "{credential}, a credential of {of}, is asked for by the plugin {plugin} for {capability}, and not granted yet.",
+  "credential_waiting_stray_asked": "{credential}, a credential of {of}, is asked for by the plugin {plugin}, whose {service} asks for {capability}, and not granted yet.",
+  "credential_grant_title": "Granting the credential",
+  "credential_grant_prose": "Nothing is given yet. This is everything granting the credential would do, as lemonfiber read it. Saying yes agrees to this reading, named {offer}, and lemonfiber refuses if anything has moved since.",
+  "credential_grant_gives": "Grants {credential}, a credential of {of}, to the plugin {plugin} for {capability}, so it crosses to the plugin.",
+  "credential_grant_restarts": "Restarts {services} once the credential is written.",
+  "credential_grant_restarts_none": "Restarts none of the plugin's services, since none reads it.",
+  "credential_grant_seed": "The next seed hands it to the connections the plugin's asks make."
 }

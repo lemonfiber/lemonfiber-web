@@ -148,6 +148,7 @@ describe("a grant left off, from the settings screen", () => {
         source: "subtitle-fetch",
         offer: installOffer,
         approved: [],
+        declined: [crossing.approval],
       }),
     });
   });

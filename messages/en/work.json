@@ -100,6 +100,7 @@
   "came_wiring_failed": "{connection} was tried and refused. The service said: {detail}",
   "came_wiring_refused": "{connection} was not wired, and running it again will not change that: {reason}",
   "came_wiring_unmatched": "{connection} was not wired, because nothing lemonfiber does connects these two: {reason}",
+  "came_wiring_not_granted": "{connection} was not wired, because it would carry {credential}, which the plugin is not granted; the credentials panel grants it, or at the terminal: {cure}",
   "came_wiring_kept": "{connection} keeps the change made by hand in {path}. Only reapplying the preset puts it back.",
   "came_wiring_adopted": "Kept as they were set by hand: {connections}.",
   "came_wiring_would_take_back": "A real run would take these download clients lemonfiber added back out, because nothing here answers where they point any more: {connections}.",
@@ -165,7 +166,7 @@
   "came_undo_rehold": "a secret was put back to the value it held",
   "came_undo_resettle": "a setting was put back to what it held",
   "came_undo_regrant_give": "a credential grant it ended was given back to the plugin",
-  "came_undo_regrant_end": "a credential grant it gave a plugin was ended",
+  "came_undo_regrant_end": "a credential grant it gave a plugin was ended; the plugin may still hold the credential, and rotating it at the terminal takes the copy back",
   "came_undo_move_back": "a service's state was moved back to where it was",
   "came_undo_keep_copy": "the copy of a volume was kept, and the volume was never changed",
   "came_undo_leave": "the operator's own file was left as it is",
@@ -596,5 +597,13 @@
   "came_subtitles_nothing": "{name}: nothing was placed and nothing was missing.",
   "came_subtitles_would": "{name} would be fetched.",
   "came_subtitles_unanswered": "{name}: the finder did not fetch. {why}",
-  "action_news_seen": "Mark all seen"
+  "action_news_seen": "Mark all seen",
+  "came_grant_ends": "The grant of {credential}, a credential of {of}, to {plugin} ended.",
+  "grant_would_end": "Would end the grant of {credential}, a credential of {of}, to {plugin}.",
+  "grant_held": "{plugin} may still hold the credential; rotating it at the terminal, with {rotate}, takes the copy back.",
+  "came_grant_given": "{plugin} is granted {credential}.",
+  "came_grant_not_given": "{plugin} is still not granted {credential}.",
+  "doing_grant_title": "Granting a credential",
+  "action_grant_give": "Grant {plugin} {credential}",
+  "action_grant_give_yes": "Grant as {offer}"
 }

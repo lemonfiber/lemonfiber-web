@@ -25,10 +25,12 @@
   import {
     approvables,
     carriedBy,
+    declinedOf,
     installOf,
     type Offered,
     type Plug,
   } from "../../lib/plugging";
+  import { endedLines } from "../../lib/ended";
   import * as m from "../../paraglide/messages.js";
 
   interface Props {
@@ -101,6 +103,12 @@
         { title: m.plug_section_reaches(), lines: reachesLines(install) },
         { title: m.plug_section_verified(), lines: verificationLines(install) },
       );
+      if ((install.ended ?? []).length > 0) {
+        drawn.push({
+          title: m.plug_section_ending(),
+          lines: endedLines(install.ended, false),
+        });
+      }
       if (install.waiting.length > 0) {
         drawn.push({
           title: m.waits_title(),
@@ -122,13 +130,19 @@
       : [...approved, approval];
   }
 
-  /** The yes this reading is answered with, carrying what was typed for its inputs. */
+  /**
+   * The yes this reading is answered with, carrying each credential left off
+   * as declined and what was typed for its inputs.
+   */
   function yesTo(sent: readonly string[]): Plug {
     const { offer } = offered;
+    const declined = declinedOf(install, approved);
+    const decided =
+      declined.length === 0 ? { approved } : { approved, declined };
     const agreed =
       sent.length === 0
-        ? { offer, approved }
-        : { offer, approved, inputs: sent };
+        ? { offer, ...decided }
+        : { offer, ...decided, inputs: sent };
     switch (offered.doing) {
       case "plugin-install":
         return { doing: offered.doing, source: offered.source, ...agreed };
@@ -176,11 +190,12 @@
   everywhere it and its recipes would reach, how it is proved and checked, each
   service it would leave held back with what it waits for, and
   every recipe with each call it makes and each value it could carry, every
-  privileged shape a service of it would take, and every credential of another
-  service that would cross to it. A value that would leave the machine or the
-  service it was read from, a privileged shape and a credential are each
-  approved on a switch of their own, off until turned on, so agreeing to the
-  plugin is never agreeing to what it sends or to what it is given.
+  privileged shape a service of it would take, every credential of another
+  service that would cross to it, and every grant the act would end. A value
+  that would leave the machine or the service it was read from, a privileged
+  shape and a credential are each approved on a switch of their own, off until
+  turned on, so agreeing to the plugin is never agreeing to what it sends or to
+  what it is given; a credential left off is declined, and the yes says so.
   The yes names the reading it agrees to, and lemonfiber refuses it where what
   is there has moved since.
 -->
@@ -235,6 +250,7 @@
     <div class="part">
       <h4>{m.plug_section_granting()}</h4>
       {#if install.granting.length > 0}
+        <p class="prose"><Said text={m.plug_granting_prose()} /></p>
         <ul class="pairs">
           {#each install.granting as granting (granting.approval)}
             <li>

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  giveLines,
   replaceLines,
   revokedLines,
   revokeLines,
@@ -7,6 +8,9 @@ import {
 } from "./revoked";
 import {
   endingKomga,
+  giveOffer,
+  givenGrant,
+  givingPassword,
   internalCertificate,
   inventory,
   replacedCertificate,
@@ -14,6 +18,7 @@ import {
   replacingCertificate,
   revokedGrant,
   revokeOffer,
+  wouldGive,
   wouldReplace,
   wouldRevoke,
 } from "../api/credentials";
@@ -27,7 +32,10 @@ const after = [
     plugin: "comic-shelf",
     capability: "library.read",
   }),
-  m.credential_revoke_rotate({ credential: "komga.api_key" }),
+  m.grant_held({
+    plugin: "comic-shelf",
+    rotate: "lemonfiber credentials --rotate komga.api_key",
+  }),
 ];
 
 describe("what ending a grant would do", () => {
@@ -48,6 +56,67 @@ describe("what ending a grant would do", () => {
     expect(revokeLines({ ...reading, restarts: [] })[1]).toBe(
       m.credential_revoke_restarts_none(),
     );
+  });
+});
+
+describe("what ending a grant never handed over says", () => {
+  it("says nothing of a copy the plugin may hold", () => {
+    expect(revokeLines({ ...reading, held: false })).not.toContain(after[1]);
+  });
+});
+
+describe("what giving a grant that waits would do", () => {
+  it("names the grant, what restarts and that the next seed hands it on", () => {
+    expect(giveLines(givingPassword)).toStrictEqual([
+      m.credential_grant_gives({
+        plugin: "comic-shelf",
+        credential: "qbittorrent.password",
+        of: "qbittorrent",
+        capability: "download.torrent",
+      }),
+      m.credential_grant_restarts({ services: "comic-shelf" }),
+      m.credential_grant_seed(),
+    ]);
+  });
+
+  it("says nothing restarts where nothing reads the credential", () => {
+    expect(giveLines({ ...givingPassword, restarts: [] })[1]).toBe(
+      m.credential_grant_restarts_none(),
+    );
+  });
+});
+
+describe("what a grant given came to", () => {
+  it("says a reading gave nothing, and names it", () => {
+    expect(revokedLines(wouldGive)).toStrictEqual([
+      m.came_rehearsed(),
+      m.reading_named({ offer: giveOffer }),
+    ]);
+  });
+
+  it("says the grant was given and what restarted", () => {
+    expect(revokedLines(givenGrant)).toStrictEqual([
+      m.came_grant_given({
+        plugin: "comic-shelf",
+        credential: "qbittorrent.password",
+      }),
+      m.came_grant_restarted({ services: "comic-shelf" }),
+    ]);
+  });
+
+  it("says one not given, and why nothing restarted", () => {
+    const why = "Docker is not answering.";
+    const report = {
+      ...givenGrant,
+      granted: { ...givingPassword, restarts: [], unrestarted: why },
+    };
+    expect(revokedLines(report)).toStrictEqual([
+      m.came_grant_not_given({
+        plugin: "comic-shelf",
+        credential: "qbittorrent.password",
+      }),
+      m.came_grant_unrestarted({ why }),
+    ]);
   });
 });
 

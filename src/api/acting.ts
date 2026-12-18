@@ -143,6 +143,8 @@ export interface Arguments {
   readonly inputs?: readonly string[];
   /** Every value a recipe would carry elsewhere that is approved, as its reading writes it. */
   readonly approved?: readonly string[];
+  /** Every credential a reading would grant that the operator declined, as its reading writes it. */
+  readonly declined?: readonly string[];
   /** The credential a plugin's grant is of, by the setting it is held under. */
   readonly credential?: string;
   /** Each setting moved in one act, to the value it is to hold. */
