@@ -407,8 +407,10 @@ function installedOutcome(install: PluginInstall): readonly string[] {
     lines.push(m.plug_broke({ title: one.now.title }));
   }
   if (said(install.secured)) lines.push(install.secured);
-  lines.push(...endedLines(install.ended, install.recorded));
-  lines.push(...heldLines(install.waiting));
+  lines.push(
+    ...endedLines(install.ended, install.recorded),
+    ...heldLines(install.waiting),
+  );
   const { reversed } = install;
   if (reversed !== undefined && reversed !== null) {
     lines.push(...undoLines(reversed));
@@ -424,8 +426,10 @@ function updatedOutcome(update: PluginUpdate): readonly string[] {
       : m.plug_updated_not({ plugin: update.plugin, from: update.from }),
   ];
   if (said(update.stopped)) lines.push(update.stopped);
-  lines.push(...endedLines(update.install.ended, update.install.recorded));
-  lines.push(...heldLines(update.install.waiting));
+  lines.push(
+    ...endedLines(update.install.ended, update.install.recorded),
+    ...heldLines(update.install.waiting),
+  );
   const { restored } = update;
   if (restored !== undefined && restored !== null) {
     lines.push(

@@ -13,6 +13,7 @@ import {
   type Doing,
   type Mending,
   type Requested,
+  type Revoking,
   type Subtitling,
   type Valuing,
 } from "./requested";
@@ -97,11 +98,9 @@ export function titleOfDoing(doing: Requested, scoped: boolean): string {
     case "plugin-run":
       return titleOfPlug(doing);
     case "credentials-revoke":
-      return m.doing_revoke_grant_title();
     case "credentials-grant":
-      return m.doing_grant_title();
     case "internal-certificate-replace":
-      return m.doing_replace_certificate_title();
+      return titleOfRevoking(doing);
     case "settings-set":
     case "settings-clear":
       return titleOfValuing(doing);
@@ -126,6 +125,18 @@ function titleOfMending(doing: Mending): string {
       return m.doing_undo_title();
     case "reset":
       return m.doing_reset_title();
+  }
+}
+
+/** What a record of ending or giving a grant, or replacing the certificate, is headed by. */
+function titleOfRevoking(doing: Revoking): string {
+  switch (doing) {
+    case "credentials-revoke":
+      return m.doing_revoke_grant_title();
+    case "credentials-grant":
+      return m.doing_grant_title();
+    case "internal-certificate-replace":
+      return m.doing_replace_certificate_title();
   }
 }
 
