@@ -359,6 +359,8 @@ export const NOT_YET_REQUESTS: Partial<Record<Request, Feature>> = {
   "playback-stats-backfill": "H8",
   "playback-stats-prove": "H8",
   "watched-hide": "H8",
+  "metrics-regenerate": "K1",
+  "metrics-prove": "K1",
 };
 
 /** Every request placed in a list. */

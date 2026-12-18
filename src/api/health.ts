@@ -267,7 +267,17 @@ export const gathered: Metrics = {
   bytes: 52_428_800,
   projected_bytes: 314_572_800,
   rehearsed: false,
+  proof: {
+    state: "unproven",
+    against: "the metrics store",
+    checked: 1_791_400_500,
+    why: "The sonarr dashboard draws nothing from the store.",
+  },
   targets: [scraped, refusing, unmonitored],
+  dashboards: [
+    { name: "stack", title: "Stack", drifted: false },
+    { name: "sonarr", title: "Sonarr", drifted: false, empty: ["Queue"] },
+  ],
 };
 
 /** A metrics pipeline whose store cannot be written, on another machine. */
@@ -278,5 +288,7 @@ export const unkept: Metrics = {
   bytes: 0,
   projected_bytes: 0,
   rehearsed: false,
+  proof: { state: "unknown", against: "the metrics store" },
   targets: [unscraped],
+  dashboards: [],
 };
