@@ -9,6 +9,7 @@ import { titleOfTending } from "./invited";
 import { titleOfTuning } from "./tuned";
 import {
   isDoing,
+  type Cleaning,
   type Doing,
   type Mending,
   type Requested,
@@ -78,6 +79,10 @@ export function titleOfDoing(doing: Requested, scoped: boolean): string {
       return m.doing_let_go_title();
     case "space":
       return m.doing_reclaim_title();
+    case "cleanup-plan":
+    case "cleanup-apply":
+    case "cleanup-prove":
+      return titleOfCleaning(doing);
     case "wiring-fill":
       return m.doing_fill_title();
     case "migrate-adopt":
@@ -127,6 +132,18 @@ function titleOfValuing(doing: Valuing): string {
   return doing === "settings-set"
     ? m.doing_values_set_title()
     : m.doing_values_clear_title();
+}
+
+/** What a record of drawing, applying or proving a cleanup plan is headed by. */
+function titleOfCleaning(doing: Cleaning): string {
+  switch (doing) {
+    case "cleanup-plan":
+      return m.doing_cleanup_plan_title();
+    case "cleanup-apply":
+      return m.doing_cleanup_apply_title();
+    case "cleanup-prove":
+      return m.doing_cleanup_prove_title();
+  }
 }
 
 /** What a record of fetching subtitles or proving their wiring is headed by. */

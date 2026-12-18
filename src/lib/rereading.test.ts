@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { placeChangedBy } from "./rereading";
 import { forgotten, guardKept, hosted, removed } from "../api/removals";
 import { reclaimedRoom } from "../api/spaces";
+import { applied } from "../api/cleanups";
 import { filled } from "../api/substitutions";
 import { adopted } from "../api/moves";
 import { revokedGrant, wouldRevoke } from "../api/credentials";
@@ -17,6 +18,9 @@ describe("which screen a finished piece of work changed", () => {
       "storage",
     );
     expect(placeChangedBy({ kind: "space", report: reclaimedRoom })).toBe(
+      "storage",
+    );
+    expect(placeChangedBy({ kind: "cleanup", report: applied })).toBe(
       "storage",
     );
   });

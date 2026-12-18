@@ -15,6 +15,7 @@ import { changedTheHosting } from "./hosting";
 import { changedTheChecks } from "./mending";
 import { changedTheDisk } from "./removing";
 import { changedByReclaiming } from "./reclaiming";
+import { changedByCleaning } from "./cleaning";
 import { changedByFilling } from "./filling";
 import { changedByPlugging } from "./plugging";
 import { changedByRevoking } from "./revoking";
@@ -35,6 +36,7 @@ const CHANGES: readonly (readonly [(came: Came) => boolean, Place])[] = [
   [changedTheDisk, "storage"],
   [changedBySeeding, "storage"],
   [changedByReclaiming, "storage"],
+  [changedByCleaning, "storage"],
   [changedTheQuality, "settings"],
   [changedTheSubtitles, "settings"],
   [changedTheSettings, "settings"],

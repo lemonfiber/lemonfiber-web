@@ -66,6 +66,7 @@ export const OFFERED_KINDS: readonly Kind[] = [
   "pausing",
   "play",
   "channels",
+  "cleanup",
   "guide",
   "tuned",
   "playing",

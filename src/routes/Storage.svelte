@@ -1,6 +1,7 @@
 <script lang="ts">
   import Board from "./Board.svelte";
   import Backups from "./panels/Backups.svelte";
+  import Cleanup from "./panels/Cleanup.svelte";
   import Copying from "./panels/Copying.svelte";
   import Findings from "./panels/Findings.svelte";
   import Letting from "./panels/Letting.svelte";
@@ -8,6 +9,8 @@
   import Removal from "./panels/Removal.svelte";
   import Space from "./panels/Space.svelte";
   import type { Reading } from "@lemonfiber/sdk-ts";
+  import type { Cleanup as Cleaned } from "../lib/cleaned";
+  import type { Cleaner } from "../lib/cleaning";
   import type { Freshness } from "../lib/freshness";
   import type { Running } from "../lib/copying";
   import type { Archives } from "../lib/kept";
@@ -65,6 +68,16 @@
         }
       | undefined;
     /**
+     * Where library cleanup stands, and what drawing, applying and proving a
+     * plan asks for. Left out where nothing answers it.
+     */
+    cleaning?:
+      | {
+          readonly cleaner: Cleaner;
+          readonly cleanup: Reading<Cleaned> | undefined;
+        }
+      | undefined;
+    /**
      * The backup or restore running now, and when that was last said. Left
      * out where none runs, which draws no panel for one.
      */
@@ -85,6 +98,7 @@
     remover,
     letting,
     reclaiming,
+    cleaning,
     copying,
   }: Props = $props();
 </script>
@@ -133,6 +147,14 @@
     <Reclaim
       space={reclaiming.space}
       reclaimer={reclaiming.reclaimer}
+      freshness={read}
+    />
+  {/if}
+
+  {#if cleaning !== undefined}
+    <Cleanup
+      cleanup={cleaning.cleanup}
+      cleaner={cleaning.cleaner}
       freshness={read}
     />
   {/if}

@@ -14,6 +14,19 @@ export type Undone = ByKind["undo"]["data"];
 /** What putting one change back did. */
 type Reversal = Undone["reversed"][number]["action"];
 
+/** Putting back something done to the library itself. */
+type InTheLibrary = Extract<Reversal, { does: "regrab" | "leave-cleaned" }>;
+
+/** What putting back something done to the library itself did, in a few words. */
+function libraryWords(action: InTheLibrary): string {
+  switch (action.does) {
+    case "regrab":
+      return m.came_undo_regrab();
+    case "leave-cleaned":
+      return m.came_undo_leave_cleaned();
+  }
+}
+
 /** What putting one change back did, in a few words. */
 function reversalWords(action: Reversal): string {
   switch (action.does) {
@@ -74,7 +87,8 @@ function reversalWords(action: Reversal): string {
     case "unmoved":
       return m.came_undo_unmoved();
     case "regrab":
-      return m.came_undo_regrab();
+    case "leave-cleaned":
+      return libraryWords(action);
     case "unask":
       return action.whole
         ? m.came_undo_unask_whole()

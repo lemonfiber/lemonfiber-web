@@ -13,6 +13,7 @@ import { declared, paused, plan } from "./lines";
 import { material } from "./pairings";
 import { hosted, stored, surveyed } from "./removals";
 import { letOffer, reclaimedRoom } from "./spaces";
+import { applied } from "./cleanups";
 import { wouldFill } from "./substitutions";
 import { wentNow } from "./runs";
 import {
@@ -242,6 +243,10 @@ describe("what an envelope says a piece of work came to", () => {
     expect(outcomeOf(sealed("space", reclaimedRoom))).toStrictEqual({
       kind: "space",
       report: reclaimedRoom,
+    });
+    expect(outcomeOf(sealed("cleanup", applied))).toStrictEqual({
+      kind: "cleanup",
+      report: applied,
     });
     expect(outcomeOf(sealed("substitution", wouldFill))).toStrictEqual({
       kind: "substitution",

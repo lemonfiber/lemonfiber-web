@@ -9,6 +9,7 @@ import { everyHosting } from "./lib/hosting";
 import { everyMending } from "./lib/mending";
 import { everyPairing } from "./lib/pairing";
 import { everyReclaiming } from "./lib/reclaiming";
+import { everyCleaning } from "./lib/cleaning";
 import { everyFilling } from "./lib/filling";
 import { everyMoving } from "./lib/moving";
 import { everyPlugging } from "./lib/plugging";
@@ -156,6 +157,11 @@ export const WALKED: readonly {
     by: ["src/routes/panels/Reclaim.svelte"],
   },
   {
+    list: everyCleaning,
+    named: "everyCleaning",
+    by: ["src/routes/panels/Cleanup.svelte"],
+  },
+  {
     list: everyFilling,
     named: "everyFilling",
     by: ["src/routes/panels/Choosing.svelte"],
@@ -284,6 +290,9 @@ export const OFFERED_REQUESTS: readonly Request[] = [
   "uninstall",
   "stop-seeding",
   "space",
+  "cleanup-plan",
+  "cleanup-apply",
+  "cleanup-prove",
   "wiring-fill",
   "migrate-adopt",
   "migrate-import",

@@ -52,6 +52,8 @@ export interface Arguments {
   readonly confirm?: boolean;
   /** The offer the agreement was read in, as it named itself. */
   readonly offer?: string;
+  /** The cleanup plan applied, by the id drawing it answered. */
+  readonly id?: string;
   /** The repairs agreed to, as that offer names them. */
   readonly agreed?: readonly string[];
   /** The check a warning is being answered for. */

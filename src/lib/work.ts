@@ -56,6 +56,7 @@ export type {
   Removing,
   Seeding,
   Reclaiming,
+  Cleaning,
   Filling,
   Moving,
   Plugging,
