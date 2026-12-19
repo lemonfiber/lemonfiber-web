@@ -137,6 +137,7 @@
   "tunnel_mismatch": "Your download program is going out by another route, and your home line is that route.",
   "tunnel_port_forwarded": "Forwarding {number} to your download program",
   "tunnel_port_none": "No port forwarded, so fewer people can reach you to share with",
+  "tunnel_unasked": "Not confirmed by the tunnel itself, as {said}",
   "panel_household": "Household",
   "fixing_actionable": "Something to do here",
   "fixing_guided": "Something to do elsewhere",

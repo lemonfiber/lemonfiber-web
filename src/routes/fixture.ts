@@ -8,6 +8,7 @@
  */
 import { quietStack } from "../api/inflights";
 import { frontDoor, house } from "./house";
+import { tunnel } from "./tunnel";
 import type { Lifecycle } from "../lib/came";
 import type {
   Alert,
@@ -18,7 +19,6 @@ import type {
   Preview,
   Service,
   Stack,
-  Tunnel,
   Word,
 } from "../lib/wire";
 import type { Controls, Work } from "../lib/work";
@@ -29,20 +29,6 @@ const FREE = 412_000_000_000;
 
 /** Bytes a second a usenet download runs at. */
 const SPEED = 12_000_000;
-
-/** The port the provider forwards to the download client. */
-const FORWARDED = 51_413;
-
-/** The tunnel, carrying the downloading it is there to carry. */
-export const tunnel: Tunnel = {
-  country: "Iceland",
-  egress_matches: true,
-  exit_ip: "198.51.100.42",
-  forwarded_port: FORWARDED,
-};
-
-/** The tunnel up, and the downloading going out past it. */
-export const leaking: Tunnel = { ...tunnel, egress_matches: false };
 
 /** The service the reading names first, which is the worst of them. */
 export const worstService: Service = {
