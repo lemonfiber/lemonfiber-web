@@ -88,7 +88,7 @@ describe("one series", () => {
   });
 
   it("is said to as many digits as are worth reading", () => {
-    expect(figure(0.012_345)).toBe("0.01235");
+    expect(figure(0.012345)).toBe("0.01235");
     expect(figure(1)).toBe("1");
     expect(figure(123_456)).toBe("123500");
   });

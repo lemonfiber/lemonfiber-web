@@ -341,7 +341,7 @@ export const drawnStack: Dashboard = {
       title: "Scrape time",
       query: "scrape_duration_seconds",
       series: [
-        { labels: {}, points: [{ at: 1_791_400_500, value: 0.012_345 }] },
+        { labels: {}, points: [{ at: 1_791_400_500, value: 0.012345 }] },
       ],
     },
     {
