@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { ReadName } from "@lemonfiber/sdk-ts";
   import Action from "../../components/Action.svelte";
+  import Code from "../../components/Code.svelte";
   import Command from "../../components/Command.svelte";
   import Panel from "../../components/Panel.svelte";
   import Said from "../../components/Said.svelte";
@@ -88,6 +89,10 @@
               <li><Said text={line} /></li>
             {/each}
           </ul>
+          {#if entry.code !== undefined}
+            {@const code = entry.code}
+            <Code text={code.text} label={code.label} />
+          {/if}
           {#if entry.opens !== undefined}
             {@const opens = entry.opens}
             <a

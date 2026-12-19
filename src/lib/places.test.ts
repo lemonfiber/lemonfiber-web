@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   dashboardAt,
+  isDashboardName,
   dashboardPath,
   everyPlace,
   ours,
@@ -87,14 +88,45 @@ describe("a metrics dashboard's address", () => {
     expect(dashboardAt("/metrics/stack/")).toBe("stack");
   });
 
+  it("gives a name that does not unescape as it is written", () => {
+    expect(dashboardAt("/metrics/%E0%A4%A")).toBe("%E0%A4%A");
+  });
+
   it.each([
     "/checks",
     "/metrics",
     "/metrics/stack/more",
     "/checks/metrics/stack",
     "/logs/stack",
-    "/metrics/%E0%A4%A",
   ])("names no dashboard at %s", (path) => {
     expect(dashboardAt(path)).toBeUndefined();
+  });
+});
+
+describe("a name a dashboard can have", () => {
+  it.each(["stack", "sonarr", "lazy-librarian", "a", "x".repeat(63)])(
+    "is %s",
+    (name) => {
+      expect(isDashboardName(name)).toBe(true);
+    },
+  );
+
+  it.each([
+    ["..%2F", "../"],
+    ["%2E%2E", ".."],
+    ["%2F", "/"],
+    ["%5C", "\\"],
+    ["%3F", "?"],
+    ["%23", "#"],
+    ["..%2Fapi%2Fsettings", "../api/settings"],
+    ["%E0%A4%A", "%E0%A4%A"],
+    ["Stack", "Stack"],
+    ["-stack", "-stack"],
+    ["stack-", "stack-"],
+    ["a%20b", "a b"],
+    ["x".repeat(64), "x".repeat(64)],
+  ])("is not what /metrics/%s names", (segment, name) => {
+    expect(dashboardAt(`/metrics/${segment}`)).toBe(name);
+    expect(isDashboardName(name)).toBe(false);
   });
 });

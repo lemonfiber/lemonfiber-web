@@ -100,8 +100,9 @@ export function dashboardEntry(dashboard: Standing): Entry {
       ? [m.metrics_dashboard_empty({ panels: listed(empty) })]
       : [m.metrics_dashboard_draws()];
   if (dashboard.drifted) lines.push(m.metrics_dashboard_drifted());
-  if (given(dashboard.address)) {
-    lines.push(m.metrics_dashboard_address({ address: dashboard.address }));
+  const address = given(dashboard.address) ? dashboard.address : undefined;
+  if (address !== undefined) {
+    lines.push(m.metrics_dashboard_address({ address }));
   }
   return {
     head: dashboard.title,
@@ -110,6 +111,13 @@ export function dashboardEntry(dashboard: Standing): Entry {
       label: m.metrics_dashboard_open({ title: dashboard.title }),
       path: dashboardPath(dashboard.name),
     },
+    code:
+      address === undefined
+        ? undefined
+        : {
+            text: address,
+            label: m.metrics_dashboard_code({ title: dashboard.title }),
+          },
   };
 }
 

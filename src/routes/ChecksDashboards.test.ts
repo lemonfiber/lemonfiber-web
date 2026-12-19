@@ -3,6 +3,7 @@ import { render, screen, within } from "@testing-library/svelte";
 import { describe, expect, it, vi } from "vitest";
 import Checks from "./Checks.svelte";
 import { gathered, unkept } from "../api/health";
+import { drawn } from "../lib/qr";
 import * as m from "../paraglide/messages.js";
 
 const answered = { kind: "answered", secondsAgo: 6 } as const;
@@ -32,6 +33,21 @@ describe("the metrics dashboards on the checks", () => {
         name: m.metrics_dashboard_open({ title: "Sonarr" }),
       }),
     ).toHaveAttribute("href", "/metrics/sonarr");
+  });
+
+  it("draws each address as a code beside it, from exactly that text", () => {
+    render(Checks, {
+      diagnosis: undefined,
+      metrics: { ok: true, value: gathered },
+      freshness: answered,
+    });
+    expect(
+      within(dashboards())
+        .getByRole("img", {
+          name: m.metrics_dashboard_code({ title: "Sonarr" }),
+        })
+        .querySelector("path"),
+    ).toHaveAttribute("d", drawn("https://localhost:8443/metrics/sonarr").path);
   });
 
   it("opens one where this console draws it", async () => {

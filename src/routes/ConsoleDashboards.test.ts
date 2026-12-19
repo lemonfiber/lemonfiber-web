@@ -139,6 +139,24 @@ describe("a metrics dashboard, from the console", () => {
     ).not.toBeInTheDocument();
   });
 
+  it.each([
+    "..%2F",
+    "..%2Fapi%2Fsettings",
+    "%2F",
+    "%5C",
+    "%3F",
+    "%23",
+    "%E0%A4%A",
+    "Stack",
+  ])(
+    "is refused as naming none at /metrics/%s, before anything is asked",
+    async (segment) => {
+      const asked = opened(`/metrics/${segment}`);
+      expect(await screen.findByText(m.drawn_no_such())).toBeVisible();
+      expect(askedFor(asked, "/api/metrics")).toBe(false);
+    },
+  );
+
   it("follows the back button off a dashboard", async () => {
     opened("/metrics/stack");
     await screen.findByRole("region", { name: "Up" });

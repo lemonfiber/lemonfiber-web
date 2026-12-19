@@ -26,6 +26,14 @@ export interface Opening {
   readonly path: string;
 }
 
+/** An address handed out for another device, drawn as a code it can scan. */
+export interface Handed {
+  /** The address the code carries, exactly as it is given. */
+  readonly text: string;
+  /** What the code is, for a reader who cannot see it. */
+  readonly label: string;
+}
+
 /** One thing a reading lists. */
 export interface Entry {
   /** What it is. */
@@ -36,6 +44,8 @@ export interface Entry {
   readonly follow?: Following | undefined;
   /** Where it is drawn in this console, where it is. */
   readonly opens?: Opening | undefined;
+  /** The address another device opens it at, as a code, where it has one. */
+  readonly code?: Handed | undefined;
 }
 
 /** A command the operator can copy and run as it stands. */

@@ -70,9 +70,24 @@ export function dashboardPath(name: string): string {
 }
 
 /**
- * The dashboard an address names, where it names one. An address that does
- * not, or names one in a way no address this console gives out does, names
- * none.
+ * The shape of every name lemonfiber gives a metrics dashboard: `stack`, or
+ * the name of the service it is generated from, which lemonfiber holds to one
+ * DNS label of lowercase letters, digits and hyphens, at most sixty-three of
+ * them, starting and ending with a letter or a digit.
+ */
+const DASHBOARD_NAME = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/u;
+
+/** Whether `name` has the shape of a name lemonfiber gives a dashboard. */
+export function isDashboardName(name: string): boolean {
+  return DASHBOARD_NAME.test(name);
+}
+
+/**
+ * The name an address gives a dashboard, where it is a dashboard's address:
+ * its one segment after `/metrics/`, unescaped, or as written where it does
+ * not unescape. An address with no segment there, or more than one, is no
+ * dashboard's. A name given is not yet one a dashboard can have:
+ * `isDashboardName` says.
  */
 export function dashboardAt(path: string): string | undefined {
   const [at, named, ...rest] = path.split("/").filter((part) => part !== "");
@@ -82,7 +97,7 @@ export function dashboardAt(path: string): string | undefined {
   try {
     return decodeURIComponent(named);
   } catch {
-    return undefined;
+    return named;
   }
 }
 

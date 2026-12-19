@@ -141,6 +141,10 @@ describe("the dashboards generated from the stack", () => {
           label: m.metrics_dashboard_open({ title: "Stack" }),
           path: "/metrics/stack",
         },
+        code: {
+          text: "https://localhost:8443/metrics/stack",
+          label: m.metrics_dashboard_code({ title: "Stack" }),
+        },
       },
       {
         head: "Sonarr",
@@ -155,6 +159,10 @@ describe("the dashboards generated from the stack", () => {
           label: m.metrics_dashboard_open({ title: "Sonarr" }),
           path: "/metrics/sonarr",
         },
+        code: {
+          text: "https://localhost:8443/metrics/sonarr",
+          label: m.metrics_dashboard_code({ title: "Sonarr" }),
+        },
       },
     ]);
   });
@@ -166,9 +174,13 @@ describe("the dashboards generated from the stack", () => {
     ]);
   });
 
-  it("gives no address where the reading carries none", () => {
-    expect(
-      dashboardEntry({ name: "stack", title: "Stack", drifted: false }).lines,
-    ).toStrictEqual([m.metrics_dashboard_draws()]);
+  it("gives no address, and no code, where the reading carries none", () => {
+    const entry = dashboardEntry({
+      name: "stack",
+      title: "Stack",
+      drifted: false,
+    });
+    expect(entry.lines).toStrictEqual([m.metrics_dashboard_draws()]);
+    expect(entry.code).toBeUndefined();
   });
 });
