@@ -18,6 +18,14 @@ export interface Following {
   readonly sought: Sought;
 }
 
+/** Opening one listed thing where it is drawn: an address in this console. */
+export interface Opening {
+  /** The words on the link. */
+  readonly label: string;
+  /** The address it opens. */
+  readonly path: string;
+}
+
 /** One thing a reading lists. */
 export interface Entry {
   /** What it is. */
@@ -26,6 +34,8 @@ export interface Entry {
   readonly lines: readonly string[];
   /** Where it can be followed to, where it can. */
   readonly follow?: Following | undefined;
+  /** Where it is drawn in this console, where it is. */
+  readonly opens?: Opening | undefined;
 }
 
 /** A command the operator can copy and run as it stands. */

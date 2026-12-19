@@ -26,6 +26,7 @@ import type { Inventory } from "../lib/credentials";
 import type { Archives } from "../lib/kept";
 import type { Leaving } from "../lib/leaving";
 import type { Metrics } from "../lib/metrics";
+import type { Dashboard } from "../lib/drawing";
 import type { Reckoned } from "../lib/letting";
 import type { Shared } from "../lib/shared";
 import type { Subtitles } from "../lib/subtitled";
@@ -159,6 +160,36 @@ export async function readChecks(
     },
     refused: turnedAway(...read),
   };
+}
+
+/** What a metrics dashboard's screen is drawn from. */
+export interface DrawnRead {
+  /** The dashboard, drawn over the range asked for. */
+  readonly dashboard: Reading<Dashboard>;
+  /** Where the metrics pipeline stands, which says how long the store keeps. */
+  readonly metrics: Reading<Metrics>;
+}
+
+/**
+ * Ask for one dashboard drawn over `range` whole seconds, or over the range
+ * lemonfiber draws it over where none is asked for, with the pipeline's state.
+ */
+export async function readDrawn(
+  reaching: Reaching,
+  name: string,
+  range: number | undefined,
+): Promise<Answered<DrawnRead>> {
+  const read = await Promise.all([
+    asked(
+      reaching,
+      "metrics/dashboards/{name}",
+      "metrics-dashboard",
+      range === undefined ? { name } : { name, range },
+    ),
+    asked(reaching, "metrics", "metrics"),
+  ]);
+  const [dashboard, metrics] = read;
+  return { read: { dashboard, metrics }, refused: turnedAway(...read) };
 }
 
 /** Ask everything the disk screen is drawn from. */

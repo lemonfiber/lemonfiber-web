@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { everyPlace, ours, pathOf, placeAt, type Place } from "./places";
+import {
+  dashboardAt,
+  dashboardPath,
+  everyPlace,
+  ours,
+  pathOf,
+  placeAt,
+  type Place,
+} from "./places";
 
 /** A click as a browser reports one, before any key is held down. */
 const pressed = (over: Partial<MouseEvent> = {}): MouseEvent =>
@@ -64,5 +72,29 @@ describe("ours", () => {
 describe("everyPlace", () => {
   it("opens on the overview", () => {
     expect(everyPlace[0]).toBe<Place>("overview");
+  });
+});
+
+describe("a metrics dashboard's address", () => {
+  it("is drawn at /metrics/<name>, among the checks", () => {
+    expect(dashboardPath("stack")).toBe("/metrics/stack");
+    expect(placeAt(dashboardPath("stack"))).toBe("checks");
+  });
+
+  it("reads back the dashboard it names, a name needing escaping included", () => {
+    expect(dashboardAt(dashboardPath("stack"))).toBe("stack");
+    expect(dashboardAt(dashboardPath("a b/c"))).toBe("a b/c");
+    expect(dashboardAt("/metrics/stack/")).toBe("stack");
+  });
+
+  it.each([
+    "/checks",
+    "/metrics",
+    "/metrics/stack/more",
+    "/checks/metrics/stack",
+    "/logs/stack",
+    "/metrics/%E0%A4%A",
+  ])("names no dashboard at %s", (path) => {
+    expect(dashboardAt(path)).toBeUndefined();
   });
 });

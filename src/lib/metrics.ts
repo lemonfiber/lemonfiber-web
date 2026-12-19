@@ -3,12 +3,16 @@
  * it holds and is projected to, and each service as it is scraped.
  *
  * A service with no exporter is said as unmonitored, never as covered, and a
- * store that cannot be written is said as nothing kept, never as healthy.
+ * store that cannot be written is said as nothing kept, never as healthy. A
+ * proof that does not hold, a panel that draws nothing and a dashboard that
+ * drifted are each said, never left to be read as working.
  */
 import type { ByKind } from "@lemonfiber/sdk-ts";
+import { proofLines } from "./automations";
 import { bytes } from "./figures";
 import { stamped, whenOf } from "./instant";
 import { listed } from "./listed";
+import { dashboardPath } from "./places";
 import { given, type Entry, type Readout } from "./readout";
 import * as m from "../paraglide/messages.js";
 
@@ -17,6 +21,12 @@ export type Metrics = ByKind["metrics"]["data"];
 
 /** One service, as the pipeline holds it. */
 export type Target = Metrics["targets"][number];
+
+/** One dashboard generated from the stack, as it stands. */
+export type Standing = Metrics["dashboards"][number];
+
+/** The renderer settled in the stack. */
+export type Renderer = NonNullable<Metrics["renderer"]>;
 
 /** Where the pipeline stands, in a sentence. */
 function stateLine(state: Metrics["state"]): string {
@@ -69,9 +79,51 @@ export function targetEntry(target: Target): Entry {
   return { head: target.service, lines };
 }
 
+/** What the renderer settled in the stack holds, in sentences. */
+function rendererLines(renderer: Renderer): readonly string[] {
+  const drifted = renderer.drifted ?? [];
+  return drifted.length > 0
+    ? [
+        m.metrics_renderer_drifted({
+          service: renderer.service,
+          dashboards: listed(drifted),
+        }),
+      ]
+    : [m.metrics_renderer_held({ service: renderer.service })];
+}
+
+/** One dashboard, as the entry a reading lists, opening where it is drawn. */
+export function dashboardEntry(dashboard: Standing): Entry {
+  const empty = dashboard.empty ?? [];
+  const lines =
+    empty.length > 0
+      ? [m.metrics_dashboard_empty({ panels: listed(empty) })]
+      : [m.metrics_dashboard_draws()];
+  if (dashboard.drifted) lines.push(m.metrics_dashboard_drifted());
+  if (given(dashboard.address)) {
+    lines.push(m.metrics_dashboard_address({ address: dashboard.address }));
+  }
+  return {
+    head: dashboard.title,
+    lines,
+    opens: {
+      label: m.metrics_dashboard_open({ title: dashboard.title }),
+      path: dashboardPath(dashboard.name),
+    },
+  };
+}
+
+/** Each dashboard generated from the stack, told. */
+export function dashboardsReadout(metrics: Metrics): Readout {
+  const lines: string[] =
+    metrics.dashboards.length > 0 ? [] : [m.metrics_dashboards_none()];
+  if (given(metrics.unaddressed)) lines.push(metrics.unaddressed);
+  return { lines, entries: metrics.dashboards.map(dashboardEntry) };
+}
+
 /** Where the metrics pipeline stands, told. */
 export function metricsReadout(metrics: Metrics): Readout {
-  const lines = [stateLine(metrics.state)];
+  const lines = [stateLine(metrics.state), ...proofLines(metrics.proof)];
   if (!metrics.hosted) lines.push(m.metrics_not_hosted());
   lines.push(
     m.metrics_kept({
@@ -80,5 +132,6 @@ export function metricsReadout(metrics: Metrics): Readout {
       projected: bytes(metrics.projected_bytes),
     }),
   );
+  if (given(metrics.renderer)) lines.push(...rendererLines(metrics.renderer));
   return { lines, entries: metrics.targets.map(targetEntry) };
 }
