@@ -1,6 +1,7 @@
 <script lang="ts">
   import ShowAll from "../../components/ShowAll.svelte";
   import Said from "../../components/Said.svelte";
+  import Described from "../../components/Described.svelte";
   import DataTable from "../../components/DataTable.svelte";
   import Panel from "../../components/Panel.svelte";
   import Skeleton from "../../components/Skeleton.svelte";
@@ -18,7 +19,7 @@
     type Stack,
   } from "../../lib/wire";
   import { listed } from "../../lib/listed";
-  import { givingLine, waitingWords } from "../../lib/waiting";
+  import { describedWants, givingLine, waitingWords } from "../../lib/waiting";
   import { Shortening } from "../../lib/shortening.svelte";
   import * as m from "../../paraglide/messages.js";
 
@@ -184,7 +185,11 @@
       <p class="eyebrow">{m.waits_heading()}</p>
       <ul class="listed">
         {#each held as one (one.service)}
-          <li><span class="because">{waitingWords(one)}</span></li>
+          <li>
+            <span class="because">{waitingWords(one)}</span><Described
+              entries={describedWants(one)}
+            />
+          </li>
         {/each}
       </ul>
       {#if giving !== undefined}

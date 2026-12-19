@@ -232,6 +232,31 @@ describe("the programs", () => {
     );
   });
 
+  it("says what each setting a service waits for is for, as written", () => {
+    const description =
+      "Which tunnel `VPN_TYPE` names, as www.example.com says.";
+    board({
+      programs: {
+        ok: true,
+        value: {
+          ...stack,
+          waiting: [
+            {
+              service: "gluetun",
+              wants: [
+                { kind: "setting", setting: "gluetun:vpn-type", description },
+              ],
+            },
+          ],
+        },
+      },
+    });
+    expect(within(heldBack()).getByRole("definition")).toHaveTextContent(
+      description,
+    );
+    expect(within(heldBack()).queryByRole("link")).toBeNull();
+  });
+
   it("says where to give a setting only where a service waits for one", () => {
     const [, through] = held;
     board({

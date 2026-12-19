@@ -36,6 +36,31 @@ beforeEach(() => {
 });
 
 describe("what the tunnel step asks of the egress guard", () => {
+  it("says what each question and each value offered is for, as written", async () => {
+    walked({ "/api/setup": tunnelling });
+    await screen.findByRole("heading", { name: titleOfStep("vpn") });
+    expect(
+      screen.getByText(
+        "Which kind of tunnel Gluetun dials, as `VPN_TYPE` names it.",
+      ),
+    ).toBeVisible();
+    expect(screen.getByRole("term")).toHaveTextContent("wireguard");
+    expect(screen.getByRole("definition")).toHaveTextContent(
+      "A key from your provider, as www.example.com/keys gives.",
+    );
+    expect(
+      screen.queryByText("Privado, signed in to with your account's password."),
+    ).toBeNull();
+    expect(screen.queryByRole("link")).toBeNull();
+    expect(
+      screen.getByLabelText(
+        m.wizard_guard_value({ setting: "gluetun:addresses" }),
+      ),
+    ).toHaveAccessibleDescription(
+      "The address your provider gave this machine inside the tunnel.",
+    );
+  });
+
   it("asks the type, then the provider, then what they need, and sends exactly that", async () => {
     const { sent } = walked({
       "/api/setup": tunnelling,
