@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { everyPlace, ours, pathOf, placeAt, type Place } from "./places";
+import {
+  dashboardAt,
+  isDashboardName,
+  dashboardPath,
+  everyPlace,
+  ours,
+  pathOf,
+  placeAt,
+  type Place,
+} from "./places";
 
 /** A click as a browser reports one, before any key is held down. */
 const pressed = (over: Partial<MouseEvent> = {}): MouseEvent =>
@@ -64,5 +73,60 @@ describe("ours", () => {
 describe("everyPlace", () => {
   it("opens on the overview", () => {
     expect(everyPlace[0]).toBe<Place>("overview");
+  });
+});
+
+describe("a metrics dashboard's address", () => {
+  it("is drawn at /metrics/<name>, among the checks", () => {
+    expect(dashboardPath("stack")).toBe("/metrics/stack");
+    expect(placeAt(dashboardPath("stack"))).toBe("checks");
+  });
+
+  it("reads back the dashboard it names, a name needing escaping included", () => {
+    expect(dashboardAt(dashboardPath("stack"))).toBe("stack");
+    expect(dashboardAt(dashboardPath("a b/c"))).toBe("a b/c");
+    expect(dashboardAt("/metrics/stack/")).toBe("stack");
+  });
+
+  it("gives a name that does not unescape as it is written", () => {
+    expect(dashboardAt("/metrics/%E0%A4%A")).toBe("%E0%A4%A");
+  });
+
+  it.each([
+    "/checks",
+    "/metrics",
+    "/metrics/stack/more",
+    "/checks/metrics/stack",
+    "/logs/stack",
+  ])("names no dashboard at %s", (path) => {
+    expect(dashboardAt(path)).toBeUndefined();
+  });
+});
+
+describe("a name a dashboard can have", () => {
+  it.each(["stack", "sonarr", "lazy-librarian", "a", "x".repeat(63)])(
+    "is %s",
+    (name) => {
+      expect(isDashboardName(name)).toBe(true);
+    },
+  );
+
+  it.each([
+    ["..%2F", "../"],
+    ["%2E%2E", ".."],
+    ["%2F", "/"],
+    ["%5C", "\\"],
+    ["%3F", "?"],
+    ["%23", "#"],
+    ["..%2Fapi%2Fsettings", "../api/settings"],
+    ["%E0%A4%A", "%E0%A4%A"],
+    ["Stack", "Stack"],
+    ["-stack", "-stack"],
+    ["stack-", "stack-"],
+    ["a%20b", "a b"],
+    ["x".repeat(64), "x".repeat(64)],
+  ])("is not what /metrics/%s names", (segment, name) => {
+    expect(dashboardAt(`/metrics/${segment}`)).toBe(name);
+    expect(isDashboardName(name)).toBe(false);
   });
 });

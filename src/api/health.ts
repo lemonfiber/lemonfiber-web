@@ -12,6 +12,7 @@ import type { Backend, Notified } from "../lib/notifying";
 import type { Monitor, Watcher } from "../lib/watcher";
 import type { Automations } from "../lib/automations";
 import type { Metrics, Target } from "../lib/metrics";
+import type { Dashboard } from "../lib/drawing";
 
 /** A check after a start that brought everything back. */
 export const passed: Verification = {
@@ -275,9 +276,21 @@ export const gathered: Metrics = {
   },
   targets: [scraped, refusing, unmonitored],
   dashboards: [
-    { name: "stack", title: "Stack", drifted: false },
-    { name: "sonarr", title: "Sonarr", drifted: false, empty: ["Queue"] },
+    {
+      name: "stack",
+      title: "Stack",
+      drifted: false,
+      address: "https://localhost:8443/metrics/stack",
+    },
+    {
+      name: "sonarr",
+      title: "Sonarr",
+      drifted: true,
+      empty: ["Queue"],
+      address: "https://localhost:8443/metrics/sonarr",
+    },
   ],
+  renderer: { service: "grafana", drifted: [] },
 };
 
 /** A metrics pipeline whose store cannot be written, on another machine. */
@@ -291,4 +304,56 @@ export const unkept: Metrics = {
   proof: { state: "unknown", against: "the metrics store" },
   targets: [unscraped],
   dashboards: [],
+  unaddressed:
+    "Nothing has served the web interface encrypted on your network yet, so no dashboard has an address another device can open.",
+  renderer: { service: "grafana", drifted: ["Saved by hand"] },
+};
+
+/** The stack dashboard drawn over an hour: two series, one refused panel, one empty. */
+export const drawnStack: Dashboard = {
+  name: "stack",
+  title: "Stack",
+  range: 3600,
+  step: 60,
+  panels: [
+    {
+      title: "Up",
+      query: "up",
+      series: [
+        {
+          labels: { job: "sonarr" },
+          points: [
+            { at: 1_791_400_440, value: 1 },
+            { at: 1_791_400_500, value: 0 },
+          ],
+        },
+        {
+          labels: { job: "radarr" },
+          points: [
+            { at: 1_791_400_440, value: 1 },
+            { at: 1_791_400_500, value: 1 },
+          ],
+        },
+        { labels: {}, points: [] },
+      ],
+    },
+    {
+      title: "Scrape time",
+      query: "scrape_duration_seconds",
+      series: [
+        { labels: {}, points: [{ at: 1_791_400_500, value: 0.012345 }] },
+      ],
+    },
+    {
+      title: "Queue",
+      query: "rate(sonarr_queue_total[5m])",
+      series: [],
+    },
+    {
+      title: "Broken",
+      query: "rate(",
+      series: [],
+      why: "The query does not parse.",
+    },
+  ],
 };

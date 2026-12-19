@@ -13,7 +13,11 @@
   import type { Sought } from "../lib/finding";
   import type { Freshness } from "../lib/freshness";
   import { healingReadout, type Healing } from "../lib/healing";
-  import { metricsReadout, type Metrics } from "../lib/metrics";
+  import {
+    dashboardsReadout,
+    metricsReadout,
+    type Metrics,
+  } from "../lib/metrics";
   import { toldBy } from "../lib/readout";
   import { watcherReadout, type Watcher } from "../lib/watcher";
   import type { History as Changes } from "../lib/history";
@@ -88,6 +92,11 @@
      * where nothing answers it.
      */
     onfollow?: ((sought: Sought) => void) | undefined;
+    /**
+     * What opening a metrics dashboard where it is drawn asks for. Left out
+     * where nothing answers it, which leaves the browser to follow the link.
+     */
+    onopen?: ((path: string, event: MouseEvent) => void) | undefined;
   }
 
   let {
@@ -105,6 +114,7 @@
     automations,
     metrics,
     onfollow,
+    onopen,
   }: Props = $props();
 
   const started = $derived(toldBy(boot, bootReadout));
@@ -112,6 +122,7 @@
   const healed = $derived(toldBy(healing, healingReadout));
   const automated = $derived(toldBy(automations, automationsReadout));
   const gathered = $derived(toldBy(metrics, metricsReadout));
+  const drawn = $derived(toldBy(metrics, dashboardsReadout));
 
   /** The run's own grading, and how loudly it is drawn. */
   const graded = $derived(
@@ -209,6 +220,17 @@
       named={m.metrics_said()}
       readout={gathered}
       {freshness}
+    />
+  {/if}
+  {#if drawn !== undefined}
+    <Readout
+      title={m.panel_dashboards()}
+      reads="metrics"
+      prose={m.metrics_dashboards_prose()}
+      named={m.metrics_dashboards_said()}
+      readout={drawn}
+      {freshness}
+      {onopen}
     />
   {/if}
 

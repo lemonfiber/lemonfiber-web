@@ -6,7 +6,7 @@
  * screen is handed the set; one reading that could not be read says so in the
  * panel it feeds and leaves the rest drawn.
  */
-import type { Reading } from "@lemonfiber/sdk-ts";
+import { problem, type Reading } from "@lemonfiber/sdk-ts";
 import { asked, turnedAway, type Reaching } from "../api/asking";
 import type { Alerts } from "../lib/alerts";
 import type { Automations } from "../lib/automations";
@@ -26,6 +26,8 @@ import type { Inventory } from "../lib/credentials";
 import type { Archives } from "../lib/kept";
 import type { Leaving } from "../lib/leaving";
 import type { Metrics } from "../lib/metrics";
+import type { Dashboard } from "../lib/drawing";
+import { isDashboardName } from "../lib/places";
 import type { Reckoned } from "../lib/letting";
 import type { Shared } from "../lib/shared";
 import type { Subtitles } from "../lib/subtitled";
@@ -35,6 +37,7 @@ import type { PluginCatalogue } from "../lib/catalogued";
 import type { Values } from "../lib/values";
 import type { Diagnosis, Stack as Services } from "../lib/wire";
 import type { Wiring } from "../lib/wiring";
+import * as m from "../paraglide/messages.js";
 
 /** What the checks screen is drawn from. */
 export interface ChecksRead {
@@ -159,6 +162,44 @@ export async function readChecks(
     },
     refused: turnedAway(...read),
   };
+}
+
+/** What a metrics dashboard's screen is drawn from. */
+export interface DrawnRead {
+  /** The dashboard, drawn over the range asked for. */
+  readonly dashboard: Reading<Dashboard>;
+  /** Where the metrics pipeline stands, which says how long the store keeps. */
+  readonly metrics: Reading<Metrics>;
+}
+
+/**
+ * Ask for one dashboard drawn over `range` whole seconds, or over the range
+ * lemonfiber draws it over where none is asked for, with the pipeline's state.
+ * A name no dashboard can have is refused as naming none, and nothing is asked.
+ */
+export async function readDrawn(
+  reaching: Reaching,
+  name: string,
+  range: number | undefined,
+): Promise<Answered<DrawnRead>> {
+  if (!isDashboardName(name)) {
+    const none: Reading<never> = {
+      ok: false,
+      problem: problem("missing", m.drawn_no_such()),
+    };
+    return { read: { dashboard: none, metrics: none }, refused: false };
+  }
+  const read = await Promise.all([
+    asked(
+      reaching,
+      "metrics/dashboards/{name}",
+      "metrics-dashboard",
+      range === undefined ? { name } : { name, range },
+    ),
+    asked(reaching, "metrics", "metrics"),
+  ]);
+  const [dashboard, metrics] = read;
+  return { read: { dashboard, metrics }, refused: turnedAway(...read) };
 }
 
 /** Ask everything the disk screen is drawn from. */

@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { bytes } from "./figures";
 import { whenOf } from "./instant";
-import { metricsReadout, targetEntry, type Metrics } from "./metrics";
+import { proofLines } from "./automations";
+import {
+  dashboardEntry,
+  dashboardsReadout,
+  metricsReadout,
+  targetEntry,
+  type Metrics,
+} from "./metrics";
 import {
   gathered,
   refusing,
@@ -17,11 +24,13 @@ describe("where the metrics pipeline stands", () => {
     const told = metricsReadout(gathered);
     expect(told.lines).toStrictEqual([
       m.metrics_partial(),
+      ...proofLines(gathered.proof),
       m.metrics_kept({
         held: bytes(52_428_800),
         days: 30,
         projected: bytes(314_572_800),
       }),
+      m.metrics_renderer_held({ service: "grafana" }),
     ]);
     expect(told.entries.map((one) => one.head)).toStrictEqual([
       "sonarr",
@@ -31,10 +40,37 @@ describe("where the metrics pipeline stands", () => {
   });
 
   it("says a store that cannot be written keeps nothing, and a machine not running the scraper", () => {
-    expect(metricsReadout(unkept).lines.slice(0, 2)).toStrictEqual([
-      m.metrics_unconfigured_store(),
-      m.metrics_not_hosted(),
-    ]);
+    const told = metricsReadout(unkept).lines;
+    expect(told[0]).toBe(m.metrics_unconfigured_store());
+    expect(told).toContain(m.metrics_not_hosted());
+  });
+
+  it("says a renderer holding dashboards not as generated, naming them", () => {
+    expect(metricsReadout(unkept).lines.at(-1)).toBe(
+      m.metrics_renderer_drifted({
+        service: "grafana",
+        dashboards: "Saved by hand",
+      }),
+    );
+  });
+
+  it("says a renderer naming no drifted dashboard holds them", () => {
+    expect(
+      metricsReadout({
+        ...gathered,
+        renderer: { service: "grafana" },
+      }).lines.at(-1),
+    ).toBe(m.metrics_renderer_held({ service: "grafana" }));
+  });
+
+  it("says nothing of a renderer where none is settled", () => {
+    expect(metricsReadout({ ...gathered, renderer: null }).lines.at(-1)).toBe(
+      m.metrics_kept({
+        held: bytes(52_428_800),
+        days: 30,
+        projected: bytes(314_572_800),
+      }),
+    );
   });
 
   it.each([
@@ -85,5 +121,66 @@ describe("one service", () => {
     expect(
       targetEntry({ service: "x", state: "lost" as "up", dropped: 0 }).lines,
     ).toStrictEqual([m.metrics_target_other(), m.metrics_never_scraped()]);
+  });
+});
+
+describe("the dashboards generated from the stack", () => {
+  it("lists each one, opening where this console draws it", () => {
+    const told = dashboardsReadout(gathered);
+    expect(told.lines).toStrictEqual([]);
+    expect(told.entries).toStrictEqual([
+      {
+        head: "Stack",
+        lines: [
+          m.metrics_dashboard_draws(),
+          m.metrics_dashboard_address({
+            address: "https://localhost:8443/metrics/stack",
+          }),
+        ],
+        opens: {
+          label: m.metrics_dashboard_open({ title: "Stack" }),
+          path: "/metrics/stack",
+        },
+        code: {
+          text: "https://localhost:8443/metrics/stack",
+          label: m.metrics_dashboard_code({ title: "Stack" }),
+        },
+      },
+      {
+        head: "Sonarr",
+        lines: [
+          m.metrics_dashboard_empty({ panels: "Queue" }),
+          m.metrics_dashboard_drifted(),
+          m.metrics_dashboard_address({
+            address: "https://localhost:8443/metrics/sonarr",
+          }),
+        ],
+        opens: {
+          label: m.metrics_dashboard_open({ title: "Sonarr" }),
+          path: "/metrics/sonarr",
+        },
+        code: {
+          text: "https://localhost:8443/metrics/sonarr",
+          label: m.metrics_dashboard_code({ title: "Sonarr" }),
+        },
+      },
+    ]);
+  });
+
+  it("says there are none, and why no dashboard has an address", () => {
+    expect(dashboardsReadout(unkept).lines).toStrictEqual([
+      m.metrics_dashboards_none(),
+      unkept.unaddressed,
+    ]);
+  });
+
+  it("gives no address, and no code, where the reading carries none", () => {
+    const entry = dashboardEntry({
+      name: "stack",
+      title: "Stack",
+      drifted: false,
+    });
+    expect(entry.lines).toStrictEqual([m.metrics_dashboard_draws()]);
+    expect(entry.code).toBeUndefined();
   });
 });

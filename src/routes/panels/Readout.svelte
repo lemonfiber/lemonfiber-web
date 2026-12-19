@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { ReadName } from "@lemonfiber/sdk-ts";
   import Action from "../../components/Action.svelte";
+  import Code from "../../components/Code.svelte";
   import Command from "../../components/Command.svelte";
   import Panel from "../../components/Panel.svelte";
   import Said from "../../components/Said.svelte";
@@ -33,10 +34,23 @@
      * answers it, which draws no control to follow anything.
      */
     onfollow?: ((sought: Sought) => void) | undefined;
+    /**
+     * What opening one listed thing where it is drawn asks for. Left out
+     * where nothing answers it, which leaves the browser to follow the link.
+     */
+    onopen?: ((path: string, event: MouseEvent) => void) | undefined;
   }
 
-  let { reads, title, prose, named, readout, freshness, onfollow }: Props =
-    $props();
+  let {
+    reads,
+    title,
+    prose,
+    named,
+    readout,
+    freshness,
+    onfollow,
+    onopen,
+  }: Props = $props();
 
   /** Whether the list is shown whole. */
   const short = new Shortening();
@@ -75,6 +89,20 @@
               <li><Said text={line} /></li>
             {/each}
           </ul>
+          {#if entry.code !== undefined}
+            {@const code = entry.code}
+            <Code text={code.text} label={code.label} />
+          {/if}
+          {#if entry.opens !== undefined}
+            {@const opens = entry.opens}
+            <a
+              class="open"
+              href={opens.path}
+              onclick={(event) => onopen?.(opens.path, event)}
+            >
+              {opens.label}
+            </a>
+          {/if}
           {#if onfollow !== undefined && entry.follow !== undefined}
             {@const follow = entry.follow}
             {@const following = onfollow}
@@ -140,5 +168,13 @@
   .lines li {
     font-size: var(--text-prose);
     color: var(--muted);
+  }
+
+  .open {
+    justify-self: start;
+    font-size: var(--text-prose);
+    font-weight: 600;
+    color: var(--text);
+    text-decoration: underline;
   }
 </style>

@@ -1,6 +1,9 @@
 <script lang="ts">
   import { onMount, untrack } from "svelte";
   import Checks from "./Checks.svelte";
+  import Drawn from "./Drawn.svelte";
+  import { Charting } from "./charting.svelte";
+  import { Rehearsing } from "./rehearsing.svelte";
   import Raised from "./Raised.svelte";
   import Dashboard from "./Dashboard.svelte";
   import Logs from "./Logs.svelte";
@@ -48,14 +51,7 @@
   import { unapplied } from "../lib/cleaning";
   import { ours, pathOf, placeAt, type Place } from "../lib/places";
   import { consoleMenu } from "../lib/route";
-  import type {
-    Diagnosis,
-    Forms,
-    Household,
-    Logged,
-    Preview,
-    Stack,
-  } from "../lib/wire";
+  import type { Diagnosis, Forms, Household, Logged, Stack } from "../lib/wire";
   import {
     costly,
     givenFor,
@@ -88,9 +84,6 @@
   let forms = $state<Reading<Forms> | undefined>(undefined);
   let hosted = $state<Reading<Hosted> | undefined>(undefined);
   let playing = $state<Reading<Playing> | undefined>(undefined);
-  let chosen = $state<readonly string[]>([]);
-  let preview = $state<Reading<Preview> | undefined>(undefined);
-  let previewedAt = $state<number | undefined>(undefined);
   let diagnosis = $state<Reading<Diagnosis> | undefined>(undefined);
   let disk = $state<StorageRead | undefined>(undefined);
   let checked = $state<ChecksRead | undefined>(undefined);
@@ -104,6 +97,13 @@
   let now = $state(Date.now());
   let confirming = $state<Doing | undefined>(undefined);
   let picked = $state<readonly string[]>([]);
+
+  /** The dashboard the address names, drawn on a screen of its own. */
+  const charting = new Charting(
+    globalThis.location.pathname,
+    () => reaching,
+    (read) => all("checks", read),
+  );
 
   /** The live connection, and what it last carried. */
   const stream = new Listening(() => reaching);
@@ -132,19 +132,21 @@
    */
   const running = $derived(runningOf(stream.copying ?? heldIn(disk?.copying)));
   const copied = $derived(stream.copying === undefined ? stamped : live);
-  const previewed = $derived(
-    previewedAt === undefined ? UNSTAMPED : answeredAt(previewedAt, now),
-  );
+
+  /** Go somewhere the menu leads. */
+  const go = (to: Place, event: MouseEvent): void => {
+    open(pathOf(to), event);
+  };
 
   /**
-   * Go somewhere the menu leads, where the browser was not asked for something
-   * this page cannot give.
+   * Go to an address in this console a link leads to, where the browser was
+   * not asked for something this page cannot give.
    */
-  function go(to: Place, event: MouseEvent): void {
+  function open(path: string, event: MouseEvent): void {
     if (!ours(event)) return;
     event.preventDefault();
-    globalThis.history.pushState(undefined, "", pathOf(to));
-    arrive(to);
+    globalThis.history.pushState(undefined, "", path);
+    arrive(placeAt(path));
   }
 
   /**
@@ -158,6 +160,7 @@
   function arrive(to: Place): void {
     if (place === "overview" && to !== "overview") stream.seen();
     place = to;
+    charting.arrive(globalThis.location.pathname);
     stampedAt = undefined;
     void askFor(to);
   }
@@ -175,6 +178,10 @@
         await Promise.all([ask(), newsroom.read()]);
         return;
       case "checks": {
+        if (charting.named !== undefined) {
+          await charting.draw(charting.named, undefined);
+          return;
+        }
         checked = all(where, await readChecks(reaching));
         diagnosis = checked.diagnosis;
         return;
@@ -258,28 +265,6 @@
   }
 
   /**
-   * Ask what starting the forms chosen would come to, before anything starts.
-   *
-   * Asked whenever what is chosen changes, so the answer is on the screen before
-   * the control that starts them is pressed. Every chosen form is named to the
-   * read, which answers for all of them together: a program two of them share
-   * starts once and is counted once. An answer that arrives after the choice
-   * moved on is about a choice nobody is looking at, and is dropped.
-   */
-  async function rehearse(forms: readonly string[]): Promise<void> {
-    preview = undefined;
-    previewedAt = undefined;
-    if (forms.length === 0) return;
-
-    const asking = [...forms];
-    const answer = await asked(reaching, "forms", "preview", { form: asking });
-    if (chosen.join("\n") !== asking.join("\n")) return;
-    preview = answer;
-    previewedAt = Date.now();
-    if (turnedAway(answer)) onrefused();
-  }
-
-  /**
    * Ask lemonfiber for something, having asked about it first where it costs,
    * sending only what the action's command takes: lemonfiber refuses anything
    * else rather than dropping it.
@@ -287,10 +272,11 @@
   async function press(doing: Doing, wait = false): Promise<void> {
     if (costly(doing) && confirming !== doing) {
       confirming = doing;
-      void desk.interrupting.read(stoppingForms(chosen));
+      void desk.interrupting.read(stoppingForms(rehearsing.chosen));
       return;
     }
     confirming = undefined;
+    const { chosen } = rehearsing;
     await desk.send(doing, chosen.length > 0, givenFor(doing, chosen, wait));
   }
 
@@ -378,21 +364,22 @@
   const tender = $derived(asks.tend.asker);
   const finder = $derived(asks.find.asker);
 
+  const rehearsing = new Rehearsing(handing);
   const controls = $derived<Controls>({
     forms,
-    chosen,
-    preview,
-    previewed,
+    chosen: rehearsing.chosen,
+    preview: rehearsing.preview,
+    previewed:
+      rehearsing.previewedAt === undefined
+        ? UNSTAMPED
+        : answeredAt(rehearsing.previewedAt, now),
     work: desk.of(isDoing),
     waiting: stream.waitingSaid,
     confirming,
     busy: desk.busy,
     onchoose: (form: string) => {
       confirming = undefined;
-      chosen = chosen.includes(form)
-        ? chosen.filter((one) => one !== form)
-        : [...chosen, form];
-      void rehearse(chosen);
+      rehearsing.choose(form);
     },
     onpress: (doing: Doing) => {
       void press(doing);
@@ -486,11 +473,21 @@
             stream.reopen();
           }}
     />
+  {:else if place === "checks" && charting.named !== undefined}
+    <Drawn
+      named={charting.named}
+      dashboard={charting.drawn?.dashboard}
+      keep={charting.keep}
+      freshness={stamped}
+      onrange={charting.redraw}
+      onback={open}
+    />
   {:else if place === "checks"}
     <Checks
       {...checked}
       {diagnosis}
       onfollow={follow}
+      onopen={open}
       mover={asks.move.asker}
       freshness={stamped}
       {mender}

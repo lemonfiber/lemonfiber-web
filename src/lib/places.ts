@@ -44,12 +44,61 @@ export function pathOf(place: Place): string {
   return place === "overview" ? "/" : `/${place}`;
 }
 
+/** The first segment of the address a metrics dashboard is drawn at. */
+const DRAWN_AT = "metrics";
+
+/** The place a metrics dashboard is drawn among, which the menu shows as open. */
+const DRAWN_AMONG: Place = "checks";
+
 /**
- * The place an address names. An address naming none is the overview.
+ * The place an address names. A metrics dashboard's is the checks, which list
+ * it. An address naming none is the overview.
  */
 export function placeAt(path: string): Place {
   const first = path.split("/").find((part) => part !== "");
+  if (first === DRAWN_AT) return DRAWN_AMONG;
   return everyPlace.find((place) => place === first) ?? "overview";
+}
+
+/**
+ * The address one metrics dashboard is drawn at, by the name the metrics
+ * reading lists it under: `/metrics/<name>`, the shape lemonfiber forms the
+ * address it hands out in.
+ */
+export function dashboardPath(name: string): string {
+  return `/${DRAWN_AT}/${encodeURIComponent(name)}`;
+}
+
+/**
+ * The shape of every name lemonfiber gives a metrics dashboard: `stack`, or
+ * the name of the service it is generated from, which lemonfiber holds to one
+ * DNS label of lowercase letters, digits and hyphens, at most sixty-three of
+ * them, starting and ending with a letter or a digit.
+ */
+const DASHBOARD_NAME = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/u;
+
+/** Whether `name` has the shape of a name lemonfiber gives a dashboard. */
+export function isDashboardName(name: string): boolean {
+  return DASHBOARD_NAME.test(name);
+}
+
+/**
+ * The name an address gives a dashboard, where it is a dashboard's address:
+ * its one segment after `/metrics/`, unescaped, or as written where it does
+ * not unescape. An address with no segment there, or more than one, is no
+ * dashboard's. A name given is not yet one a dashboard can have:
+ * `isDashboardName` says.
+ */
+export function dashboardAt(path: string): string | undefined {
+  const [at, named, ...rest] = path.split("/").filter((part) => part !== "");
+  if (at !== DRAWN_AT || named === undefined || rest.length > 0) {
+    return undefined;
+  }
+  try {
+    return decodeURIComponent(named);
+  } catch {
+    return named;
+  }
 }
 
 /**
