@@ -83,9 +83,17 @@ export const tunnelling: Wizard = {
     {
       asks: "choice",
       setting: "gluetun:vpn-type",
+      description:
+        "Which kind of tunnel Gluetun dials, as `VPN_TYPE` names it.",
       default: "wireguard",
       choices: [
-        { value: "wireguard", open: true, needs: {} },
+        {
+          value: "wireguard",
+          open: true,
+          needs: {},
+          description:
+            "A key from your provider, as www.example.com/keys gives.",
+        },
         { value: "openvpn", open: true, needs: {} },
       ],
     },
@@ -104,12 +112,15 @@ export const tunnelling: Wizard = {
           value: "privado",
           open: false,
           needs: { "gluetun:vpn-type": ["openvpn"] },
+          description: "Privado, signed in to with your account's password.",
         },
       ],
     },
     {
       asks: "value",
       setting: "gluetun:addresses",
+      description:
+        "The address your provider gave this machine inside the tunnel.",
       needs: { "gluetun:vpn-type": ["wireguard"] },
     },
     {

@@ -1,6 +1,7 @@
 <script lang="ts">
   import ShowAll from "../../components/ShowAll.svelte";
   import Said from "../../components/Said.svelte";
+  import Described from "../../components/Described.svelte";
   import Action from "../../components/Action.svelte";
   import Panel from "../../components/Panel.svelte";
   import Skeleton from "../../components/Skeleton.svelte";
@@ -14,7 +15,7 @@
     type Values,
   } from "../../lib/values";
   import type { Valuer } from "../../lib/valuing";
-  import { waitingWords } from "../../lib/waiting";
+  import { describedWants, waitingWords } from "../../lib/waiting";
   import { Shortening } from "../../lib/shortening.svelte";
   import Valued from "./Valued.svelte";
   import Valuing from "./Valuing.svelte";
@@ -102,7 +103,11 @@
         <p><Said text={m.waits_heading()} /></p>
         <ul class="lines">
           {#each report.waiting as one (one.service)}
-            <li><Said text={waitingWords(one)} /></li>
+            <li>
+              <Said text={waitingWords(one)} /><Described
+                entries={describedWants(one)}
+              />
+            </li>
           {/each}
         </ul>
       </section>

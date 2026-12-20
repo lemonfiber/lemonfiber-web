@@ -76,6 +76,30 @@ describe("the settings the services read, on the settings screen", () => {
     expect(within(panel()).queryAllByRole("button")).toStrictEqual([]);
   });
 
+  it("says what each setting and each of its values is for, as written", () => {
+    drawn(undefined);
+    const settings = within(panel()).getByRole("list", {
+      name: m.values_settings(),
+    });
+    const [wireguard] = vpnType.choices ?? [];
+    for (const said of [vpnType.description, wireguard?.description]) {
+      expect(within(settings).getByText(said ?? "")).toBeVisible();
+    }
+    expect(within(settings).getByRole("term")).toHaveTextContent("wireguard");
+    expect(within(settings).queryByRole("link")).toBeNull();
+    expect(settings.querySelector("code")).toBeNull();
+  });
+
+  it("says what each setting a service held back waits for is for", () => {
+    drawn(undefined);
+    const held = within(panel()).getByRole("region", {
+      name: m.waits_title(),
+    });
+    expect(within(held).getByRole("definition")).toHaveTextContent(
+      "Which kind of tunnel Gluetun dials.",
+    );
+  });
+
   it("names every service held back with what it waits for, never pointing at itself", () => {
     drawn(undefined);
     const held = within(panel()).getByRole("region", {
