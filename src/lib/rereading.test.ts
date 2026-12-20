@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { placeChangedBy } from "./rereading";
+import { placeChangedBy, placeReadAgain } from "./rereading";
+import { enteredKey } from "../api/entered";
 import { forgotten, guardKept, hosted, removed } from "../api/removals";
 import { reclaimedRoom } from "../api/spaces";
 import { applied } from "../api/cleanups";
@@ -73,5 +74,25 @@ describe("which screen a finished piece of work changed", () => {
   it("is none for a reading, or for what this page does not read", () => {
     expect(placeChangedBy({ kind: "hosting", report: hosted })).toBeUndefined();
     expect(placeChangedBy({ kind: "unread" })).toBeUndefined();
+  });
+});
+
+describe("which screen is read again once a piece of work ended", () => {
+  it("is the one a secret was entered on, where it lists the services held back", () => {
+    const entered = { kind: "settings", report: enteredKey } as const;
+    expect(placeReadAgain(entered, "overview")).toBe("overview");
+    expect(placeReadAgain(entered, "settings")).toBe("settings");
+  });
+
+  it("is none for a secret entered elsewhere, which is read on the way in", () => {
+    expect(
+      placeReadAgain({ kind: "settings", report: enteredKey }, "storage"),
+    ).toBeUndefined();
+  });
+
+  it("is the screen whose reading anything else changed", () => {
+    expect(
+      placeReadAgain({ kind: "settings", report: madeClear }, "overview"),
+    ).toBe("settings");
   });
 });

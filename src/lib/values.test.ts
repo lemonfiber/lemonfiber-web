@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { enteredKey, enteredStopped } from "../api/entered";
 import {
   aboutLines,
   changeLines,
@@ -245,6 +246,41 @@ describe("what a record of the settings panel's asking says", () => {
     ).toStrictEqual([
       "The change was not made.",
       "gluetun:vpn-type becomes wireguard.",
+    ]);
+  });
+});
+
+describe("what a record of a secret entered says", () => {
+  it("names the secret, whose it is and what it restarted and started", () => {
+    expect(valuedLines(enteredKey)).toStrictEqual([
+      "gluetun:wireguard-key now holds the value you entered, which is shown nowhere.",
+      "Of gluetun",
+      "Restarts qbittorrent.",
+      "Starts gluetun, which waited for it.",
+    ]);
+  });
+
+  it("says why nothing restarted, where nothing did", () => {
+    expect(valuedLines(enteredStopped)).toStrictEqual([
+      "gluetun:wireguard-key now holds the value you entered, which is shown nowhere.",
+      "Of gluetun",
+      "Its services did not restart: the stack is not running",
+    ]);
+  });
+
+  it("says nothing was kept where no value is held", () => {
+    const { entered } = enteredKey;
+    expect(
+      valuedLines({
+        ...enteredKey,
+        entered:
+          entered === undefined || entered === null
+            ? null
+            : { ...entered, held: false, restarts: [], starts: [] },
+      }),
+    ).toStrictEqual([
+      "Nothing was kept for gluetun:wireguard-key.",
+      "Of gluetun",
     ]);
   });
 });

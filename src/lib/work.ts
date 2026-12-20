@@ -60,6 +60,7 @@ export type {
   Filling,
   Moving,
   Plugging,
+  Entering,
   Scheduling,
   Subtitling,
   Requested,

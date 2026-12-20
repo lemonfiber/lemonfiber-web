@@ -19,14 +19,21 @@ import { recordAfter, recordOf, type Requested, type Work } from "../lib/work";
 /** The fields a record never keeps: a recipe's inputs, and a password. */
 const UNKEPT: readonly string[] = ["inputs", "password"];
 
+/** The fields a record of one request never keeps besides: a secret's value. */
+const UNKEPT_BY: Partial<Readonly<Record<Requested, readonly string[]>>> = {
+  "settings-secret": ["value"],
+};
+
 /**
  * What a record keeps of what was sent: all of it but the values given for a
- * recipe's inputs, any of which may be a secret, and the operator password.
+ * recipe's inputs, any of which may be a secret, the operator password, and
+ * the value a secret is entered with.
  */
-export function keptOf(given: Arguments): Arguments {
-  if (!UNKEPT.some((field) => field in given)) return given;
+export function keptOf(doing: Requested, given: Arguments): Arguments {
+  const unkept = [...UNKEPT, ...(UNKEPT_BY[doing] ?? [])];
+  if (!unkept.some((field) => field in given)) return given;
   return Object.fromEntries(
-    Object.entries(given).filter(([field]) => !UNKEPT.includes(field)),
+    Object.entries(given).filter(([field]) => !unkept.includes(field)),
   );
 }
 
@@ -99,7 +106,7 @@ export function errands(holding: Holding): Sender {
     }
     counted += 1;
     const id = String(counted);
-    const record = recordOf(id, doing, scoped, keptOf(given), came);
+    const record = recordOf(id, doing, scoped, keptOf(doing, given), came);
     holding.keep([record, ...holding.records()]);
     if (came.at === "started") void follow(id, came.job);
     else holding.settled(record);

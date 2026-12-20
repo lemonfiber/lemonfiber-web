@@ -9,6 +9,7 @@ import { household } from "./house";
 import { shared, sharer } from "./lined";
 import { handedKit, tender } from "./tended";
 import { valuer } from "./valuings";
+import { enterer } from "./enterings";
 import { readerAble } from "../api/abilities.testing";
 import { countries, values, vpnType } from "../api/values";
 import { ABLE } from "../components/able";
@@ -39,6 +40,25 @@ describe("for a key that acts on nothing", () => {
       screen.getByRole("region", { name: m.panel_config() }),
     ).toHaveTextContent("data_location");
     expect(button(m.action_config_edit({ key: "data_location" }))).toBeNull();
+  });
+
+  it("offers no secret to enter", () => {
+    render(Settings, {
+      context: reader,
+      props: {
+        quality: undefined,
+        freshness: answered,
+        values: { ok: true, value: values },
+        valuer,
+        enterer,
+      },
+    });
+    expect(screen.getByText(m.waits_heading())).toBeVisible();
+    expect(
+      screen.queryByLabelText(
+        m.secret_enter_label({ secret: "gluetun:wireguard-key" }),
+      ),
+    ).toBeNull();
   });
 
   it("offers no value to type, choose or take away", () => {

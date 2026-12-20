@@ -18,7 +18,10 @@
     type Stack,
   } from "../../lib/wire";
   import { listed } from "../../lib/listed";
-  import { givingLine, waitingWords } from "../../lib/waiting";
+  import { givingLine, secretsWanted, waitingWords } from "../../lib/waiting";
+  import type { Enterer } from "../../lib/entering";
+  import Entering from "./Entering.svelte";
+  import Entered from "./Entered.svelte";
   import { Shortening } from "../../lib/shortening.svelte";
   import * as m from "../../paraglide/messages.js";
 
@@ -32,9 +35,11 @@
     forms: Reading<Forms> | undefined;
     /** When this panel's source last answered. */
     freshness: Freshness;
+    /** What entering a secret a service waits for asks for, where this page may act. */
+    enterer?: Enterer | undefined;
   }
 
-  let { programs, forms, freshness }: Props = $props();
+  let { programs, forms, freshness, enterer }: Props = $props();
 
   const columns: readonly Column[] = [
     { head: m.head_program() },
@@ -86,8 +91,9 @@
   is down would report that setting as a fault.
 
   Under those stand the services held back until the operator gives what they
-  need to start, each with everything it waits for and never a value, then how
-  a setting is given, in the words status says them in.
+  need to start, each with everything it waits for and never a value, and a
+  box each secret it waits for is entered in, then how a setting is given, in
+  the words status says them in.
 -->
 {#snippet asKnown()}
   <StateTag state="known" />
@@ -184,13 +190,24 @@
       <p class="eyebrow">{m.waits_heading()}</p>
       <ul class="listed">
         {#each held as one (one.service)}
-          <li><span class="because">{waitingWords(one)}</span></li>
+          <li>
+            <span class="because">
+              {waitingWords(one)}
+            </span>{#if enterer !== undefined}
+              {#each secretsWanted(one) as secret (secret)}
+                <Entering {secret} {enterer} />
+              {/each}
+            {/if}
+          </li>
         {/each}
       </ul>
       {#if giving !== undefined}
         <p class="prose giving"><Said text={giving} /></p>
       {/if}
     </div>
+  {/if}
+  {#if enterer !== undefined}
+    <Entered {enterer} />
   {/if}
 </Panel>
 

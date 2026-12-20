@@ -19,6 +19,7 @@ import { everyRevoking } from "./lib/revoking";
 import { everyScheduling } from "./lib/scheduling";
 import { everySubtitling } from "./lib/subtitling";
 import { everyValuing } from "./lib/valuing";
+import { everyEntering } from "./lib/entering";
 import { everySeeding } from "./lib/seeding";
 import { everySharing } from "./lib/sharing";
 import { everyUpdating } from "./lib/updating";
@@ -234,6 +235,11 @@ export const WALKED: readonly {
     ],
   },
   {
+    list: everyEntering,
+    named: "everyEntering",
+    by: ["src/routes/panels/Entering.svelte"],
+  },
+  {
     list: everyScheduling,
     named: "everyScheduling",
     by: ["src/routes/panels/Scheduled.svelte"],
@@ -321,6 +327,7 @@ export const OFFERED_REQUESTS: readonly Request[] = [
   "internal-certificate-replace",
   "settings-set",
   "settings-clear",
+  "settings-secret",
   "setup",
   "run",
   "subtitles-fetch",

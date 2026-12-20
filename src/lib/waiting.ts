@@ -1,8 +1,9 @@
 /**
  * The services held back until the operator gives what they need to start,
  * said the one way status, the doctor and every rehearsal say them: each
- * service and everything it waits for, never with a value, and where in this
- * console a setting is given.
+ * service and everything it waits for, never with a value, where in this
+ * console a setting is given, and each secret it waits for, which is entered
+ * where it is listed.
  */
 import type { ByKind } from "@lemonfiber/sdk-ts";
 import { nameOf } from "./route";
@@ -31,6 +32,13 @@ function wantedWords(wanted: Wanted): string {
     case "service":
       return m.waits_through({ service: wanted.service });
   }
+}
+
+/** Each secret the service waits for, by its name. */
+export function secretsWanted(one: Waiting): readonly string[] {
+  return one.wants.flatMap((wanted) =>
+    wanted.kind === "secret" ? [wanted.secret] : [],
+  );
 }
 
 /** The service and everything it waits for, as one sentence names them. */
