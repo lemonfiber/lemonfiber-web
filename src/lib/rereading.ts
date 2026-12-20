@@ -59,7 +59,7 @@ export function placeChangedBy(came: Came): Place | undefined {
 }
 
 /** The screens that list the services held back. */
-const HOLDING: readonly Place[] = ["overview", "settings"];
+const HOLDING: ReadonlySet<Place> = new Set(["overview", "settings"]);
 
 /**
  * The screen to read again once a piece of work ended, standing at `at`:
@@ -67,7 +67,5 @@ const HOLDING: readonly Place[] = ["overview", "settings"];
  * screen, and otherwise the screen whose reading it changed, if any.
  */
 export function placeReadAgain(came: Came, at: Place): Place | undefined {
-  return changedByEntering(came) && HOLDING.includes(at)
-    ? at
-    : placeChangedBy(came);
+  return changedByEntering(came) && HOLDING.has(at) ? at : placeChangedBy(came);
 }
