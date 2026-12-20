@@ -1,6 +1,7 @@
 <script lang="ts">
   import ShowAll from "../../components/ShowAll.svelte";
   import Said from "../../components/Said.svelte";
+  import Described from "../../components/Described.svelte";
   import Action from "../../components/Action.svelte";
   import Panel from "../../components/Panel.svelte";
   import Skeleton from "../../components/Skeleton.svelte";
@@ -14,7 +15,11 @@
     type Values,
   } from "../../lib/values";
   import type { Valuer } from "../../lib/valuing";
-  import { secretsWanted, waitingWords } from "../../lib/waiting";
+  import {
+    describedWants,
+    secretsWanted,
+    waitingWords,
+  } from "../../lib/waiting";
   import { Shortening } from "../../lib/shortening.svelte";
   import Valued from "./Valued.svelte";
   import Valuing from "./Valuing.svelte";
@@ -109,7 +114,9 @@
         <ul class="lines">
           {#each report.waiting as one (one.service)}
             <li>
-              <Said text={waitingWords(one)} />{#if enterer !== undefined}
+              <Said text={waitingWords(one)} /><Described
+                entries={describedWants(one)}
+              />{#if enterer !== undefined}
                 {#each secretsWanted(one) as secret (secret)}
                   <Entering {secret} {enterer} />
                 {/each}

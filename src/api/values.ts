@@ -25,6 +25,7 @@ export const domain: ValueRead = {
 export const vpnType: ValueRead = {
   name: "gluetun:vpn-type",
   whose: { of: "namespace", namespace: "gluetun" },
+  description: "Which kind of tunnel Gluetun dials, as `VPN_TYPE` names it.",
   readers: [
     {
       service: "gluetun",
@@ -35,7 +36,12 @@ export const vpnType: ValueRead = {
     },
   ],
   choices: [
-    { value: "wireguard", open: true, needs: {} },
+    {
+      value: "wireguard",
+      open: true,
+      needs: {},
+      description: "A key from your provider, as www.example.com/keys gives.",
+    },
     { value: "openvpn", open: true, needs: {} },
   ],
 };
@@ -110,6 +116,7 @@ const guardWaits: Values["waiting"] = [
         kind: "setting",
         setting: "gluetun:vpn-type",
         choices: ["wireguard", "openvpn"],
+        description: "Which kind of tunnel Gluetun dials.",
       },
       { kind: "secret", secret: "gluetun:wireguard-key" },
     ],

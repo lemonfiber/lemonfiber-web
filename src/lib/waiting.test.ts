@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  describedWants,
   givingLine,
   heldLines,
   stillHeldLines,
@@ -76,5 +77,27 @@ describe("a service held back until the operator gives what it needs", () => {
       waitingWords(through),
     ]);
     expect(stillHeldLines([])).toStrictEqual([]);
+  });
+});
+
+describe("what each setting a service waits for is for", () => {
+  it("is given for each setting that says it, and for nothing else it waits for", () => {
+    const described: Waiting = {
+      service: "gluetun",
+      wants: [
+        {
+          kind: "setting",
+          setting: "gluetun:vpn-type",
+          description: "Which tunnel.",
+        },
+        { kind: "setting", setting: "gluetun:countries" },
+        { kind: "secret", secret: "gluetun:wireguard-key" },
+        { kind: "service", service: "door" },
+      ],
+    };
+    expect(describedWants(described)).toStrictEqual([
+      { name: "gluetun:vpn-type", description: "Which tunnel." },
+    ]);
+    expect(describedWants(through)).toStrictEqual([]);
   });
 });

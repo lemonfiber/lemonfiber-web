@@ -5,7 +5,6 @@ import {
   controls,
   held,
   restartOffered,
-  leaking,
   moment,
   stack,
   started,
@@ -13,6 +12,7 @@ import {
   unavailable,
 } from "./fixture";
 import { doorNumbered, frontDoor, house, unaskedHouse } from "./house";
+import { leaking, unasked } from "./tunnel";
 import { serverSilent } from "../api/obstacles";
 import { playing } from "../api/playings";
 import { news, requestsUnread } from "../api/tidings";
@@ -144,6 +144,14 @@ export const NoPortIsForwarded: Story = {
       },
     },
   },
+};
+
+/**
+ * The egress guard could not be asked whether its tunnel is up, so the match
+ * was made without its answer and the panel says why beneath it.
+ */
+export const TheTunnelCouldNotBeAsked: Story = {
+  args: { moment: { ...moment, vpn: { panel: "ready", data: unasked } } },
 };
 
 /**

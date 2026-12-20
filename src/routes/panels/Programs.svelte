@@ -1,6 +1,7 @@
 <script lang="ts">
   import ShowAll from "../../components/ShowAll.svelte";
   import Said from "../../components/Said.svelte";
+  import Described from "../../components/Described.svelte";
   import DataTable from "../../components/DataTable.svelte";
   import Panel from "../../components/Panel.svelte";
   import Skeleton from "../../components/Skeleton.svelte";
@@ -18,7 +19,12 @@
     type Stack,
   } from "../../lib/wire";
   import { listed } from "../../lib/listed";
-  import { givingLine, secretsWanted, waitingWords } from "../../lib/waiting";
+  import {
+    describedWants,
+    givingLine,
+    secretsWanted,
+    waitingWords,
+  } from "../../lib/waiting";
   import type { Enterer } from "../../lib/entering";
   import Entering from "./Entering.svelte";
   import Entered from "./Entered.svelte";
@@ -191,9 +197,9 @@
       <ul class="listed">
         {#each held as one (one.service)}
           <li>
-            <span class="because">
-              {waitingWords(one)}
-            </span>{#if enterer !== undefined}
+            <span class="because">{waitingWords(one)}</span><Described
+              entries={describedWants(one)}
+            />{#if enterer !== undefined}
               {#each secretsWanted(one) as secret (secret)}
                 <Entering {secret} {enterer} />
               {/each}

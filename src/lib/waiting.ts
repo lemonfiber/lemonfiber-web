@@ -6,6 +6,7 @@
  * where it is listed.
  */
 import type { ByKind } from "@lemonfiber/sdk-ts";
+import { descriptionOf, type Described } from "./described";
 import { nameOf } from "./route";
 import * as m from "../paraglide/messages.js";
 
@@ -39,6 +40,17 @@ export function secretsWanted(one: Waiting): readonly string[] {
   return one.wants.flatMap((wanted) =>
     wanted.kind === "secret" ? [wanted.secret] : [],
   );
+}
+
+/** Each setting the service waits for that says what it is for. */
+export function describedWants(one: Waiting): readonly Described[] {
+  return one.wants.flatMap((wanted) => {
+    if (wanted.kind !== "setting") return [];
+    const description = descriptionOf(wanted);
+    return description === undefined
+      ? []
+      : [{ name: wanted.setting, description }];
+  });
 }
 
 /** The service and everything it waits for, as one sentence names them. */
