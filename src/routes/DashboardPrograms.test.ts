@@ -288,10 +288,10 @@ describe("the programs", () => {
     );
 
   it("offers entering each secret a service waits for beside it, in a box that hides it", async () => {
-    const onask = vi.fn();
+    const onask = vi.spyOn(enterer, "onask");
     board({
       programs: { ok: true, value: { ...stack, waiting: held } },
-      enterer: { ...enterer, onask },
+      enterer,
     });
 
     const box = keyBox() ?? expect.fail("the key is offered for entering");
@@ -311,6 +311,7 @@ describe("the programs", () => {
       value: "an-example-key",
     });
     expect(box).toHaveValue("");
+    onask.mockRestore();
   });
 
   it("offers no box where nothing can be entered", () => {
