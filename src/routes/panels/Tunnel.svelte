@@ -20,6 +20,7 @@
   const shown = $derived(tunnel?.panel === "ready" ? tunnel.data : undefined);
   const reason = $derived(reasonOf(tunnel));
   const matches = $derived(shown?.egress_matches === true);
+  const unasked = $derived(shown?.guard_unasked ?? undefined);
 
   /**
    * What the tunnel is forwarding, or what having nothing forwarded costs.
@@ -83,6 +84,9 @@
         </span>
       </p>
       <p class="quiet"><Said text={port(shown)} /></p>
+      {#if unasked !== undefined}
+        <p class="quiet"><Said text={m.tunnel_unasked({ said: unasked })} /></p>
+      {/if}
     </div>
   {:else}
     <Skeleton width="12rem" label={m.waiting_answer()} />

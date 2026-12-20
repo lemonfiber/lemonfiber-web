@@ -1,7 +1,8 @@
 import { screen, within } from "@testing-library/svelte";
 import { describe, expect, it } from "vitest";
-import { leaking, moment, tunnel, unavailable } from "./fixture";
+import { moment, unavailable } from "./fixture";
 import { doorAddress, frontDoor } from "./house";
+import { leaking, tunnel, unasked } from "./tunnel";
 import {
   everyDoorStanding,
   everyReach,
@@ -221,6 +222,24 @@ describe("the tunnel", () => {
     board({ moment: changed({ vpn: { panel: "ready", data: leaking } }) });
     expect(within(panel()).getByText(m.tunnel_leaking())).toBeInTheDocument();
     expect(within(panel()).getByText(m.tunnel_mismatch())).toBeInTheDocument();
+  });
+
+  it("says the match is unconfirmed where the guard could not be asked", () => {
+    board({ moment: changed({ vpn: { panel: "ready", data: unasked } }) });
+    expect(
+      within(panel()).getByText(
+        m.tunnel_unasked({ said: unasked.guard_unasked ?? "" }),
+      ),
+    ).toBeInTheDocument();
+    expect(within(panel()).getByText(m.tunnel_carrying())).toBeInTheDocument();
+  });
+
+  it("says nothing of asking where the guard answered", () => {
+    board({ moment, live: answered });
+    const opening = m.tunnel_unasked({ said: "" });
+    expect(
+      within(panel()).queryByText((text) => text.startsWith(opening)),
+    ).toBeNull();
   });
 
   it("says why the panel is empty where the tunnel could not be read", () => {
