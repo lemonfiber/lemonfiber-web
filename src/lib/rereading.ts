@@ -7,6 +7,8 @@
  * their wiring proved, a setting changed, the line declared or a service chosen
  * to fill a capability changes the settings screen. An account offered or a request ruled on changes
  * the household. A command kept running or taken back changes the overview.
+ * A secret entered changes the services held back, which the overview and the
+ * settings screen each list, so the one it was entered on is read again.
  * Each of those is read again, and anything else changed no reading.
  */
 import type { Came } from "./came";
@@ -20,6 +22,7 @@ import { changedByFilling } from "./filling";
 import { changedByPlugging } from "./plugging";
 import { changedByRevoking } from "./revoking";
 import { changedByValuing } from "./valuing";
+import { changedByEntering } from "./entering";
 import { changedByMoving } from "./moving";
 import { changedBySeeding } from "./seeding";
 import type { Place } from "./places";
@@ -53,4 +56,16 @@ const CHANGES: readonly (readonly [(came: Came) => boolean, Place])[] = [
 /** The screen whose reading what a piece of work came to changed, if any. */
 export function placeChangedBy(came: Came): Place | undefined {
   return CHANGES.find(([changed]) => changed(came))?.[1];
+}
+
+/** The screens that list the services held back. */
+const HOLDING: ReadonlySet<Place> = new Set(["overview", "settings"]);
+
+/**
+ * The screen to read again once a piece of work ended, standing at `at`:
+ * where a secret was entered on a screen listing the services held back, that
+ * screen, and otherwise the screen whose reading it changed, if any.
+ */
+export function placeReadAgain(came: Came, at: Place): Place | undefined {
+  return changedByEntering(came) && HOLDING.has(at) ? at : placeChangedBy(came);
 }

@@ -23,6 +23,7 @@ import { tuning, type Tune } from "../lib/tuning";
 import { updating, type Update } from "../lib/updating";
 import { upkeep, type Keep } from "../lib/upkeep";
 import { valuing, type Value } from "../lib/valuing";
+import { entering, type Enter } from "../lib/entering";
 import { Asked, type Desk } from "./desk.svelte";
 
 /** Each family's asking awaiting a yes. */
@@ -35,6 +36,7 @@ export interface Asks {
   readonly plug: Asked<Plug>;
   readonly revoke: Asked<Revoke>;
   readonly value: Asked<Value>;
+  readonly enter: Asked<Enter>;
   readonly move: Asked<Move>;
   readonly change: Asked<Change>;
   readonly tend: Asked<Tend>;
@@ -61,6 +63,7 @@ export function asksAt(desk: Desk): Asks {
     plug: new Asked(desk, plugging),
     revoke: new Asked(desk, revoking),
     value: new Asked(desk, valuing),
+    enter: new Asked(desk, entering),
     move: new Asked(desk, moving),
     change: new Asked(desk, configuring),
     tend: new Asked(desk, tending),

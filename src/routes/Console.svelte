@@ -47,7 +47,7 @@
   import { agreedStop, type Offered } from "../lib/restarting";
   import { agreedStart, type Unanswered } from "../lib/offline";
   import { stoppingForms } from "../lib/inflight";
-  import { placeChangedBy } from "../lib/rereading";
+  import { placeReadAgain } from "../lib/rereading";
   import { unapplied } from "../lib/cleaning";
   import { ours, pathOf, placeAt, type Place } from "../lib/places";
   import { consoleMenu } from "../lib/route";
@@ -296,7 +296,7 @@
       diagnosis = noted("checks", { ok: true, value: record.came.report });
       return;
     }
-    const changed = placeChangedBy(record.came);
+    const changed = placeReadAgain(record.came, place);
     if (changed !== undefined) void askFor(changed);
   }
 
@@ -467,6 +467,7 @@
       {playing}
       news={newsroom.shown}
       runner={asks.run.asker}
+      enterer={asks.enter.asker}
       onretry={stream.listening
         ? undefined
         : () => {
@@ -536,6 +537,7 @@
       plugger={asks.plug.asker}
       revoker={asks.revoke.asker}
       valuer={asks.value.asker}
+      enterer={asks.enter.asker}
       {keyer}
       configurer={asks.change.asker}
       pairer={asks.pair.asker}

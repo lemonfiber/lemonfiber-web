@@ -10,7 +10,8 @@
  * each is a choice now. A secret is named without its value. A change names
  * each setting it moves, every entry it rewrites, every service it restarts,
  * every service held back that it starts, and every service still held back
- * once it is made.
+ * once it is made. A secret entered names whose it is and what it restarted
+ * and started, never its value.
  *
  * What lemonfiber writes into a report, such as a setting's name, a value, a
  * consequence or a reason, is its own and is passed through unchanged. The
@@ -39,6 +40,9 @@ export type Change = NonNullable<Values["change"]>;
 
 /** One setting a change moves. */
 type Move = Change["settings"][number];
+
+/** A secret entered, never with its value. */
+type Entered = NonNullable<Values["entered"]>;
 
 /** Whether lemonfiber said something here. */
 function said(text: string | null | undefined): text is string {
@@ -198,12 +202,37 @@ function madeLines(change: Change): readonly string[] {
 }
 
 /**
- * What a record of the settings panel's asking says it came to, line by line.
- * A reading says it wrote nothing and names itself; the reading is drawn whole
- * beside its yes.
+ * What entering a secret came to, line by line, never with its value: whose it
+ * is, whether a value is held now, and every service it restarted or started.
+ */
+function enteredLines(entered: Entered): readonly string[] {
+  const { secret, restarts, starts, unrestarted } = entered;
+  const lines = [
+    entered.held
+      ? m.came_secret_entered({ secret })
+      : m.came_secret_not_entered({ secret }),
+    whoseWords(entered.whose),
+  ];
+  if (restarts.length > 0) {
+    lines.push(m.values_restarts({ services: listed(restarts) }));
+  }
+  if (said(unrestarted)) {
+    lines.push(m.came_values_unrestarted({ why: unrestarted }));
+  }
+  if (starts.length > 0) {
+    lines.push(m.values_starts({ services: listed(starts) }));
+  }
+  return lines;
+}
+
+/**
+ * What a record of the settings panel's asking, or of a secret entered, says
+ * it came to, line by line. A reading says it wrote nothing and names itself;
+ * the reading is drawn whole beside its yes.
  */
 export function valuedLines(report: Values): readonly string[] {
-  const { change } = report;
+  const { change, entered } = report;
+  if (entered !== undefined && entered !== null) return enteredLines(entered);
   if (change === undefined || change === null) {
     return [m.came_values_read({ count: report.settings.length })];
   }

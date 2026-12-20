@@ -104,6 +104,8 @@ export function titleOfDoing(doing: Requested, scoped: boolean): string {
     case "settings-set":
     case "settings-clear":
       return titleOfValuing(doing);
+    case "settings-secret":
+      return m.doing_secret_enter_title();
     case "run":
       return m.doing_run_title();
     case "subtitles-fetch":

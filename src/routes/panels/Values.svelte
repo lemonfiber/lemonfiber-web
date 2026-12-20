@@ -15,10 +15,17 @@
     type Values,
   } from "../../lib/values";
   import type { Valuer } from "../../lib/valuing";
-  import { describedWants, waitingWords } from "../../lib/waiting";
+  import {
+    describedWants,
+    secretsWanted,
+    waitingWords,
+  } from "../../lib/waiting";
   import { Shortening } from "../../lib/shortening.svelte";
   import Valued from "./Valued.svelte";
   import Valuing from "./Valuing.svelte";
+  import Entering from "./Entering.svelte";
+  import Entered from "./Entered.svelte";
+  import type { Enterer } from "../../lib/entering";
   import * as m from "../../paraglide/messages.js";
 
   interface Props {
@@ -28,9 +35,11 @@
     freshness: Freshness;
     /** What changing the settings asks for, where this page may act. */
     valuer?: Valuer | undefined;
+    /** What entering a secret a service waits for asks for, where this page may act. */
+    enterer?: Enterer | undefined;
   }
 
-  let { values, freshness, valuer }: Props = $props();
+  let { values, freshness, valuer, enterer }: Props = $props();
 
   const heldId = $props.id();
   const draftId = `${heldId}-draft`;
@@ -74,9 +83,10 @@
   together, so settings whose choices depend on each other move at once, and
   values the operator recorded are put among those taken away and read
   together the same way. What each would do is read first and agreed to under
-  the name its reading gave itself. A secret is entered when the plugin that
-  needs it is installed and replaced at the terminal, so nothing here takes
-  one.
+  the name its reading gave itself. A secret a service is held back waiting
+  for is entered beside that service, in a box that hides it, and sent at once
+  with nothing read first; one that holds a value is replaced at the terminal,
+  so nothing here shows one or replaces one.
 -->
 <Panel
   title={m.values_title()}
@@ -106,11 +116,18 @@
             <li>
               <Said text={waitingWords(one)} /><Described
                 entries={describedWants(one)}
-              />
+              />{#if enterer !== undefined}
+                {#each secretsWanted(one) as secret (secret)}
+                  <Entering {secret} {enterer} />
+                {/each}
+              {/if}
             </li>
           {/each}
         </ul>
       </section>
+    {/if}
+    {#if enterer !== undefined}
+      <Entered {enterer} />
     {/if}
 
     {#if report.settings.length > 0}

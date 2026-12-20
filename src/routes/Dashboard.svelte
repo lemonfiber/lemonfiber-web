@@ -33,6 +33,7 @@
   import type { Playing as Watched } from "../lib/playing";
   import type { Hosted } from "../lib/removed";
   import type { Runner } from "../lib/scheduling";
+  import type { Enterer } from "../lib/entering";
   import type { Moment, Stack } from "../lib/wire";
   import type { Controls } from "../lib/work";
   import * as m from "../paraglide/messages.js";
@@ -80,6 +81,11 @@
      */
     runner?: Runner | undefined;
     /**
+     * What entering a secret a service is held back waiting for asks for, and
+     * what came of it. Left out where nothing can be asked.
+     */
+    enterer?: Enterer | undefined;
+    /**
      * What asking for the live connection again does. Omitted while something
      * is still opening it, which is a connection with nothing to press.
      */
@@ -99,6 +105,7 @@
     playing,
     news,
     runner,
+    enterer,
     onretry,
   }: Props = $props();
 
@@ -244,7 +251,7 @@
 
   <Household household={moment?.household} freshness={live} />
 
-  <Programs {programs} forms={controls.forms} freshness={read} />
+  <Programs {programs} forms={controls.forms} freshness={read} {enterer} />
 
   {#if moment !== undefined && moment.scheduled.length > 0}
     <Scheduled scheduled={moment.scheduled} freshness={live} {runner} />

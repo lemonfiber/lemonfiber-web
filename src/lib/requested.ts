@@ -160,6 +160,13 @@ export type Revoking =
 export type Valuing = "settings-set" | "settings-clear";
 
 /**
+ * Something a list of the services held back can ask for, named as the
+ * endpoint names it. What it takes and how it is asked about is in
+ * `./entering`.
+ */
+export type Entering = "settings-secret";
+
+/**
  * Something the scheduled panel can ask for, named as the endpoint names it.
  * What it takes and how it is asked about is in `./scheduling`.
  */
@@ -193,6 +200,7 @@ export type Requested =
   | Plugging
   | Revoking
   | Valuing
+  | Entering
   | Scheduling
   | Subtitling;
 

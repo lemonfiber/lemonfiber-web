@@ -53,6 +53,7 @@
   import type { Plugger } from "../lib/plugging";
   import type { Revoker } from "../lib/revoking";
   import type { Valuer } from "../lib/valuing";
+  import type { Enterer } from "../lib/entering";
   import type { Values as Read } from "../lib/values";
   import type { Updater } from "../lib/updating";
   import type { Wiring as Wired } from "../lib/wiring";
@@ -132,6 +133,8 @@
     revoker?: Revoker | undefined;
     /** What changing the settings the services read asks for, and what came of it. */
     valuer?: Valuer | undefined;
+    /** What entering a secret a service waits for asks for, and what came of it. */
+    enterer?: Enterer | undefined;
     /** What keeping integration keys asks for. Left out where nothing answers it. */
     keyer?: Keyer | undefined;
     /** What updating the stack asks for. Left out where nothing answers it. */
@@ -169,6 +172,7 @@
     plugger,
     revoker,
     valuer,
+    enterer,
     keyer,
     configurer,
     sharer,
@@ -220,7 +224,7 @@
   <Subtitles {subtitles} {freshness} {subtitler} />
 
   <Configuration {settings} {freshness} {configurer} />
-  <Values {values} {freshness} {valuer} />
+  <Values {values} {freshness} {valuer} {enterer} />
 
   {#if line !== undefined || sharer !== undefined}
     <Line {line} {freshness} {sharer} />

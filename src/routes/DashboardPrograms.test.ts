@@ -1,5 +1,6 @@
 import { screen, within } from "@testing-library/svelte";
-import { describe, expect, it } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
 import {
   held,
   moment,
@@ -12,6 +13,7 @@ import { wordFor } from "../lib/state";
 import { everyServiceState, stateOfService } from "../lib/wire";
 import * as m from "../paraglide/messages.js";
 import { answered, read, board, changed } from "./Dashboard.testing";
+import { enterer, keyEntered } from "./enterings";
 
 describe("the programs", () => {
   const panel = (): HTMLElement =>
@@ -277,6 +279,68 @@ describe("the programs", () => {
   it("says nothing of what is held back where nothing is", () => {
     board({ programs: { ok: true, value: { ...stack, waiting: [] } } });
     expect(panel()).not.toHaveTextContent(m.waits_heading());
+  });
+
+  /** The box the guard's key is typed into. */
+  const keyBox = (): HTMLElement | null =>
+    screen.queryByLabelText(
+      m.secret_enter_label({ secret: "gluetun:wireguard-key" }),
+    );
+
+  it("offers entering each secret a service waits for beside it, in a box that hides it", async () => {
+    const onask = vi.spyOn(enterer, "onask");
+    board({
+      programs: { ok: true, value: { ...stack, waiting: held } },
+      enterer,
+    });
+
+    const box = keyBox() ?? expect.fail("the key is offered for entering");
+    expect(box).toHaveAttribute("type", "password");
+    expect(box).toHaveAttribute("autocomplete", "off");
+    expect(screen.getAllByLabelText(/^Value for /)).toHaveLength(1);
+
+    await userEvent.type(box, "an-example-key");
+    await userEvent.click(
+      screen.getByRole("button", {
+        name: m.action_secret_enter({ secret: "gluetun:wireguard-key" }),
+      }),
+    );
+    expect(onask).toHaveBeenCalledExactlyOnceWith({
+      doing: "settings-secret",
+      secret: "gluetun:wireguard-key",
+      value: "an-example-key",
+    });
+    expect(box).toHaveValue("");
+    onask.mockRestore();
+  });
+
+  it("offers no box where nothing can be entered", () => {
+    board({ programs: { ok: true, value: { ...stack, waiting: held } } });
+    expect(keyBox()).toBeNull();
+  });
+
+  it("says what entering a secret came to, after nothing is held back", () => {
+    board({
+      programs: { ok: true, value: { ...stack, waiting: [] } },
+      enterer: { ...enterer, work: [keyEntered] },
+    });
+    expect(
+      within(
+        screen.getByRole("status", { name: m.secret_entered() }),
+      ).getByText(m.came_secret_entered({ secret: "gluetun:wireguard-key" })),
+    ).toBeInTheDocument();
+  });
+
+  it("puts a record of a secret entered away", async () => {
+    const ondrop = vi.fn();
+    board({
+      programs: { ok: true, value: { ...stack, waiting: [] } },
+      enterer: { ...enterer, work: [keyEntered], ondrop },
+    });
+    await userEvent.click(
+      screen.getByRole("button", { name: m.action_hide_record() }),
+    );
+    expect(ondrop).toHaveBeenCalledExactlyOnceWith(keyEntered.id);
   });
 });
 
