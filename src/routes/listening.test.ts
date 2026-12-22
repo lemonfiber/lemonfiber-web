@@ -6,6 +6,8 @@ import { Listening } from "./listening.svelte";
 import { here, key } from "./served";
 import { saying } from "./Console.testing";
 import type { Step } from "../lib/stepping";
+import { plugins, subtitles } from "../api/installs";
+import { leftRunning, withheld } from "../api/marks";
 
 /** One event, as the stream frames it, said for a job where one is named. */
 const said = (kind: Kind, data: unknown, job?: string): string =>
@@ -61,6 +63,22 @@ describe("what the stream says while a walk goes, and as alerts start and end", 
       said("copying", copyingNone),
     ]);
     expect(ended.copying).toStrictEqual(copyingNone);
+  });
+
+  it("takes nothing from what is installed as the stream says it, so a mark it trims leaves the one the status read gave", async () => {
+    const trimmed = {
+      ...plugins,
+      installed: [{ ...subtitles, marked: [withheld(leftRunning)] }],
+    };
+    const listening = await heard([said("plugins", trimmed)]);
+    expect([
+      listening.moment,
+      listening.waitingSaid,
+      listening.told,
+      listening.copying,
+      listening.newest,
+    ]).toStrictEqual([undefined, undefined, undefined, undefined, undefined]);
+    expect(listening.steps).toStrictEqual({});
   });
 
   it("says alerts may be missing after a partial replay, until that is seen", async () => {

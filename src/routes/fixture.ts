@@ -125,6 +125,7 @@ export const stack: Stack = {
   scheduled: [],
   // The stack is set up for torrents alone, so what downloads over usenet is
   // left out of both forms that asked for it.
+  marked: [],
   filtered: [
     {
       id: "sabnzbd",

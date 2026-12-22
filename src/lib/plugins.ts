@@ -32,6 +32,7 @@ import {
   yours,
   type Called,
 } from "./whose";
+import { markedFirst, markLines } from "./marked";
 import * as m from "../paraglide/messages.js";
 
 /** The plugins on this machine, and what they fill. */
@@ -102,11 +103,12 @@ function placedLines(plugin: Installed): readonly string[] {
 
 /**
  * One installed plugin, line by line: what it does, the version installed,
- * where it came from, what it runs and fills, each grant it holds, each one
- * declined, each other credential `waiting` names it waiting for, the
- * operator's own said as theirs by what `called` names it and, where one is
- * declined or waits, with why its service is not handed it, and whether its
- * source still answers where the reading asked.
+ * where it came from, what it runs and fills, each mark a proof that did not
+ * hold left on one of its services, those left running first, each grant it
+ * holds, each one declined, each other credential `waiting` names it waiting
+ * for, the operator's own said as theirs by what `called` names it and, where
+ * one is declined or waits, with why its service is not handed it, and
+ * whether its source still answers where the reading asked.
  */
 export function installedLines(
   plugin: Installed,
@@ -123,6 +125,7 @@ export function installedLines(
     m.plugin_version({ version: plugin.version }),
     ...originLines(plugin),
     ...placedLines(plugin),
+    ...markedFirst(plugin.marked ?? []).flatMap((mark) => markLines(mark)),
     ...(plugin.granted ?? []).map((grant) => grantedLine(grant, called)),
     ...declined.flatMap((grant) => [
       declinedLine(grant, called),

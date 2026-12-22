@@ -224,5 +224,15 @@
   "able_unpermitted": "The key signed in here may not read this.",
   "able_unconfigured": "A setting this machine has switched off has to be turned back on before this can be read.",
   "able_absent": "This is not served here.",
-  "shell_sign_out": "Sign out"
+  "shell_sign_out": "Sign out",
+  "marked_heading": "After a proof did not hold",
+  "marked_tag_stopped": "Stopped again",
+  "marked_tag_running": "Left running",
+  "marked_stopped": "{service} was stopped again because a proof it owed did not hold.",
+  "marked_running": "{service} is still running though a proof it owed did not hold, because lemonfiber could not stop it again.",
+  "marked_until": "It stays marked until those proofs are asked again and hold, an update starts it with every proof it then owes holding, or it is removed.",
+  "marked_running_because": "Why it could not be stopped: {because}",
+  "marked_proof": "Proof {proof} was asked of {of}.",
+  "marked_withheld": "Which proofs did not hold is not shown here: only whoever runs the house is told.",
+  "marked_withheld_running": "Which proofs did not hold, and why it could not be stopped, is not shown here: only whoever runs the house is told."
 }

@@ -25,6 +25,7 @@ import { notified } from "../api/health";
 import { wiring } from "../api/wirings";
 import { filler, fillOffer } from "./fillings";
 import { plugins } from "../api/installs";
+import { stoppedUnlisted } from "../api/marks";
 import { yoursInventory } from "../api/credentials";
 import {
   installMade,
@@ -278,6 +279,24 @@ export const WhatIsWiredToWhat: Story = {
  */
 export const ThePlugins: Story = {
   args: { plugins: { ok: true, value: plugins } },
+};
+
+/**
+ * A plugin one of whose services a proof it owed did not hold for, stopped
+ * again, told under the plugin with the proof and what it came to.
+ */
+export const APluginWithAMark: Story = {
+  args: {
+    plugins: {
+      ok: true,
+      value: {
+        ...plugins,
+        installed: plugins.installed.map((one, at) =>
+          at === 0 ? { ...one, marked: [stoppedUnlisted] } : one,
+        ),
+      },
+    },
+  },
 };
 
 /**

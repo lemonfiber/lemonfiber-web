@@ -30,7 +30,7 @@ export type RecipeInput = NonNullable<PluginRecipe["inputs"]>[number];
 type PluginProving = PluginReproof["proofs"][number];
 
 /** What asking one proof came to. */
-type PluginVerdict = NonNullable<PluginProving["came_to"]>;
+export type PluginVerdict = NonNullable<PluginProving["came_to"]>;
 
 /** One answer kept against a plugin, which a pass clears. */
 type Kept = PluginReproof["kept"][number];
@@ -50,7 +50,7 @@ export function isReading(report: Plugs): boolean {
 }
 
 /** What asking one proof came to, in a line. */
-function verdictLine(proof: string, verdict: PluginVerdict): string {
+export function verdictLine(proof: string, verdict: PluginVerdict): string {
   switch (verdict.outcome) {
     case "passed":
       return m.plug_proof_passed({ proof });

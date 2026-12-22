@@ -9,6 +9,8 @@ import {
 } from "./plugins";
 import { bare, plugins, subtitles } from "../api/installs";
 import * as m from "../paraglide/messages.js";
+import { markLines } from "./marked";
+import { leftRunning, stoppedUnlisted, withheld } from "../api/marks";
 
 const from = "example.org/subtitle-fetch.git";
 
@@ -42,6 +44,18 @@ describe("one installed plugin", () => {
       }),
       m.plugin_source_reachable({ from }),
     ]);
+  });
+
+  it("says each mark on one of its services after what it runs, those left running first, its proofs withheld where the read withholds them", () => {
+    const running = { ...withheld(leftRunning), service: "subfetch" };
+    const lines = installedLines(
+      { ...subtitles, marked: [stoppedUnlisted, running] },
+      plugins.sources ?? [],
+    );
+    const told = [...markLines(running), ...markLines(stoppedUnlisted)];
+    const after = lines.indexOf(m.plugin_fills({ capabilities: "subtitles" }));
+    expect(lines.slice(after + 1, after + 1 + told.length)).toStrictEqual(told);
+    expect(lines).toContain(m.marked_withheld_running());
   });
 
   it("says a grant nobody has approved yet as that", () => {

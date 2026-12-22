@@ -12,6 +12,8 @@ import {
   type Plugins,
 } from "../lib/plugins";
 import * as m from "../paraglide/messages.js";
+import { markLines } from "../lib/marked";
+import { stoppedUnlisted } from "../api/marks";
 
 const answered: Freshness = { kind: "answered", secondsAgo: 5 };
 
@@ -40,6 +42,20 @@ describe("the plugins, on the settings screen", () => {
         .map((heading) => heading.textContent),
     ).toStrictEqual(plugins.installed.map((one) => nameOf(one)));
     for (const line of installedLines(subtitles, plugins.sources ?? [])) {
+      expect(within(listed).getByText(line)).toBeVisible();
+    }
+  });
+
+  it("tells each mark on one of a plugin's services under that plugin", () => {
+    const marked = { ...subtitles, marked: [stoppedUnlisted] };
+    reading({
+      ok: true,
+      value: { ...plugins, installed: [marked, ...plugins.installed.slice(1)] },
+    });
+    const listed = within(panel()).getByRole("list", {
+      name: m.plugin_said(),
+    });
+    for (const line of markLines(stoppedUnlisted)) {
       expect(within(listed).getByText(line)).toBeVisible();
     }
   });

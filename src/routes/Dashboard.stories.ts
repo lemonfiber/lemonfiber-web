@@ -19,6 +19,13 @@ import { news, requestsUnread } from "../api/tidings";
 import { headsOfNews } from "../lib/news";
 import { everyFlow } from "../lib/flow";
 
+import {
+  leftRunning,
+  stoppedAgain,
+  stoppedUnlisted,
+  withheld,
+} from "../api/marks";
+
 const answered = { kind: "answered", secondsAgo: 4 } as const;
 const never = { kind: "never" } as const;
 
@@ -245,6 +252,37 @@ export const WhatTheWaitIsSaying: Story = {
 export const ServicesHeldBack: Story = {
   args: {
     programs: { ok: true, value: { ...stack, waiting: held } },
+  },
+};
+
+/**
+ * Services a proof they owed did not hold for, as the operator reads them:
+ * the one left running first, tagged in its row with why it could not be
+ * stopped, then those stopped again, one with no row left, each proof with
+ * what it came to.
+ */
+export const ServicesAProofDidNotHoldFor: Story = {
+  args: {
+    programs: {
+      ok: true,
+      value: { ...stack, marked: [leftRunning, stoppedAgain, stoppedUnlisted] },
+    },
+  },
+};
+
+/**
+ * The same marks read with a key rather than as the operator: how each
+ * stands, and that the proofs and the reason are not shown here.
+ */
+export const MarksWithheldFromAKey: Story = {
+  args: {
+    programs: {
+      ok: true,
+      value: {
+        ...stack,
+        marked: [leftRunning, stoppedAgain].map((mark) => withheld(mark)),
+      },
+    },
   },
 };
 
