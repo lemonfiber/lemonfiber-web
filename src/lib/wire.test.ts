@@ -278,6 +278,7 @@ describe("servicesOf", () => {
     forms: [],
     services,
     scheduled: [],
+    marked: [],
     filtered: [
       {
         id: "sabnzbd",

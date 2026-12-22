@@ -29,6 +29,7 @@
   import Entering from "./Entering.svelte";
   import Entered from "./Entered.svelte";
   import { Shortening } from "../../lib/shortening.svelte";
+  import { markedFirst, markLines, markOn, markTag } from "../../lib/marked";
   import * as m from "../../paraglide/messages.js";
 
   interface Props {
@@ -54,8 +55,9 @@
   ];
 
   const reading = $derived(programs?.ok === true ? programs.value : undefined);
+  const marked = $derived(markedFirst(reading?.marked ?? []));
   const services = $derived(
-    reading === undefined ? undefined : servicesOf(reading),
+    reading === undefined ? undefined : marksFirst(servicesOf(reading)),
   );
   const declared = $derived(forms?.ok === true ? forms.value.forms : undefined);
   const running = $derived(
@@ -74,6 +76,30 @@
     return listed(namesOf(ids, declared));
   }
 
+  /**
+   * The services, those carrying a mark first in the order the marks are
+   * listed, then the rest as they were read.
+   */
+  function marksFirst<T extends { readonly id: string }>(
+    listed: readonly T[],
+  ): readonly T[] {
+    const first = marked.flatMap((mark) =>
+      listed.filter((service) => service.id === mark.service),
+    );
+    return [...first, ...listed.filter((one) => !first.includes(one))];
+  }
+
+  /** The tag a service's mark sets after its name, where it carries one. */
+  function tagOf(id: string): string | undefined {
+    const mark = markOn(marked, id);
+    return mark === undefined ? undefined : markTag(mark);
+  }
+
+  /** What a service is called, by its id, where the reading lists it. */
+  function calledOf(id: string): string {
+    return reading?.services.find((one) => one.id === id)?.name ?? id;
+  }
+
   /** Whether every program is listed, or only the first few. */
   const short = new Shortening();
 </script>
@@ -89,6 +115,13 @@
   The tag in the last column is one of five drawings, so the five are declared
   once and a row reaches for the one its state names. A cell takes a snippet
   that is given nothing, which is what a row of a table can supply from data.
+
+  Each service a proof it owed did not hold for carries a mark: its row comes
+  first, those left running before those stopped again, with a tag saying
+  which, and under the table each mark is told in full, since a service
+  stopped again may have no row. Which proofs did not hold, and why one left
+  running could not be stopped, is the operator's alone, and a mark read
+  without them says so.
 
   Under the table stand the services the forms asked for and the configuration
   left out, each with what it would need and which forms asked for it. They are
@@ -147,7 +180,12 @@
         kind: "answered",
         key: service.id,
         cells: [
-          { kind: "words", text: service.name, emphasis: "lead" },
+          {
+            kind: "words",
+            text: service.name,
+            emphasis: "lead",
+            mark: tagOf(service.id),
+          },
           service.forms.length > 0
             ? { kind: "words", text: named(service.forms) }
             : { kind: "words", text: m.programs_no_form(), emphasis: "quiet" },
@@ -171,6 +209,22 @@
     <Value state="unknown" absent={problem} />
   {:else}
     <Skeleton width="12rem" label={m.waiting_answer()} />
+  {/if}
+
+  {#if marked.length > 0}
+    <div class="aside">
+      <p class="eyebrow">{m.marked_heading()}</p>
+      <ul class="listed">
+        {#each marked as mark (mark.service)}
+          <li>
+            <span class="named">{calledOf(mark.service)}</span>
+            {#each markLines(mark, calledOf(mark.service)) as line, at (at)}
+              <span class="because"><Said text={line} /></span>
+            {/each}
+          </li>
+        {/each}
+      </ul>
+    </div>
   {/if}
 
   {#if left.length > 0}
