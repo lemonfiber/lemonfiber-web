@@ -41,6 +41,7 @@ import {
 import { endedLines } from "./ended";
 import { plugins } from "../api/installs";
 import * as m from "../paraglide/messages.js";
+import { NONE_CALLED } from "./whose";
 import { overlaid } from "../api/overlays";
 import { unvettedLines } from "./unvetted";
 
@@ -403,7 +404,7 @@ describe("each recipe and each value it could carry", () => {
 
 describe("what the plugin is", () => {
   it("says what it does and where it comes from, then what it declares", () => {
-    expect(describedLines(wouldInstall)).toStrictEqual([
+    expect(describedLines(wouldInstall, NONE_CALLED)).toStrictEqual([
       ...installedLines(wouldInstall.would, []),
       m.plug_license({ license: "MIT" }),
       m.plug_upstream({ upstream: "example.org/subtitle-fetch" }),
@@ -417,24 +418,26 @@ describe("what the plugin is", () => {
       ...bare,
       would: { ...bare.would, declared: { reviewed: true, claims: [] } },
     };
-    expect(describedLines(declared)).toStrictEqual([
+    expect(describedLines(declared, NONE_CALLED)).toStrictEqual([
       ...installedLines(bare.would, []),
       m.plug_reviewed(),
     ]);
     const silent = { ...bare, would: { ...bare.would, declared: {} } };
-    expect(describedLines(silent)).toStrictEqual(
+    expect(describedLines(silent, NONE_CALLED)).toStrictEqual(
       installedLines(bare.would, []),
     );
-    expect(describedLines(bare)).toStrictEqual(installedLines(bare.would, []));
+    expect(describedLines(bare, NONE_CALLED)).toStrictEqual(
+      installedLines(bare.would, []),
+    );
   });
 });
 
 describe("what an update or a removal would come to", () => {
   it("says the versions on either side, what stops, and what goes back", () => {
-    expect(updateLines(wouldUpdate)).toStrictEqual([
+    expect(updateLines(wouldUpdate, NONE_CALLED)).toStrictEqual([
       m.plug_update({ plugin: "subtitle-fetch", from: "1.4.0", to: "1.5.0" }),
       m.plug_interrupts({ services: "subfetch" }),
-      ...undoLines(wouldUpdate.went_back),
+      ...undoLines(wouldUpdate.went_back, NONE_CALLED),
     ]);
   });
 
@@ -457,7 +460,7 @@ describe("what an update or a removal would come to", () => {
         },
       ],
     };
-    expect(updateLines(reshipping)).toStrictEqual([
+    expect(updateLines(reshipping, NONE_CALLED)).toStrictEqual([
       m.plug_update({ plugin: "subtitle-fetch", from: "1.4.0", to: "1.5.0" }),
       m.plug_interrupts({ services: "subfetch" }),
       m.plug_reshipped({ path: "/srv/lemonfiber/config/subfetch/app.yml" }),
@@ -483,47 +486,53 @@ describe("what an update or a removal would come to", () => {
       }),
       m.plug_reshipped_becomes(),
       m.plug_placeholders_none(),
-      ...undoLines(reshipping.went_back),
+      ...undoLines(reshipping.went_back, NONE_CALLED),
     ]);
   });
 
   it("says what a removal stops and leaves with nothing filling it", () => {
-    expect(removalLines(wouldRemove)).toStrictEqual([
+    expect(removalLines(wouldRemove, NONE_CALLED)).toStrictEqual([
       m.plug_interrupts_none(),
       m.plug_leaves({ capability: "subtitles", plugin: "subtitle-fetch" }),
-      ...undoLines(wouldRemove.went_back),
+      ...undoLines(wouldRemove.went_back, NONE_CALLED),
     ]);
   });
 });
 
 describe("what a record of an act on a plugin came to", () => {
   it("says a reading wrote nothing, and names it", () => {
-    expect(pluggedLines(readInstall)).toStrictEqual([
+    expect(pluggedLines(readInstall, NONE_CALLED)).toStrictEqual([
       m.came_rehearsed(),
       m.plug_offer_named({ offer: installOffer }),
     ]);
-    expect(pluggedLines({ ...readInstall, agreement: null })).toStrictEqual([
-      m.came_rehearsed(),
-    ]);
+    expect(
+      pluggedLines({ ...readInstall, agreement: null }, NONE_CALLED),
+    ).toStrictEqual([m.came_rehearsed()]);
   });
 
   it("names the operator's own overlay after what an act that ran came to, and not on a reading", () => {
     expect(
-      pluggedLines({
-        ...madeInstall,
-        unvetted: overlaid,
-      }).at(-1),
+      pluggedLines(
+        {
+          ...madeInstall,
+          unvetted: overlaid,
+        },
+        NONE_CALLED,
+      ).at(-1),
     ).toBe(unvettedLines(overlaid)[0]);
     expect(
-      pluggedLines({
-        ...readInstall,
-        unvetted: overlaid,
-      }),
-    ).toStrictEqual(pluggedLines(readInstall));
+      pluggedLines(
+        {
+          ...readInstall,
+          unvetted: overlaid,
+        },
+        NONE_CALLED,
+      ),
+    ).toStrictEqual(pluggedLines(readInstall, NONE_CALLED));
   });
 
   it("says an install that ran was installed, and what each recipe did", () => {
-    expect(pluggedLines(madeInstall)).toStrictEqual([
+    expect(pluggedLines(madeInstall, NONE_CALLED)).toStrictEqual([
       m.plug_installed({ plugin: "subtitle-fetch", version: "1.4.0" }),
       m.plug_recipe_held({ recipe: "sign-in" }),
     ]);
@@ -532,20 +541,26 @@ describe("what a record of an act on a plugin came to", () => {
   it("says what an install or an update that ran left held back, and how to give a setting", () => {
     const { waiting } = wouldInstallWaiting;
     expect(
-      pluggedLines({
-        ...madeInstall,
-        install: { ...installed, waiting },
-      }),
+      pluggedLines(
+        {
+          ...madeInstall,
+          install: { ...installed, waiting },
+        },
+        NONE_CALLED,
+      ),
     ).toStrictEqual([
       m.plug_installed({ plugin: "subtitle-fetch", version: "1.4.0" }),
       m.plug_recipe_held({ recipe: "sign-in" }),
       ...heldLines(waiting),
     ]);
     expect(
-      pluggedLines({
-        ...plugins,
-        update: { ...wouldUpdate, install: { ...installed, waiting } },
-      }),
+      pluggedLines(
+        {
+          ...plugins,
+          update: { ...wouldUpdate, install: { ...installed, waiting } },
+        },
+        NONE_CALLED,
+      ),
     ).toStrictEqual([
       m.plug_updated({ plugin: "subtitle-fetch", to: "1.5.0" }),
       ...heldLines(waiting),
@@ -568,18 +583,20 @@ describe("what a record of an act on a plugin came to", () => {
         reversed: { rehearsed: false, reversed: [], left: [] },
       },
     };
-    expect(pluggedLines(failed)).toStrictEqual([
+    expect(pluggedLines(failed, NONE_CALLED)).toStrictEqual([
       m.plug_installed_not({ plugin: "subtitle-fetch" }),
       m.plug_recipe_failed({ recipe: "sign-in", why: "Refused." }),
       m.plug_recipe_failed({ recipe: "other", why: "" }),
       m.plug_broke({ title: "Proxy answers" }),
-      ...undoLines({ rehearsed: false, reversed: [], left: [] }),
+      ...undoLines({ rehearsed: false, reversed: [], left: [] }, NONE_CALLED),
     ]);
   });
 
   it("says an update that ran is the new version, or why the old one is back", () => {
     const made = { ...wouldUpdate, install: installed };
-    expect(pluggedLines({ ...plugins, update: made })).toStrictEqual([
+    expect(
+      pluggedLines({ ...plugins, update: made }, NONE_CALLED),
+    ).toStrictEqual([
       m.plug_updated({ plugin: "subtitle-fetch", to: "1.5.0" }),
     ]);
     const back = (running: boolean): Plugs => ({
@@ -590,60 +607,68 @@ describe("what a record of an act on a plugin came to", () => {
         restored: { version: "1.4.0", placed: true, running },
       },
     });
-    expect(pluggedLines(back(true))).toStrictEqual([
+    expect(pluggedLines(back(true), NONE_CALLED)).toStrictEqual([
       m.plug_updated_not({ plugin: "subtitle-fetch", from: "1.4.0" }),
       "The new version did not start.",
       m.plug_restored({ version: "1.4.0" }),
     ]);
-    expect(pluggedLines(back(false)).at(-1)).toBe(
+    expect(pluggedLines(back(false), NONE_CALLED).at(-1)).toBe(
       m.plug_restored_stopped({ version: "1.4.0" }),
     );
   });
 
   it("says a removal that ran removed it or did not, and what went back", () => {
     const gone = { ...wouldRemove, removed: true };
-    expect(pluggedLines({ ...plugins, removal: gone })).toStrictEqual([
+    expect(
+      pluggedLines({ ...plugins, removal: gone }, NONE_CALLED),
+    ).toStrictEqual([
       m.plug_removed({ plugin: "subtitle-fetch" }),
-      ...undoLines(gone.went_back),
+      ...undoLines(gone.went_back, NONE_CALLED),
     ]);
-    expect(pluggedLines({ ...plugins, removal: wouldRemove })[0]).toBe(
-      m.plug_removed_not({ plugin: "subtitle-fetch" }),
-    );
+    expect(
+      pluggedLines({ ...plugins, removal: wouldRemove }, NONE_CALLED)[0],
+    ).toBe(m.plug_removed_not({ plugin: "subtitle-fetch" }));
   });
 
   it("passes on what securing the egress guard came to, in lemonfiber's words", () => {
     const secured = "The guard restarted to take up the credential.";
     expect(
-      pluggedLines({ ...plugins, install: { ...bare, secured } }),
+      pluggedLines({ ...plugins, install: { ...bare, secured } }, NONE_CALLED),
     ).toStrictEqual([m.plug_installed_not({ plugin: "hand-rolled" }), secured]);
   });
 
   it("says an install stopped before its checks ran was not installed, and no more", () => {
-    expect(pluggedLines({ ...plugins, install: bare })).toStrictEqual([
-      m.plug_installed_not({ plugin: "hand-rolled" }),
-    ]);
+    expect(
+      pluggedLines({ ...plugins, install: bare }, NONE_CALLED),
+    ).toStrictEqual([m.plug_installed_not({ plugin: "hand-rolled" })]);
   });
 
   it("says how many plugins are installed where nothing was acted on", () => {
-    expect(pluggedLines(plugins)).toStrictEqual([m.plug_count({ count: 2 })]);
+    expect(pluggedLines(plugins, NONE_CALLED)).toStrictEqual([
+      m.plug_count({ count: 2 }),
+    ]);
   });
 });
 
 describe("a credential that would cross to the plugin", () => {
   it("names the setting it is held under, whose it is and what it would fill", () => {
-    expect(grantingLine(crossing)).toBe(
+    expect(grantingLine(crossing, NONE_CALLED)).toBe(
       m.plug_granting({
-        credential: "sonarr.api_key",
-        of: "sonarr",
+        carried: m.grant_carries({
+          credential: "sonarr.api_key",
+          of: "sonarr",
+        }),
         capability: "subtitles",
       }),
     );
   });
   it("names the plugin's service whose ask would carry it, and what that asks for", () => {
-    expect(grantingLine(carried)).toBe(
+    expect(grantingLine(carried, NONE_CALLED)).toBe(
       m.plug_granting_asked({
-        credential: "qbittorrent.password",
-        of: "qbittorrent",
+        carried: m.grant_carries({
+          credential: "qbittorrent.password",
+          of: "qbittorrent",
+        }),
         service: "subfetch",
         capability: "download.torrent",
       }),
@@ -658,39 +683,47 @@ describe("each grant an act ends", () => {
   });
   const named = {
     plugin: "subtitle-fetch",
-    credential: "qbittorrent.password",
-    of: "qbittorrent",
+    carried: m.grant_carries({
+      credential: "qbittorrent.password",
+      of: "qbittorrent",
+    }),
   };
 
   it("is named as it would end, and that the plugin may still hold it", () => {
-    expect(endedLines([endedCarried], false)).toStrictEqual([
+    expect(endedLines([endedCarried], false, NONE_CALLED)).toStrictEqual([
       m.grant_would_end(named),
       held,
     ]);
   });
 
   it("is named as ended once done, saying nothing of a copy never handed over", () => {
-    expect(endedLines([{ ...endedCarried, held: false }], true)).toStrictEqual([
-      m.came_grant_ends(named),
-    ]);
-    expect(endedLines(undefined, true)).toStrictEqual([]);
+    expect(
+      endedLines([{ ...endedCarried, held: false }], true, NONE_CALLED),
+    ).toStrictEqual([m.came_grant_ends(named)]);
+    expect(endedLines(undefined, true, NONE_CALLED)).toStrictEqual([]);
   });
 
   it("is read with a removal and said once it ran", () => {
     const removal = { ...wouldRemove, ended: [endedCarried] };
-    expect(removalLines(removal)).toContain(held);
+    expect(removalLines(removal, NONE_CALLED)).toContain(held);
     expect(
-      pluggedLines({ ...plugins, removal: { ...removal, removed: true } }),
+      pluggedLines(
+        { ...plugins, removal: { ...removal, removed: true } },
+        NONE_CALLED,
+      ),
     ).toContain(m.came_grant_ends(named));
   });
 
   it("is said of an install and an update that ran", () => {
     const ending = { ...installed, ended: [endedCarried] };
-    expect(pluggedLines({ ...plugins, install: ending })).toContain(
-      m.came_grant_ends(named),
-    );
     expect(
-      pluggedLines({ ...plugins, update: { ...wouldUpdate, install: ending } }),
+      pluggedLines({ ...plugins, install: ending }, NONE_CALLED),
+    ).toContain(m.came_grant_ends(named));
+    expect(
+      pluggedLines(
+        { ...plugins, update: { ...wouldUpdate, install: ending } },
+        NONE_CALLED,
+      ),
     ).toContain(held);
   });
 });

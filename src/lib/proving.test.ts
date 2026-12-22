@@ -35,6 +35,7 @@ import {
 import { readInstall, released, signIn } from "../api/plugs";
 import { plugins } from "../api/installs";
 import * as m from "../paraglide/messages.js";
+import { NONE_CALLED } from "./whose";
 
 /** A record of one act on a plugin, answered with this report. */
 const read = (
@@ -110,11 +111,11 @@ describe("proving a plugin again", () => {
   });
 
   it("is recorded as read, then as what it came to", () => {
-    expect(pluggedLines(readProve)).toStrictEqual([
+    expect(pluggedLines(readProve, NONE_CALLED)).toStrictEqual([
       m.came_rehearsed(),
       m.plug_offer_named({ offer: proveOffer }),
     ]);
-    expect(pluggedLines(proved).at(-1)).toBe(
+    expect(pluggedLines(proved, NONE_CALLED).at(-1)).toBe(
       m.plug_reproof_cleared({ plugin: "subtitle-fetch" }),
     );
   });
@@ -142,11 +143,11 @@ describe("running a recipe by name", () => {
   });
 
   it("is recorded as read, then as what it came to", () => {
-    expect(pluggedLines(readRun)).toStrictEqual([
+    expect(pluggedLines(readRun, NONE_CALLED)).toStrictEqual([
       m.came_rehearsed(),
       m.plug_offer_named({ offer: runOffer }),
     ]);
-    expect(pluggedLines(ran)).toStrictEqual([
+    expect(pluggedLines(ran, NONE_CALLED)).toStrictEqual([
       m.plug_recipe_held({ recipe: refresh.title }),
     ]);
   });

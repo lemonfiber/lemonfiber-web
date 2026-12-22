@@ -1,6 +1,6 @@
 /**
- * Ending a third-party plugin's grant of another service's credential, giving
- * one that waits for a grant, and replacing the certificate the media server
+ * Ending a third-party plugin's grant of a credential, another service's or the
+ * operator's own, giving one that waits for a grant, and replacing the certificate the media server
  * presents inside the stack, and how each asking reads.
  *
  * Three requests, each named as the endpoint names it, each asked for twice.
@@ -13,7 +13,7 @@
 import type { Arguments } from "../api/acting";
 import { sameDoing, type Asker, type Family } from "./asker";
 import type { Came } from "./came";
-import type { Inventory } from "./credentials";
+import { calledIn, type Inventory } from "./credentials";
 import {
   giveLines,
   replaceLines,
@@ -24,6 +24,7 @@ import {
 } from "./revoked";
 import type { Revoking } from "./requested";
 import type { Requested, Work } from "./work";
+import type { Called } from "./whose";
 import * as m from "../paraglide/messages.js";
 
 /** Every request the credentials panel makes. */
@@ -112,6 +113,8 @@ export interface OfferedGrant {
   readonly credential: string;
   /** What ending it would come to. */
   readonly revoked: Revoked;
+  /** What the reading calls each credential, for the operator's own to be named by. */
+  readonly called: Called;
 }
 
 /** A reading of giving a grant that waits standing for a yes, and its record. */
@@ -127,6 +130,8 @@ export interface OfferedGiving {
   readonly credential: string;
   /** What giving it would come to. */
   readonly given: Given;
+  /** What the reading calls each credential, for the operator's own to be named by. */
+  readonly called: Called;
 }
 
 /** A reading of replacing the certificate standing for a yes, and its record. */
@@ -162,6 +167,7 @@ function grantOffered(
     plugin,
     credential,
     revoked,
+    called: calledIn(report),
   };
 }
 
@@ -183,6 +189,7 @@ function givingOffered(
     plugin,
     credential,
     given: granted,
+    called: calledIn(report),
   };
 }
 
@@ -248,7 +255,7 @@ export function drawnOffer(offered: Offered): Drawn {
     return {
       title: m.credential_grant_title(),
       prose: m.credential_grant_prose({ offer }),
-      lines: giveLines(offered.given),
+      lines: giveLines(offered.given, offered.called),
       yes: m.action_grant_give_yes({ offer }),
       agreed: { doing: offered.doing, plugin, credential, offer },
     };
@@ -256,7 +263,7 @@ export function drawnOffer(offered: Offered): Drawn {
   return {
     title: m.credential_revoke_title(),
     prose: m.credential_revoke_prose({ offer }),
-    lines: revokeLines(offered.revoked),
+    lines: revokeLines(offered.revoked, offered.called),
     yes: m.action_grant_revoke_yes({ offer }),
     agreed: { doing: offered.doing, plugin, credential, offer },
   };

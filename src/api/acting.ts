@@ -136,8 +136,11 @@ export interface Arguments {
    * or the one title a subtitle fetch is for is filed as.
    */
   readonly media_type?: string;
-  /** The curator's own id for the one title a subtitle fetch is for. */
-  readonly item_id?: number;
+  /**
+   * The curator's own id for the one title a subtitle fetch is for, a whole
+   * number or text, sent as it arrived.
+   */
+  readonly item_id?: number | string;
   /** Where a plugin comes from: its catalogue name, a directory, or a git repository. */
   readonly source?: string;
   /** The installed plugin an update or a removal acts on, by its id. */

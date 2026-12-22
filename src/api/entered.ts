@@ -21,6 +21,9 @@ export const enteredKey: Values = {
     held: true,
     restarts: ["qbittorrent"],
     starts: ["gluetun"],
+    proved: [],
+    stopped: [],
+    unstopped: [],
   },
 };
 
@@ -33,6 +36,9 @@ export const enteredStopped: Values = {
     held: true,
     restarts: [],
     starts: [],
+    proved: [],
+    stopped: [],
+    unstopped: [],
     unrestarted: "the stack is not running",
   },
 };

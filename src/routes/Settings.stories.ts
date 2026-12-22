@@ -25,10 +25,12 @@ import { notified } from "../api/health";
 import { wiring } from "../api/wirings";
 import { filler, fillOffer } from "./fillings";
 import { plugins } from "../api/installs";
+import { yoursInventory } from "../api/credentials";
 import {
   installMade,
   installRead,
   installReadGranting,
+  installReadYours,
   installReadWaiting,
   plugger,
   proveRead,
@@ -365,6 +367,20 @@ export const APluginReadWithAGrant: Story = {
   args: {
     plugins: { ok: true, value: plugins },
     plugger: { ...plugger, work: [installReadGranting] },
+  },
+};
+
+/**
+ * An install the operator's own credentials would cross to beside another
+ * service's: each said as theirs by its name, never as a service's, on a
+ * switch of its own that is off until turned on, and a grant of one it would
+ * end.
+ */
+export const APluginReadWithYours: Story = {
+  args: {
+    plugins: { ok: true, value: plugins },
+    credentials: { ok: true, value: yoursInventory },
+    plugger: { ...plugger, work: [installReadYours] },
   },
 };
 

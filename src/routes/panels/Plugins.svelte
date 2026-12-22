@@ -18,6 +18,7 @@
   import PlugCatalogue from "./PlugCatalogue.svelte";
   import type { PluginCatalogue } from "../../lib/catalogued";
   import type { Granted } from "../../lib/credentials";
+  import { NONE_CALLED, type Called } from "../../lib/whose";
   import * as m from "../../paraglide/messages.js";
 
   interface Props {
@@ -31,9 +32,18 @@
     plugger?: Plugger | undefined;
     /** Each credential a plugin waits for a grant of, as the credentials read names it. */
     waiting?: readonly Granted[] | undefined;
+    /** What the credentials read calls each credential, for the operator's own to be named by. */
+    called?: Called | undefined;
   }
 
-  let { plugins, freshness, offering, plugger, waiting }: Props = $props();
+  let {
+    plugins,
+    freshness,
+    offering,
+    plugger,
+    waiting,
+    called = NONE_CALLED,
+  }: Props = $props();
 
   const substitutedId = $props.id();
 
@@ -80,7 +90,7 @@
         <li>
           <h3>{nameOf(plugin)}</h3>
           <ul class="lines">
-            {#each installedLines(plugin, sources, waiting) as line, at (at)}
+            {#each installedLines(plugin, sources, waiting, called) as line, at (at)}
               <li><Said text={line} /></li>
             {/each}
           </ul>
@@ -168,7 +178,7 @@
     <PlugCatalogue {offering} {plugger} />
   {/if}
   {#if plugger !== undefined}
-    <Plugging {plugger} />
+    <Plugging {plugger} {called} />
   {/if}
 </Panel>
 

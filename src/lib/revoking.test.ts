@@ -29,6 +29,8 @@ import {
   wouldRevoke,
 } from "../api/credentials";
 import * as m from "../paraglide/messages.js";
+import { calledIn } from "./credentials";
+import { NONE_CALLED } from "./whose";
 
 /** The Komga grant, as the panel asks about it. */
 const asked = {
@@ -216,11 +218,12 @@ describe("how a standing reading is drawn", () => {
         plugin: "comic-shelf",
         credential: "komga.api_key",
         revoked: endingKomga,
+        called: NONE_CALLED,
       }),
     ).toStrictEqual({
       title: m.credential_revoke_title(),
       prose: m.credential_revoke_prose({ offer: revokeOffer }),
-      lines: revokeLines(endingKomga),
+      lines: revokeLines(endingKomga, NONE_CALLED),
       yes: m.action_grant_revoke_yes({ offer: revokeOffer }),
       agreed: {
         doing: "credentials-revoke",
@@ -270,6 +273,7 @@ describe("the reading standing for a yes", () => {
       plugin: "comic-shelf",
       credential: "komga.api_key",
       revoked: wouldRevoke.revoked,
+      called: calledIn(wouldRevoke),
     });
   });
 
@@ -329,13 +333,14 @@ describe("a grant that waits", () => {
       plugin: "comic-shelf",
       credential: "qbittorrent.password",
       given: givingPassword,
+      called: calledIn(wouldGive),
     });
     expect(
       standing === undefined ? undefined : drawnOffer(standing),
     ).toStrictEqual({
       title: m.credential_grant_title(),
       prose: m.credential_grant_prose({ offer: giveOffer }),
-      lines: giveLines(givingPassword),
+      lines: giveLines(givingPassword, NONE_CALLED),
       yes: m.action_grant_give_yes({ offer: giveOffer }),
       agreed: {
         doing: "credentials-grant",

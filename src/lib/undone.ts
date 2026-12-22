@@ -1,11 +1,13 @@
 /**
  * What putting a run of changes back came to, in lines a reader can carry:
  * what went back and what putting it back did, what did not and why, and what
- * going back means beyond the change itself.
+ * going back means beyond the change itself. A grant given back or ended says
+ * whose credential it carries.
  *
  * The words around what lemonfiber says live in `messages/`.
  */
 import type { ByKind } from "@lemonfiber/sdk-ts";
+import { carried, type Called } from "./whose";
 import * as m from "../paraglide/messages.js";
 
 /** What putting back a run of changes came to. */
@@ -27,8 +29,25 @@ function libraryWords(action: InTheLibrary): string {
   }
 }
 
+/** Giving a grant back to a plugin, or ending one it was given. */
+type Regrant = Extract<Reversal, { does: "regrant" }>;
+
+/**
+ * What giving a grant back or ending one did, in a few words naming whose
+ * credential it carries, the operator's own by what `called` names it.
+ */
+function regrantWords(action: Regrant, called: Called): string {
+  const named = {
+    plugin: action.plugin,
+    carried: carried(action.grant, called),
+  };
+  return action.give
+    ? m.came_undo_regrant_give(named)
+    : m.came_undo_regrant_end(named);
+}
+
 /** What putting one change back did, in a few words. */
-function reversalWords(action: Reversal): string {
+function reversalWords(action: Reversal, called: Called): string {
   switch (action.does) {
     case "remove":
       return m.came_undo_remove();
@@ -59,9 +78,7 @@ function reversalWords(action: Reversal): string {
     case "resettle":
       return m.came_undo_resettle();
     case "regrant":
-      return action.give
-        ? m.came_undo_regrant_give()
-        : m.came_undo_regrant_end();
+      return regrantWords(action, called);
     case "move-back":
       return m.came_undo_move_back();
     case "keep-copy":
@@ -101,14 +118,14 @@ function reversalWords(action: Reversal): string {
 }
 
 /** What putting a run of changes back came to, line by line. */
-export function undoLines(report: Undone): readonly string[] {
+export function undoLines(report: Undone, called: Called): readonly string[] {
   const lines: string[] = [];
   if (report.rehearsed) lines.push(m.came_rehearsed());
   for (const one of report.reversed) {
     lines.push(
       m.came_undo_reversed({
         target: one.target,
-        does: reversalWords(one.action),
+        does: reversalWords(one.action, called),
       }),
     );
   }

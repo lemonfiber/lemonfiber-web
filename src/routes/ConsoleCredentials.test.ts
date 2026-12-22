@@ -130,7 +130,10 @@ describe("ending a grant, from the settings screen", () => {
       await within(asked).findByText(
         m.came_grant_ended({
           plugin: komgaGrant.plugin,
-          credential: komgaGrant.credential,
+          carried: m.grant_carries({
+            credential: komgaGrant.credential,
+            of: "komga",
+          }),
         }),
       ),
     ).toBeInTheDocument();
@@ -278,7 +281,10 @@ describe("granting a credential that waits, from the settings screen", () => {
       await within(asked).findByText(
         m.came_grant_given({
           plugin: waitingGrant.plugin,
-          credential: waitingGrant.credential,
+          carried: m.grant_carries({
+            credential: waitingGrant.credential,
+            of: "qbittorrent",
+          }),
         }),
       ),
     ).toBeInTheDocument();

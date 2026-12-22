@@ -37,6 +37,7 @@ import { madeSet } from "../api/values";
 import { valuedLines } from "./values";
 import { carried, offer, undone } from "../api/reports";
 import * as m from "../paraglide/messages.js";
+import { NONE_CALLED } from "./whose";
 import { overlaid } from "../api/overlays";
 import { unvettedLines } from "./unvetted";
 
@@ -412,7 +413,7 @@ describe("what handing somebody a device came to", () => {
 describe("what acting on a plugin came to", () => {
   it("says it as the plugins panel does", () => {
     expect(linesOf({ kind: "plugins", report: madeInstall })).toStrictEqual(
-      pluggedLines(madeInstall),
+      pluggedLines(madeInstall, NONE_CALLED),
     );
   });
 });
@@ -566,6 +567,12 @@ const grant = {
   of: "sonarr",
 };
 
+/** That credential, and whose it is, as a line names it. */
+const sonarrKey = m.grant_carries({
+  credential: "sonarr.api_key",
+  of: "sonarr",
+});
+
 describe("what putting the last repair back came to", () => {
   it("says what went back and what did not, in the words given", () => {
     expect(linesOf({ kind: "undo", report: undone })).toStrictEqual([
@@ -638,11 +645,11 @@ describe("what putting the last repair back came to", () => {
     [{ does: "resettle", name: "sonarr.url" }, m.came_undo_resettle()],
     [
       { does: "regrant", give: true, plugin: "subfetch", grant },
-      m.came_undo_regrant_give(),
+      m.came_undo_regrant_give({ plugin: "subfetch", carried: sonarrKey }),
     ],
     [
       { does: "regrant", give: false, plugin: "subfetch", grant },
-      m.came_undo_regrant_end(),
+      m.came_undo_regrant_end({ plugin: "subfetch", carried: sonarrKey }),
     ],
     [
       { does: "move-back", from: "/srv/sonarr", to: "/data/sonarr" },

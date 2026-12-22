@@ -19,7 +19,7 @@
     label: string;
     /** The options, in the order they are shown. */
     options: readonly Choice[];
-    /** The `value` of the option that is taken. */
+    /** The `value` of the option that is taken, or one none has while nothing is. */
     selected: string;
     /** What taking another option asks for. */
     onselect?: ((value: string) => void) | undefined;
@@ -28,6 +28,9 @@
   let { label, options, selected, onselect }: Props = $props();
 
   let group: HTMLDivElement;
+
+  /** Whether any option is taken; while none is, the first is the tab stop. */
+  const taken = $derived(options.some((option) => option.value === selected));
 
   /** Which way along the row a key reaches. Every key but the arrows: nowhere. */
   function stepFor(key: string): number {
@@ -60,8 +63,9 @@
   Auto, selected, 2 of 3".
 
   Arrow keys move along it and take what they reach, wrapping at both ends,
-  and only the option that is taken is reachable by tab. A column of settings
-  costs one stop per setting rather than one per option.
+  and only the option that is taken is reachable by tab, or the first while
+  none is taken yet. A column of settings costs one stop per setting rather
+  than one per option.
 
   It is controlled, as the two-position switch is: it shows what it was told
   to show and asks for the rest.
@@ -72,7 +76,7 @@
       type="button"
       role="radio"
       aria-checked={option.value === selected}
-      tabindex={option.value === selected ? 0 : -1}
+      tabindex={option.value === selected || (!taken && at === 0) ? 0 : -1}
       onclick={() => {
         onselect?.(option.value);
       }}

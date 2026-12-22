@@ -13,6 +13,7 @@
   } from "../../lib/filling";
   import type { Wiring } from "../../lib/wiring";
   import { readingOf, titleOfDoing } from "../../lib/work";
+  import type { Called } from "../../lib/whose";
   import * as m from "../../paraglide/messages.js";
 
   interface Props {
@@ -20,9 +21,11 @@
     wiring: Wiring;
     /** What choosing a filler asks for, and what came of it. */
     filler: Filler;
+    /** What the credentials read calls each credential, for the operator's own to be named by. */
+    called: Called;
   }
 
-  let { wiring, filler }: Props = $props();
+  let { wiring, filler, called }: Props = $props();
 
   const offerId = $props.id();
 
@@ -164,7 +167,7 @@
         title={titleOfDoing(one.doing, one.scoped)}
         prose={said.prose}
         lines={one.at === "done"
-          ? { named: m.came_heading(), said: linesOf(one.came) }
+          ? { named: m.came_heading(), said: linesOf(one.came, called) }
           : undefined}
         actions={dropping}
       />

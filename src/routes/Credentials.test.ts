@@ -2,13 +2,22 @@ import { render, screen, within } from "@testing-library/svelte";
 import type { Reading } from "@lemonfiber/sdk-ts";
 import { describe, expect, it } from "vitest";
 import Settings from "./Settings.svelte";
-import { inventory, komgaGrant, staleKey } from "../api/credentials";
 import {
-  grantLine,
+  inventory,
+  komgaGrant,
+  staleKey,
+  yoursGranted,
+  yoursInventory,
+  yoursWaiting,
+} from "../api/credentials";
+import {
+  calledIn,
+  grantLines,
   heldLines,
-  strayGrantLine,
+  strayGrantLines,
   type Inventory,
 } from "../lib/credentials";
+import { NONE_CALLED } from "../lib/whose";
 import type { Freshness } from "../lib/freshness";
 import * as m from "../paraglide/messages.js";
 
@@ -46,7 +55,8 @@ describe("the credentials, on the settings screen", () => {
     const grants = within(panel()).getByRole("list", {
       name: m.credential_grants_said(),
     });
-    expect(within(grants).getByText(grantLine(komgaGrant))).toBeVisible();
+    const [line] = grantLines(komgaGrant, NONE_CALLED);
+    expect(within(grants).getByText(line ?? "")).toBeVisible();
     expect(within(panel()).queryByRole("button")).toBeNull();
   });
 
@@ -60,10 +70,27 @@ describe("the credentials, on the settings screen", () => {
     const strays = within(panel()).getByRole("region", {
       name: m.credential_grants_stray(),
     });
-    expect(within(strays).getByText(strayGrantLine(elsewhere))).toBeVisible();
+    const [line] = strayGrantLines(elsewhere, NONE_CALLED);
+    expect(within(strays).getByText(line ?? "")).toBeVisible();
     expect(
       within(panel()).queryByRole("list", { name: m.credential_grants_said() }),
     ).toBeNull();
+  });
+
+  it("says a grant of the operator's own as theirs, by the name this read gives it, and why the plugin's service waits for it", () => {
+    reading({ ok: true, value: yoursInventory });
+    const called = calledIn(yoursInventory);
+    const waiting = grantLines(yoursWaiting, called);
+    expect(waiting).toHaveLength(2);
+    for (const line of waiting) {
+      expect(within(panel()).getByText(line)).toBeVisible();
+    }
+    const strays = within(panel()).getByRole("region", {
+      name: m.credential_grants_stray(),
+    });
+    const [granted] = strayGrantLines(yoursGranted, called);
+    expect(within(strays).getByText(granted ?? "")).toBeVisible();
+    expect(within(panel()).queryByText(/your own USENET_PASS/u)).toBeNull();
   });
 
   it("says what keeping them in files protects against, and what it does not", () => {

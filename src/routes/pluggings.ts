@@ -14,6 +14,7 @@ import {
   wouldInstallGuarded,
   wouldRemove,
   wouldInstallWaiting,
+  wouldInstallYours,
   wouldInstall,
   wouldUpdate,
 } from "../api/plugs";
@@ -51,6 +52,19 @@ export const installReadGranting: Work = {
   came: {
     kind: "plugins",
     report: { ...readInstall, install: wouldInstallGranting },
+  },
+};
+
+/**
+ * A record of reading an install the operator's own credentials would cross
+ * to, beside another service's.
+ */
+export const installReadYours: Work = {
+  ...installRead,
+  id: "55",
+  came: {
+    kind: "plugins",
+    report: { ...readInstall, install: wouldInstallYours },
   },
 };
 

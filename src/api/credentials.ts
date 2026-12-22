@@ -37,6 +37,7 @@ export const staleKey: Held = {
 export const komgaGrant: Granted = {
   plugin: "comic-shelf",
   credential: staleKey.setting,
+  owner: "service",
   of: "komga",
   for: "library.read",
   state: "granted",
@@ -50,6 +51,7 @@ export const komgaGrant: Granted = {
 export const waitingGrant: Granted = {
   plugin: "comic-shelf",
   credential: webPassword.setting,
+  owner: "service",
   of: "qbittorrent",
   for: "download.torrent",
   asks: "fetcher",
@@ -181,4 +183,86 @@ export const replacedCertificate: Inventory = {
       observed: "jellyfin presented the new certificate at its internal port.",
     },
   },
+};
+
+/** The operator's own Usenet password, which lemonfiber hands the Usenet client. */
+export const usenetPassword: Held = {
+  name: "Usenet provider password",
+  setting: "USENET_PASS",
+  location: "/srv/lemonfiber/.env",
+  state: "active",
+  origin: "operator",
+  from: { origin: "operator" },
+  consumers: ["sabnzbd"],
+};
+
+/**
+ * The operator's own Usenet password, which the downloader of a third-party
+ * plugin that fills Usenet downloading waits to be handed.
+ */
+export const yoursWaiting: Granted = {
+  plugin: "nzb-fetch",
+  credential: usenetPassword.setting,
+  owner: "operator",
+  for: "download.usenet",
+  asks: "nzbget",
+  state: "waiting",
+};
+
+/** The operator's own indexer key, granted to that plugin for its own search. */
+export const yoursGranted: Granted = {
+  plugin: "nzb-fetch",
+  credential: "INDEXER_APIKEY",
+  owner: "operator",
+  for: "indexer.search",
+  state: "granted",
+  at: 1_790_000_000,
+};
+
+/**
+ * Every credential, with the operator's Usenet password waiting for a grant
+ * and their indexer key, which this read does not list, granted.
+ */
+export const yoursInventory: Inventory = {
+  ...inventory,
+  held: [...inventory.held, usenetPassword],
+  grants: [komgaGrant, yoursWaiting, yoursGranted],
+};
+
+/** The name the reading of granting the Usenet password goes by. */
+export const giveYoursOffer = "credentials-grant:3a7f";
+
+/** What granting the operator's Usenet password would come to. */
+export const givingYours: Given = {
+  agreement: giveYoursOffer,
+  given: false,
+  grant: yoursWaiting,
+  restarts: ["nzbget"],
+};
+
+/** What granting the operator's Usenet password would come to, with nothing given. */
+export const wouldGiveYours: Inventory = {
+  ...yoursInventory,
+  rehearsed: true,
+  granted: givingYours,
+};
+
+/** The name the reading of ending the indexer key's grant goes by. */
+export const revokeYoursOffer = "credentials-revoke:8e20";
+
+/** What ending the grant of the operator's indexer key would come to. */
+export const endingYours: Revoked = {
+  agreement: revokeYoursOffer,
+  ended: false,
+  grant: yoursGranted,
+  restarts: [],
+  held: true,
+  rotate: "lemonfiber credentials --rotate INDEXER_APIKEY",
+};
+
+/** What ending that grant would come to, with nothing ended. */
+export const wouldRevokeYours: Inventory = {
+  ...yoursInventory,
+  rehearsed: true,
+  revoked: endingYours,
 };

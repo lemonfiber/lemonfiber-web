@@ -45,23 +45,31 @@ export type Recovery = Choice;
 /** The two steps whose answer is a credential proven as it is given. */
 export type Proving = "credentials" | "provider";
 
+/**
+ * Every step the contract names, in the order the operator meets it. Keyed by
+ * the step, so a step the contract gains is refused by the compiler until it
+ * is placed here.
+ */
+const STEPS: Readonly<Record<WizardStep, true>> = {
+  welcome: true,
+  preflight: true,
+  prerequisites: true,
+  protocols: true,
+  vpn: true,
+  "data-location": true,
+  credentials: true,
+  "indexer-protocol": true,
+  provider: true,
+  "service-user": true,
+  library: true,
+  household: true,
+  notifications: true,
+  autostart: true,
+  review: true,
+};
+
 /** Every step, in the order the operator meets it. */
-export const everyStep: readonly WizardStep[] = [
-  "welcome",
-  "preflight",
-  "prerequisites",
-  "protocols",
-  "vpn",
-  "data-location",
-  "credentials",
-  "provider",
-  "service-user",
-  "library",
-  "household",
-  "notifications",
-  "autostart",
-  "review",
-];
+export const everyStep = Object.keys(STEPS) as readonly WizardStep[];
 
 /** Every way out of an apply that stopped part-way, safest first. */
 export const everyRecovery: readonly Recovery[] = [
@@ -138,6 +146,8 @@ export function titleOfStep(step: WizardStep): string {
       return m.wizard_data_title();
     case "credentials":
       return m.wizard_credentials_title();
+    case "indexer-protocol":
+      return m.wizard_indexer_kind_title();
     case "provider":
       return m.wizard_provider_title();
     case "service-user":
@@ -172,6 +182,8 @@ export function proseOfStep(step: WizardStep): string {
       return m.wizard_data_prose();
     case "credentials":
       return m.wizard_credentials_prose();
+    case "indexer-protocol":
+      return m.wizard_indexer_kind_prose();
     case "provider":
       return m.wizard_provider_prose();
     case "service-user":
@@ -296,6 +308,18 @@ export type Appetite = Extract<
   { notifications: unknown }
 >["notifications"];
 
+/** What the operator's indexer serves, as setup asks it. */
+export type IndexerProtocol = Extract<
+  Answer,
+  { "indexer-protocol": unknown }
+>["indexer-protocol"];
+
+/** Everything an indexer may serve, in the order setup offers them. */
+export const everyIndexerProtocol: readonly IndexerProtocol[] = [
+  "usenet",
+  "torrent",
+];
+
 /** Every way the library may be served, the one that serves nothing first. */
 export const everyLibrary: readonly Library[] = ["none", "container", "host"];
 
@@ -324,6 +348,23 @@ export function wordOfLibrary(library: Library): string {
       return m.wizard_library_docker();
     case "host":
       return m.wizard_library_host();
+  }
+}
+
+/** What an indexer serves, as a control's value names it, or nothing. */
+export function indexerProtocolNamed(
+  value: string,
+): IndexerProtocol | undefined {
+  return everyIndexerProtocol.find((one) => one === value);
+}
+
+/** What an indexer serves, in a word. */
+export function wordOfIndexerProtocol(protocol: IndexerProtocol): string {
+  switch (protocol) {
+    case "usenet":
+      return m.wizard_usenet();
+    case "torrent":
+      return m.wizard_torrents();
   }
 }
 
