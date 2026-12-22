@@ -47,7 +47,7 @@ describe("where a setting's value came from", () => {
       m.config_origin_overridden({ named: "p" }),
     ],
   ] as const)("says %j in a few words", (origin, said) => {
-    expect(originWords(origin as Setting["origin"])).toBe(said);
+    expect(originWords(origin)).toBe(said);
   });
 
   it("says so of an origin wider than this build's contract", () => {
