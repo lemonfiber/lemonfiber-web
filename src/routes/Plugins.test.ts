@@ -58,8 +58,10 @@ describe("the plugins, on the settings screen", () => {
       expect(
         within(listed).getByText(
           m.plugin_granted({
-            credential: grant.credential,
-            of: grant.of,
+            carried: m.grant_carries({
+              credential: grant.credential,
+              of: grant.of ?? "",
+            }),
             capability: grant.for,
             when: whenOf(grant.at),
           }),

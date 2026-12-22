@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { substitutedLines } from "./substituted";
 import { filled, wouldFill, wouldLeave } from "../api/substitutions";
 import * as m from "../paraglide/messages.js";
+import { NONE_CALLED } from "./whose";
 import { overlaid } from "../api/overlays";
 import { unvettedLines } from "./unvetted";
 import { endedLines } from "./ended";
@@ -9,7 +10,7 @@ import { endedCarried } from "../api/plugs";
 
 describe("what choosing a filler would come to", () => {
   it("says what would fill it, that nothing does now, what asks, the setting and the reason", () => {
-    expect(substitutedLines(wouldFill)).toStrictEqual([
+    expect(substitutedLines(wouldFill, NONE_CALLED)).toStrictEqual([
       m.fill_would({ capability: "requests", service: "jellyseerr" }),
       m.fill_was_nothing(),
       m.fill_asked_by({ services: "jellyfin" }),
@@ -19,7 +20,7 @@ describe("what choosing a filler would come to", () => {
   });
 
   it("names what it takes the place of, and everything it would leave unfilled", () => {
-    expect(substitutedLines(wouldLeave)).toStrictEqual([
+    expect(substitutedLines(wouldLeave, NONE_CALLED)).toStrictEqual([
       m.fill_would({ capability: "subtitles", service: "subgen" }),
       m.fill_was({ service: "bazarr" }),
       m.fill_leaves({ by: "sonarr", capability: "subtitle-hints" }),
@@ -40,38 +41,41 @@ describe("what choosing a filler would come to", () => {
       rehearsed: false,
       unran: [{ service: "bazarr", because: "the engine refused" }],
     };
-    expect(substitutedLines(unran)).toContain(
+    expect(substitutedLines(unran, NONE_CALLED)).toContain(
       m.fill_unran({ service: "bazarr", because: "the engine refused" }),
     );
   });
 
   it("names the operator's own overlay last, where it changes a service", () => {
     expect(
-      substitutedLines({
-        ...wouldLeave,
-        unvetted: overlaid,
-      }).at(-1),
+      substitutedLines(
+        {
+          ...wouldLeave,
+          unvetted: overlaid,
+        },
+        NONE_CALLED,
+      ).at(-1),
     ).toBe(unvettedLines(overlaid)[0]);
   });
 
   it("says it in the past once written", () => {
-    expect(substitutedLines(filled)[0]).toBe(
+    expect(substitutedLines(filled, NONE_CALLED)[0]).toBe(
       m.fill_did({ capability: "requests", service: "jellyseerr" }),
     );
     const left = { ...wouldLeave, applied: true, rehearsed: false };
-    expect(substitutedLines(left)).toContain(
+    expect(substitutedLines(left, NONE_CALLED)).toContain(
       m.fill_left({ by: "sonarr", capability: "subtitle-hints" }),
     );
-    expect(substitutedLines(left)).toContain(
+    expect(substitutedLines(left, NONE_CALLED)).toContain(
       m.fill_left_behind({
         said: "Its list of wanted subtitles",
         capability: "subtitles",
       }),
     );
-    expect(substitutedLines(left)).toContain(
+    expect(substitutedLines(left, NONE_CALLED)).toContain(
       m.fill_started({ services: "subgen" }),
     );
-    expect(substitutedLines(left)).toContain(
+    expect(substitutedLines(left, NONE_CALLED)).toContain(
       m.fill_stopped({ services: "bazarr" }),
     );
   });
@@ -81,20 +85,27 @@ describe("what choosing a filler would come to", () => {
       ...wouldFill,
       substitution: { ...wouldFill.substitution, why: "" },
     };
-    expect(substitutedLines(unsaid)).not.toContain(m.fill_why({ why: "" }));
+    expect(substitutedLines(unsaid, NONE_CALLED)).not.toContain(
+      m.fill_why({ why: "" }),
+    );
   });
 });
 
 describe("each grant a choice of filler ends", () => {
   it("is named as it would end, then as ended once the choice is written", () => {
     const ending = { ...wouldLeave, ended: [endedCarried] };
-    expect(substitutedLines(ending)).toContain(
-      endedLines([endedCarried], false).at(0),
+    expect(substitutedLines(ending, NONE_CALLED)).toContain(
+      endedLines([endedCarried], false, NONE_CALLED).at(0),
     );
     expect(
-      substitutedLines({ ...ending, applied: true, rehearsed: false }),
+      substitutedLines(
+        { ...ending, applied: true, rehearsed: false },
+        NONE_CALLED,
+      ),
     ).toStrictEqual(
-      expect.arrayContaining([...endedLines([endedCarried], true)]),
+      expect.arrayContaining([
+        ...endedLines([endedCarried], true, NONE_CALLED),
+      ]),
     );
   });
 });

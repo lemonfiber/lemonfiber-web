@@ -9,7 +9,8 @@
  * from and why it leaves. An update is read as one account and a removal says
  * what stops and what it leaves unfilled before either happens. Each grant of
  * a credential an act ends is named, read and done, with whether the plugin may
- * still hold the credential.
+ * still hold the credential. A credential of another service is said with that
+ * service, and the operator's own as theirs.
  *
  * What lemonfiber writes into a report is its own and is passed through
  * unchanged. The words around it live in `messages/`.
@@ -24,6 +25,7 @@ import { undoLines } from "./undone";
 import { unvettedLines } from "./unvetted";
 import { said } from "./said";
 import { demandedLines, proofLines, reprovedLines } from "./proving";
+import { carried, yours, type Called } from "./whose";
 import * as m from "../paraglide/messages.js";
 
 /** What is installed, and what one act on a plugin came to. */
@@ -283,18 +285,21 @@ export function takingLines(taking: PluginTaking): readonly string[] {
 
 /**
  * One credential that would cross to the plugin, in a line: the setting it is
- * held under, whose it is, and what it would fill or the plugin's service whose
- * ask would carry it and what that asks for. No value is carried.
+ * held under and whose it is, a service's with that service and the
+ * operator's own as theirs by what `called` names it, and what it would fill,
+ * the plugin's service whose ask would carry it and what that asks for, or
+ * the plugin's service the operator's own would be handed to and what that
+ * would fill. No value is carried.
  */
-export function grantingLine(granting: PluginGranting): string {
+export function grantingLine(granting: PluginGranting, called: Called): string {
   const said = {
-    credential: granting.credential,
-    of: granting.of,
+    carried: carried(granting, called),
     capability: granting.for,
   };
   const service = granting.asks;
-  return service === undefined || service === null
-    ? m.plug_granting(said)
+  if (service === undefined || service === null) return m.plug_granting(said);
+  return yours(granting)
+    ? m.plug_granting_handed({ ...said, service })
     : m.plug_granting_asked({ ...said, service });
 }
 
@@ -326,9 +331,12 @@ export function recipeLines(recipe: PluginRecipe): readonly string[] {
  * where it comes from and what vouches for it, what it runs and fills, and
  * what it declares about itself.
  */
-export function describedLines(install: PluginInstall): readonly string[] {
+export function describedLines(
+  install: PluginInstall,
+  called: Called,
+): readonly string[] {
   const { would } = install;
-  const lines = [...installedLines(would, [])];
+  const lines = [...installedLines(would, [], [], called)];
   const declared = would.declared;
   if (declared === undefined) return lines;
   if (said(declared.license)) {
@@ -358,7 +366,10 @@ function interruptsLine(interrupts: readonly string[]): string {
  * the new version changes, and what putting the old version's changes back
  * would come to.
  */
-export function updateLines(update: PluginUpdate): readonly string[] {
+export function updateLines(
+  update: PluginUpdate,
+  called: Called,
+): readonly string[] {
   return [
     m.plug_update({ plugin: update.plugin, from: update.from, to: update.to }),
     interruptsLine(update.interrupts),
@@ -369,7 +380,7 @@ export function updateLines(update: PluginUpdate): readonly string[] {
       m.plug_reshipped_becomes(),
       ...shippedLines(file.becomes),
     ]),
-    ...undoLines(update.went_back),
+    ...undoLines(update.went_back, called),
   ];
 }
 
@@ -377,19 +388,25 @@ export function updateLines(update: PluginUpdate): readonly string[] {
  * What a removal would come to: what stops, every capability it leaves with
  * nothing filling it, and what putting its changes back would come to.
  */
-export function removalLines(removal: PluginRemoval): readonly string[] {
+export function removalLines(
+  removal: PluginRemoval,
+  called: Called,
+): readonly string[] {
   return [
     interruptsLine(removal.interrupts),
     ...removal.leaves.map((one) =>
       m.plug_leaves({ capability: one.capability, plugin: one.filled_by }),
     ),
-    ...endedLines(removal.ended, false),
-    ...undoLines(removal.went_back),
+    ...endedLines(removal.ended, false, called),
+    ...undoLines(removal.went_back, called),
   ];
 }
 
 /** What an install that ran came to, line by line. */
-function installedOutcome(install: PluginInstall): readonly string[] {
+function installedOutcome(
+  install: PluginInstall,
+  called: Called,
+): readonly string[] {
   const { would } = install;
   const lines: string[] = [
     install.recorded
@@ -408,18 +425,21 @@ function installedOutcome(install: PluginInstall): readonly string[] {
   }
   if (said(install.secured)) lines.push(install.secured);
   lines.push(
-    ...endedLines(install.ended, install.recorded),
+    ...endedLines(install.ended, install.recorded, called),
     ...heldLines(install.waiting),
   );
   const { reversed } = install;
   if (reversed !== undefined && reversed !== null) {
-    lines.push(...undoLines(reversed));
+    lines.push(...undoLines(reversed, called));
   }
   return lines;
 }
 
 /** What an update that ran came to, line by line. */
-function updatedOutcome(update: PluginUpdate): readonly string[] {
+function updatedOutcome(
+  update: PluginUpdate,
+  called: Called,
+): readonly string[] {
   const lines: string[] = [
     update.install.recorded
       ? m.plug_updated({ plugin: update.plugin, to: update.to })
@@ -427,7 +447,7 @@ function updatedOutcome(update: PluginUpdate): readonly string[] {
   ];
   if (said(update.stopped)) lines.push(update.stopped);
   lines.push(
-    ...endedLines(update.install.ended, update.install.recorded),
+    ...endedLines(update.install.ended, update.install.recorded, called),
     ...heldLines(update.install.waiting),
   );
   const { restored } = update;
@@ -444,11 +464,12 @@ function updatedOutcome(update: PluginUpdate): readonly string[] {
 /**
  * What a record of an act on a plugin says it came to, line by line. A
  * reading says it wrote nothing and names itself; the reading is drawn whole
- * beside its yes.
+ * beside its yes. A grant of the operator's own is named by what `called`
+ * names it.
  */
-export function pluggedLines(report: Plugs): readonly string[] {
+export function pluggedLines(report: Plugs, called: Called): readonly string[] {
   if (report.rehearsed) return readLines(report);
-  return [...outcomeLines(report), ...unvettedLines(report.unvetted)];
+  return [...outcomeLines(report, called), ...unvettedLines(report.unvetted)];
 }
 
 /** What a record of a reading says: that it wrote nothing, and its name. */
@@ -461,7 +482,7 @@ function readLines(report: Plugs): readonly string[] {
 }
 
 /** What an act on a plugin that ran came to, line by line. */
-function outcomeLines(report: Plugs): readonly string[] {
+function outcomeLines(report: Plugs, called: Called): readonly string[] {
   const { install, update, removal, proof, demand } = report;
   if (proof !== undefined && proof !== null) {
     return proof.asked ? reprovedLines(proof) : readLines(report);
@@ -469,17 +490,19 @@ function outcomeLines(report: Plugs): readonly string[] {
   if (demand !== undefined && demand !== null) {
     return demandedLines(demand) ?? readLines(report);
   }
-  if (update !== undefined && update !== null) return updatedOutcome(update);
+  if (update !== undefined && update !== null) {
+    return updatedOutcome(update, called);
+  }
   if (install !== undefined && install !== null) {
-    return installedOutcome(install);
+    return installedOutcome(install, called);
   }
   if (removal !== undefined && removal !== null) {
     return [
       removal.removed
         ? m.plug_removed({ plugin: removal.plugin })
         : m.plug_removed_not({ plugin: removal.plugin }),
-      ...endedLines(removal.ended, removal.removed),
-      ...undoLines(removal.went_back),
+      ...endedLines(removal.ended, removal.removed, called),
+      ...undoLines(removal.went_back, called),
     ];
   }
   return [m.plug_count({ count: report.installed.length })];

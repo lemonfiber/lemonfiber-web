@@ -21,8 +21,13 @@ import {
   wouldGive,
   wouldReplace,
   wouldRevoke,
+  endingYours,
+  givingYours,
+  wouldGiveYours,
+  wouldRevokeYours,
 } from "../api/credentials";
 import * as m from "../paraglide/messages.js";
+import { NONE_CALLED } from "./whose";
 
 const reading = endingKomga;
 
@@ -40,11 +45,10 @@ const after = [
 
 describe("what ending a grant would do", () => {
   it("names the grant, what restarts and what stays", () => {
-    expect(revokeLines(reading)).toStrictEqual([
+    expect(revokeLines(reading, NONE_CALLED)).toStrictEqual([
       m.credential_revoke_ends({
         plugin: "comic-shelf",
-        credential: "komga.api_key",
-        of: "komga",
+        carried: m.grant_carries({ credential: "komga.api_key", of: "komga" }),
         capability: "library.read",
       }),
       m.credential_revoke_restarts({ services: "comic-shelf" }),
@@ -53,7 +57,7 @@ describe("what ending a grant would do", () => {
   });
 
   it("says nothing restarts where nothing reads the credential", () => {
-    expect(revokeLines({ ...reading, restarts: [] })[1]).toBe(
+    expect(revokeLines({ ...reading, restarts: [] }, NONE_CALLED)[1]).toBe(
       m.credential_revoke_restarts_none(),
     );
   });
@@ -61,17 +65,21 @@ describe("what ending a grant would do", () => {
 
 describe("what ending a grant never handed over says", () => {
   it("says nothing of a copy the plugin may hold", () => {
-    expect(revokeLines({ ...reading, held: false })).not.toContain(after[1]);
+    expect(revokeLines({ ...reading, held: false }, NONE_CALLED)).not.toContain(
+      after[1],
+    );
   });
 });
 
 describe("what giving a grant that waits would do", () => {
   it("names the grant, what restarts and that the next seed hands it on", () => {
-    expect(giveLines(givingPassword)).toStrictEqual([
+    expect(giveLines(givingPassword, NONE_CALLED)).toStrictEqual([
       m.credential_grant_gives({
         plugin: "comic-shelf",
-        credential: "qbittorrent.password",
-        of: "qbittorrent",
+        carried: m.grant_carries({
+          credential: "qbittorrent.password",
+          of: "qbittorrent",
+        }),
         capability: "download.torrent",
       }),
       m.credential_grant_restarts({ services: "comic-shelf" }),
@@ -80,7 +88,7 @@ describe("what giving a grant that waits would do", () => {
   });
 
   it("says nothing restarts where nothing reads the credential", () => {
-    expect(giveLines({ ...givingPassword, restarts: [] })[1]).toBe(
+    expect(giveLines({ ...givingPassword, restarts: [] }, NONE_CALLED)[1]).toBe(
       m.credential_grant_restarts_none(),
     );
   });
@@ -98,7 +106,10 @@ describe("what a grant given came to", () => {
     expect(revokedLines(givenGrant)).toStrictEqual([
       m.came_grant_given({
         plugin: "comic-shelf",
-        credential: "qbittorrent.password",
+        carried: m.grant_carries({
+          credential: "qbittorrent.password",
+          of: "qbittorrent",
+        }),
       }),
       m.came_grant_restarted({ services: "comic-shelf" }),
     ]);
@@ -113,7 +124,10 @@ describe("what a grant given came to", () => {
     expect(revokedLines(report)).toStrictEqual([
       m.came_grant_not_given({
         plugin: "comic-shelf",
-        credential: "qbittorrent.password",
+        carried: m.grant_carries({
+          credential: "qbittorrent.password",
+          of: "qbittorrent",
+        }),
       }),
       m.came_grant_unrestarted({ why }),
     ]);
@@ -132,7 +146,7 @@ describe("what a revoke came to", () => {
     expect(revokedLines(revokedGrant)).toStrictEqual([
       m.came_grant_ended({
         plugin: "comic-shelf",
-        credential: "komga.api_key",
+        carried: m.grant_carries({ credential: "komga.api_key", of: "komga" }),
       }),
       m.came_grant_restarted({ services: "comic-shelf" }),
       ...after,
@@ -148,7 +162,7 @@ describe("what a revoke came to", () => {
     expect(revokedLines(report)).toStrictEqual([
       m.came_grant_not_ended({
         plugin: "comic-shelf",
-        credential: "komga.api_key",
+        carried: m.grant_carries({ credential: "komga.api_key", of: "komga" }),
       }),
       m.came_grant_unrestarted({ why }),
       ...after,
@@ -281,5 +295,49 @@ describe("what replacing the internal certificate came to", () => {
         rotated: settledAs({ settled: "unknown", known: [] }),
       }),
     ).toStrictEqual([m.came_certificate_unknown()]);
+  });
+});
+
+describe("a grant of the operator's own credential, given or ended", () => {
+  const indexer = m.grant_carries_yours({ credential: "INDEXER_APIKEY" });
+  const usenet = m.grant_carries_yours({
+    credential: "Usenet provider password",
+  });
+
+  it("is read as theirs, with its service going without it until they grant it again", () => {
+    expect(revokeLines(endingYours, NONE_CALLED)).toStrictEqual([
+      m.credential_revoke_ends({
+        plugin: "nzb-fetch",
+        carried: indexer,
+        capability: "indexer.search",
+      }),
+      m.credential_revoke_restarts_none(),
+      m.credential_revoke_stays_yours({
+        plugin: "nzb-fetch",
+        carried: indexer,
+        capability: "indexer.search",
+      }),
+      m.grant_held({
+        plugin: "nzb-fetch",
+        rotate: "lemonfiber credentials --rotate INDEXER_APIKEY",
+      }),
+    ]);
+  });
+
+  it("says what came of it as theirs, by the name the credentials read gives it", () => {
+    expect(
+      revokedLines({
+        ...wouldRevokeYours,
+        rehearsed: false,
+        revoked: { ...endingYours, ended: true },
+      })[0],
+    ).toBe(m.came_grant_ended({ plugin: "nzb-fetch", carried: indexer }));
+    expect(
+      revokedLines({
+        ...wouldGiveYours,
+        rehearsed: false,
+        granted: { ...givingYours, given: true },
+      })[0],
+    ).toBe(m.came_grant_given({ plugin: "nzb-fetch", carried: usenet }));
   });
 });

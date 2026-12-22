@@ -118,7 +118,7 @@
     <div class="parts">
       <p><Said text={planLine(plan)} /></p>
       <ul class="lines" aria-label={m.cleanup_planned()}>
-        {#each plan.titles as title (`${title.curator}/${String(title.id)}`)}
+        {#each plan.titles as title (`${title.curator}/${typeof title.id}/${String(title.id)}`)}
           <li>
             <Said text={titleLine(title)} />
             <ul class="lines candidates">

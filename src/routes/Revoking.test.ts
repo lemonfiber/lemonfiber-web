@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import Settings from "./Settings.svelte";
 import {
+  giveYoursRead,
   replaceMade,
   replaceRead,
   revokeMade,
@@ -19,11 +20,22 @@ import {
   replacingCertificate,
   revokedGrant,
   revokeOffer,
+  givingYours,
+  wouldGiveYours,
+  yoursInventory,
+  yoursWaiting,
 } from "../api/credentials";
+import { calledIn, grantLines } from "../lib/credentials";
 import type { Freshness } from "../lib/freshness";
-import { replaceLines, revokedLines, revokeLines } from "../lib/revoked";
+import {
+  giveLines,
+  replaceLines,
+  revokedLines,
+  revokeLines,
+} from "../lib/revoked";
 import type { Revoker } from "../lib/revoking";
 import * as m from "../paraglide/messages.js";
+import { NONE_CALLED } from "../lib/whose";
 
 const answered: Freshness = { kind: "answered", secondsAgo: 5 };
 
@@ -89,6 +101,59 @@ describe("ending a grant, on the settings screen", () => {
     });
   });
 
+  it("offers granting the operator's own that waits, with why the plugin's service is not handed it, and reads it as theirs", async () => {
+    const onask = vi.fn();
+    render(Settings, {
+      quality: undefined,
+      freshness: answered,
+      credentials: { ok: true, value: yoursInventory },
+      revoker: { ...revoker, onask },
+    });
+    const called = calledIn(yoursInventory);
+    const [, why] = grantLines(yoursWaiting, called);
+    expect(why).toBe(
+      m.grant_why_yours({
+        plugin: "nzb-fetch",
+        carried: m.grant_carries_yours({
+          credential: "Usenet provider password",
+        }),
+      }),
+    );
+    expect(screen.getByText(why ?? "")).toBeVisible();
+    await userEvent.click(
+      screen.getByRole("button", {
+        name: m.action_grant_give({
+          plugin: yoursWaiting.plugin,
+          credential: yoursWaiting.credential,
+        }),
+      }),
+    );
+    expect(onask).toHaveBeenCalledWith({
+      doing: "credentials-grant",
+      plugin: "nzb-fetch",
+      credential: "USENET_PASS",
+    });
+  });
+
+  it("draws the reading of granting the operator's own as theirs, and that the next seed hands it to the plugin's service", () => {
+    render(Settings, {
+      quality: undefined,
+      freshness: answered,
+      credentials: { ok: true, value: yoursInventory },
+      revoker: { ...revoker, work: [giveYoursRead] },
+    });
+    const lines = giveLines(givingYours, calledIn(wouldGiveYours));
+    expect(lines).toContain(
+      m.credential_grant_seed_yours({ capability: "download.usenet" }),
+    );
+    const reading = screen.getByRole("region", {
+      name: m.credential_grant_title(),
+    });
+    for (const line of lines) {
+      expect(within(reading).getByText(line)).toBeVisible();
+    }
+  });
+
   it("silences the control while something is being asked", () => {
     drawn({ ...revoker, busy: true });
     expect(screen.getByRole("button", { name: revoke })).toHaveAttribute(
@@ -109,7 +174,7 @@ describe("ending a grant, on the settings screen", () => {
         m.credential_revoke_prose({ offer: revokeOffer }),
       ),
     ).toBeVisible();
-    for (const line of revokeLines(endingKomga)) {
+    for (const line of revokeLines(endingKomga, NONE_CALLED)) {
       expect(within(reading).getByText(line)).toBeVisible();
     }
 

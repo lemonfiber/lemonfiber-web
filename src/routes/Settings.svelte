@@ -41,7 +41,7 @@
   import { toldBy } from "../lib/readout";
   import type { Catalogue as Held, Provenance } from "../lib/catalogue";
   import type { Standing, Versions } from "../lib/copy";
-  import { waitingIn, type Inventory } from "../lib/credentials";
+  import { calledBy, waitingIn, type Inventory } from "../lib/credentials";
   import type { Freshness } from "../lib/freshness";
   import type { Leaving } from "../lib/leaving";
   import type { Pairer } from "../lib/pairing";
@@ -185,6 +185,7 @@
   const running = $derived(toldBy(stack, stackReadout));
   const setUp = $derived(toldBy(settled, settledReadout));
   const waiting = $derived(waitingIn(credentials));
+  const called = $derived(calledBy(credentials));
   const exposed = $derived(
     served?.ok === true && readableOnThePath(served.value),
   );
@@ -277,8 +278,8 @@
   {/if}
 
   <Catalogue {catalogue} {provenance} {freshness} />
-  <Wiring {wiring} {freshness} {filler} />
-  <Plugins {plugins} {freshness} {offering} {plugger} {waiting} />
+  <Wiring {wiring} {freshness} {filler} {called} />
+  <Plugins {plugins} {freshness} {offering} {plugger} {waiting} {called} />
   <Copy {versions} {standing} {freshness} />
   {#if pairer !== undefined}
     <Pairing {pairer} {freshness} />

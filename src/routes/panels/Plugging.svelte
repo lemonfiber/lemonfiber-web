@@ -7,14 +7,17 @@
   import { standingPlug, type Plug, type Plugger } from "../../lib/plugging";
   import { readingOf, titleOfDoing } from "../../lib/work";
   import PlugOffer from "./PlugOffer.svelte";
+  import type { Called } from "../../lib/whose";
   import * as m from "../../paraglide/messages.js";
 
   interface Props {
     /** What acting on a plugin asks for, and what came of it. */
     plugger: Plugger;
+    /** What the credentials read calls each credential, for the operator's own to be named by. */
+    called: Called;
   }
 
-  let { plugger }: Props = $props();
+  let { plugger, called }: Props = $props();
 
   const sourceId = $props.id();
 
@@ -80,6 +83,7 @@
     {#key offered.offer}
       <PlugOffer
         {offered}
+        {called}
         busy={plugger.busy}
         onyes={ask}
         onleave={() => {
@@ -107,7 +111,7 @@
       title={titleOfDoing(one.doing, one.scoped)}
       prose={said.prose}
       lines={one.at === "done"
-        ? { named: m.came_heading(), said: linesOf(one.came) }
+        ? { named: m.came_heading(), said: linesOf(one.came, called) }
         : undefined}
       actions={dropping}
     />

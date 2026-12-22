@@ -7,7 +7,8 @@ import { inventory, komgaGrant } from "../api/credentials";
 import { plugins, subtitles } from "../api/installs";
 import { kitsId, kitsNothingPartWay, kitsShelf, yours } from "./mine";
 import { here, key } from "./served";
-import { grantLine, strayGrantLine } from "../lib/credentials";
+import { grantLines, strayGrantLines } from "../lib/credentials";
+import { NONE_CALLED } from "../lib/whose";
 import { whenOf } from "../lib/instant";
 import * as m from "../paraglide/messages.js";
 
@@ -39,17 +40,19 @@ const fetching: Fetching = vi.fn(() =>
 );
 
 /** Every line a grant is drawn in on the console's side. */
-const grantLines = [
-  grantLine(komgaGrant),
-  strayGrantLine(komgaGrant),
+const drawnLines = [
+  ...grantLines(komgaGrant, NONE_CALLED),
+  ...strayGrantLines(komgaGrant, NONE_CALLED),
   ...(subtitles.granted ?? [])
     .flatMap(({ at, ...grant }) =>
       typeof at === "number" ? [{ ...grant, at }] : [],
     )
     .map((grant) =>
       m.plugin_granted({
-        credential: grant.credential,
-        of: grant.of,
+        carried: m.grant_carries({
+          credential: grant.credential,
+          of: grant.of ?? "",
+        }),
         capability: grant.for,
         when: whenOf(grant.at),
       }),
@@ -73,7 +76,7 @@ describe("a plugin's grants, where a member is shown", () => {
       });
       expect(await screen.findAllByText(drawn)).not.toHaveLength(0);
 
-      for (const line of grantLines) {
+      for (const line of drawnLines) {
         expect(screen.queryByText(line)).toBeNull();
       }
       expect(

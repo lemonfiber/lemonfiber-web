@@ -17,6 +17,7 @@ import type { ByKind } from "@lemonfiber/sdk-ts";
 import { endedLines } from "./ended";
 import { listed } from "./listed";
 import { unvettedLines } from "./unvetted";
+import type { Called } from "./whose";
 import * as m from "../paraglide/messages.js";
 
 /** What a choice of filler came to, or would come to. */
@@ -62,8 +63,14 @@ function partsLines(report: Substituted): readonly string[] {
   return lines;
 }
 
-/** A choice of filler, line by line, said in the tense its report calls for. */
-export function substitutedLines(report: Substituted): readonly string[] {
+/**
+ * A choice of filler, line by line, said in the tense its report calls for,
+ * each grant it ends naming the operator's own by what `called` names it.
+ */
+export function substitutedLines(
+  report: Substituted,
+  called: Called,
+): readonly string[] {
   const change = report.substitution;
   const done = report.applied;
   const { capability, now, was, why } = change;
@@ -82,7 +89,7 @@ export function substitutedLines(report: Substituted): readonly string[] {
     ...leavesLines(change, done),
     ...partsLines(report),
     m.fill_setting({ setting: change.setting }),
-    ...endedLines(report.ended, done),
+    ...endedLines(report.ended, done, called),
   );
   if (why !== undefined && why !== null && why !== "") {
     lines.push(m.fill_why({ why }));

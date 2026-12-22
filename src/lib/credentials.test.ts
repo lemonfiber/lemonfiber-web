@@ -1,10 +1,12 @@
 import { unreachable } from "@lemonfiber/sdk-ts";
 import { describe, expect, it } from "vitest";
 import {
-  grantLine,
+  calledBy,
+  calledIn,
+  grantLines,
   grantsOf,
   heldLines,
-  strayGrantLine,
+  strayGrantLines,
   strayGrants,
   waitingIn,
   waits,
@@ -21,7 +23,11 @@ import {
   waiting,
   waitingGrant,
   webPassword,
+  yoursGranted,
+  yoursInventory,
+  yoursWaiting,
 } from "../api/credentials";
+import { NONE_CALLED } from "./whose";
 import * as m from "../paraglide/messages.js";
 
 describe("one credential, without its value", () => {
@@ -111,49 +117,59 @@ describe("each grant of a credential to a plugin", () => {
   });
 
   it("names the plugin, what it was granted for and when", () => {
-    expect(grantLine(komgaGrant)).toBe(
+    expect(grantLines(komgaGrant, NONE_CALLED)).toStrictEqual([
       m.credential_granted({
         plugin: "comic-shelf",
         capability: "library.read",
         when: whenOf(1_790_000_000),
       }),
-    );
+    ]);
   });
 
   it("is still drawn where its credential is listed nowhere, naming the credential and whose it is", () => {
     const strayed = { ...inventory, grants: [komgaGrant, elsewhere] };
     expect(strayGrants(strayed)).toStrictEqual([elsewhere]);
-    expect(strayGrantLine(elsewhere)).toBe(
+    expect(strayGrantLines(elsewhere, NONE_CALLED)).toStrictEqual([
       m.credential_granted_stray({
-        credential: "sonarr.api_key",
-        of: "sonarr",
+        carried: m.grant_carries({
+          credential: "sonarr.api_key",
+          of: "sonarr",
+        }),
         plugin: "comic-shelf",
         capability: "library.read",
         when: whenOf(1_790_000_000),
       }),
-    );
+    ]);
   });
 
   it("says the record does not say when a grant was approved, where it does not", () => {
-    expect(grantLine({ ...komgaGrant, at: null })).toBe(
+    expect(grantLines({ ...komgaGrant, at: null }, NONE_CALLED)).toStrictEqual([
       m.credential_granted_undated({
         plugin: "comic-shelf",
         capability: "library.read",
       }),
-    );
-    expect(strayGrantLine({ ...elsewhere, at: null })).toBe(
+    ]);
+    expect(
+      strayGrantLines({ ...elsewhere, at: null }, NONE_CALLED),
+    ).toStrictEqual([
       m.credential_granted_stray_undated({
-        credential: "sonarr.api_key",
-        of: "sonarr",
+        carried: m.grant_carries({
+          credential: "sonarr.api_key",
+          of: "sonarr",
+        }),
         plugin: "comic-shelf",
         capability: "library.read",
       }),
-    );
+    ]);
   });
 });
 
 describe("each credential a plugin asks for and is not granted", () => {
   const unasked = { ...waitingGrant, asks: null };
+  const qbittorrent = m.grant_carries({
+    credential: "qbittorrent.password",
+    of: "qbittorrent",
+  });
 
   it("waits, beside the credential it is of", () => {
     expect(waits(waitingGrant)).toBe(true);
@@ -172,38 +188,99 @@ describe("each credential a plugin asks for and is not granted", () => {
   });
 
   it("names the plugin, its service that asks and what for", () => {
-    expect(grantLine(waitingGrant)).toBe(
+    expect(grantLines(waitingGrant, NONE_CALLED)).toStrictEqual([
       m.credential_waiting_asked({
         plugin: "comic-shelf",
         service: "fetcher",
         capability: "download.torrent",
       }),
-    );
-    expect(grantLine(unasked)).toBe(
+    ]);
+    expect(grantLines(unasked, NONE_CALLED)).toStrictEqual([
       m.credential_waiting({
         plugin: "comic-shelf",
         capability: "download.torrent",
       }),
-    );
+    ]);
   });
 
   it("names the credential and whose it is where it is listed nowhere else", () => {
-    expect(strayGrantLine(waitingGrant)).toBe(
+    expect(strayGrantLines(waitingGrant, NONE_CALLED)).toStrictEqual([
       m.credential_waiting_stray_asked({
-        credential: "qbittorrent.password",
-        of: "qbittorrent",
+        carried: qbittorrent,
         plugin: "comic-shelf",
         service: "fetcher",
         capability: "download.torrent",
       }),
-    );
-    expect(strayGrantLine(unasked)).toBe(
+    ]);
+    expect(strayGrantLines(unasked, NONE_CALLED)).toStrictEqual([
       m.credential_waiting_stray({
-        credential: "qbittorrent.password",
-        of: "qbittorrent",
+        carried: qbittorrent,
         plugin: "comic-shelf",
         capability: "download.torrent",
       }),
-    );
+    ]);
+  });
+});
+
+describe("a grant of the operator's own credential", () => {
+  const called = calledIn(yoursInventory);
+  const yoursNamed = m.grant_carries_yours({
+    credential: "Usenet provider password",
+  });
+  const why = m.grant_why_yours({ plugin: "nzb-fetch", carried: yoursNamed });
+
+  it("is called by the name the credentials read gives its setting, and by nothing where nothing was read", () => {
+    expect(called.get("USENET_PASS")).toBe("Usenet provider password");
+    expect(calledBy({ ok: true, value: yoursInventory })).toStrictEqual(called);
+    expect(calledBy({ ok: false, problem: unreachable() }).size).toBe(0);
+    expect(calledBy(undefined).size).toBe(0);
+  });
+
+  it("waits beside it, naming the plugin's service it would be handed to, and says why that service is not handed it", () => {
+    expect(grantLines(yoursWaiting, called)).toStrictEqual([
+      m.credential_waiting_handed({
+        plugin: "nzb-fetch",
+        service: "nzbget",
+        capability: "download.usenet",
+      }),
+      why,
+    ]);
+  });
+
+  it("is said as the operator's own on its own, never with a service's name", () => {
+    const lines = strayGrantLines(yoursWaiting, called);
+    expect(lines).toStrictEqual([
+      m.credential_waiting_stray_handed({
+        carried: yoursNamed,
+        plugin: "nzb-fetch",
+        service: "nzbget",
+        capability: "download.usenet",
+      }),
+      why,
+    ]);
+    expect(lines.join(" ")).not.toContain("undefined");
+  });
+
+  it("waits without a service named, and is granted, as the operator's own by its setting where the read does not list it", () => {
+    const indexer = m.grant_carries_yours({ credential: "INDEXER_APIKEY" });
+    expect(
+      strayGrantLines({ ...yoursWaiting, asks: null }, called),
+    ).toStrictEqual([
+      m.credential_waiting_stray({
+        carried: yoursNamed,
+        plugin: "nzb-fetch",
+        capability: "download.usenet",
+      }),
+      why,
+    ]);
+    expect(strayGrants(yoursInventory)).toStrictEqual([yoursGranted]);
+    expect(strayGrantLines(yoursGranted, called)).toStrictEqual([
+      m.credential_granted_stray({
+        carried: indexer,
+        plugin: "nzb-fetch",
+        capability: "indexer.search",
+        when: whenOf(1_790_000_000),
+      }),
+    ]);
   });
 });

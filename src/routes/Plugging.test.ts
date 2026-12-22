@@ -10,6 +10,7 @@ import {
   installReadGranting,
   installReadGuarded,
   installReadWaiting,
+  installReadYours,
   plugger,
   removeRead,
   updateRead,
@@ -24,12 +25,18 @@ import { grantingLine, takingLines, writesLines } from "../lib/plugged";
 import {
   crossing,
   endedCarried,
+  endedYours,
+  grantedYours,
+  handedYours,
   guarding,
   readInstall,
   wouldInstall,
 } from "../api/plugs";
 import { endedLines } from "../lib/ended";
 import * as m from "../paraglide/messages.js";
+import { NONE_CALLED } from "../lib/whose";
+import { yoursInventory } from "../api/credentials";
+import { calledIn } from "../lib/credentials";
 
 const answered: Freshness = { kind: "answered", secondsAgo: 5 };
 
@@ -285,7 +292,9 @@ describe("acting on a plugin, on the settings screen", () => {
     expect(
       within(offer).getByRole("heading", { name: m.plug_section_granting() }),
     ).toBeVisible();
-    expect(within(offer).getByText(grantingLine(crossing))).toBeVisible();
+    expect(
+      within(offer).getByText(grantingLine(crossing, NONE_CALLED)),
+    ).toBeVisible();
     const approval = m.plug_approve({
       approval: "sonarr.api_key@subtitle-fetch",
     });
@@ -312,6 +321,62 @@ describe("acting on a plugin, on the settings screen", () => {
     );
   });
 
+  it("says each of the operator's own credentials as theirs, by the name the credentials read gives it, on a switch of its own, and the yes declines each left off by name", async () => {
+    const onask = vi.fn();
+    render(Settings, {
+      quality: undefined,
+      freshness: answered,
+      plugins: { ok: true, value: plugins },
+      credentials: { ok: true, value: yoursInventory },
+      plugger: { ...plugger, work: [installReadYours], onask },
+    });
+    const called = calledIn(yoursInventory);
+    const offer = within(asked()).getByRole("region", {
+      name: m.plug_offer_title(),
+    });
+    const usenet = grantingLine(handedYours, called);
+    expect(usenet).toBe(
+      m.plug_granting_handed({
+        carried: m.grant_carries_yours({
+          credential: "Usenet provider password",
+        }),
+        service: "subnzb",
+        capability: "download.usenet",
+      }),
+    );
+    for (const line of [
+      usenet,
+      grantingLine(grantedYours, called),
+      grantingLine(crossing, called),
+      ...endedLines([endedYours], false, called),
+    ]) {
+      expect(within(offer).getByText(line)).toBeVisible();
+    }
+    expect(within(offer).queryByText(/your own USENET_PASS/u)).toBeNull();
+    const switches = [crossing, handedYours, grantedYours].map((one) =>
+      within(offer).getByRole("button", {
+        name: m.plug_approve({ approval: one.approval }),
+      }),
+    );
+    expect(switches).toHaveLength(3);
+    for (const one of switches) {
+      expect(one).toHaveAttribute("aria-pressed", "false");
+    }
+
+    await userEvent.click(
+      within(offer).getByRole("button", {
+        name: m.plug_approve({ approval: handedYours.approval }),
+      }),
+    );
+    await press(m.action_plug_install_yes({ offer: installOffer }));
+    expect(onask).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        approved: [handedYours.approval],
+        declined: [crossing.approval, grantedYours.approval],
+      }),
+    );
+  });
+
   it("names each grant the install would end, and that the plugin may still hold the credential", () => {
     drawn({ ...plugger, work: [installReadEnding] });
     const offer = within(asked()).getByRole("region", {
@@ -320,7 +385,7 @@ describe("acting on a plugin, on the settings screen", () => {
     expect(
       within(offer).getByRole("heading", { name: m.plug_section_ending() }),
     ).toBeVisible();
-    for (const line of endedLines([endedCarried], false)) {
+    for (const line of endedLines([endedCarried], false, NONE_CALLED)) {
       expect(within(offer).getByText(line)).toBeVisible();
     }
   });
@@ -336,7 +401,9 @@ describe("acting on a plugin, on the settings screen", () => {
       plugger: { ...plugger, work: [updateReadGranting], onask },
     });
     const approval = m.plug_approve({ approval: crossing.approval });
-    expect(within(asked()).getByText(grantingLine(crossing))).toBeVisible();
+    expect(
+      within(asked()).getByText(grantingLine(crossing, NONE_CALLED)),
+    ).toBeVisible();
     expect(screen.getByRole("button", { name: approval })).toHaveAttribute(
       "aria-pressed",
       "false",
