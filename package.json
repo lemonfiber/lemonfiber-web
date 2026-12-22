@@ -47,6 +47,7 @@
     "@playwright/test": "^1.66.1",
     "@storybook/addon-a11y": "^11.0.7",
     "@storybook/svelte-vite": "^11.0.7",
+    "@sveltejs/ts-content-mapper": "^0.2.2",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/svelte": "^5.4.2",
