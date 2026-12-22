@@ -41,6 +41,14 @@ export const TheTunnelService: Story = {
 };
 
 /**
+ * Which protocol the indexer serves, Usenet or torrents, with neither taken
+ * and a line under the actions saying one is to be chosen.
+ */
+export const IndexerType: Story = {
+  args: { wizard: { ...fresh, at: "indexer-protocol" } },
+};
+
+/**
  * The provider's login: an address typed as written, a port, encryption on by
  * default, and a password hidden as it is typed.
  */
