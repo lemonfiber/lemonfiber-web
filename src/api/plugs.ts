@@ -176,6 +176,7 @@ export const guarding: PluginTaking = {
 /** The series manager's key, crossing to the fetcher to fill subtitles. */
 export const crossing: PluginGranting = {
   credential: "sonarr.api_key",
+  owner: "service",
   of: "sonarr",
   for: "subtitles",
   approval: "sonarr.api_key@subtitle-fetch",
@@ -184,10 +185,31 @@ export const crossing: PluginGranting = {
 /** The torrent client's password, which the fetcher's search would carry. */
 export const carried: PluginGranting = {
   credential: "qbittorrent.password",
+  owner: "service",
   of: "qbittorrent",
   for: "download.torrent",
   asks: "subfetch",
   approval: "qbittorrent.password@subtitle-fetch",
+};
+
+/**
+ * The operator's own Usenet password, which the fetcher's downloader would be
+ * handed to fill Usenet downloading.
+ */
+export const handedYours: PluginGranting = {
+  credential: "USENET_PASS",
+  owner: "operator",
+  for: "download.usenet",
+  asks: "subnzb",
+  approval: "USENET_PASS@subtitle-fetch",
+};
+
+/** The operator's own indexer key, handed to the plugin for its own search. */
+export const grantedYours: PluginGranting = {
+  credential: "INDEXER_APIKEY",
+  owner: "operator",
+  for: "indexer.search",
+  approval: "INDEXER_APIKEY@subtitle-fetch",
 };
 
 /** The grant of that password, which an act ends while the fetcher may still hold it. */
@@ -195,6 +217,7 @@ export const endedCarried: Ended = {
   grant: {
     plugin: "subtitle-fetch",
     credential: "qbittorrent.password",
+    owner: "service",
     of: "qbittorrent",
     for: "download.torrent",
     asks: "subfetch",
@@ -205,10 +228,36 @@ export const endedCarried: Ended = {
   rotate: "lemonfiber credentials --rotate qbittorrent.password",
 };
 
+/** The grant of the operator's own Usenet password, which an act ends. */
+export const endedYours: Ended = {
+  grant: {
+    plugin: "subtitle-fetch",
+    credential: "USENET_PASS",
+    owner: "operator",
+    for: "download.usenet",
+    asks: "subnzb",
+    state: "granted",
+    at: 1_790_000_000,
+  },
+  held: true,
+  rotate: "lemonfiber credentials --rotate USENET_PASS",
+};
+
 /** What installing the fetcher would come to, were that key to cross to it. */
 export const wouldInstallGranting: PluginInstall = {
   ...wouldInstall,
   granting: [crossing],
+};
+
+/**
+ * What installing the fetcher would come to, were the operator's own Usenet
+ * password and indexer key to cross to it beside the series manager's key, and
+ * a grant of the password to end.
+ */
+export const wouldInstallYours: PluginInstall = {
+  ...wouldInstall,
+  granting: [crossing, handedYours, grantedYours],
+  ended: [endedYours],
 };
 
 /** What installing the fetcher would come to, were one of its services to take that shape. */

@@ -5,10 +5,11 @@
  * is installed under where its record carries no name. Its lines say what it
  * does in its author's words, the version installed, the source it came from
  * and the commit that source resolved to, what signed it, when it went on,
- * the services it placed and the capabilities they fill, each credential of
- * another service it was granted, with when, and each it waits for: declined
- * at its install, or of a service an ask of it came to reach after, which the
- * credentials read names. Where the reading
+ * the services it placed and the capabilities they fill, each credential it
+ * was granted, with when, and each it waits for: declined at its install, or
+ * of a service an ask of it came to reach after, which the credentials read
+ * names. A credential of another service is said with that service, and the
+ * operator's own as theirs. Where the reading
  * asked each plugin's source whether it still answers, that is said too: a
  * source that has gone leaves the plugin running as it was installed, and
  * takes away the way to a newer version. Every capability the operator chose
@@ -23,6 +24,14 @@ import type { Granted } from "./credentials";
 import { stamped, whenOf } from "./instant";
 import { listed } from "./listed";
 import { said } from "./said";
+import {
+  carried,
+  NONE_CALLED,
+  sameOwner,
+  whyWithheld,
+  yours,
+  type Called,
+} from "./whose";
 import * as m from "../paraglide/messages.js";
 
 /** The plugins on this machine, and what they fill. */
@@ -34,7 +43,7 @@ export type Installed = Plugins["installed"][number];
 /** Whether one plugin's source still answers. */
 export type Source = NonNullable<Plugins["sources"]>[number];
 
-/** A credential of another service the operator granted a plugin. */
+/** A credential the operator granted a plugin, a service's or their own. */
 type Grant = NonNullable<Installed["granted"]>[number];
 
 /** A capability one of a plugin's services fills, by the operator's choice. */
@@ -94,31 +103,41 @@ function placedLines(plugin: Installed): readonly string[] {
 /**
  * One installed plugin, line by line: what it does, the version installed,
  * where it came from, what it runs and fills, each grant it holds, each one
- * declined, each other credential `waiting` names it waiting for, and whether
- * its source still answers where the reading asked.
+ * declined, each other credential `waiting` names it waiting for, the
+ * operator's own said as theirs by what `called` names it and, where one is
+ * declined or waits, with why its service is not handed it, and whether its
+ * source still answers where the reading asked.
  */
 export function installedLines(
   plugin: Installed,
   sources: readonly Source[],
   waiting: readonly Granted[] | undefined = [],
+  called: Called = NONE_CALLED,
 ): readonly string[] {
   const { description } = plugin;
   const source = sources.find((one) => one.plugin === plugin.plugin);
   const declined = plugin.declined ?? [];
+  const named = { plugin: nameOf(plugin) };
   return [
     ...(said(description) ? [description] : []),
     m.plugin_version({ version: plugin.version }),
     ...originLines(plugin),
     ...placedLines(plugin),
-    ...(plugin.granted ?? []).map((grant) => grantedLine(grant)),
-    ...declined.map((grant) => declinedLine(grant)),
+    ...(plugin.granted ?? []).map((grant) => grantedLine(grant, called)),
+    ...declined.flatMap((grant) => [
+      declinedLine(grant, called),
+      ...whyWithheld({ ...grant, ...named }, called),
+    ]),
     ...waiting
       .filter(
         (grant) =>
           grant.plugin === plugin.plugin &&
           !declined.some((one) => sameAsk(one, grant)),
       )
-      .map((grant) => waitingLine(grant)),
+      .flatMap((grant) => [
+        waitingLine(grant, called),
+        ...whyWithheld({ ...grant, ...named }, called),
+      ]),
     ...(source === undefined ? [] : [sourceLine(source)]),
   ];
 }
@@ -127,47 +146,42 @@ export function installedLines(
 function sameAsk(declined: Grant, waiting: Granted): boolean {
   return (
     declined.credential === waiting.credential &&
-    declined.of === waiting.of &&
+    sameOwner(declined, waiting) &&
     declined.for === waiting.for
   );
 }
 
 /**
- * One credential of another service the plugin waits for, in a line, with
- * its service that asks where one does, and where it is granted.
+ * One credential the plugin waits for, in a line: whose it is, its service
+ * that asks or that the operator's own is handed to, where one does, and
+ * where it is granted.
  */
-function waitingLine(grant: Granted): string {
-  const named = {
-    credential: grant.credential,
-    of: grant.of,
-    capability: grant.for,
-  };
+function waitingLine(grant: Granted, called: Called): string {
+  const named = { carried: carried(grant, called), capability: grant.for };
   const service = grant.asks;
-  return service === undefined || service === null
-    ? m.plugin_waiting(named)
+  if (service === undefined || service === null) {
+    return m.plugin_waiting(named);
+  }
+  return yours(grant)
+    ? m.plugin_waiting_handed({ ...named, service })
     : m.plugin_waiting_asked({ ...named, service });
 }
 
-/** One credential of another service the plugin holds, in a line. */
-function grantedLine(grant: Grant): string {
-  const held = {
-    credential: grant.credential,
-    of: grant.of,
-    capability: grant.for,
-  };
+/** One credential the plugin holds, in a line naming whose it is. */
+function grantedLine(grant: Grant, called: Called): string {
+  const held = { carried: carried(grant, called), capability: grant.for };
   return stamped(grant.at)
     ? m.plugin_granted({ ...held, when: whenOf(grant.at) })
     : m.plugin_granted_unapproved(held);
 }
 
 /**
- * One credential of another service the operator declined to grant the plugin,
- * in a line, and where it is granted after all.
+ * One credential the operator declined to grant the plugin, in a line naming
+ * whose it is, and where it is granted after all.
  */
-function declinedLine(grant: Grant): string {
+function declinedLine(grant: Grant, called: Called): string {
   return m.plugin_declined({
-    credential: grant.credential,
-    of: grant.of,
+    carried: carried(grant, called),
     capability: grant.for,
   });
 }

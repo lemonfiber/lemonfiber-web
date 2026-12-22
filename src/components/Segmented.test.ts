@@ -56,6 +56,18 @@ describe("Segmented", () => {
     expect(screen.getByRole("radio", { name: "Dense" })).toHaveFocus();
   });
 
+  it("puts the first option on the way through the screen while none is taken, and says none is", async () => {
+    render(Segmented, densityAt("", vi.fn()));
+
+    await userEvent.tab();
+
+    expect(screen.getByRole("radio", { name: "Roomy" })).toHaveFocus();
+    expect(screen.getAllByRole("radio")).toHaveLength(2);
+    for (const radio of screen.getAllByRole("radio")) {
+      expect(radio).toHaveAttribute("aria-checked", "false");
+    }
+  });
+
   it("asks for the option that was pressed", async () => {
     const asked = vi.fn();
     render(Segmented, densityAt("comfortable", asked));

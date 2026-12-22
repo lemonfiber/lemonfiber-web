@@ -40,3 +40,18 @@ export const ThreeWays: Story = {
     ],
   },
 };
+
+/**
+ * Two options with neither taken yet, for a question that has no answer to
+ * assume. The first is the tab stop until one is taken.
+ */
+export const NoneTaken: Story = {
+  args: {
+    label: m.choice_density(),
+    selected: "",
+    options: [
+      { value: "comfortable", label: m.choice_roomy() },
+      { value: "compact", label: m.choice_dense() },
+    ],
+  },
+};

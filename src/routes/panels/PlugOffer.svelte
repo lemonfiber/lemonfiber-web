@@ -31,6 +31,7 @@
     type Plug,
   } from "../../lib/plugging";
   import { endedLines } from "../../lib/ended";
+  import type { Called } from "../../lib/whose";
   import * as m from "../../paraglide/messages.js";
 
   interface Props {
@@ -42,9 +43,11 @@
     onyes: (plug: Plug) => void;
     /** Put the reading away without agreeing to it. */
     onleave: () => void;
+    /** What the credentials read calls each credential, for the operator's own to be named by. */
+    called: Called;
   }
 
-  let { offered, busy, onyes, onleave }: Props = $props();
+  let { offered, busy, onyes, onleave, called }: Props = $props();
 
   const titleId = $props.id();
 
@@ -81,13 +84,13 @@
     if (offered.doing === "plugin-update") {
       drawn.push({
         title: m.plug_section_update(),
-        lines: updateLines(offered.update),
+        lines: updateLines(offered.update, called),
       });
     }
     if (offered.doing === "plugin-remove") {
       drawn.push({
         title: m.plug_section_removal(),
-        lines: removalLines(offered.removal),
+        lines: removalLines(offered.removal, called),
       });
     }
     if (offered.doing === "plugin-prove") {
@@ -98,7 +101,10 @@
     }
     if (install !== undefined) {
       drawn.push(
-        { title: m.plug_section_plugin(), lines: describedLines(install) },
+        {
+          title: m.plug_section_plugin(),
+          lines: describedLines(install, called),
+        },
         { title: m.plug_section_writes(), lines: writesLines(install) },
         { title: m.plug_section_reaches(), lines: reachesLines(install) },
         { title: m.plug_section_verified(), lines: verificationLines(install) },
@@ -106,7 +112,7 @@
       if ((install.ended ?? []).length > 0) {
         drawn.push({
           title: m.plug_section_ending(),
-          lines: endedLines(install.ended, false),
+          lines: endedLines(install.ended, false, called),
         });
       }
       if (install.waiting.length > 0) {
@@ -190,8 +196,9 @@
   everywhere it and its recipes would reach, how it is proved and checked, each
   service it would leave held back with what it waits for, and
   every recipe with each call it makes and each value it could carry, every
-  privileged shape a service of it would take, every credential of another
-  service that would cross to it, and every grant the act would end. A value
+  privileged shape a service of it would take, every credential that would
+  cross to it, another service's with that service and the operator's own as
+  theirs, and every grant the act would end. A value
   that would leave the machine or the service it was read from, a privileged
   shape and a credential are each approved on a switch of their own, off until
   turned on, so agreeing to the plugin is never agreeing to what it sends or to
@@ -254,7 +261,9 @@
         <ul class="pairs">
           {#each install.granting as granting (granting.approval)}
             <li>
-              <p class="prose"><Said text={grantingLine(granting)} /></p>
+              <p class="prose">
+                <Said text={grantingLine(granting, called)} />
+              </p>
               <Switch
                 on={approved.includes(granting.approval)}
                 label={m.plug_approve({ approval: granting.approval })}

@@ -7,17 +7,21 @@
   import {
     chosenFrom,
     everyAppetite,
+    everyIndexerProtocol,
     everyLibrary,
     folderTyped,
     MOST_ID,
     MOST_PORT,
     NNTP_TLS_PORT,
     wholeTyped,
+    indexerProtocolNamed,
     wordOfAppetite,
+    wordOfIndexerProtocol,
     wordOfLibrary,
     type Answer,
     type Appetite,
     type Asking,
+    type IndexerProtocol,
     type Library,
   } from "../../lib/wizard";
   import {
@@ -52,6 +56,7 @@
   let folder = $state("");
   let url = $state("");
   let key = $state("");
+  let indexerProtocol = $state<IndexerProtocol | undefined>(undefined);
   let host = $state("");
   let port = $state(String(NNTP_TLS_PORT));
   let tls = $state(true);
@@ -83,6 +88,10 @@
         return url.trim() === "" || key === ""
           ? undefined
           : { credentials: { url: url.trim(), key } };
+      case "indexer-protocol":
+        return indexerProtocol === undefined
+          ? undefined
+          : { "indexer-protocol": indexerProtocol };
       case "provider":
         return providerTyped();
       case "service-user": {
@@ -127,6 +136,7 @@
 
   /** What is still missing while the answer cannot be sent. */
   const missing = $derived.by(() => {
+    if (step === "indexer-protocol") return m.wizard_missing_chosen();
     if (step !== "vpn") return m.wizard_missing();
     return carrying ? m.wizard_guard_missing() : m.wizard_missing_understood();
   });
@@ -149,6 +159,8 @@
   only once the operator says they understand that everyone they share with
   will see their home address. Every switch has its words beside it, and while
   the answer cannot be sent a line under the actions says what is missing.
+  Which protocol the indexer serves is asked with neither taken, and sent only
+  once one is chosen.
 -->
 <div class="answering">
   {#if step === "protocols"}
@@ -228,6 +240,18 @@
       purpose="secret"
       oninput={(value: string) => {
         key = value;
+      }}
+    />
+  {:else if step === "indexer-protocol"}
+    <Segmented
+      label={m.wizard_indexer_kind_said()}
+      options={everyIndexerProtocol.map((one) => ({
+        value: one,
+        label: wordOfIndexerProtocol(one),
+      }))}
+      selected={indexerProtocol ?? ""}
+      onselect={(value: string) => {
+        indexerProtocol = indexerProtocolNamed(value);
       }}
     />
   {:else if step === "provider"}

@@ -3,9 +3,10 @@
  * replacing the media server's internal certificate, would come to, or came to,
  * in lines a reader can carry.
  *
- * A reading names the grant it would end, the plugin's services that would
- * restart once the credential is withdrawn, that the plugin stays installed
- * with what the credential was for left unfilled, and, where the plugin was
+ * A reading names the grant it would end and whose credential it carries, the
+ * plugin's services that would restart once the credential is withdrawn, that
+ * the plugin stays installed with what the credential was for left unfilled,
+ * or its service without the operator's own, and, where the plugin was
  * handed the credential, that it may still hold it and that rotating it at the
  * terminal takes the copy back. What a revoke that ran came to says whether the
  * grant ended, what restarted, and why nothing did where lemonfiber says so. A
@@ -21,8 +22,9 @@
  * What lemonfiber writes into a report is its own and is passed through
  * unchanged. The words around it live in `messages/`.
  */
-import type { Inventory } from "./credentials";
+import { calledIn, type Inventory } from "./credentials";
 import { listed } from "./listed";
+import { carried, yours, type Called } from "./whose";
 import * as m from "../paraglide/messages.js";
 
 /** What ending one grant would come to, or came to. */
@@ -42,13 +44,16 @@ export type Given = NonNullable<Inventory["granted"]>;
  * still hold the credential, that rotating it at the terminal takes the copy
  * back.
  */
-function afterLines(revoked: Revoked): readonly string[] {
+function afterLines(revoked: Revoked, called: Called): readonly string[] {
   const { grant } = revoked;
+  const said = { plugin: grant.plugin, capability: grant.for };
   const lines = [
-    m.credential_revoke_stays({
-      plugin: grant.plugin,
-      capability: grant.for,
-    }),
+    yours(grant)
+      ? m.credential_revoke_stays_yours({
+          ...said,
+          carried: carried(grant, called),
+        })
+      : m.credential_revoke_stays(said),
   ];
   if (revoked.held) {
     lines.push(m.grant_held({ plugin: grant.plugin, rotate: revoked.rotate }));
@@ -60,26 +65,27 @@ function afterLines(revoked: Revoked): readonly string[] {
  * What giving a grant that waits would do, line by line: the grant it gives,
  * what restarts, and that the next seed hands it to the plugin's connections.
  */
-export function giveLines(given: Given): readonly string[] {
+export function giveLines(given: Given, called: Called): readonly string[] {
   const { grant, restarts } = given;
   return [
     m.credential_grant_gives({
       plugin: grant.plugin,
-      credential: grant.credential,
-      of: grant.of,
+      carried: carried(grant, called),
       capability: grant.for,
     }),
     restarts.length === 0
       ? m.credential_grant_restarts_none()
       : m.credential_grant_restarts({ services: listed(restarts) }),
-    m.credential_grant_seed(),
+    yours(grant)
+      ? m.credential_grant_seed_yours({ capability: grant.for })
+      : m.credential_grant_seed(),
   ];
 }
 
 /** What a grant that was given came to, line by line. */
-function givenLines(given: Given): readonly string[] {
+function givenLines(given: Given, called: Called): readonly string[] {
   const { grant, restarts, unrestarted } = given;
-  const named = { plugin: grant.plugin, credential: grant.credential };
+  const named = { plugin: grant.plugin, carried: carried(grant, called) };
   const lines = [
     given.given ? m.came_grant_given(named) : m.came_grant_not_given(named),
   ];
@@ -96,26 +102,28 @@ function givenLines(given: Given): readonly string[] {
  * What ending a grant would do, line by line: the grant it ends, what
  * restarts, and what stays.
  */
-export function revokeLines(revoked: Revoked): readonly string[] {
+export function revokeLines(
+  revoked: Revoked,
+  called: Called,
+): readonly string[] {
   const { grant, restarts } = revoked;
   return [
     m.credential_revoke_ends({
       plugin: grant.plugin,
-      credential: grant.credential,
-      of: grant.of,
+      carried: carried(grant, called),
       capability: grant.for,
     }),
     restarts.length === 0
       ? m.credential_revoke_restarts_none()
       : m.credential_revoke_restarts({ services: listed(restarts) }),
-    ...afterLines(revoked),
+    ...afterLines(revoked, called),
   ];
 }
 
 /** What a revoke that ran came to, line by line. */
-function endedLines(revoked: Revoked): readonly string[] {
+function endedLines(revoked: Revoked, called: Called): readonly string[] {
   const { grant, restarts, unrestarted } = revoked;
-  const named = { plugin: grant.plugin, credential: grant.credential };
+  const named = { plugin: grant.plugin, carried: carried(grant, called) };
   const lines = [
     revoked.ended ? m.came_grant_ended(named) : m.came_grant_not_ended(named),
   ];
@@ -125,7 +133,7 @@ function endedLines(revoked: Revoked): readonly string[] {
   if (unrestarted !== undefined && unrestarted !== null) {
     lines.push(m.came_grant_unrestarted({ why: unrestarted }));
   }
-  return [...lines, ...afterLines(revoked)];
+  return [...lines, ...afterLines(revoked, called)];
 }
 
 /** How far a replacement reached one thing that reads it, in a line. */
@@ -203,5 +211,8 @@ export function revokedLines(report: Inventory): readonly string[] {
   if (report.rehearsed) {
     return [m.came_rehearsed(), m.reading_named({ offer: asked.agreement })];
   }
-  return "given" in asked ? givenLines(asked) : endedLines(asked);
+  const called = calledIn(report);
+  return "given" in asked
+    ? givenLines(asked, called)
+    : endedLines(asked, called);
 }

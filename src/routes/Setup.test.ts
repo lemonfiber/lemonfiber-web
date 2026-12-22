@@ -359,6 +359,44 @@ describe("walking the steps", () => {
     expect(sentTo(sent, "/api/setup/answer")).toStrictEqual([body]);
   });
 
+  it("asks which protocol the indexer serves with neither taken, says what the answer is for, and sends the one chosen", async () => {
+    const { sent } = walked({
+      "/api/setup": on("indexer-protocol"),
+      "/api/setup/answer": on("provider"),
+    });
+    await screen.findByRole("heading", {
+      name: titleOfStep("indexer-protocol"),
+    });
+    expect(screen.getByText(proseOfStep("indexer-protocol"))).toBeVisible();
+    const group = screen.getByRole("radiogroup", {
+      name: m.wizard_indexer_kind_said(),
+    });
+    const offered = within(group).getAllByRole("radio");
+    expect(offered.map((one) => one.textContent.trim())).toStrictEqual([
+      m.wizard_usenet(),
+      m.wizard_torrents(),
+    ]);
+    for (const one of offered) {
+      expect(one).toHaveAttribute("aria-checked", "false");
+    }
+    expect(screen.getByText(m.wizard_missing_chosen())).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: m.action_wizard_continue() }),
+    ).toHaveAttribute("aria-disabled", "true");
+    await userEvent.click(
+      within(group).getByRole("radio", { name: m.wizard_usenet() }),
+    );
+    await userEvent.click(
+      within(group).getByRole("radio", { name: m.wizard_torrents() }),
+    );
+    expect(screen.queryByText(m.wizard_missing_chosen())).toBeNull();
+    await press(m.action_wizard_continue());
+    await screen.findByRole("heading", { name: titleOfStep("provider") });
+    expect(sentTo(sent, "/api/setup/answer")).toStrictEqual([
+      '{"indexer-protocol":"torrent"}',
+    ]);
+  });
+
   it("sends that only the operator will use it, after changing their mind", async () => {
     const { sent } = walked({
       "/api/setup": on("household"),

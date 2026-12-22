@@ -10,6 +10,7 @@
   import type { Freshness } from "../../lib/freshness";
   import { linkLines, unfilledLine, type Wiring } from "../../lib/wiring";
   import { SHORT_DETAILED, Shortening } from "../../lib/shortening.svelte";
+  import { NONE_CALLED, type Called } from "../../lib/whose";
   import * as m from "../../paraglide/messages.js";
 
   interface Props {
@@ -22,9 +23,11 @@
      * which offers no choice.
      */
     filler?: Filler | undefined;
+    /** What the credentials read calls each credential, for the operator's own to be named by. */
+    called?: Called | undefined;
   }
 
-  let { wiring, freshness, filler }: Props = $props();
+  let { wiring, freshness, filler, called = NONE_CALLED }: Props = $props();
 
   const unfilledId = $props.id();
 
@@ -89,7 +92,7 @@
   {/if}
 
   {#if filler !== undefined && wired !== undefined && (choosable(wired).length > 0 || filler.work.length > 0)}
-    <Choosing wiring={wired} {filler} />
+    <Choosing wiring={wired} {filler} {called} />
   {/if}
 </Panel>
 

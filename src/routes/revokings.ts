@@ -13,7 +13,9 @@ import {
   revokedGrant,
   revokeOffer,
   wouldReplace,
+  wouldGiveYours,
   wouldRevoke,
+  yoursWaiting,
 } from "../api/credentials";
 import type { Revoker } from "../lib/revoking";
 import type { Work } from "../lib/work";
@@ -35,6 +37,17 @@ export const revokeMade: Work = {
   id: "72",
   given: { ...revokeRead.given, offer: revokeOffer },
   came: { kind: "credentials", report: revokedGrant },
+};
+
+/** A record of what granting the operator's own Usenet password would come to. */
+export const giveYoursRead: Work = {
+  id: "73",
+  doing: "credentials-grant",
+  scoped: false,
+  given: { plugin: yoursWaiting.plugin, credential: yoursWaiting.credential },
+  at: "done",
+  job: undefined,
+  came: { kind: "credentials", report: wouldGiveYours },
 };
 
 /** A record of what replacing the internal certificate would come to. */

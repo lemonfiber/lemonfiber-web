@@ -8,22 +8,27 @@
   interface Props {
     /** The grant drawn. */
     grant: Granted;
-    /** What is said of it. */
-    line: string;
+    /** What is said of it, line by line. */
+    lines: readonly string[];
     /** What ending it asks for, where this page may act. */
     revoker: Revoker | undefined;
   }
 
-  let { grant, line, revoker }: Props = $props();
+  let { grant, lines, revoker }: Props = $props();
 </script>
 
 <!--
-  One grant of a credential to a plugin, in a line, and where acting is given
-  the control that reads what ending it would do; or one a plugin waits for,
+  One grant of a credential to a plugin, line by line, and where acting is
+  given the control that reads what ending it would do; or one a plugin waits
+  for, with why its service is not handed it where it is the operator's own,
   and the control that reads what granting it would do, nothing given yet.
 -->
 <li>
-  <Said text={line} />
+  <span class="told">
+    {#each lines as line, at (at)}
+      <span class="line"><Said text={line} /></span>
+    {/each}
+  </span>
   {#if revoker !== undefined && waits(grant)}
     {@const acting = revoker}
     <Action
@@ -70,5 +75,10 @@
     justify-content: space-between;
     font-size: var(--text-prose);
     color: var(--muted);
+  }
+
+  .told {
+    display: grid;
+    gap: var(--sp-1);
   }
 </style>

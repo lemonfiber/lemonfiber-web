@@ -6,10 +6,11 @@
   import Value from "../../components/Value.svelte";
   import type { Reading } from "@lemonfiber/sdk-ts";
   import {
-    grantLine,
+    calledIn,
+    grantLines,
     grantsOf,
     heldLines,
-    strayGrantLine,
+    strayGrantLines,
     strayGrants,
     type Inventory,
   } from "../../lib/credentials";
@@ -52,7 +53,9 @@
 <!--
   Every credential the stack holds: where it stands, who made it, whose it is,
   where its value lives, the setting it is recorded under and everything that
-  signs in with it, and each plugin it is granted to, with what for and when.
+  signs in with it, and each plugin it is granted to, with what for and when,
+  the operator's own said as theirs by its name here, and where one waits, why
+  the plugin's service is not handed it.
   The inventory carries no value, so none is drawn. Under it, lemonfiber's own
   account of what keeping them in files protects against and what it does not.
   Where acting is given, each grant can be ended and the internal certificate
@@ -78,6 +81,7 @@
   </div>
 
   {#if inventory !== undefined}
+    {@const called = calledIn(inventory)}
     {#if inventory.held.length > 0}
       <ul class="held" aria-label={m.credential_said()}>
         {#each short.of(inventory.held) as one, place (place)}
@@ -105,7 +109,11 @@
             {#if grants.length > 0}
               <ul class="lines grants" aria-label={m.credential_grants_said()}>
                 {#each grants as grant (grant.plugin)}
-                  <Granted {grant} line={grantLine(grant)} {revoker} />
+                  <Granted
+                    {grant}
+                    lines={grantLines(grant, called)}
+                    {revoker}
+                  />
                 {/each}
               </ul>
             {/if}
@@ -121,7 +129,7 @@
         <h3 id={strayId}>{m.credential_grants_stray()}</h3>
         <ul class="lines grants">
           {#each strays as grant, at (at)}
-            <Granted {grant} line={strayGrantLine(grant)} {revoker} />
+            <Granted {grant} lines={strayGrantLines(grant, called)} {revoker} />
           {/each}
         </ul>
       </section>

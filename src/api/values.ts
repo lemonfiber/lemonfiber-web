@@ -150,6 +150,9 @@ export const movingTunnel: Change = {
   regenerates: ["gluetun"],
   restarts: ["gluetun", "qbittorrent"],
   starts: [],
+  proved: [],
+  stopped: [],
+  unstopped: [],
   waiting: [
     {
       service: "gluetun",
@@ -190,6 +193,9 @@ export const clearingCountries: Change = {
   regenerates: ["gluetun"],
   restarts: [],
   starts: [],
+  proved: [],
+  stopped: [],
+  unstopped: [],
   waiting: [],
 };
 

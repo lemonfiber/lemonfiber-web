@@ -18,7 +18,7 @@
   "plug_taking_grants": "{service} is given the kernel capabilities {grants}.",
   "plug_taking_devices": "{service} is given the devices {devices}.",
   "plug_taking_grouped": "{service} is added to the group that owns those devices on the machine running the stack.",
-  "plug_granting": "Would be granted {credential}, a credential of {of}, to fill {capability}.",
+  "plug_granting": "Would be granted {carried} to fill {capability}.",
   "plug_reached_household": "{service} is reached by the household at {hostname}, on port {port}.",
   "plug_reached_loopback": "{service} is reached from this machine only, on port {port}.",
   "plug_reached_none": "{service} has nothing listening, so nothing reaches it.",
@@ -92,7 +92,7 @@
   "plug_section_removal": "The removal",
   "plug_recipes_none": "It declares no recipe, so it carries nothing anywhere.",
   "plug_taking_none": "No service of it takes a privileged shape.",
-  "plug_granting_none": "No credential of another service crosses to it.",
+  "plug_granting_none": "No credential of another service, and none of yours, crosses to it.",
   "plug_approve": "Approve {approval}",
   "plug_approved_count": "{approved} of the {asked} approvals it asks for are given. A value left unapproved is not sent, a shape left unapproved is not taken, and a credential left unapproved does not cross.",
   "plug_kept": "Kept against it: asked {operation} as {capability}, it answered outside what it speaks. {why}",
@@ -117,7 +117,8 @@
   "plug_catalogue_failed": "The catalogue could not be read.",
   "plug_catalogue_empty": "The catalogue lists no plugin.",
   "plug_catalogue_said": "Catalogue plugins",
-  "plug_granting_asked": "Would carry {credential}, a credential of {of}, to {service}, which asks for {capability}.",
+  "plug_granting_asked": "Would carry {carried} to {service}, which asks for {capability}.",
   "plug_granting_prose": "Each credential crosses only where its switch is on. One left off is declined, and the plugin goes on without it.",
-  "plug_section_ending": "Grants it ends"
+  "plug_section_ending": "Grants it ends",
+  "plug_granting_handed": "Would hand {carried} to {service}, which would fill {capability}."
 }

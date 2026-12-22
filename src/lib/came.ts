@@ -79,6 +79,7 @@ import { revokedLines } from "./revoked";
 import { valuedLines, type Values } from "./values";
 import { unvettedLines } from "./unvetted";
 import { subtitlesLines, type Subtitles } from "./subtitled";
+import { NONE_CALLED, type Called } from "./whose";
 
 export type { Undone } from "./undone";
 export type { Offered, Repaired } from "./repaired";
@@ -395,12 +396,12 @@ function seedLines(report: Seeded): readonly string[] {
 type Righted = Extract<Came, { readonly kind: "repair" | "undo" | "reset" }>;
 
 /** What putting the checks right, or reverting what was done, came to, line by line. */
-function rightedLines(came: Righted): readonly string[] {
+function rightedLines(came: Righted, called: Called): readonly string[] {
   switch (came.kind) {
     case "repair":
       return repairLines(came.report);
     case "undo":
-      return undoLines(came.report);
+      return undoLines(came.report, called);
     case "reset":
       return resetLines(came.report);
   }
@@ -413,10 +414,10 @@ type Plugged = Extract<
 >;
 
 /** What acting on a plugin, a grant it holds or a setting came to, line by line. */
-function pluggingLines(came: Plugged): readonly string[] {
+function pluggingLines(came: Plugged, called: Called): readonly string[] {
   switch (came.kind) {
     case "plugins":
-      return pluggedLines(came.report);
+      return pluggedLines(came.report, called);
     case "credentials":
       return revokedLines(came.report);
     case "settings":
@@ -441,9 +442,13 @@ function roomLines(came: Roomed): readonly string[] {
  * What a record of finished work says it came to, line by line.
  *
  * An outcome this page does not read says so in one line, so a record never
- * reads as though the work came to nothing.
+ * reads as though the work came to nothing. A grant of the operator's own is
+ * named by what `called` names it, and by its setting where nothing was read.
  */
-export function linesOf(came: Came): readonly string[] {
+export function linesOf(
+  came: Came,
+  called: Called = NONE_CALLED,
+): readonly string[] {
   switch (came.kind) {
     case "lifecycle":
       return lifecycleLines(came.report);
@@ -454,7 +459,7 @@ export function linesOf(came: Came): readonly string[] {
     case "repair":
     case "undo":
     case "reset":
-      return rightedLines(came);
+      return rightedLines(came, called);
     case "backup":
     case "restore":
     case "bundle":
@@ -486,7 +491,7 @@ export function linesOf(came: Came): readonly string[] {
     case "plugins":
     case "credentials":
     case "settings":
-      return pluggingLines(came);
+      return pluggingLines(came, called);
     case "trace":
       return traceLines(came.report);
     case "walkthrough":
@@ -505,7 +510,7 @@ export function linesOf(came: Came): readonly string[] {
     case "cleanup":
       return roomLines(came);
     case "substitution":
-      return substitutedLines(came.report);
+      return substitutedLines(came.report, called);
     case "ran":
       return ranLines(came.report);
     case "subtitles":

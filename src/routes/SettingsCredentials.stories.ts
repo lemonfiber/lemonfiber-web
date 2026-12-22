@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/svelte-vite";
 import Settings from "./Settings.svelte";
-import { certified } from "../api/credentials";
+import { certified, yoursInventory } from "../api/credentials";
 import { inForce } from "../api/qualities";
 import {
+  giveYoursRead,
   replaceMade,
   replaceRead,
   revokeMade,
@@ -37,6 +38,27 @@ type Story = StoryObj<typeof meta>;
  * what it does not.
  */
 export const EveryCredential: Story = {};
+
+/**
+ * A grant of the operator's own Usenet password waiting, said as theirs by its
+ * name with why the plugin's service is not handed it and offered for
+ * granting, and one of their indexer key the read does not list, by its
+ * setting.
+ */
+export const YoursWaiting: Story = {
+  args: { credentials: { ok: true, value: yoursInventory } },
+};
+
+/**
+ * Granting the operator's own Usenet password, read first: what it gives and
+ * that the next seed hands it to the plugin's service that fills Usenet.
+ */
+export const YoursGrantRead: Story = {
+  args: {
+    credentials: { ok: true, value: yoursInventory },
+    revoker: { ...revoker, work: [giveYoursRead] },
+  },
+};
 
 /**
  * Ending a plugin's grant, read first: the grant it would end and what would

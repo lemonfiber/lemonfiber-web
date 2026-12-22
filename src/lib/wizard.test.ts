@@ -3,11 +3,13 @@ import {
   chosenFrom,
   entryOf,
   everyAppetite,
+  everyIndexerProtocol,
   everyLibrary,
   everyRecovery,
   everyStep,
   folderTyped,
   asks,
+  indexerProtocolNamed,
   MOST_PORT,
   plannedLine,
   proofLine,
@@ -20,6 +22,7 @@ import {
   unproven,
   wholeTyped,
   wordOfAppetite,
+  wordOfIndexerProtocol,
   wordOfLibrary,
   type Proof,
 } from "./wizard";
@@ -47,6 +50,26 @@ describe("what each step says", () => {
   it.each(everyStep)("gives %s a title and what it is for", (step) => {
     expect(titleOfStep(step)).not.toBe("");
     expect(proseOfStep(step)).not.toBe("");
+  });
+
+  it("puts every step in the order setup walks them, which protocol the indexer serves after the indexer", () => {
+    expect(everyStep).toStrictEqual([
+      "welcome",
+      "preflight",
+      "prerequisites",
+      "protocols",
+      "vpn",
+      "data-location",
+      "credentials",
+      "indexer-protocol",
+      "provider",
+      "service-user",
+      "library",
+      "household",
+      "notifications",
+      "autostart",
+      "review",
+    ]);
   });
 
   it("tells the steps that only inform from the ones that ask", () => {
@@ -154,6 +177,15 @@ describe("what a form takes", () => {
   it("chooses the one a control names, or keeps the one held", () => {
     expect(chosenFrom(everyLibrary, "none", "container")).toBe("none");
     expect(chosenFrom(everyLibrary, "plex", "container")).toBe("container");
+  });
+
+  it("offers Usenet and torrents for the indexer, each by its word, and takes nothing a control does not name", () => {
+    expect(everyIndexerProtocol).toStrictEqual(["usenet", "torrent"]);
+    expect(
+      everyIndexerProtocol.map((one) => wordOfIndexerProtocol(one)),
+    ).toStrictEqual([m.wizard_usenet(), m.wizard_torrents()]);
+    expect(indexerProtocolNamed("torrent")).toBe("torrent");
+    expect(indexerProtocolNamed("torrents")).toBeUndefined();
   });
 
   it("names every way to serve the library and every amount to be told", () => {
