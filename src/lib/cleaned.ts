@@ -80,13 +80,13 @@ export function proofLines(proof: Cleanup["proof"]): readonly string[] {
 }
 
 /** What each rule that chooses a candidate is, in a few words. */
-const RULE_WORDS: Readonly<Record<Candidate["rule"], () => string>> = {
+const RULE_WORDS: Readonly<Partial<Record<Candidate["rule"], () => string>>> = {
   "played-and-idle": m.cleanup_rule_idle,
 };
 
 /** What chose a candidate, in a few words. */
 export function wordOfRule(rule: Candidate["rule"]): string {
-  return RULE_WORDS[rule]();
+  return (RULE_WORDS[rule] ?? m.word_unrecognised)();
 }
 
 /** One title, with how many of its files the plan names and what they hold. */

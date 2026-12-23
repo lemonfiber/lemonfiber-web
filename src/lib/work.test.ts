@@ -337,6 +337,18 @@ describe("how a record of what was asked for reads", () => {
     expect(read.prose).toBe(says);
   });
 
+  it("names work that ended for a reason this page has no word for, as ended early", () => {
+    const read = readingOf({
+      ...of("ended"),
+      at: "ended",
+      job,
+      ending: "evicted",
+    } as unknown as Work);
+
+    expect(read.eyebrow).toBe(m.eyebrow_ended_early());
+    expect(read.prose).toBe(m.work_ended_unrecognised({ job }));
+  });
+
   it("says of work under way that putting its record away leaves it running", () => {
     expect(readingOf(of("under-way")).prose).toBe(m.work_under_way({ job }));
     expect(m.work_under_way({ job })).toContain("the work runs on");

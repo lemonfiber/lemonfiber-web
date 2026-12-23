@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import * as m from "../paraglide/messages.js";
 import { enteredKey, enteredStopped } from "../api/entered";
 import {
   aboutLines,
@@ -136,6 +137,13 @@ describe("a secret", () => {
       "Held, from a credential granted to it",
     );
     expect(secretWords({ ...madeKey, from: null })).toBe("Held, from you");
+  });
+
+  it("says a secret is held from somewhere this page has no word for", () => {
+    const wider = { ...madeKey, from: "vault" } as unknown as typeof madeKey;
+    expect(secretWords(wider)).toBe(
+      m.values_secret_held({ from: m.word_unrecognised() }),
+    );
   });
 });
 

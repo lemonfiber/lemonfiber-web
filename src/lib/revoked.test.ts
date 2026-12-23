@@ -288,6 +288,22 @@ describe("what replacing the internal certificate came to", () => {
     ).toStrictEqual([m.came_certificate_elsewhere(), detail]);
   });
 
+  it("says a replacement settled in a word this page has no word for as such, and how far each reader was reached", () => {
+    const rotated = {
+      ...settledAs({ settled: "unknown", known: [] }),
+      settled: { settled: "postponed" },
+      consumers: [
+        { consumer: "jellyfin-guard", reach: { reach: "queued" } },
+        { consumer: "plex-guard", reach: { reach: "updated" } },
+      ],
+    } as unknown as Rotation;
+    expect(revokedLines({ ...inventory, rotated })).toStrictEqual([
+      m.said_unrecognised(),
+      m.named_unrecognised({ name: "jellyfin-guard" }),
+      m.came_consumer_updated({ consumer: "plex-guard" }),
+    ]);
+  });
+
   it("says the stack holds no internal certificate", () => {
     expect(
       revokedLines({

@@ -87,6 +87,14 @@ describe("a panel drawn from a read", () => {
     expect(silenced(operatorAble, "history")).toBe(m.able_absent());
   });
 
+  it("is silenced with a standing this page has no word for said as such", () => {
+    const wider = {
+      scope: "operator",
+      capabilities: { [readAt("quality")]: "throttled" },
+    } as unknown as typeof switchedOffAble;
+    expect(silenced(wider, "quality")).toBe(m.said_unrecognised());
+  });
+
   it("is silenced in lemonfiber's own words, where the read was refused with them", () => {
     const said = "This key may not read the settings.";
     expect(

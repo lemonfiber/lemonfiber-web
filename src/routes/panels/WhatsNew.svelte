@@ -29,7 +29,7 @@
 
   let { news, noticed, freshness, onseen }: Props = $props();
 
-  const unreadSaid: Readonly<Record<NewsKind, () => string>> = {
+  const unreadSaid: Readonly<Partial<Record<NewsKind, () => string>>> = {
     problems: m.news_unread_problems,
     requests: m.news_unread_requests,
     updates: m.news_unread_updates,
@@ -49,7 +49,7 @@
       told.problems.length + told.requests.length + told.updates.length > 0}
     <div class="scope">
       {#each news.value.unread as kind (kind)}
-        <p><Said text={unreadSaid[kind]()} /></p>
+        <p><Said text={(unreadSaid[kind] ?? m.said_unrecognised)()} /></p>
       {/each}
       {#if !anything}
         <p><Said text={m.news_none()} /></p>

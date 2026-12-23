@@ -375,6 +375,16 @@ describe("each recipe and each value it could carry", () => {
     ]);
   });
 
+  it("says a recipe runs at a time this page has no word for, beside why it runs", () => {
+    const bare = { ...signIn, steps: [], pairs: [] };
+    const wider = { ...bare, on: "nightly" } as unknown as typeof bare;
+    expect(recipeLines(wider)).toStrictEqual([
+      signIn.why,
+      m.plug_recipe_on_unrecognised(),
+      m.plug_pairs_none(),
+    ]);
+  });
+
   it("says a released value's service and why it leaves, and what approving it is written as", () => {
     expect(pairLines(released)).toStrictEqual([
       m.plug_pair({

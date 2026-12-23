@@ -359,6 +359,8 @@ function endedSaying(job: string, ending: Ending): string {
       return m.work_ended_let_go({ job });
     case "quiet":
       return m.work_ended_quiet({ job });
+    default:
+      return m.work_ended_unrecognised({ job });
   }
 }
 

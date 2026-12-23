@@ -191,6 +191,8 @@ function coveredWord(covered: Covered): string {
       return m.unmanaged_path({ name: covered.name });
     case "setting":
       return m.unmanaged_setting({ name: covered.name });
+    default:
+      return m.named_unrecognised({ name: covered.name });
   }
 }
 

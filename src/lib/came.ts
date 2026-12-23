@@ -274,31 +274,21 @@ const everyBare: readonly Bare[] = [
   "unmanaged",
 ];
 
-/** What a connection turning out one way is called, above the connections. */
-function bareWords(state: Bare, connections: string): string {
-  switch (state) {
-    case "drifted":
-      return m.came_wiring_drifted({ connections });
-    case "stale":
-      return m.came_wiring_stale({ connections });
-    case "wired":
-      return m.came_wiring_wired({ connections });
-    case "would-wire":
-      return m.came_wiring_would({ connections });
-    case "would-adopt":
-      return m.came_wiring_would_adopt({ connections });
-    case "adopted":
-      return m.came_wiring_adopted({ connections });
-    case "would-take-back":
-      return m.came_wiring_would_take_back({ connections });
-    case "taken-back":
-      return m.came_wiring_taken_back({ connections });
-    case "already-wired":
-      return m.came_wiring_already({ connections });
-    case "unmanaged":
-      return m.came_wiring_unmanaged({ connections });
-  }
-}
+/** What a connection turning out each way is called, above the connections. */
+const BARE_WORDS: Readonly<
+  Record<Bare, (said: { connections: string }) => string>
+> = {
+  drifted: m.came_wiring_drifted,
+  stale: m.came_wiring_stale,
+  wired: m.came_wiring_wired,
+  "would-wire": m.came_wiring_would,
+  "would-adopt": m.came_wiring_would_adopt,
+  adopted: m.came_wiring_adopted,
+  "would-take-back": m.came_wiring_would_take_back,
+  "taken-back": m.came_wiring_taken_back,
+  "already-wired": m.came_wiring_already,
+  unmanaged: m.came_wiring_unmanaged,
+};
 
 /**
  * What one connection that carries words of its own came to, or nothing where
@@ -380,7 +370,7 @@ function seedLines(report: Seeded): readonly string[] {
       .filter((wiring) => wiring.state.state === state)
       .map((wiring) => wiring.connection);
     if (connections.length > 0) {
-      lines.push(bareWords(state, listed(connections)));
+      lines.push(BARE_WORDS[state]({ connections: listed(connections) }));
     }
   }
   const others = report.wirings

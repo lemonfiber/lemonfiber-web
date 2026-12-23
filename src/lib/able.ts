@@ -100,6 +100,8 @@ function because(standing: Exclude<Standing, "available"> | "absent"): string {
       return m.able_unpermitted();
     case "absent":
       return m.able_absent();
+    default:
+      return m.said_unrecognised();
   }
 }
 

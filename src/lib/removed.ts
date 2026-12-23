@@ -48,6 +48,8 @@ export function labelOfTier(tier: Tier): string {
       return m.tier_configuration();
     case "media":
       return m.tier_media();
+    default:
+      return m.said_unrecognised();
   }
 }
 

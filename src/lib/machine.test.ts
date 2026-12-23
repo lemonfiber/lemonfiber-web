@@ -179,4 +179,19 @@ describe("what setup settled", () => {
       ]);
     },
   );
+
+  it("says who the services run as, and that a choice or a setup in a word this page has no word for is one, beside the rest", () => {
+    const wider = {
+      ...settledDone,
+      service_user: { from: "directory", gid: 100, uid: 99 },
+      setup: "resumed",
+    } as unknown as typeof settledDone;
+    expect(settledReadout(wider).lines).toStrictEqual([
+      m.settled_root({ path: "/srv/media" }),
+      m.settled_usenet(),
+      m.settled_torrent(),
+      m.settled_user_unrecognised({ uid: 99, gid: 100 }),
+      m.said_unrecognised(),
+    ]);
+  });
 });

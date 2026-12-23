@@ -145,6 +145,8 @@ function reachLine({ consumer, reach }: Propagation): string {
       return m.came_consumer_pending({ consumer, detail: reach.detail });
     case "failed":
       return m.came_consumer_failed({ consumer, detail: reach.detail });
+    default:
+      return m.named_unrecognised({ name: consumer });
   }
 }
 
@@ -193,6 +195,8 @@ function replacedLines(rotation: Rotation): readonly string[] {
     case "refused":
     case "unproven":
       return [m.came_certificate_kept(), settled.detail];
+    default:
+      return [m.said_unrecognised(), ...rotation.consumers.map(reachLine)];
   }
 }
 

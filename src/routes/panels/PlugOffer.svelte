@@ -31,6 +31,12 @@
     type Plug,
   } from "../../lib/plugging";
   import { endedLines } from "../../lib/ended";
+  import {
+    isDecidable,
+    isOwnerDecidable,
+    isRecipeDecidable,
+    isTakingDecidable,
+  } from "../../lib/decided";
   import type { Called } from "../../lib/whose";
   import * as m from "../../paraglide/messages.js";
 
@@ -76,6 +82,10 @@
   );
   const answered = $derived(
     inputs.every((input) => (given[input.name] ?? "") !== ""),
+  );
+  const decidable = $derived(
+    (demanded === undefined || isRecipeDecidable(demanded)) &&
+      (install === undefined || isDecidable(install)),
   );
 
   /** The sections of the reading, each with its heading, in reading order. */
@@ -239,13 +249,17 @@
                   <li><Said text={line} /></li>
                 {/each}
               </ul>
-              <Switch
-                on={approved.includes(taking.approval)}
-                label={m.plug_approve({ approval: taking.approval })}
-                onclick={() => {
-                  flip(taking.approval);
-                }}
-              />
+              {#if isTakingDecidable(taking)}
+                <Switch
+                  on={approved.includes(taking.approval)}
+                  label={m.plug_approve({ approval: taking.approval })}
+                  onclick={() => {
+                    flip(taking.approval);
+                  }}
+                />
+              {:else}
+                <p class="prose"><Said text={m.act_unrecognised()} /></p>
+              {/if}
             </li>
           {/each}
         </ul>
@@ -264,13 +278,17 @@
               <p class="prose">
                 <Said text={grantingLine(granting, called)} />
               </p>
-              <Switch
-                on={approved.includes(granting.approval)}
-                label={m.plug_approve({ approval: granting.approval })}
-                onclick={() => {
-                  flip(granting.approval);
-                }}
-              />
+              {#if isOwnerDecidable(granting.owner)}
+                <Switch
+                  on={approved.includes(granting.approval)}
+                  label={m.plug_approve({ approval: granting.approval })}
+                  onclick={() => {
+                    flip(granting.approval);
+                  }}
+                />
+              {:else}
+                <p class="prose"><Said text={m.act_unrecognised()} /></p>
+              {/if}
             </li>
           {/each}
         </ul>
@@ -299,8 +317,17 @@
     </p>
   {/if}
 
+  {#if !decidable}
+    <p class="prose"><Said text={m.act_unrecognised()} /></p>
+  {/if}
+
   <div class="acts">
-    <Action label={yes} weight="firm" off={busy || !answered} onclick={agree} />
+    <Action
+      label={yes}
+      weight="firm"
+      off={busy || !answered || !decidable}
+      onclick={agree}
+    />
     <Action label={m.action_leave_as_is()} onclick={onleave} />
   </div>
 </section>

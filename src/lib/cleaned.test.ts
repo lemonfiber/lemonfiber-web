@@ -123,6 +123,20 @@ describe("a plan", () => {
       }),
     );
   });
+
+  it("says a candidate chosen by a rule this page has no word for, with its size and evidence", () => {
+    const whole = nth(film.candidates, 0);
+    const wider = { ...whole, rule: "never-played" } as unknown as typeof whole;
+    expect(candidateLine(wider)).toBe(
+      m.cleanup_candidate({
+        path: whole.file.path,
+        size: bytes(whole.file.size),
+        rule: m.word_unrecognised(),
+        played: whenOf(whole.evidence.last_played),
+        finished: "3",
+      }),
+    );
+  });
 });
 
 describe("what applying came to", () => {

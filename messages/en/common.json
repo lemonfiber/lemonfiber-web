@@ -235,5 +235,9 @@
   "marked_running_because": "Why it could not be stopped: {because}",
   "marked_proof": "Proof {proof} was asked of {of}.",
   "marked_withheld": "Which proofs did not hold is not shown here: only whoever runs the house is told.",
-  "marked_withheld_running": "Which proofs did not hold, and why it could not be stopped, is not shown here: only whoever runs the house is told."
+  "marked_withheld_running": "Which proofs did not hold, and why it could not be stopped, is not shown here: only whoever runs the house is told.",
+  "said_unrecognised": "Something this page has no word for",
+  "named_unrecognised": "{name}: something this page has no word for",
+  "act_unrecognised": "This page has to be updated to do this.",
+  "word_unrecognised": "something this page has no word for"
 }

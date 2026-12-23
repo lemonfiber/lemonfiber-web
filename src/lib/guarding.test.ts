@@ -3,6 +3,7 @@ import {
   askedNow,
   carrying,
   chosen,
+  isAnswerable,
   offered,
   type GuardQuestion,
 } from "./guarding";
@@ -163,5 +164,38 @@ describe("the tunnel answer", () => {
         },
       },
     });
+  });
+});
+
+describe("a question asking in a way this console has no word for", () => {
+  const drawing = {
+    asks: "drawing",
+    setting: "gluetun:region",
+  } as unknown as GuardQuestion;
+  const answered = {
+    "gluetun:provider": "custom",
+    "gluetun:addresses": "198.51.100.2/32",
+    "gluetun:endpoint-ip": "192.0.2.1",
+  };
+
+  it("is not answerable, where each way it knows is", () => {
+    expect(isAnswerable(drawing)).toBe(false);
+    expect(questions.every(isAnswerable)).toBe(true);
+    expect(new Set(questions.map((one) => one.asks)).size).toBe(3);
+  });
+
+  it("is always asked, beside what the answers ask", () => {
+    expect(askedNow([...questions, drawing], answered)).toStrictEqual([
+      ...askedNow(questions, answered),
+      drawing,
+    ]);
+  });
+
+  it("holds the answer back where every other question is answered", () => {
+    const secrets = { "wireguard-key": "a key" };
+    expect(carrying(questions, answered, secrets)).toBeDefined();
+    expect(
+      carrying([...questions, drawing], answered, secrets),
+    ).toBeUndefined();
   });
 });

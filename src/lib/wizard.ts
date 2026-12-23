@@ -162,6 +162,8 @@ export function titleOfStep(step: WizardStep): string {
       return m.wizard_autostart_title();
     case "review":
       return m.wizard_review_title();
+    default:
+      return m.said_unrecognised();
   }
 }
 
@@ -198,6 +200,8 @@ export function proseOfStep(step: WizardStep): string {
       return m.wizard_autostart_prose();
     case "review":
       return m.wizard_review_prose();
+    default:
+      return m.said_unrecognised();
   }
 }
 
@@ -257,6 +261,8 @@ export function titleOfRecovery(choice: Recovery): string {
       return m.action_wizard_roll_back();
     case "start-over":
       return m.action_wizard_start_over();
+    default:
+      return m.said_unrecognised();
   }
 }
 
@@ -269,6 +275,8 @@ export function proseOfRecovery(choice: Recovery): string {
       return m.wizard_roll_back_prose();
     case "start-over":
       return m.wizard_start_over_prose();
+    default:
+      return m.said_unrecognised();
   }
 }
 
@@ -348,6 +356,8 @@ export function wordOfLibrary(library: Library): string {
       return m.wizard_library_docker();
     case "host":
       return m.wizard_library_host();
+    default:
+      return m.said_unrecognised();
   }
 }
 
@@ -365,6 +375,8 @@ export function wordOfIndexerProtocol(protocol: IndexerProtocol): string {
       return m.wizard_usenet();
     case "torrent":
       return m.wizard_torrents();
+    default:
+      return m.said_unrecognised();
   }
 }
 
@@ -377,6 +389,8 @@ export function wordOfAppetite(appetite: Appetite): string {
       return m.wizard_told_completions();
     case "everything":
       return m.wizard_told_everything();
+    default:
+      return m.said_unrecognised();
   }
 }
 

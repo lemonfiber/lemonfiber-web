@@ -144,6 +144,8 @@ function fetchedLines(fetched: ItemFetched): readonly string[] {
       return [m.came_subtitles_would({ name })];
     case "unanswered":
       return [m.came_subtitles_unanswered({ name, why: outcome.why })];
+    default:
+      return [m.named_unrecognised({ name })];
   }
 }
 
