@@ -1,9 +1,13 @@
 /**
  * Letting another device in by the code its own app shows, offered to a
  * member only where lemonfiber said this session may ask it: what the session
- * can use is read once on the way in, and a stack that cannot let a device in
- * by a code, or a read that did not come back or was turned away, offers
- * nothing: every other read on the page answers for the session.
+ * can use is read on the way into each room, and a stack that cannot let a
+ * device in by a code, or a read that did not come back or was turned away,
+ * offers nothing: every other read on the page answers for the session.
+ *
+ * The same read names which of the member's own acts is not working right now,
+ * and each is said where that act is offered for as long as the last read that
+ * came back names it.
  *
  * Nothing here holds the code past asking with it, and what comes back is said
  * in the household's words alone.
@@ -11,6 +15,8 @@
 import { ableToApprove, approved, APPROVING } from "../api/approving";
 import { offered, type Able } from "../lib/able";
 import { approvalSaid } from "../lib/approving";
+import { stalledOf, type MemberAct } from "../lib/stalled";
+import type { Obstacle } from "../lib/obstacle";
 import type { Asker } from "./hearing.svelte";
 
 export class Approving {
@@ -26,7 +32,13 @@ export class Approving {
     this.#turned = turned;
   }
 
-  /** Read what this session can use, which says whether a device may be let in. */
+  /** What stands in the way of one of the member's acts right now, where the last read named it. */
+  stalled = (act: MemberAct): Obstacle | undefined => stalledOf(this.able, act);
+
+  /**
+   * Read what this session can use, which says whether a device may be let in
+   * and which of the member's acts is not working right now.
+   */
   async read(): Promise<void> {
     const read = await ableToApprove(this.#asker().reaching);
     if (read.at === "answered") this.able = read.value;

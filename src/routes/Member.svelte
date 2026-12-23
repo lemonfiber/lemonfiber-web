@@ -3,12 +3,10 @@
   import Asked from "./Asked.svelte";
   import Away from "./Away.svelte";
   import Find from "./Find.svelte";
-  import LetIn from "./LetIn.svelte";
-  import LiveTV from "./LiveTV.svelte";
   import Player from "./Player.svelte";
   import Shelf from "./Shelf.svelte";
   import Shell from "./Shell.svelte";
-  import WhereToWatch from "./WhereToWatch.svelte";
+  import Ways from "./Ways.svelte";
   import { Hearing } from "./hearing.svelte";
   import { Flagging } from "./flagging.svelte";
   import { Approving } from "./approving.svelte";
@@ -153,7 +151,8 @@
    *
    * What the last place was answered with is dropped on the way in, bar what
    * they asked for. A shelf or a limit read for another arrival is a copy of
-   * what somebody may watch that nobody has confirmed since.
+   * what somebody may watch that nobody has confirmed since. What the session
+   * can use is read again, so an act that works again is no longer said not to.
    */
   function arrive(to: Whereabouts): void {
     where = to;
@@ -167,6 +166,7 @@
     live.close();
     forget();
     void ask(to);
+    void approving.read();
     hearing.arrive(to);
   }
 
@@ -468,6 +468,7 @@
       onask={(title: FoundTitle) => {
         void wish(title);
       }}
+      stalled={approving.stalled("ask")}
       onrehearse={(title: FoundTitle) => {
         void choose(title);
       }}
@@ -496,6 +497,7 @@
       onplay={(id: string, name: string) => {
         void screening.play(id, name);
       }}
+      stalled={approving.stalled("play")}
       languages={flagging.languages}
       onflag={flagging.flag}
       onretry={() => {
@@ -503,20 +505,7 @@
       }}
     >
       {#snippet ways()}
-        <LiveTV
-          listed={hearing.listed}
-          guide={hearing.guide}
-          screen={live.screen}
-          now={Math.floor(now / A_SECOND)}
-          onwatch={live.watch}
-          onguide={hearing.openGuide}
-          onunguide={hearing.closeGuide}
-          onstop={live.stopped}
-          onretry={live.retry}
-          onclose={live.close}
-        />
-        <WhereToWatch door={hearing.door} />
-        {#if approving.offered}<LetIn onapprove={approving.approve} />{/if}
+        <Ways {hearing} {live} {approving} now={Math.floor(now / A_SECOND)} />
       {/snippet}
     </Shelf>
     {#if screening.screen !== undefined}

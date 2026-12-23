@@ -2,6 +2,8 @@
   import Action from "../components/Action.svelte";
   import Skeleton from "../components/Skeleton.svelte";
   import Value from "../components/Value.svelte";
+  import Stalled from "./Stalled.svelte";
+  import type { Obstacle } from "../lib/obstacle";
   import { saidNo, type Heard } from "../api/member";
   import {
     captionOfFound,
@@ -29,6 +31,8 @@
     onrehearse: () => void;
     /** Put the card away. */
     onclose: () => void;
+    /** What stands in the way of asking for something right now, where lemonfiber said so. Left out, nothing is said. */
+    stalled?: Obstacle | undefined;
   }
 
   let {
@@ -40,6 +44,7 @@
     onask,
     onrehearse,
     onclose,
+    stalled,
   }: Props = $props();
 
   /** Tells this card's headings apart from any other on the page. */
@@ -86,7 +91,8 @@
   be sent on its own.
 
   A title that may not be asked for still has its action, drawn unusable and
-  naming where the title stands.
+  naming where the title stands. Where asking for something is not working
+  right now, lemonfiber's words for it are said above the action.
 -->
 <dialog class="card" aria-labelledby="{uid}-name" {@attach shown}>
   <header>
@@ -110,6 +116,7 @@
         <Skeleton width="16rem" label={m.waiting_answer()} />
       {:else if rehearsal.at === "answered"}
         <p class="reply">{rehearsal.value.said}</p>
+        <Stalled obstacle={stalled} />
         {#if lost}
           <p class="reply" role="alert">{m.found_ask_unanswered()}</p>
         {/if}

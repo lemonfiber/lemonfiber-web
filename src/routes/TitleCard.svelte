@@ -2,6 +2,7 @@
   import Action from "../components/Action.svelte";
   import Skeleton from "../components/Skeleton.svelte";
   import Value from "../components/Value.svelte";
+  import Stalled from "./Stalled.svelte";
   import SubtitleFlag from "./SubtitleFlag.svelte";
   import type { Heard } from "../api/member";
   import {
@@ -12,6 +13,7 @@
     seasonOf,
     type Told,
   } from "../lib/title";
+  import type { Obstacle } from "../lib/obstacle";
   import * as m from "../paraglide/messages.js";
 
   interface Props {
@@ -27,6 +29,8 @@
     onretry?: (() => void) | undefined;
     /** Play the title, or one of its episodes, by its id and name. Left out, nothing is offered to play. */
     onplay?: ((id: string, name: string) => void) | undefined;
+    /** What stands in the way of playing right now, where lemonfiber said so. Left out, nothing is said. */
+    stalled?: Obstacle | undefined;
     /** The household's subtitle languages, by name. Left out or empty, no subtitle is offered to flag. */
     languages?: readonly string[] | undefined;
     /** Flag the subtitle placed for the title, or one of its episodes, in one language. */
@@ -40,6 +44,7 @@
     onclose,
     onretry,
     onplay,
+    stalled,
     languages = [],
     onflag,
   }: Props = $props();
@@ -76,7 +81,9 @@
   It is drawn from what lemonfiber answered when it was opened and nothing
   else. Where the title has left the shelf since, that is said; where it could
   not be read, that is said, with a way to ask again. Nothing here is how the
-  title is stored or where it streams from: those are the server's.
+  title is stored or where it streams from: those are the server's. Where
+  playing is not working right now, lemonfiber's words for it are said before
+  the way to play.
 -->
 <dialog class="card" aria-labelledby="{uid}-name" {@attach shown}>
   <header>
@@ -100,6 +107,9 @@
         {/if}
         {#if overview !== undefined}
           <p class="overview">{overview}</p>
+        {/if}
+        {#if onplay !== undefined}
+          <Stalled obstacle={stalled} />
         {/if}
         {#if onplay !== undefined && title.seasons.length === 0}
           <Action

@@ -5,6 +5,8 @@ import { describe, expect, it, vi } from "vitest";
 import TitleCard from "./TitleCard.svelte";
 import { arrival, expanse, goneFromTheShelf } from "./mine";
 import type { Heard } from "../api/member";
+import { markedToMembers } from "../api/obstacles";
+import type { Obstacle } from "../lib/obstacle";
 import type { Told } from "../lib/title";
 import * as m from "../paraglide/messages.js";
 
@@ -17,6 +19,7 @@ function opened(
     languages?: readonly string[];
     onflag?: (id: string, language: string) => Promise<string>;
     name?: string;
+    stalled?: Obstacle;
   } = {},
 ): { onclose: ReturnType<typeof vi.fn> } {
   const onclose = vi.fn();
@@ -146,6 +149,35 @@ describe("playing what was opened", () => {
     expect(rest).toHaveLength(1);
     if (first !== undefined) await userEvent.click(first);
     expect(onplay).toHaveBeenCalledExactlyOnceWith("s01-1-1", "1. Dulcinea");
+  });
+
+  it("says playing is not working right now before the way to play, which stays", async () => {
+    const onplay = vi.fn();
+    opened(
+      { at: "answered", value: arrival },
+      { onplay, stalled: markedToMembers },
+    );
+    expect(within(card()).getByRole("note")).toHaveTextContent(
+      markedToMembers.said,
+    );
+    await userEvent.click(
+      within(card()).getByRole("button", { name: m.member_play() }),
+    );
+    expect(onplay).toHaveBeenCalledOnce();
+  });
+
+  it("says it once above a series' episodes", () => {
+    opened(
+      { at: "answered", value: expanse },
+      { onplay: vi.fn(), name: "The Expanse", stalled: markedToMembers },
+    );
+    const series = screen.getByRole("dialog", { name: "The Expanse" });
+    expect(within(series).getAllByRole("note")).toHaveLength(1);
+  });
+
+  it("says nothing of playing where playing is not offered", () => {
+    opened({ at: "answered", value: arrival }, { stalled: markedToMembers });
+    expect(within(card()).queryByRole("note")).toBeNull();
   });
 
   it("offers nothing to play where playing is not handed to it", () => {

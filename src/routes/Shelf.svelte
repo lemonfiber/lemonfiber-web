@@ -10,6 +10,7 @@
   import TitleCard from "./TitleCard.svelte";
   import type { Heard } from "../api/member";
   import type { Freshness } from "../lib/freshness";
+  import type { Obstacle } from "../lib/obstacle";
   import { Gallery, onScreen, type Taking } from "../lib/gallery.svelte";
   import {
     farOf,
@@ -48,6 +49,8 @@
     onclose?: (() => void) | undefined;
     /** Play the opened title, or one of its episodes. Left out, nothing is offered to play. */
     onplay?: ((id: string, name: string) => void) | undefined;
+    /** What stands in the way of playing right now, where lemonfiber said so. Left out, nothing is said. */
+    stalled?: Obstacle | undefined;
     /** The household's subtitle languages, by name, offered to flag a wrong subtitle in. */
     languages?: readonly string[] | undefined;
     /** Flag the subtitle placed for the opened title, or one of its episodes. Left out, nothing is offered to flag. */
@@ -69,6 +72,7 @@
     onopen,
     onclose,
     onplay,
+    stalled,
     languages,
     onflag,
     ways,
@@ -251,6 +255,7 @@
     artwork={gallery.drawnFrom(opened.id)}
     {onclose}
     {onplay}
+    {stalled}
     {languages}
     {onflag}
     onretry={onopen === undefined

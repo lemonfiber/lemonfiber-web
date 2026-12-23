@@ -1,7 +1,8 @@
-import { render, screen } from "@testing-library/svelte";
+import { render, screen, within } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import LetIn from "./LetIn.svelte";
+import { markedToMembers } from "../api/obstacles";
 import * as m from "../paraglide/messages.js";
 
 function drawn(
@@ -71,5 +72,24 @@ describe("another device, let in by its code", () => {
       m.member_device_not_in(),
     );
     expect(onapprove).toHaveBeenCalledTimes(1);
+  });
+
+  it("says signing a device in is not working right now above the box, which stays", async () => {
+    const onapprove = vi.fn<(code: string) => Promise<string>>(() =>
+      Promise.resolve(m.member_device_in()),
+    );
+    render(LetIn, { onapprove, stalled: markedToMembers });
+
+    const panel = screen.getByRole("region", { name: m.member_device_title() });
+    expect(within(panel).getByRole("note")).toHaveTextContent(
+      `${markedToMembers.said} ${markedToMembers.remedy}`,
+    );
+    await userEvent.type(box(), "482913{Enter}");
+    expect(onapprove).toHaveBeenCalledWith("482913");
+  });
+
+  it("says nothing of signing in while it works", () => {
+    drawn();
+    expect(screen.queryByRole("note")).toBeNull();
   });
 });

@@ -5,6 +5,7 @@
   import type { Heard } from "../api/member";
   import type { Channel, Guide as Guided } from "../lib/live";
   import type { Screen } from "./screening.svelte";
+  import type { Obstacle } from "../lib/obstacle";
   import type { Instant } from "@lemonfiber/sdk-ts/contract";
 
   interface Props {
@@ -28,6 +29,8 @@
     onretry: () => void;
     /** Leave the channel. */
     onclose: () => void;
+    /** What stands in the way of live TV right now, where lemonfiber said so. Left out, nothing is said. */
+    stalled?: Obstacle | undefined;
   }
 
   let {
@@ -41,6 +44,7 @@
     onstop,
     onretry,
     onclose,
+    stalled,
   }: Props = $props();
 </script>
 
@@ -53,11 +57,12 @@
   sight until it is left, so it is never played or renewed unseen.
 -->
 {#if listed.length > 0}
-  <OnNow channels={listed} {onwatch} {onguide} />
+  <OnNow channels={listed} {onwatch} {onguide} {stalled} />
   {#if guide !== undefined}
     <Guide
       {guide}
       {now}
+      {stalled}
       onwatch={(id: string, name: string) => {
         onunguide();
         onwatch(id, name);

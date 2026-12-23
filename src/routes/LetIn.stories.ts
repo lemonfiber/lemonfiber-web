@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/svelte-vite";
 import LetIn from "./LetIn.svelte";
+import { markedToMembers } from "../api/obstacles";
 import * as m from "../paraglide/messages.js";
 
 const meta = {
@@ -19,4 +20,9 @@ export const NotLetIn: Story = {
   args: {
     onapprove: () => Promise.resolve("That code didn't let a device in."),
   },
+};
+
+/** Letting a device in is not working right now, said above the box in lemonfiber's words. */
+export const NotWorkingRightNow: Story = {
+  args: { stalled: markedToMembers },
 };

@@ -5,6 +5,8 @@ import { describe, expect, it, vi } from "vitest";
 import AskCard from "./AskCard.svelte";
 import { didAsk, dune, duneTwo, herbert, wouldAsk } from "./found";
 import type { Heard } from "../api/member";
+import { markedToMembers } from "../api/obstacles";
+import type { Obstacle } from "../lib/obstacle";
 import type { Asked, FoundTitle } from "../lib/askable";
 import * as m from "../paraglide/messages.js";
 
@@ -21,6 +23,7 @@ interface Given {
   sent?: Heard<Asked> | undefined;
   sending?: boolean;
   artwork?: string;
+  stalled?: Obstacle;
 }
 
 function opened(given: Given = {}): {
@@ -158,5 +161,21 @@ describe("a found title, opened", () => {
     const { onclose } = opened();
     (card() as HTMLDialogElement).close();
     expect(onclose).toHaveBeenCalledOnce();
+  });
+
+  it("says asking is not working right now above the action, which stays", async () => {
+    const { onask } = opened({ stalled: markedToMembers });
+    expect(within(card()).getByRole("note")).toHaveTextContent(
+      `${markedToMembers.said} ${markedToMembers.remedy}`,
+    );
+    await userEvent.click(
+      within(card()).getByRole("button", { name: m.found_ask() }),
+    );
+    expect(onask).toHaveBeenCalledOnce();
+  });
+
+  it("says nothing of asking while it works", () => {
+    opened();
+    expect(within(card()).queryByRole("note")).toBeNull();
   });
 });

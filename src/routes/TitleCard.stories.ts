@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/svelte-vite";
 import TitleCard from "./TitleCard.svelte";
 import { arrival, expanse, goneFromTheShelf } from "./mine";
+import { markedToMembers } from "../api/obstacles";
 import * as m from "../paraglide/messages.js";
 
 const meta = {
@@ -62,4 +63,9 @@ export const CouldNotBeRead: Story = {
     },
     onretry: () => undefined,
   },
+};
+
+/** Playing is not working right now, said before the way to play in lemonfiber's words. */
+export const NotWorkingRightNow: Story = {
+  args: { stalled: markedToMembers },
 };

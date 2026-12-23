@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import OnNow from "./OnNow.svelte";
 import { kitsChannels } from "../api/channels";
+import { markedToMembers } from "../api/obstacles";
 import * as m from "../paraglide/messages.js";
 
 describe("the live TV channels a member may watch", () => {
@@ -39,5 +40,24 @@ describe("the live TV channels a member may watch", () => {
       screen.getByRole("button", { name: m.member_live_guide() }),
     );
     expect(onguide).toHaveBeenCalledOnce();
+  });
+
+  it("says live TV is not working right now above the channels, which stay", () => {
+    render(OnNow, {
+      channels: kitsChannels.channels,
+      onwatch: vi.fn(),
+      onguide: vi.fn(),
+      stalled: markedToMembers,
+    });
+
+    const panel = screen.getByRole("region", { name: m.member_live_title() });
+    expect(within(panel).getByRole("note")).toHaveTextContent(
+      markedToMembers.said,
+    );
+    expect(
+      within(panel).getByRole("button", {
+        name: m.member_live_watch({ name: "News" }),
+      }),
+    ).toBeVisible();
   });
 });
