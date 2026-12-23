@@ -4,6 +4,11 @@
  * service and everything it waits for, never with a value, where in this
  * console a setting is given, and each secret it waits for, which is entered
  * where it is listed.
+ *
+ * A running lemonfiber can name a kind of thing waited for that the contract
+ * this build was generated against does not, under the same wire version; it is
+ * said as something this page has no word for, beside everything else the
+ * service waits for.
  */
 import type { ByKind } from "@lemonfiber/sdk-ts";
 import { descriptionOf, type Described } from "./described";
@@ -32,6 +37,8 @@ function wantedWords(wanted: Wanted): string {
       return m.waits_secret({ secret: wanted.secret });
     case "service":
       return m.waits_through({ service: wanted.service });
+    default:
+      return m.waits_unrecognised();
   }
 }
 
