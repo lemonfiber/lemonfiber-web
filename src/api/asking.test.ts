@@ -7,6 +7,7 @@ import {
 import { describe, expect, it } from "vitest";
 import { asked, carrying, scrollback, turnedAway, watching } from "./asking";
 import { enveloped, failure, notFromLemonfiber } from "./bodies";
+import { heldLines } from "../lib/waiting";
 import { moment, stack } from "../routes/fixture";
 
 const key = ["a", "run", "key"].join("-");
@@ -84,6 +85,43 @@ describe("asked", () => {
     );
 
     expect(got).toMatchObject({ ok: false, problem: { kind: "refused" } });
+  });
+
+  // The wire version stays one number while kinds of thing a service waits for
+  // are added under it, so a running lemonfiber can name one this build has no
+  // type for.
+  it("hands on a service held back waiting for something this build has no word for, with the rest", async () => {
+    const wider = JSON.stringify({
+      api_version: API_VERSION,
+      kind: "status",
+      data: {
+        ...stack,
+        waiting: [
+          {
+            service: "tdarr-node",
+            wants: [
+              { kind: "beside", service: "tdarr" },
+              { kind: "setting", setting: "tdarr:node-name", choices: null },
+            ],
+          },
+          {
+            service: "qbittorrent",
+            wants: [{ kind: "service", service: "gluetun" }],
+          },
+        ],
+      },
+    });
+
+    const got = await asked(reaching(answering(wider)), "status", "status");
+
+    expect(got.ok).toBe(true);
+    if (!got.ok) return;
+    expect(heldLines(got.value.waiting)).toStrictEqual([
+      "Held back until you give what they need to start",
+      "tdarr-node waits for something this page has no word for; the setting tdarr:node-name",
+      "qbittorrent waits for gluetun, which it runs through",
+      "Give a setting under Service settings, on the Settings screen.",
+    ]);
   });
 
   // Reading a payload under the wrong kind is fields with changed meanings.

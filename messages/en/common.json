@@ -218,6 +218,7 @@
   "waits_setting_no_choice": "the setting {setting}, which has no choice until the settings it depends on change",
   "waits_secret": "the secret {secret}",
   "waits_through": "{service}, which it runs through",
+  "waits_unrecognised": "something this page has no word for",
   "waits_give_setting": "Give a setting under {panel}, on the {screen} screen.",
   "overlay_title": "Your overlay",
   "overlay_unvetted": "Your own overlay at {overlay} changes {services}. Nothing in it is held to what lemonfiber checks, so it is unvetted.",

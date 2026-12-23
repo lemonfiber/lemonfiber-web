@@ -26,6 +26,19 @@ const through: Waiting = {
   wants: [{ kind: "service", service: "gluetun" }],
 };
 
+/**
+ * A service held back by a lemonfiber whose vocabulary is wider than this
+ * build's: the wire version stays one number while kinds of thing waited for are
+ * added under it. There is no way to write one but to say so.
+ */
+const wider = {
+  service: "tdarr-node",
+  wants: [
+    { kind: "beside", service: "tdarr" },
+    { kind: "secret", secret: "tdarr:api-key" },
+  ],
+} as unknown as Waiting;
+
 describe("a service held back until the operator gives what it needs", () => {
   it("names each thing it waits for the way status says it, with the choices and no value", () => {
     expect(waitingWords(guard)).toBe(
@@ -34,6 +47,13 @@ describe("a service held back until the operator gives what it needs", () => {
     expect(waitingWords(through)).toBe(
       "qbittorrent waits for gluetun, which it runs through",
     );
+  });
+
+  it("says a kind of thing waited for this build has no word for as such, beside the rest", () => {
+    expect(waitingWords(wider)).toBe(
+      "tdarr-node waits for something this page has no word for; the secret tdarr:api-key",
+    );
+    expect(givingLine([wider])).toBeUndefined();
   });
 
   it("names a setting with no choices declared, and one whose choices are all ruled out", () => {
