@@ -2,9 +2,11 @@
   import Action from "../components/Action.svelte";
   import Skeleton from "../components/Skeleton.svelte";
   import Value from "../components/Value.svelte";
+  import Stalled from "./Stalled.svelte";
   import { saidNo, type Heard } from "../api/member";
   import { clockOf } from "../lib/instant";
   import { slotsOf, type Guide } from "../lib/live";
+  import type { Obstacle } from "../lib/obstacle";
   import type { Instant } from "@lemonfiber/sdk-ts/contract";
   import * as m from "../paraglide/messages.js";
 
@@ -17,9 +19,11 @@
     onwatch: (id: string, name: string) => void;
     /** Put the guide away. */
     onclose: () => void;
+    /** What stands in the way of live TV right now, where lemonfiber said so. Left out, nothing is said. */
+    stalled?: Obstacle | undefined;
   }
 
-  let { guide, now, onwatch, onclose }: Props = $props();
+  let { guide, now, onwatch, onclose, stalled }: Props = $props();
 
   /** Tells this guide's heading apart from any other on the page. */
   const uid = $props.id();
@@ -44,13 +48,15 @@
   Every channel and every programme is lemonfiber's answer: each channel it
   lists, with its programmes in the order they start, and a gap wherever it
   left out a programme the member may not watch. The guide ends where the read
-  says it does; nothing here widens, narrows or filters it.
+  says it does; nothing here widens, narrows or filters it. Where live TV is
+  not working right now, lemonfiber's words for it are said above the guide.
 -->
 <dialog class="guide" aria-labelledby="{uid}-name" {@attach shown}>
   <header>
     <h2 id="{uid}-name">{m.member_guide_title()}</h2>
     <Action label={m.member_title_close()} onclick={onclose} />
   </header>
+  <Stalled obstacle={stalled} />
 
   {#if guide === "asking"}
     <Skeleton width="16rem" label={m.waiting_answer()} />

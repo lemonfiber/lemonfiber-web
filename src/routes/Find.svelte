@@ -19,6 +19,7 @@
     type FoundTitle,
   } from "../lib/askable";
   import type { Freshness } from "../lib/freshness";
+  import type { Obstacle } from "../lib/obstacle";
   import type { Asking } from "../lib/kinds";
   import { Gallery, onScreen, type Taking } from "../lib/gallery.svelte";
   import { leftOf } from "../lib/yours";
@@ -64,6 +65,8 @@
     onrehearse: (title: FoundTitle) => void;
     /** Put the opened title away. */
     onclose: () => void;
+    /** What stands in the way of asking for something right now, where lemonfiber said so. Left out, nothing is said. */
+    stalled?: Obstacle | undefined;
     /** What they may search for and ask in, or nothing until that is read. */
     choices?: readonly Asking[] | undefined;
     /** The choice searched in, by its key. */
@@ -90,6 +93,7 @@
     onask,
     onrehearse,
     onclose,
+    stalled,
     choices,
     picked,
     onkind,
@@ -263,6 +267,7 @@
       onrehearse(title);
     }}
     {onclose}
+    {stalled}
   />
 {/if}
 

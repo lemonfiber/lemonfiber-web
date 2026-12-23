@@ -36,6 +36,13 @@ export const faultToMembers: Obstacle = {
   remedy: "Try again a little later.",
 };
 
+/** A service a member's act needs was stopped after a proof did not hold, as a household member is told it. */
+export const markedToMembers: Obstacle = {
+  code: "STACK-20",
+  said: "This isn't working right now, and whoever runs the house has been told.",
+  remedy: "Try again a little later.",
+};
+
 /** A series held with no seasons under it, as the operator is told it. */
 export const unseasoned: Obstacle = {
   code: "LIBRARY-1",

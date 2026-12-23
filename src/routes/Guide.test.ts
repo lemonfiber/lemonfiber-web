@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import Guide from "./Guide.svelte";
 import { kitsGuide, ON_AIR } from "../api/channels";
+import { markedToMembers } from "../api/obstacles";
 import { clockOf } from "../lib/instant";
 import * as m from "../paraglide/messages.js";
 
@@ -143,5 +144,22 @@ describe("the guide to a member's channels", () => {
     expect(screen.getByRole("heading", { level: 3 })).toHaveTextContent(
       /^News$/,
     );
+  });
+
+  it("says live TV is not working right now above the guide", () => {
+    render(Guide, {
+      guide: { at: "answered", value: kitsGuide },
+      now: ON_AIR,
+      onwatch: vi.fn(),
+      onclose: vi.fn(),
+      stalled: markedToMembers,
+    });
+
+    expect(screen.getByRole("note")).toHaveTextContent(markedToMembers.said);
+  });
+
+  it("says nothing of live TV while it works", () => {
+    drawn();
+    expect(screen.queryByRole("note")).toBeNull();
   });
 });

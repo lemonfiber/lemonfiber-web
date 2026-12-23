@@ -2,15 +2,19 @@
   import Action from "../components/Action.svelte";
   import Field from "../components/Field.svelte";
   import Panel from "../components/Panel.svelte";
+  import Stalled from "./Stalled.svelte";
   import type { Freshness } from "../lib/freshness";
+  import type { Obstacle } from "../lib/obstacle";
   import * as m from "../paraglide/messages.js";
 
   interface Props {
     /** Let in the device showing a code, answering what to tell the member. */
     onapprove: (code: string) => Promise<string>;
+    /** What stands in the way of letting a device in right now, where lemonfiber said so. Left out, nothing is said. */
+    stalled?: Obstacle | undefined;
   }
 
-  let { onapprove }: Props = $props();
+  let { onapprove, stalled }: Props = $props();
 
   const UNSTAMPED: Freshness = { kind: "never" };
 
@@ -34,10 +38,12 @@
   Another device of the member's own, let in by the code its app shows: one
   box for the code and one press. What comes back says only whether it can
   play now or why not, and the box is emptied once it has, so the code is
-  never held past asking with it.
+  never held past asking with it. Where signing a device in is not working
+  right now, lemonfiber's words for it are said above the box.
 -->
 <Panel stamped="quiet" title={m.member_device_title()} freshness={UNSTAMPED}>
   <p class="line">{m.member_device_prose()}</p>
+  <Stalled obstacle={stalled} />
   <form
     onsubmit={(event: SubmitEvent) => {
       event.preventDefault();

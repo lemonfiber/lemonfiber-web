@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/svelte-vite";
 import AskCard from "./AskCard.svelte";
 import { didAsk, dune, duneTwo, herbert, wouldAsk } from "./found";
+import { markedToMembers } from "../api/obstacles";
 
 const meta = {
   title: "Surfaces/AskCard",
@@ -49,3 +50,8 @@ export const OnItsWay: Story = { args: { title: duneTwo } };
 
 /** An author put together from what the search found, said to be approximate. */
 export const Approximate: Story = { args: { title: herbert } };
+
+/** Asking for something is not working right now, said above the action in lemonfiber's words. */
+export const NotWorkingRightNow: Story = {
+  args: { stalled: markedToMembers },
+};

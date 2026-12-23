@@ -2,7 +2,9 @@
   import Action from "../components/Action.svelte";
   import Panel from "../components/Panel.svelte";
   import type { Freshness } from "../lib/freshness";
+  import Stalled from "./Stalled.svelte";
   import { nowOf, type Channel } from "../lib/live";
+  import type { Obstacle } from "../lib/obstacle";
   import * as m from "../paraglide/messages.js";
 
   interface Props {
@@ -12,9 +14,11 @@
     onwatch: (id: string, name: string) => void;
     /** Open the guide to them. */
     onguide: () => void;
+    /** What stands in the way of live TV right now, where lemonfiber said so. Left out, nothing is said. */
+    stalled?: Obstacle | undefined;
   }
 
-  let { channels, onwatch, onguide }: Props = $props();
+  let { channels, onwatch, onguide, stalled }: Props = $props();
 
   const UNSTAMPED: Freshness = { kind: "never" };
 </script>
@@ -25,9 +29,11 @@
   Every channel is one lemonfiber listed for them, with the programme it says
   is on it now; one they may not watch is never listed, so nothing here hides
   one. It is drawn only where there is a channel to show, and the guide is
-  offered from it.
+  offered from it. Where live TV is not working right now, lemonfiber's words
+  for it are said above the channels.
 -->
 <Panel stamped="quiet" title={m.member_live_title()} freshness={UNSTAMPED}>
+  <Stalled obstacle={stalled} />
   <ul class="channels" aria-label={m.member_live_title()}>
     {#each channels as channel (channel.id)}
       <li class="channel">

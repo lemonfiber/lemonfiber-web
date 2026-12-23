@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/svelte-vite";
 import Guide from "./Guide.svelte";
 import { kitsGuide, ON_AIR } from "../api/channels";
+import { markedToMembers } from "../api/obstacles";
 
 const meta = {
   title: "Surfaces/Guide",
@@ -30,4 +31,9 @@ export const NotRead: Story = {
       problem: { kind: "unreachable", message: "The house is not answering." },
     },
   },
+};
+
+/** Live TV is not working right now, said above the guide in lemonfiber's words. */
+export const NotWorkingRightNow: Story = {
+  args: { stalled: markedToMembers },
 };
