@@ -30,6 +30,34 @@ function resolved(checker, symbol) {
     : symbol;
 }
 
+/** The name a type reference or a `typeof` query writes, or nothing for any other node. */
+function writtenName(node) {
+  if (ts.isTypeReferenceNode(node)) {
+    return node.typeName;
+  }
+  return ts.isTypeQueryNode(node) ? node.exprName : undefined;
+}
+
+/** Whether a type alias, a variable or a parameter is written with a type that names the contract. */
+function declaredWithTheContract(checker, declaration, depth) {
+  const written =
+    ts.isTypeAliasDeclaration(declaration) ||
+    ts.isVariableDeclaration(declaration) ||
+    ts.isParameter(declaration);
+  return written && namesTheContract(checker, declaration.type, depth - 1);
+}
+
+/** Whether a written name is a type the contract declares, or a local one written with one. */
+function nameIsTheContract(checker, name, depth) {
+  const symbol = resolved(checker, checker.getSymbolAtLocation(name));
+  return (
+    declaredInTheContract(symbol) ||
+    (symbol?.declarations ?? []).some((declaration) =>
+      declaredWithTheContract(checker, declaration, depth),
+    )
+  );
+}
+
 /** Whether a written type names, at any depth of local aliases, a type the contract declares. */
 function namesTheContract(checker, typeNode, depth) {
   if (typeNode === undefined || depth === 0) {
@@ -44,34 +72,10 @@ function namesTheContract(checker, typeNode, depth) {
       found = isAPropertyOfTheContract(checker, node, depth);
       return;
     }
-    const name = ts.isTypeReferenceNode(node)
-      ? node.typeName
-      : ts.isTypeQueryNode(node)
-        ? node.exprName
-        : undefined;
-    if (name !== undefined) {
-      const symbol = resolved(checker, checker.getSymbolAtLocation(name));
-      if (declaredInTheContract(symbol)) {
-        found = true;
-        return;
-      }
-      for (const declaration of symbol?.declarations ?? []) {
-        if (
-          ts.isTypeAliasDeclaration(declaration) &&
-          namesTheContract(checker, declaration.type, depth - 1)
-        ) {
-          found = true;
-          return;
-        }
-        if (
-          (ts.isVariableDeclaration(declaration) ||
-            ts.isParameter(declaration)) &&
-          namesTheContract(checker, declaration.type, depth - 1)
-        ) {
-          found = true;
-          return;
-        }
-      }
+    const name = writtenName(node);
+    if (name !== undefined && nameIsTheContract(checker, name, depth)) {
+      found = true;
+      return;
     }
     ts.forEachChild(node, visit);
   };
