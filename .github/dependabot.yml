@@ -49,6 +49,14 @@ updates:
       include: scope
     cooldown:
       default-days: 3
+    ignore:
+      # TypeScript 7 cannot be installed beside the linters that read it:
+      # typescript-eslint, 8.77.0 included, peers on typescript below 6.1, and
+      # svelte-check before 4.8.1 on 6 at most, so `npm ci` refuses it with
+      # `ERESOLVE`. Lift this once typescript-eslint and the svelte-check
+      # package.json names both declare typescript 7 in their peer range.
+      - dependency-name: "typescript"
+        versions: [">=7"]
     groups:
       # First match wins, so the pair is claimed before the wildcard.
       #
