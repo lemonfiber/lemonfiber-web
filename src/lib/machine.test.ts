@@ -1,3 +1,4 @@
+import type { Unlisted } from "@lemonfiber/sdk-ts/contract";
 import { describe, expect, it } from "vitest";
 import {
   quoted,
@@ -127,6 +128,11 @@ describe("running the stack without lemonfiber", () => {
         { label: m.stack_quiet(), text: "lemonfiber --yes <action>" },
       ],
     });
+  });
+
+  it("says a source the stack names in a word this page has no word for as such", () => {
+    const told = stackReadout({ ...ownStack, source: "mirrored" as Unlisted });
+    expect(told.lines[0]).toBe(m.said_unrecognised());
   });
 
   it("names the operator's own stack, and quotes a word the shell would split", () => {

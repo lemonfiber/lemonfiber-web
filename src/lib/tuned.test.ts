@@ -1,3 +1,4 @@
+import type { Unlisted } from "@lemonfiber/sdk-ts/contract";
 import { describe, expect, it } from "vitest";
 import { linesOf } from "./came";
 import {
@@ -236,6 +237,34 @@ describe("what holding the curators to the choice would change, or changed", () 
         to: "500",
       }),
       m.came_sync_formats_removed({ formats: "Old Format, Other" }),
+    ]);
+  });
+
+  it("says a limit the stack names in a word this page has no word for as such", () => {
+    const widened: CuratorSync = {
+      ...holding,
+      diff: {
+        formats_created: [],
+        formats_removed: [],
+        profiles_created: [],
+        scores_changed: [],
+        limits_changed: [
+          {
+            limit: "ceiling" as Unlisted,
+            profile: "Remux-2160p",
+            from: 0,
+            to: 500,
+          },
+        ],
+      },
+    };
+    expect(syncLines([widened]).slice(1)).toStrictEqual([
+      m.came_sync_limit({
+        limit: m.word_unrecognised(),
+        profile: "Remux-2160p",
+        from: "0",
+        to: "500",
+      }),
     ]);
   });
 

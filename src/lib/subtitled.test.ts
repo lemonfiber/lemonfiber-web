@@ -1,3 +1,4 @@
+import type { Unlisted } from "@lemonfiber/sdk-ts/contract";
 import { describe, expect, it } from "vitest";
 import {
   fetchableAlone,
@@ -82,6 +83,10 @@ describe("where finding subtitles stands, told", () => {
       ],
     ]);
     expect(providerLine("off")).toBe(m.subtitles_provider_off());
+  });
+
+  it("says a provider standing in a word this page has no word for as such", () => {
+    expect(providerLine("throttled" as Unlisted)).toBe(m.said_unrecognised());
   });
 
   it("names a film, a series and one episode of it, and fetches only a whole title alone", () => {

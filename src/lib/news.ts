@@ -12,6 +12,7 @@
  * seen of it as it was, because its empty list says nothing about what is there.
  */
 import type { ByKind } from "@lemonfiber/sdk-ts";
+import type { Unlisted } from "@lemonfiber/sdk-ts/contract";
 import type { Keeping } from "./keeping";
 import type { Place } from "./places";
 import * as m from "../paraglide/messages.js";
@@ -22,8 +23,11 @@ export type News = ByKind["news-items"]["data"];
 /** The newest few identifiers of each kind, as the stream says them. */
 export type Newest = ByKind["news"]["data"];
 
-/** One of the three kinds of thing marked as new. */
-export type NewsKind = News["unread"][number];
+/**
+ * One of the three kinds of thing marked as new. A kind the stack names that
+ * this page has no word for is marked nowhere.
+ */
+export type NewsKind = Exclude<News["unread"][number], Unlisted>;
 
 /** The three kinds, in the order the overview lists them. */
 export const NEWS_KINDS: readonly NewsKind[] = [
@@ -64,7 +68,7 @@ function problemMark(check: string, onset: number): string {
 /** Only the kinds the stack could read. */
 function readable(
   all: Readonly<Record<NewsKind, readonly string[]>>,
-  unread: readonly NewsKind[],
+  unread: readonly News["unread"][number][],
 ): Heads {
   const heads: Partial<Record<NewsKind, readonly string[]>> = {};
   for (const kind of NEWS_KINDS) {

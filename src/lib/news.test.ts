@@ -1,3 +1,4 @@
+import type { Unlisted } from "@lemonfiber/sdk-ts/contract";
 import { describe, expect, it } from "vitest";
 import { keptIn, refusing } from "./keeping.testing";
 import {
@@ -30,6 +31,12 @@ describe("what is new since this browser last looked", () => {
     expect(
       headsOfNewest({ ...newest, unread: ["updates", "problems"] }),
     ).toEqual({ requests: ["42", "movies-7"] });
+  });
+
+  it("marks nothing for a kind it has no word for, and reads every other kind", () => {
+    expect(
+      headsOfNews({ ...news, unread: ["recordings" as Unlisted] }),
+    ).toEqual(headsOfNews(news));
   });
 
   it("is whatever is listed ahead of the first one seen before", () => {

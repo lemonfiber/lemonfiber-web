@@ -11,7 +11,6 @@
     requestLine,
     updateLines,
     type News,
-    type NewsKind,
     type Noticed,
   } from "../../lib/news";
   import * as m from "../../paraglide/messages.js";
@@ -29,7 +28,7 @@
 
   let { news, noticed, freshness, onseen }: Props = $props();
 
-  const unreadSaid: Readonly<Partial<Record<NewsKind, () => string>>> = {
+  const unreadSaid: Readonly<Partial<Record<string, () => string>>> = {
     problems: m.news_unread_problems,
     requests: m.news_unread_requests,
     updates: m.news_unread_updates,
