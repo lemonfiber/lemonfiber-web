@@ -35,6 +35,7 @@ import { revokedLines } from "./revoked";
 import { revokedGrant } from "../api/credentials";
 import { madeSet } from "../api/values";
 import { valuedLines } from "./values";
+import { heldLines } from "./waiting";
 import { carried, offer, undone } from "../api/reports";
 import * as m from "../paraglide/messages.js";
 import { NONE_CALLED } from "./whose";
@@ -173,6 +174,19 @@ describe("what a start, stop, switch, restart or fetch came to", () => {
     expect(lines).toContain(m.came_not_up({ names: "sonarr, radarr" }));
     expect(lines).toContain(m.came_still_starting({ names: "jellyfin" }));
     expect(lines).toHaveLength(3);
+  });
+
+  it("says each service a start held back, with everything it waits for", () => {
+    const waiting = [
+      {
+        service: "tdarr-node",
+        wants: [{ kind: "beside" as const, service: "tdarr" }],
+      },
+    ];
+    expect(said({ waiting })).toStrictEqual(
+      expect.arrayContaining([...heldLines(waiting)]),
+    );
+    expect(said({ waiting: [] })).toHaveLength(1);
   });
 
   it("names a port another project already answers on", () => {

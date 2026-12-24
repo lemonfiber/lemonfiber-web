@@ -26,6 +26,11 @@ const through: Waiting = {
   wants: [{ kind: "service", service: "gluetun" }],
 };
 
+const beside: Waiting = {
+  service: "tdarr-node",
+  wants: [{ kind: "beside", service: "tdarr" }],
+};
+
 /**
  * A service held back by a lemonfiber whose vocabulary is wider than this
  * build's: the wire version stays one number while kinds of thing waited for are
@@ -34,7 +39,7 @@ const through: Waiting = {
 const wider = {
   service: "tdarr-node",
   wants: [
-    { kind: "beside", service: "tdarr" },
+    { kind: "device", device: "/dev/dri" },
     { kind: "secret", secret: "tdarr:api-key" },
   ],
 } as unknown as Waiting;
@@ -46,6 +51,9 @@ describe("a service held back until the operator gives what it needs", () => {
     );
     expect(waitingWords(through)).toBe(
       "qbittorrent waits for gluetun, which it runs through",
+    );
+    expect(waitingWords(beside)).toBe(
+      "tdarr-node waits for tdarr, which it runs beside",
     );
   });
 

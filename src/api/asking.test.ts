@@ -100,7 +100,7 @@ describe("asked", () => {
           {
             service: "tdarr-node",
             wants: [
-              { kind: "beside", service: "tdarr" },
+              { kind: "device", device: "/dev/dri" },
               { kind: "setting", setting: "tdarr:node-name", choices: null },
             ],
           },

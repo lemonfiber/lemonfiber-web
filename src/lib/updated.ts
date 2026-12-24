@@ -120,6 +120,9 @@ export function updateLines(report: Updated): readonly string[] {
   if (report.in_flight.length > 0) {
     lines.push(m.came_update_in_flight({ names: listed(report.in_flight) }));
   }
+  if (report.held !== undefined && report.held.length > 0) {
+    lines.push(m.came_update_held({ names: listed(report.held) }));
+  }
   for (const edit of report.stack_edits) {
     lines.push(m.came_edited({ path: edit.path }));
   }

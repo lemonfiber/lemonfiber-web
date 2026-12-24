@@ -78,6 +78,7 @@ import type { Inventory } from "./credentials";
 import { revokedLines } from "./revoked";
 import { valuedLines, type Values } from "./values";
 import { unvettedLines } from "./unvetted";
+import { heldLines } from "./waiting";
 import { subtitlesLines, type Subtitles } from "./subtitled";
 import { NONE_CALLED, type Called } from "./whose";
 
@@ -183,6 +184,7 @@ function lifecycleLines(report: Lifecycle): readonly string[] {
   if (starting.length > 0) {
     lines.push(m.came_still_starting({ names: listed(starting) }));
   }
+  lines.push(...heldLines(report.waiting ?? []));
 
   for (const conflict of report.port_conflicts ?? []) {
     lines.push(

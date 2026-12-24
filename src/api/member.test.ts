@@ -133,13 +133,25 @@ describe("a member's read", () => {
   it("reads a failure of the answering in lemonfiber's words", async () => {
     const said = "The media server did not answer.";
     const came = await heard(
-      reaching(saying(500, enveloped("error", failure(said)))),
+      reaching(
+        saying(
+          502,
+          enveloped("error", {
+            ...failure(said),
+            code: codeNamed("SERVER_SILENT"),
+          }),
+        ),
+      ),
       REQUESTS,
       "household",
     );
     expect(came).toEqual({
       at: "unanswered",
-      problem: { kind: "failed", message: said },
+      problem: {
+        kind: "failed",
+        message: said,
+        code: codeNamed("SERVER_SILENT"),
+      },
     });
   });
 
