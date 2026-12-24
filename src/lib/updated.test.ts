@@ -63,6 +63,13 @@ describe("what an update would change, or changed", () => {
     ]);
   });
 
+  it("names each service a change moves that the stack held back", () => {
+    expect(updateLines({ ...plan, held: ["tdarr", "tdarr-node"] })).toContain(
+      m.came_update_held({ names: "tdarr, tdarr-node" }),
+    );
+    expect(updateLines({ ...plan, held: [] })).toStrictEqual(updateLines(plan));
+  });
+
   it("names the operator's own overlay last, where it changes a service", () => {
     expect(
       updateLines({

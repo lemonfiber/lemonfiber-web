@@ -37,6 +37,8 @@ function wantedWords(wanted: Wanted): string {
       return m.waits_secret({ secret: wanted.secret });
     case "service":
       return m.waits_through({ service: wanted.service });
+    case "beside":
+      return m.waits_beside({ service: wanted.service });
     default:
       return m.waits_unrecognised();
   }

@@ -427,6 +427,7 @@
   "came_update_ended_unreached": "{service} stayed on {from}: the run stopped before reaching it.",
   "came_update_ended_other": "How {service} ended is not something this page has words for.",
   "came_update_in_flight": "Still coming down: {names}",
+  "came_update_held": "Not moved, because each is held back: {names}. The next update offers them again, and each starts on this build's version the first time it starts.",
   "action_line_declare": "Declare these limits",
   "action_line_lift": "Lift the limits",
   "action_downloads_pause": "Pause every download",
