@@ -15,6 +15,18 @@ import type { Wizard } from "./wizard";
 /** One question about the egress guard, in the order setup asks it. */
 export type GuardQuestion = Wizard["guard"][number];
 
+/** Every way a question can ask that this console can answer. */
+const ASKS = {
+  choice: true,
+  value: true,
+  secret: true,
+} as const satisfies Record<GuardQuestion["asks"], true>;
+
+/** Whether this console can answer a question: not one asking in a way it has no word for. */
+export function isAnswerable(question: GuardQuestion): boolean {
+  return Object.hasOwn(ASKS, question.asks);
+}
+
 /** A question answered with one of a setting's values. */
 type Choosing = Extract<GuardQuestion, { asks: "choice" }>;
 
@@ -64,13 +76,19 @@ export function offered(
     .map((one) => one.value);
 }
 
-/** Every question asked under the answers given, in the order setup asks them. */
+/**
+ * Every question asked under the answers given, in the order setup asks them.
+ * A question asking in a way this console has no word for is always asked.
+ */
 export function askedNow(
   questions: readonly GuardQuestion[],
   settings: Given,
 ): readonly GuardQuestion[] {
   return questions.filter(
-    (one) => one.asks === "choice" || met(questions, settings, one.needs),
+    (one) =>
+      one.asks === "choice" ||
+      !isAnswerable(one) ||
+      met(questions, settings, one.needs),
   );
 }
 
@@ -122,6 +140,8 @@ export function carrying(
         given.secrets[question.secret] = value;
         break;
       }
+      default:
+        return undefined;
     }
   }
   return { vpn: { carrying: given } };

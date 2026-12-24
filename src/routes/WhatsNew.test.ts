@@ -100,6 +100,16 @@ describe("what is new, on the overview", () => {
     expect(panel()).toHaveTextContent(m.news_unread_requests());
   });
 
+  it("says a kind it could not read that this page has no word for as such, beside the ones it has", () => {
+    const wider = {
+      ...requestsUnread,
+      unread: [...requestsUnread.unread, "alerts"],
+    } as unknown as News;
+    reading({ ok: true, value: wider }, allSeen);
+    expect(panel()).toHaveTextContent(m.news_unread_requests());
+    expect(panel()).toHaveTextContent(m.said_unrecognised());
+  });
+
   it("says why it could not be read", () => {
     const problem = unreachable();
     reading({ ok: false, problem });

@@ -258,4 +258,26 @@ describe("what an area left alone covers", () => {
       }),
     );
   });
+
+  it("names a thing of a kind this page has no word for by its name, beside the rest", () => {
+    const wider = {
+      area: "x",
+      area_cut: false,
+      why: "y",
+      why_cut: false,
+      covers: [
+        { kind: "socket", name: "/run/docker.sock" },
+        { kind: "setting", name: "TZ" },
+      ],
+      covers_more: 0,
+    } as unknown as Parameters<typeof coversLine>[0];
+    expect(coversLine(wider)).toBe(
+      m.unmanaged_covers({
+        things: listed([
+          m.named_unrecognised({ name: "/run/docker.sock" }),
+          m.unmanaged_setting({ name: "TZ" }),
+        ]),
+      }),
+    );
+  });
 });

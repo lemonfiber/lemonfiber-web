@@ -133,6 +133,8 @@ function fromWords(from: NonNullable<SecretRead["from"]>): string {
       return m.values_from_granted();
     case "minted":
       return m.values_from_minted();
+    default:
+      return m.word_unrecognised();
   }
 }
 

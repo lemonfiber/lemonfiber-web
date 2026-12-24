@@ -6,6 +6,7 @@
   import {
     askedNow,
     chosen,
+    isAnswerable,
     offered,
     type Given,
     type GuardQuestion,
@@ -36,12 +37,21 @@
   what it is for where lemonfiber says: each setting with values offered only
   where the answers before it allow them, a setting only the operator holds
   typed, and a secret typed into a box that hides it. A question whose needs
-  the answers leave unmet is not drawn, and its answer is not sent.
+  the answers leave unmet is not drawn, and its answer is not sent. A question
+  asking in a way this page has no word for is named, and nothing is sent
+  while it stands.
 -->
 <div class="guarding">
   <p class="prose"><Said text={m.wizard_guard_prose()} /></p>
-  {#each asked as question (question.asks === "secret" ? question.secret : question.setting)}
-    {#if question.asks === "choice"}
+  {#each asked as question, at (at)}
+    {#if !isAnswerable(question)}
+      <div class="question">
+        <p class="prose">
+          <Said text={m.named_unrecognised({ name: question.asks })} />
+        </p>
+        <p class="prose"><Said text={m.act_unrecognised()} /></p>
+      </div>
+    {:else if question.asks === "choice"}
       {@const offers = offered(questions, settings, question)}
       {@const description = descriptionOf(question)}
       <div class="question">

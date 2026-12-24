@@ -184,6 +184,20 @@ describe("what holding the curators to the choice would change, or changed", () 
     ]);
   });
 
+  it("names a curator standing, and a write coming, to words this page has no word for, beside how it differs", () => {
+    const wider = {
+      ...holding,
+      state: "paused",
+      applied: { outcome: "deferred" },
+    } as unknown as CuratorSync;
+    expect(syncLines([wider])).toStrictEqual([
+      curatorLine(holding, m.word_unrecognised()),
+      ...holding.differences,
+      m.came_sync_no_change(),
+      m.said_unrecognised(),
+    ]);
+  });
+
   it("says an edit by hand stood, and a refusal in lemonfiber's words", () => {
     const kept = {
       ...holding,

@@ -138,6 +138,23 @@ describe("what fetching subtitles or proving the wiring came to", () => {
     ]);
   });
 
+  it("names a title whose fetch came to something this page has no word for, beside the others", () => {
+    const wider = {
+      ...fetchedAll,
+      fetched: [
+        { item: { which: "movies", id: 12 }, outcome: { state: "queued" } },
+        ...(fetchedAll.fetched ?? []).slice(3),
+      ],
+    } as unknown as typeof fetchedAll;
+    expect(subtitlesLines(wider).slice(0, 2)).toStrictEqual([
+      m.named_unrecognised({ name: m.subtitles_item_film({ id: "12" }) }),
+      m.came_subtitles_unanswered({
+        name: m.subtitles_item_series({ id: "8" }),
+        why: "The finder could not be reached.",
+      }),
+    ]);
+  });
+
   it("says a rehearsal changed nothing, and what it would have fetched", () => {
     expect(subtitlesLines(wouldFetch).slice(0, 2)).toStrictEqual([
       m.came_rehearsed(),

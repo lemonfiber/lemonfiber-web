@@ -3,6 +3,7 @@ import globals from "globals";
 import svelte from "eslint-plugin-svelte";
 import svelteParser from "svelte-eslint-parser";
 import tseslint from "typescript-eslint";
+import wireSwitch, { lookupMayMiss } from "./scripts/wire-switch.mjs";
 
 export default tseslint.config(
   {
@@ -34,6 +35,14 @@ export default tseslint.config(
         tsconfigRootDir: import.meta.dirname,
       },
     },
+    plugins: {
+      wire: {
+        rules: {
+          "switch-has-default": wireSwitch,
+          "lookup-may-miss": lookupMayMiss,
+        },
+      },
+    },
     rules: {
       "@typescript-eslint/no-explicit-any": "error",
       "@typescript-eslint/no-non-null-assertion": "error",
@@ -42,6 +51,13 @@ export default tseslint.config(
       "@typescript-eslint/no-unnecessary-condition": "error",
       "no-console": ["error", { allow: ["warn", "error"] }],
       eqeqeq: ["error", "always"],
+      "wire/switch-has-default": "error",
+      // A refusal code is read only once the SDK has checked it is one the
+      // contract lists, and the console names its own reads and actions.
+      "wire/lookup-may-miss": [
+        "error",
+        { spoken: ["RefusalCode", "ReadName", "ActionName"] },
+      ],
     },
   },
 

@@ -56,6 +56,8 @@ export function unlistedLine(catalogue: PluginCatalogue): string | undefined {
       return catalogue.entries.length === 0
         ? m.plug_catalogue_empty()
         : undefined;
+    default:
+      return m.said_unrecognised();
   }
 }
 

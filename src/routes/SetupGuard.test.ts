@@ -148,3 +148,42 @@ describe("what the tunnel step asks of the egress guard", () => {
     expect(screen.getByRole("radio", { name: "mullvad" })).toBeChecked();
   });
 });
+
+describe("a question the egress guard asks in a way this page has no word for", () => {
+  const drawing = { asks: "drawing", setting: "gluetun:region" };
+  const asking = {
+    ...tunnelling,
+    guard: [...tunnelling.guard, drawing],
+  } as unknown as typeof tunnelling;
+
+  it("is named beside the others, and the step sends nothing while it stands", async () => {
+    const { sent } = walked({
+      "/api/setup": asking,
+      "/api/setup/answer": onward,
+    });
+    await screen.findByRole("heading", { name: titleOfStep("vpn") });
+    expect(
+      screen.getByText(m.named_unrecognised({ name: "drawing" })),
+    ).toBeVisible();
+    expect(screen.getByText(m.act_unrecognised())).toBeVisible();
+
+    await userEvent.click(screen.getByRole("radio", { name: "custom" }));
+    await typeInto(
+      m.wizard_guard_value({ setting: "gluetun:addresses" }),
+      "198.51.100.2/32",
+    );
+    await typeInto(
+      m.wizard_guard_value({ setting: "gluetun:endpoint-ip" }),
+      "192.0.2.1",
+    );
+    await userEvent.type(keyBox("wireguard-key"), "a key");
+    expect(screen.getByText(m.wizard_guard_missing())).toBeVisible();
+    await userEvent.click(
+      screen.getByRole("button", { name: m.action_wizard_continue() }),
+    );
+    expect(sentTo(sent, "/api/setup/answer")).toStrictEqual([]);
+    expect(
+      screen.getByRole("heading", { name: titleOfStep("vpn") }),
+    ).toBeVisible();
+  });
+});

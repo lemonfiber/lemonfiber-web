@@ -83,6 +83,8 @@ function syncStateWords(state: CuratorSync["state"]): string {
       return m.sync_state_conflict();
     case "source-unavailable":
       return m.sync_state_source_unavailable();
+    default:
+      return m.word_unrecognised();
   }
 }
 
@@ -148,6 +150,8 @@ function appliedLines(applied: CuratorSync["applied"]): readonly string[] {
       return [m.came_sync_refused({ why: applied.why })];
     case "rehearsed":
       return [];
+    default:
+      return [m.said_unrecognised()];
   }
 }
 

@@ -37,6 +37,7 @@
   "settled_no_torrent": "Downloading torrents is not set up.",
   "settled_user_set": "Services run as user {uid} and group {gid}, both as you set them.",
   "settled_user_part": "Services run as user {uid} and group {gid}: you set one, and the other is that of the stack folder's owner, or 1000 where that owner is root or cannot be read.",
+  "settled_user_unrecognised": "Services run as user {uid} and group {gid}, chosen in a way this page has no word for.",
   "settled_user_owner": "Services run as user {uid} and group {gid}: you set neither, so both are those of the stack folder's owner, or 1000 where that owner is root or cannot be read.",
   "settled_done": "This stack is set up.",
   "settled_part_way": "Setup is part-way through.",

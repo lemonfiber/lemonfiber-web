@@ -75,6 +75,15 @@ describe("a running copy, in words", () => {
     );
   });
 
+  it("says a state this page has no word for as such, and still draws the share written", () => {
+    const wider = {
+      ...stalledRestore,
+      state: "throttled",
+    } as unknown as typeof stalledRestore;
+    expect(stateOf(wider)).toBe(m.said_unrecognised());
+    expect(shareOf(wider)).toBe(0.5);
+  });
+
   it("draws a stall as worth looking at, and anything else calm", () => {
     expect(toneOf(stalledRestore)).toBe("watch");
     expect(toneOf(pacedBackup)).toBe("calm");

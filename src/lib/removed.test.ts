@@ -4,6 +4,7 @@ import {
   everyTier,
   hostingLines,
   labelOfTier,
+  type Tier,
   storedLines,
   uninstallLines,
   wordOfHosting,
@@ -294,5 +295,11 @@ describe("the four removals", () => {
       m.tier_configuration(),
       m.tier_media(),
     ]);
+  });
+
+  it("name a removal the stack answers for in a word this page has no word for as such", () => {
+    expect(labelOfTier("archive" as unknown as Tier)).toBe(
+      m.said_unrecognised(),
+    );
   });
 });

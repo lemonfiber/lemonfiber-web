@@ -30,6 +30,8 @@ function wordOfPulling(pulling: Pulling): string {
       return m.came_pulling_fetching();
     case "stopped":
       return m.came_pulling_stopped();
+    default:
+      return m.word_unrecognised();
   }
 }
 

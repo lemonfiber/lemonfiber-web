@@ -194,6 +194,19 @@ describe("what a form takes", () => {
       3,
     );
   });
+
+  it("says a step, a way out, a library, a protocol or an amount the stack names in a word this page has no word for as such", () => {
+    const wider = "from-a-newer-stack" as unknown as never;
+    expect([
+      titleOfStep(wider),
+      proseOfStep(wider),
+      titleOfRecovery(wider),
+      proseOfRecovery(wider),
+      wordOfLibrary(wider),
+      wordOfIndexerProtocol(wider),
+      wordOfAppetite(wider),
+    ]).toStrictEqual(Array.from({ length: 7 }, () => m.said_unrecognised()));
+  });
 });
 
 describe("what a refused step says", () => {

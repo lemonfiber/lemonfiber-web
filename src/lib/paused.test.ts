@@ -19,6 +19,24 @@ describe("what pausing or resuming every download came to", () => {
     ]);
   });
 
+  it("names a client doing something this page has no word for, with what it was doing, beside the others", () => {
+    const wider = {
+      ...paused,
+      clients: [
+        { client: "qbittorrent", was: "fetching", now: "seeding-only" },
+        { client: "sabnzbd", unreached },
+      ],
+    } as unknown as typeof paused;
+    expect(pausingLines(wider)).toStrictEqual([
+      m.came_paused_moved({
+        client: "qbittorrent",
+        was: fetching,
+        now: m.word_unrecognised(),
+      }),
+      m.came_paused_unreached({ client: "sabnzbd", said: unreached }),
+    ]);
+  });
+
   it("passes lemonfiber's caution about a spent cap on as it is", () => {
     expect(pausingLines(resumed)).toStrictEqual([
       m.came_paused_moved({

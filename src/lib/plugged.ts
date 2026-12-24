@@ -313,6 +313,8 @@ function whenLines(on: PluginRecipe["on"]): readonly string[] {
     case "install":
     case undefined:
       return [];
+    default:
+      return [m.plug_recipe_on_unrecognised()];
   }
 }
 

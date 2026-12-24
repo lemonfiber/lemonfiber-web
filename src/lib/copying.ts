@@ -58,6 +58,8 @@ export function stateOf(running: Running): string {
       return m.copying_paced({ limit: rate(running.limit) });
     case "stalled":
       return m.copying_stalled({ wrote: whenOf(running.wrote) });
+    default:
+      return m.said_unrecognised();
   }
 }
 

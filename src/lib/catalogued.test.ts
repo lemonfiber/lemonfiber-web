@@ -65,6 +65,16 @@ describe("why the catalogue lists nothing", () => {
   });
 });
 
+describe("a catalogue standing in a word this page has no word for", () => {
+  it("says so, and lists nothing it was not told was listed", () => {
+    const wider = { state: "paused" } as unknown as typeof listed;
+    expect(shownOf({ ok: true, value: wider })).toStrictEqual({
+      said: m.said_unrecognised(),
+      entries: [],
+    });
+  });
+});
+
 describe("what the catalogue section draws", () => {
   it("lists entries only where the catalogue was read", () => {
     expect(shownOf({ ok: true, value: listed })).toStrictEqual({

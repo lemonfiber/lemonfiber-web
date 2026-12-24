@@ -71,7 +71,7 @@ function wordOfWatched(kinds: readonly TitleKind[]): string {
 }
 
 /** What each kind asked for in no unit is called as a choice, many of them. */
-const KIND_WORDS: Readonly<Record<TitleKind, () => string>> = {
+const KIND_WORDS: Readonly<Partial<Record<TitleKind, () => string>>> = {
   tv: m.found_kind_series,
   movies: m.found_kind_films,
   music: m.found_kind_music,
@@ -83,9 +83,7 @@ const KIND_WORDS: Readonly<Record<TitleKind, () => string>> = {
 
 /** What a kind asked for in no unit is called as a choice, many of them. */
 export function wordOfKind(kind: TitleKind): string {
-  return Object.hasOwn(KIND_WORDS, kind)
-    ? KIND_WORDS[kind]()
-    : m.found_kind_unrecognised();
+  return (KIND_WORDS[kind] ?? m.found_kind_unrecognised)();
 }
 
 /** What one title of a kind is called, where it was found in no unit. */

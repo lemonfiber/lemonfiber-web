@@ -62,6 +62,18 @@ describe("what taking somebody out cost", () => {
     expect(departureLines({ ...removedKit, requests })[1]).toBe(said);
   });
 
+  it("names them where how far it got is a word this page has no word for, and says what went with them", () => {
+    const wider = {
+      ...removedKit,
+      revoked: "suspended",
+    } as unknown as Departure;
+    expect(departureLines(wider)).toStrictEqual([
+      m.named_unrecognised({ name }),
+      m.came_remove_requests({ count: 3 }),
+      removedKit["watch-history"],
+    ]);
+  });
+
   it.each([
     ["everywhere", true, m.came_remove_both({ name })],
     ["everywhere", false, m.came_remove_media({ name })],

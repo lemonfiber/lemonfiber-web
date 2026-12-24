@@ -69,6 +69,7 @@
   "work_ended_released": "{job} was ended before it finished, because its name was released.",
   "work_ended_let_go": "{job} was let go before it finished, because nothing asked about it for too long.",
   "work_ended_quiet": "{job} ended before it finished, because the services it followed stopped saying anything.",
+  "work_ended_unrecognised": "{job} ended for a reason this page has no word for.",
   "came_heading": "What it came to",
   "came_rehearsed": "This was a rehearsal, so nothing was changed.",
   "came_exit": "Compose ended with status {status}, where 0 means everything went through.",
@@ -612,6 +613,7 @@
   "action_grant_give_yes": "Grant as {offer}",
   "grant_carries": "the {of} credential {credential}",
   "grant_carries_yours": "your own {credential}",
+  "grant_carries_unrecognised": "the credential {credential}, held by someone this page has no word for",
   "grant_carries_unnamed": "a service's credential {credential}",
   "grant_why_yours": "{plugin} is a third-party plugin, so its service is handed {carried} only once you grant it."
 }

@@ -45,6 +45,8 @@ function accountsWent(report: Departure): string {
         : m.came_remove_media_unread({ name });
     case "nothing":
       return m.came_remove_nothing({ name });
+    default:
+      return m.named_unrecognised({ name });
   }
 }
 

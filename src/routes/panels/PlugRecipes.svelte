@@ -2,6 +2,7 @@
   import Said from "../../components/Said.svelte";
   import Switch from "../../components/Switch.svelte";
   import { pairLines, recipeLines } from "../../lib/plugged";
+  import { isRecipeDecidable } from "../../lib/decided";
   import type { PluginRecipe } from "../../lib/proving";
   import * as m from "../../paraglide/messages.js";
 
@@ -40,7 +41,9 @@
                 <li><Said text={line} /></li>
               {/each}
             </ul>
-            {#if pair.approval !== undefined}
+            {#if pair.approval !== undefined && !isRecipeDecidable(recipe)}
+              <p class="prose"><Said text={m.act_unrecognised()} /></p>
+            {:else if pair.approval !== undefined}
               {@const approval = pair.approval}
               <Switch
                 on={approved.includes(approval)}

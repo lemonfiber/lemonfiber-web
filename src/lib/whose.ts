@@ -15,6 +15,7 @@
  */
 import type { GrantOwner } from "@lemonfiber/sdk-ts/contract";
 import { said } from "./said";
+import { isOwnerDecidable } from "./decided";
 import * as m from "../paraglide/messages.js";
 
 /** What the credentials read calls each credential, by the setting it is held under. */
@@ -50,6 +51,9 @@ export function sameOwner(one: Carrying, other: Carrying): boolean {
  */
 export function carried(grant: Carrying, called: Called): string {
   const { credential, of } = grant;
+  if (!isOwnerDecidable(grant.owner)) {
+    return m.grant_carries_unrecognised({ credential });
+  }
   if (yours(grant)) {
     return m.grant_carries_yours({
       credential: called.get(credential) ?? credential,

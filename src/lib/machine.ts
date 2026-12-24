@@ -142,6 +142,8 @@ function userLine(user: Settled["service_user"]): string {
       return m.settled_user_part(ids);
     case "stack-owner":
       return m.settled_user_owner(ids);
+    default:
+      return m.settled_user_unrecognised(ids);
   }
 }
 
@@ -154,6 +156,8 @@ function setUpLine(setup: Settled["setup"]): string {
       return m.settled_part_way();
     case "none":
       return m.settled_none();
+    default:
+      return m.said_unrecognised();
   }
 }
 
