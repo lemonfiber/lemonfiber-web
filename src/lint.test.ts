@@ -37,26 +37,37 @@ async function wireFindings(code: string): Promise<readonly string[]> {
   }
 }
 
-const header = `import type { GrantOwner } from "@lemonfiber/sdk-ts/contract";\n`;
+/**
+ * A set the contract keeps closed: the tag picking a variant of an object union,
+ * which the SDK does not widen with `Unlisted` and a newer stack can still
+ * add a word to.
+ */
+const header = `import type { Wanted } from "@lemonfiber/sdk-ts/contract";\n`;
 
 describe("the lint rules that keep a word the stack sends from going blank", () => {
   it("refuse a switch with no default, and a table looked up by such a word that cannot miss", async () => {
     const findings = await wireFindings(`${header}
-export function whose(owner: GrantOwner): string {
-  switch (owner) {
-    case "operator":
-      return "yours";
+export function what(wanted: Wanted): string {
+  switch (wanted.kind) {
+    case "setting":
+      return "a setting";
+    case "secret":
+      return "a secret";
     case "service":
-      return "a service's";
+      return "a service";
+    case "beside":
+      return "a service beside";
   }
 }
 
-const WORDS: Readonly<Record<GrantOwner, string>> = {
-  operator: "yours",
-  service: "a service's",
+const WORDS: Readonly<Record<Wanted["kind"], string>> = {
+  setting: "a setting",
+  secret: "a secret",
+  service: "a service",
+  beside: "a service beside",
 };
 
-export const wordOf = (owner: GrantOwner): string => WORDS[owner];
+export const wordOf = (wanted: Wanted): string => WORDS[wanted.kind];
 `);
     expect(findings).toStrictEqual([
       "wire/lookup-may-miss",
@@ -66,23 +77,30 @@ export const wordOf = (owner: GrantOwner): string => WORDS[owner];
 
   it("take a switch with a default, and a table that can miss", async () => {
     const findings = await wireFindings(`${header}
-export function whose(owner: GrantOwner): string {
-  switch (owner) {
-    case "operator":
-      return "yours";
+export function what(wanted: Wanted): string {
+  switch (wanted.kind) {
+    case "setting":
+      return "a setting";
+    case "secret":
+      return "a secret";
     case "service":
-      return "a service's";
+      return "a service";
+    case "beside":
+      return "a service beside";
     default:
-      return "someone";
+      return "something";
   }
 }
 
-const WORDS: Readonly<Partial<Record<GrantOwner, string>>> = {
-  operator: "yours",
-  service: "a service's",
+const WORDS: Readonly<Partial<Record<Wanted["kind"], string>>> = {
+  setting: "a setting",
+  secret: "a secret",
+  service: "a service",
+  beside: "a service beside",
 };
 
-export const wordOf = (owner: GrantOwner): string => WORDS[owner] ?? "someone";
+export const wordOf = (wanted: Wanted): string =>
+  WORDS[wanted.kind] ?? "something";
 `);
     expect(findings).toStrictEqual([]);
   }, 120_000);

@@ -21,6 +21,7 @@ import {
   type Reading,
   type SetupAnswerBody,
 } from "@lemonfiber/sdk-ts";
+import type { Unlisted } from "@lemonfiber/sdk-ts/contract";
 import { originWords } from "./configured";
 import * as m from "../paraglide/messages.js";
 
@@ -118,6 +119,29 @@ export type Asking = Exclude<
   WizardStep,
   "welcome" | "preflight" | "prerequisites" | "review"
 >;
+
+/** Each question this page has words and a form for. */
+const ANSWERABLE: Readonly<Record<Exclude<Asking, Unlisted>, true>> = {
+  protocols: true,
+  vpn: true,
+  "data-location": true,
+  credentials: true,
+  "indexer-protocol": true,
+  provider: true,
+  "service-user": true,
+  library: true,
+  household: true,
+  notifications: true,
+  autostart: true,
+};
+
+/**
+ * Whether this page has a form for a question: not one the stack asks in a
+ * word this page has no word for, which this page has to be updated to answer.
+ */
+export function answerable(step: Asking): step is Exclude<Asking, Unlisted> {
+  return Object.hasOwn(ANSWERABLE, step);
+}
 
 /** Whether a step asks a question, rather than being acknowledged. */
 export function asks(step: WizardStep): step is Asking {

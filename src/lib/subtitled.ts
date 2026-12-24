@@ -65,6 +65,7 @@ export function languagesLine(languages: readonly string[]): string {
 export function providerLine(state: SubtitleProvider["state"]): string {
   if (state === "working") return m.subtitles_provider_working();
   if (state === "off") return m.subtitles_provider_off();
+  if (typeof state === "string") return m.said_unrecognised();
   if ("rate-limited" in state) {
     return m.subtitles_provider_limited({
       when: whenOf(state["rate-limited"].until),

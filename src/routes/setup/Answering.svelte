@@ -13,6 +13,7 @@
     MOST_ID,
     MOST_PORT,
     NNTP_TLS_PORT,
+    answerable,
     wholeTyped,
     indexerProtocolNamed,
     wordOfAppetite,
@@ -109,6 +110,8 @@
         return { notifications: appetite };
       case "autostart":
         return { autostart };
+      default:
+        return undefined;
     }
   });
 
@@ -136,6 +139,7 @@
 
   /** What is still missing while the answer cannot be sent. */
   const missing = $derived.by(() => {
+    if (!answerable(step)) return m.act_unrecognised();
     if (step === "indexer-protocol") return m.wizard_missing_chosen();
     if (step !== "vpn") return m.wizard_missing();
     return carrying ? m.wizard_guard_missing() : m.wizard_missing_understood();
@@ -349,7 +353,7 @@
         appetite = chosenFrom(everyAppetite, value, appetite);
       }}
     />
-  {:else}
+  {:else if step === "autostart"}
     <Choice
       words={m.wizard_autostart_on()}
       on={autostart}

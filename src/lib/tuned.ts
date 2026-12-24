@@ -89,8 +89,17 @@ function syncStateWords(state: CuratorSync["state"]): string {
 }
 
 /** A quality profile's limit, in a word. */
-function limitWord(limit: "minimum" | "cutoff"): string {
-  return limit === "minimum" ? m.sync_limit_minimum() : m.sync_limit_cutoff();
+function limitWord(
+  limit: NonNullable<CuratorSync["diff"]["limits_changed"]>[number]["limit"],
+): string {
+  switch (limit) {
+    case "minimum":
+      return m.sync_limit_minimum();
+    case "cutoff":
+      return m.sync_limit_cutoff();
+    default:
+      return m.word_unrecognised();
+  }
 }
 
 /** What reconciling one curator to the choice creates, changes and removes. */

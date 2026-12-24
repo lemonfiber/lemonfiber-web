@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
+import type { Unlisted } from "@lemonfiber/sdk-ts/contract";
 import { beforeEach, describe, expect, it } from "vitest";
 import { enveloped, sentTo, walked } from "./setup/Setup.testing";
 import { ran } from "./fixture";
@@ -428,6 +429,24 @@ describe("walking the steps", () => {
     expect(sentTo(sent, "/api/setup/answer")).toStrictEqual([
       '{"autostart":false}',
     ]);
+  });
+
+  it("offers no form for a question asked in a word this page has no word for, and sends nothing for it", async () => {
+    const asked = "drawing" as Unlisted;
+    const { sent } = walked({
+      "/api/setup": on(asked),
+      "/api/setup/answer": reviewing,
+    });
+    await screen.findByRole("heading", { name: titleOfStep(asked) });
+    expect(screen.getByText(m.act_unrecognised())).toBeVisible();
+    expect(
+      screen.queryByRole("switch", { name: m.wizard_autostart_on() }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: m.wizard_autostart_on() }),
+    ).toBeNull();
+    await press(m.action_wizard_continue());
+    expect(sentTo(sent, "/api/setup/answer")).toStrictEqual([]);
   });
 
   it("hands a key refused on a step on to whoever asks for another", async () => {

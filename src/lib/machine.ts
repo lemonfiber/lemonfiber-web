@@ -118,9 +118,7 @@ export function stackReadout(stack: Stack): Readout {
   ];
   return {
     lines: [
-      stack.source === "bundled"
-        ? m.stack_bundled()
-        : m.stack_own({ path: stack.source.own }),
+      sourceLine(stack.source),
       m.stack_project({ path: stack.project }),
       m.stack_env({ path: stack.env }),
     ],
@@ -130,6 +128,13 @@ export function stackReadout(stack: Stack): Readout {
     })),
     commands,
   };
+}
+
+/** Where the stack's files come from, in a line. */
+function sourceLine(source: Stack["source"]): string {
+  if (source === "bundled") return m.stack_bundled();
+  if (typeof source === "string") return m.said_unrecognised();
+  return m.stack_own({ path: source.own });
 }
 
 /** Where the user the services run as came from, in a line. */
