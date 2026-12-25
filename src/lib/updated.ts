@@ -14,6 +14,7 @@
 import type { ByKind } from "@lemonfiber/sdk-ts";
 import { listed } from "./listed";
 import { unvettedLines } from "./unvetted";
+import { firstStartLines } from "./claimed";
 import * as m from "../paraglide/messages.js";
 
 /** Where the stack stands against its pins, and what moving would come to. */
@@ -123,6 +124,7 @@ export function updateLines(report: Updated): readonly string[] {
   if (report.held !== undefined && report.held.length > 0) {
     lines.push(m.came_update_held({ names: listed(report.held) }));
   }
+  lines.push(...firstStartLines(report));
   for (const edit of report.stack_edits) {
     lines.push(m.came_edited({ path: edit.path }));
   }

@@ -21,6 +21,7 @@ import type { ByKind } from "@lemonfiber/sdk-ts";
 import { listed } from "./listed";
 import { unvettedLines } from "./unvetted";
 import { stillHeldLines } from "./waiting";
+import { claimLines } from "./claimed";
 import * as m from "../paraglide/messages.js";
 
 /** Every setting and secret, and what changing settings came to. */
@@ -182,7 +183,11 @@ export function changeLines(change: Change): readonly string[] {
   if (change.starts.length > 0) {
     lines.push(m.values_starts({ services: listed(change.starts) }));
   }
-  return [...lines, ...stillHeldLines(change.waiting)];
+  return [
+    ...lines,
+    ...claimLines(change.claimed ?? [], change.unchecked ?? []),
+    ...stillHeldLines(change.waiting),
+  ];
 }
 
 /** What a change that ran came to, line by line. */
@@ -200,7 +205,11 @@ function madeLines(change: Change): readonly string[] {
   if (change.applied && change.starts.length > 0) {
     lines.push(m.values_starts({ services: listed(change.starts) }));
   }
-  return [...lines, ...stillHeldLines(change.waiting)];
+  return [
+    ...lines,
+    ...claimLines(change.claimed ?? [], change.unchecked ?? []),
+    ...stillHeldLines(change.waiting),
+  ];
 }
 
 /**
@@ -224,7 +233,10 @@ function enteredLines(entered: Entered): readonly string[] {
   if (starts.length > 0) {
     lines.push(m.values_starts({ services: listed(starts) }));
   }
-  return lines;
+  return [
+    ...lines,
+    ...claimLines(entered.claimed ?? [], entered.unchecked ?? []),
+  ];
 }
 
 /**
