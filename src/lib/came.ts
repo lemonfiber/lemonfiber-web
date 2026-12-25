@@ -79,6 +79,8 @@ import { revokedLines } from "./revoked";
 import { valuedLines, type Values } from "./values";
 import { unvettedLines } from "./unvetted";
 import { heldLines } from "./waiting";
+import { wiringLines } from "./wired";
+import { firstStartLines, unstoppedLines } from "./claimed";
 import { subtitlesLines, type Subtitles } from "./subtitled";
 import { NONE_CALLED, type Called } from "./whose";
 
@@ -101,12 +103,6 @@ export type Lifecycle = ByKind["lifecycle"]["data"];
 
 /** What wiring the programs to each other came to. */
 export type Seeded = ByKind["seed"]["data"];
-
-/** One connection a wiring pass attempted, and how it turned out. */
-type Wired = Seeded["wirings"][number];
-
-/** How one connection turned out, as the report names it. */
-type WiredAs = Wired["state"]["state"];
 
 /** What a run of the checks found. */
 export type Checked = ByKind["doctor"]["data"];
@@ -184,7 +180,7 @@ function lifecycleLines(report: Lifecycle): readonly string[] {
   if (starting.length > 0) {
     lines.push(m.came_still_starting({ names: listed(starting) }));
   }
-  lines.push(...heldLines(report.waiting ?? []));
+  lines.push(...heldLines(report.waiting ?? []), ...firstStartLines(report));
 
   for (const conflict of report.port_conflicts ?? []) {
     lines.push(
@@ -244,109 +240,6 @@ function switchedLines(switched: Lifecycle["switched"]): readonly string[] {
   return lines;
 }
 
-/** A way a connection can turn out that carries nothing but its name. */
-type Bare = Exclude<
-  WiredAs,
-  | "conflicted"
-  | "observed"
-  | "skipped"
-  | "failed"
-  | "refused"
-  | "unmatched"
-  | "not-granted"
-  | "restarted"
-  | "kept"
->;
-
-/**
- * Every way a connection can turn out that carries nothing but its name, in the
- * order they are worth reading. Each is said of every connection that turned out
- * that way at once.
- */
-const everyBare: readonly Bare[] = [
-  "drifted",
-  "stale",
-  "wired",
-  "would-wire",
-  "would-adopt",
-  "adopted",
-  "would-take-back",
-  "taken-back",
-  "already-wired",
-  "unmanaged",
-];
-
-/** What a connection turning out each way is called, above the connections. */
-const BARE_WORDS: Readonly<
-  Record<Bare, (said: { connections: string }) => string>
-> = {
-  drifted: m.came_wiring_drifted,
-  stale: m.came_wiring_stale,
-  wired: m.came_wiring_wired,
-  "would-wire": m.came_wiring_would,
-  "would-adopt": m.came_wiring_would_adopt,
-  adopted: m.came_wiring_adopted,
-  "would-take-back": m.came_wiring_would_take_back,
-  "taken-back": m.came_wiring_taken_back,
-  "already-wired": m.came_wiring_already,
-  unmanaged: m.came_wiring_unmanaged,
-};
-
-/**
- * What one connection that carries words of its own came to, or nothing where
- * it carries none. The words are lemonfiber's, or the service's, as given.
- */
-function ownLine(wiring: Wired): string | undefined {
-  const { connection, state } = wiring;
-  switch (state.state) {
-    case "conflicted":
-      return m.came_wiring_conflicted({
-        connection,
-        yours: state.yours ?? m.came_value_cleared(),
-        ours: state.ours,
-      });
-    case "observed":
-      return m.came_wiring_observed({ connection, reason: state.reason });
-    case "skipped":
-      return m.came_wiring_skipped({ connection, reason: state.reason });
-    case "restarted":
-      return m.came_wiring_restarted({ connection, service: state.service });
-    case "failed":
-      return m.came_wiring_failed({ connection, detail: state.detail });
-    case "refused":
-      return m.came_wiring_refused({ connection, reason: state.reason });
-    case "unmatched":
-      return m.came_wiring_unmatched({ connection, reason: state.reason });
-    case "not-granted":
-      return m.came_wiring_not_granted({
-        connection,
-        credential: state.credential,
-        cure: state.cure,
-      });
-    case "kept":
-      return m.came_wiring_kept({ connection, path: state.path });
-    case "drifted":
-    case "stale":
-    case "wired":
-    case "would-wire":
-    case "would-adopt":
-    case "adopted":
-    case "would-take-back":
-    case "taken-back":
-    case "already-wired":
-    case "unmanaged":
-      return undefined;
-    default:
-      return undefined;
-  }
-}
-
-/** Whether a connection turned out in a way this page has words for. */
-function known(wiring: Wired): boolean {
-  const said: readonly string[] = everyBare;
-  return said.includes(wiring.state.state) || ownLine(wiring) !== undefined;
-}
-
 /** What a wiring pass did, line by line. */
 function seedLines(report: Seeded): readonly string[] {
   const lines: string[] = [];
@@ -354,34 +247,11 @@ function seedLines(report: Seeded): readonly string[] {
   if (report.assessment === "unassessable") {
     lines.push(m.came_unassessable());
   }
-  for (const wiring of report.wirings) {
-    if (wiring.severity.severity === "warning") {
-      lines.push(
-        m.came_wiring_broken({
-          connection: wiring.connection,
-          breakage: wiring.severity.breakage,
-          remediation: wiring.severity.remediation,
-        }),
-      );
-    }
-    const own = ownLine(wiring);
-    if (own !== undefined) lines.push(own);
-  }
-  for (const state of everyBare) {
-    const connections = report.wirings
-      .filter((wiring) => wiring.state.state === state)
-      .map((wiring) => wiring.connection);
-    if (connections.length > 0) {
-      lines.push(BARE_WORDS[state]({ connections: listed(connections) }));
-    }
-  }
-  const others = report.wirings
-    .filter((wiring) => !known(wiring))
-    .map((wiring) => wiring.connection);
-  if (others.length > 0) {
-    lines.push(m.came_wiring_other({ connections: listed(others) }));
-  }
-  return lines;
+  return [
+    ...lines,
+    ...wiringLines(report.wirings),
+    ...unstoppedLines(report.unstopped ?? []),
+  ];
 }
 
 /** What putting the checks right, or reverting what was done, came to. */

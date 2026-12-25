@@ -29,6 +29,7 @@ import {
 } from "../api/values";
 import { overlaid } from "../api/overlays";
 import { unvettedLines } from "./unvetted";
+import { claimLines } from "./claimed";
 
 describe("whose a setting is", () => {
   it("names lemonfiber's own apart from a plugin's", () => {
@@ -290,5 +291,51 @@ describe("what a record of a secret entered says", () => {
       "Nothing was kept for gluetun:wireguard-key.",
       "Of gluetun",
     ]);
+  });
+});
+
+/** A claim a first start asked, that somebody else holds the part it asked of. */
+const refusedClaim = {
+  connection: "Plex into lemonfiber",
+  severity: { severity: "informational" as const },
+  state: {
+    state: "refused" as const,
+    reason: "somebody else holds this server",
+  },
+};
+
+const unchecked = [
+  { service: "plex", adapter: "plex-claim", why: "it did not answer" },
+];
+
+describe("what a change or a secret entered says of the claims its starts asked", () => {
+  it("says each claim a change would ask, and each it asked once made, before what stays held back", () => {
+    const claiming: Change = {
+      ...movingTunnel,
+      claimed: [refusedClaim],
+      unchecked,
+    };
+    const claims = claimLines([refusedClaim], unchecked);
+    expect(changeLines(claiming).slice(-claims.length - 2)).toStrictEqual([
+      ...claims,
+      "Held back until you give what they need to start",
+      "gluetun waits for the secret gluetun:wireguard-key",
+    ]);
+    expect(
+      valuedLines({ ...madeSet, change: { ...claiming, applied: true } }),
+    ).toStrictEqual(expect.arrayContaining([...claims]));
+  });
+
+  it("says each claim entering a secret asked", () => {
+    const { entered } = enteredKey;
+    expect(
+      valuedLines({
+        ...enteredKey,
+        entered:
+          entered === undefined || entered === null
+            ? null
+            : { ...entered, claimed: [refusedClaim], unchecked },
+      }).slice(-3),
+    ).toStrictEqual([...claimLines([refusedClaim], unchecked)]);
   });
 });

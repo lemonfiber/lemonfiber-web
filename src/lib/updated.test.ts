@@ -5,6 +5,7 @@ import { moved, plan } from "../api/lines";
 import * as m from "../paraglide/messages.js";
 import { overlaid } from "../api/overlays";
 import { unvettedLines } from "./unvetted";
+import { firstStartLines } from "./claimed";
 
 const [sonarr, jellyfin] = plan.changes as [Step, Step];
 
@@ -156,5 +157,29 @@ describe("what an update would change, or changed", () => {
     expect(linesOf({ kind: "update", report: plan })).toStrictEqual(
       updateLines(plan),
     );
+  });
+});
+
+/** A claim a first start asked, that somebody else holds the part it asked of. */
+const refusedClaim = {
+  connection: "Plex into lemonfiber",
+  severity: { severity: "informational" as const },
+  state: {
+    state: "refused" as const,
+    reason: "somebody else holds this server",
+  },
+};
+
+describe("what the first start of a service an update moved came to", () => {
+  it("says it as a start says it, before the files edited by hand", () => {
+    const first = {
+      claimed: [refusedClaim],
+      unclaimed: [{ service: "plex", why: "open still" }],
+    };
+    const lines = updateLines({ ...plan, ...first });
+    expect(lines).toStrictEqual(
+      expect.arrayContaining([...firstStartLines(first)]),
+    );
+    expect(lines).toContain(m.came_unclaimed_stopped({ names: "plex" }));
   });
 });

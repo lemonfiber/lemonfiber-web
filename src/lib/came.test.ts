@@ -41,6 +41,7 @@ import * as m from "../paraglide/messages.js";
 import { NONE_CALLED } from "./whose";
 import { overlaid } from "../api/overlays";
 import { unvettedLines } from "./unvetted";
+import { firstStartLines, unstoppedLines } from "./claimed";
 
 /** A run of the checks in which nothing was found. */
 const allWell: Checked = { rehearsed: false, overall: "healthy", findings: [] };
@@ -187,6 +188,17 @@ describe("what a start, stop, switch, restart or fetch came to", () => {
       expect.arrayContaining([...heldLines(waiting)]),
     );
     expect(said({ waiting: [] })).toHaveLength(1);
+  });
+
+  it("says what the first start of a service came to, after what it holds back", () => {
+    const first = {
+      claimed: [wiring({ state: "refused", reason: "somebody else holds it" })],
+      unclaimed: [{ service: "plex", why: "open still" }],
+      unstopped: [{ service: "plex", because: "the engine did not answer" }],
+    };
+    expect(said(first)).toStrictEqual(
+      expect.arrayContaining([...firstStartLines(first)]),
+    );
   });
 
   it("names a port another project already answers on", () => {
@@ -391,6 +403,33 @@ describe("what wiring the programs to each other came to", () => {
       ).toStrictEqual([words({ connections: "A into B, C into D" })]);
     },
   );
+
+  it("says what a connection restarting left as it was, in the words given", () => {
+    expect(
+      seeded({
+        wirings: [
+          wiring({
+            state: "restarted",
+            service: "sonarr",
+            left: "tdarr-node, which waits for a secret",
+          }),
+        ],
+      }),
+    ).toStrictEqual([
+      m.came_wiring_restarted_left({
+        connection: "SABnzbd into Sonarr",
+        service: "sonarr",
+        left: "tdarr-node, which waits for a secret",
+      }),
+    ]);
+  });
+
+  it("says each service a stop of a part it could not claim left running", () => {
+    const unstopped = [
+      { service: "plex", because: "the engine did not answer" },
+    ];
+    expect(seeded({ unstopped })).toStrictEqual([...unstoppedLines(unstopped)]);
+  });
 
   // A running lemonfiber can be wider than the contract this build knows.
   it("names a connection that turned out in a way it has no words for", () => {

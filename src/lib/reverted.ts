@@ -14,6 +14,8 @@
  */
 import type { ByKind } from "@lemonfiber/sdk-ts";
 import { listed } from "./listed";
+import { wiringLines } from "./wired";
+import { unstoppedLines } from "./claimed";
 import * as m from "../paraglide/messages.js";
 
 /** What a full reset would revert, or reverted. */
@@ -76,5 +78,9 @@ export function resetLines(report: Reset): readonly string[] {
     );
   }
   lines.push(...(report.guards ?? []).map(done ? guardMoved : guardWouldMove));
-  return lines;
+  const notPutBack = report.not_put_back ?? [];
+  if (notPutBack.length > 0) {
+    lines.push(m.came_reset_not_put_back(), ...wiringLines(notPutBack));
+  }
+  return [...lines, ...unstoppedLines(report.unstopped ?? [])];
 }
