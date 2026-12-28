@@ -13,6 +13,8 @@
   } from "../../lib/offline";
   import { readingOf, titleOfDoing } from "../../lib/work";
   import { Desk } from "../desk.svelte";
+  import { Abling } from "../abling.svelte";
+  import { actedAt, standingAt } from "../../lib/able";
   import { Listening } from "../listening.svelte";
   import { besideOf } from "../telling";
   import * as m from "../../paraglide/messages.js";
@@ -60,6 +62,22 @@
   /** Whether the stack started, so there is something to connect. */
   const running = $derived(started?.at === "done" && waiting === undefined);
 
+  const abling = new Abling({
+    reaching: () => reaching,
+    onrefused: () => {
+      onrefused();
+    },
+  });
+
+  /** Whether lemonfiber says a browser can play nothing here, once the stack runs. */
+  const unset = $derived(
+    standingAt(abling.able, actedAt("play")) === "unconfigured",
+  );
+
+  $effect(() => {
+    if (running) void abling.read();
+  });
+
   /** Say yes to the parts a start installs, which is the same start again. */
   function agree(unanswered: Unanswered, approved: readonly string[]): void {
     void desk.answer(unanswered, "up", agreedStart(unanswered, approved));
@@ -84,6 +102,8 @@
   A pass that left a connection to be made is not called finished: it names each
   one, and connecting stays one press away. What the stack says while either runs
   stands beside its record.
+  Once the stack runs, that a browser can play nothing here yet is said, where
+  lemonfiber says so.
   The console is one press away throughout, and leaving early lands
   on the overview, where the same two controls are.
 -->
@@ -109,6 +129,10 @@
     />
     <Action label={m.action_wizard_open()} onclick={onopen} />
   </div>
+
+  {#if unset}
+    <p class="prose"><Said text={m.wizard_browser_unset()} /></p>
+  {/if}
 
   <div class="records" role="status" aria-label={m.wizard_written_asked()}>
     {#each rowsOf(desk.work, (one) => one.id) as { key, row: one } (key)}

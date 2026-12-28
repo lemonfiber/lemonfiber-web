@@ -607,6 +607,38 @@ describe("once setup is written", () => {
     expect(await screen.findByRole("navigation")).toBeInTheDocument();
   });
 
+  it.each([
+    ["says once that no browser plays here yet, where", "unconfigured", 1],
+    ["says nothing of browsers where playing is", "available", 0],
+  ] as const)("%s lemonfiber says %s", async (_, standing, times) => {
+    walked({
+      "/api/setup": reviewing,
+      "/api/setup/apply": setUp,
+      "/api/actions/up": started,
+      "/api/capabilities": {
+        envelope: enveloped("capabilities", {
+          capabilities: { "/api/actions/play": standing },
+          scope: "operator",
+          stalled: [],
+        }),
+      },
+    });
+    await screen.findByRole("list", { name: m.wizard_plan_said() });
+    await press(m.action_wizard_write());
+    await screen.findByRole("heading", { name: m.wizard_written_title() });
+    expect(screen.queryByText(m.wizard_browser_unset())).toBeNull();
+    await press(m.action_wizard_start());
+    await screen.findByText(m.eyebrow_finished());
+    await waitFor(() => {
+      expect(screen.queryAllByText(m.wizard_browser_unset())).toHaveLength(
+        times,
+      );
+    });
+    expect(
+      screen.getByRole("button", { name: m.action_wizard_open() }),
+    ).toBeVisible();
+  });
+
   it("names what a pass left to connect, calls it unfinished, and connects again when asked", async () => {
     const reason = "The torrent client was still starting.";
     const { sent } = walked({

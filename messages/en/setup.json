@@ -97,6 +97,7 @@
   "wizard_start_over_confirm": "Starting over undoes what was written and forgets every answer you gave. You will begin again at the first question.",
   "wizard_written_title": "Setup written",
   "wizard_written_prose": "Your setup is written. Start the stack to download images and run the services, then lemonfiber connects them to each other.",
+  "wizard_browser_unset": "Watching in a browser isn't set up yet. Everything else works without it, and the checks in the console say how to add it.",
   "wizard_written_asked": "Starting and connecting",
   "wizard_missing": "Fill in each box above to go on."
 }
