@@ -45,6 +45,18 @@ describe("what the stream says while a walk goes, and as alerts start and end", 
     expect(listening.steps).toStrictEqual({ "5c63": [searching, grabbing] });
   });
 
+  it("keeps what a job says under the job, and what no job said as the newest line alone", async () => {
+    const listening = await heard([
+      said("start", "Stopping sonarr.", "5c63"),
+      said("start", "Fetching.", "5c63"),
+      said("start", "Waiting."),
+    ]);
+    expect(listening.lines).toStrictEqual({
+      "5c63": ["Stopping sonarr.", "Fetching."],
+    });
+    expect(listening.waitingSaid).toBe("Waiting.");
+  });
+
   it("holds the newest alert said, until it is put away", async () => {
     const listening = await heard([
       said("alert", raised),

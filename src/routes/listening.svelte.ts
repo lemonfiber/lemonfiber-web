@@ -18,6 +18,7 @@ import type { Copying } from "../lib/copying";
 import type { Flow } from "../lib/flow";
 import type { Newest } from "../lib/news";
 import { heardWith, type Heard } from "../lib/stepping";
+import { toldWith, type Lines } from "../lib/told";
 import type { Alert, Moment } from "../lib/wire";
 
 /** What the stream calls the payload the screens are drawn from. */
@@ -54,6 +55,9 @@ export class Listening {
 
   /** What a wait said while it is still waiting, where one is. */
   waitingSaid = $state<string | undefined>(undefined);
+
+  /** What each job said while it ran, by the name it was given. */
+  lines = $state<Lines>({});
 
   /** Each step heard, by the job of the walk taking it. */
   steps = $state<Heard>({});
@@ -115,6 +119,9 @@ export class Listening {
           }
         } else if (carrying(arrival, WAITING)) {
           this.waitingSaid = arrival.data;
+          if (arrival.at === "live" && arrival.job !== undefined) {
+            this.lines = toldWith(this.lines, arrival.job, arrival.data);
+          }
         } else if (carrying(arrival, NEWS)) {
           this.newest = arrival.data;
         } else if (arrival.at === "live") {
@@ -137,6 +144,9 @@ export class Listening {
     this.flow = "opening";
     this.listen();
   }
+
+  /** What `job` said so far, or nothing where it said nothing. */
+  readonly telling = (job: string): readonly string[] => this.lines[job] ?? [];
 
   /** Put away the alert on the screen, which the next one replaces anyway. */
   readonly dismiss = (): void => {

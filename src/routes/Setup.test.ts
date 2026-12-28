@@ -3,7 +3,9 @@ import userEvent from "@testing-library/user-event";
 import type { Unlisted } from "@lemonfiber/sdk-ts/contract";
 import { beforeEach, describe, expect, it } from "vitest";
 import { enveloped, sentTo, walked } from "./setup/Setup.testing";
+import { framed, saying } from "./Console.testing";
 import { ran } from "./fixture";
+import { seedReport } from "../api/seedings";
 import { unansweredReport } from "./installs";
 import { fresh, interrupted, reviewing, setUp } from "../api/setups";
 import {
@@ -603,6 +605,75 @@ describe("once setup is written", () => {
 
     await press(m.action_wizard_open());
     expect(await screen.findByRole("navigation")).toBeInTheDocument();
+  });
+
+  it("names what a pass left to connect, calls it unfinished, and connects again when asked", async () => {
+    const reason = "The torrent client was still starting.";
+    const { sent } = walked({
+      "/api/setup": reviewing,
+      "/api/setup/apply": setUp,
+      "/api/actions/up": started,
+      "/api/actions/seed": {
+        envelope: enveloped(
+          "seed",
+          seedReport([
+            {
+              connection: "qBittorrent into Sonarr",
+              severity: { severity: "informational" },
+              state: { state: "skipped", reason },
+            },
+          ]),
+        ),
+      },
+    });
+    await screen.findByRole("list", { name: m.wizard_plan_said() });
+    await press(m.action_wizard_write());
+    await screen.findByRole("heading", { name: m.wizard_written_title() });
+    await press(m.action_wizard_start());
+    expect(await screen.findByText(m.eyebrow_finished())).toBeVisible();
+    await press(m.action_wizard_connect());
+
+    expect(await screen.findByText(m.eyebrow_unconnected())).toBeVisible();
+    expect(
+      screen.getByText(
+        m.work_left_unconnected({ connections: "qBittorrent into Sonarr" }),
+      ),
+    ).toBeVisible();
+    expect(screen.getByText(new RegExp(reason, "u"))).toBeVisible();
+    expect(screen.getAllByText(m.eyebrow_finished())).toHaveLength(1);
+
+    await press(m.action_wizard_connect());
+    await waitFor(() => {
+      expect(sentTo(sent, "/api/actions/seed")).toHaveLength(2);
+    });
+  });
+
+  it("shows what a start says while it runs, beside it", async () => {
+    const taken = {
+      status: 202,
+      text: enveloped("job", { job: "5c63", action: "up" }),
+    };
+    const line = "Still starting: sonarr, 25 seconds so far.";
+    walked(
+      {
+        "/api/setup": reviewing,
+        "/api/setup/apply": setUp,
+        "/api/actions/up": taken,
+        "/api/jobs/5c63": taken,
+      },
+      {
+        fetching: saying([framed("start", line, "5c63")]),
+        pausing: () => new Promise(() => undefined),
+      },
+    );
+    await screen.findByRole("list", { name: m.wizard_plan_said() });
+    await press(m.action_wizard_write());
+    await screen.findByRole("heading", { name: m.wizard_written_title() });
+    await press(m.action_wizard_start());
+    expect(await screen.findByText(line)).toBeVisible();
+    expect(
+      screen.getByRole("list", { name: m.telling_heading() }),
+    ).toBeVisible();
   });
 
   it("asks a yes to the parts a start installs before the stack counts as started", async () => {

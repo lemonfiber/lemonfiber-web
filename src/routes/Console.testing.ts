@@ -59,8 +59,9 @@ export const refusing: Sending = () =>
 export const framed = <K extends Kind>(
   kind: K,
   data: ByKind[K]["data"],
+  job?: string,
 ): string =>
-  `event: ${kind}\ndata: ${JSON.stringify({ api_version: API_VERSION, kind, data })}\n\n`;
+  `event: ${kind}\ndata: ${JSON.stringify({ api_version: API_VERSION, kind, data, ...(job === undefined ? {} : { job }) })}\n\n`;
 
 /**
  * A stream that hands over one opening and will not open again.

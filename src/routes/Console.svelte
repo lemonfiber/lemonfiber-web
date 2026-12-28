@@ -16,6 +16,7 @@
   import { asked, scrollback, turnedAway, type Reaching } from "../api/asking";
   import { heldIn, runningOf } from "../lib/copying";
   import { explaining } from "./explaining";
+  import { heardBeneath } from "./telling";
   import { pausing as waiting, type Pausing } from "../api/redeeming";
   import { Desk } from "./desk.svelte";
   import { asksAt } from "./asks";
@@ -106,7 +107,7 @@
   );
 
   /** The live connection, and what it last carried. */
-  const stream = new Listening(() => reaching);
+  const stream = heardBeneath(new Listening(() => reaching));
 
   /** How terms are explained where they stand, kept per browser. */
   const explained = explaining();

@@ -71,6 +71,8 @@
   "work_ended_quiet": "{job} ended before it finished, because the services it followed stopped saying anything.",
   "work_ended_unrecognised": "{job} ended for a reason this page has no word for.",
   "came_heading": "What it came to",
+  "telling_heading": "What it says",
+  "work_left_unconnected": "Not connected yet: {connections}. What stood in the way is below. Once that is cured, connect them again.",
   "came_rehearsed": "This was a rehearsal, so nothing was changed.",
   "came_exit": "Compose ended with status {status}, where 0 means everything went through.",
   "came_condition_active": "Everything it expected is up and answering.",

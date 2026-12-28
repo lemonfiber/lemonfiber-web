@@ -8,6 +8,7 @@ import { vi } from "vitest";
 import Setup from "../Setup.svelte";
 import { stack } from "../fixture";
 import type { Wizard } from "../../lib/wizard";
+import type { Pausing } from "../../api/redeeming";
 
 /** One request the run was sent. */
 export interface Sent {
@@ -41,7 +42,7 @@ function listed(
   return Array.isArray(scripted);
 }
 
-/** The stream is never opened, so nothing needs to answer it. */
+/** A stream that will not open, where a test says nothing of it. */
 const silent: Fetching = () =>
   Promise.resolve({ ok: false, status: 500, body: null });
 
@@ -55,6 +56,7 @@ export const enveloped = (kind: string, data: unknown): string =>
  */
 export function walked(
   script: Readonly<Record<string, Said | readonly Said[]>>,
+  over: { readonly fetching?: Fetching; readonly pausing?: Pausing } = {},
 ): {
   readonly sent: Sent[];
   readonly onrefused: () => void;
@@ -91,9 +93,14 @@ export function walked(
     });
   };
   render(Setup, {
-    reaching: { at: here, token: "a-run-key", sending, fetching: silent },
+    reaching: {
+      at: here,
+      token: "a-run-key",
+      sending,
+      fetching: over.fetching ?? silent,
+    },
     onrefused,
-    pausing: () => Promise.resolve(),
+    pausing: over.pausing ?? (() => Promise.resolve()),
   });
   return { sent, onrefused };
 }
