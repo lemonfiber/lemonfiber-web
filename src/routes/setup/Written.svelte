@@ -125,6 +125,7 @@
       {:else}
         <StartOffer
           {unanswered}
+          inflight={desk.interrupting.of}
           busy={desk.busy}
           onstart={agree}
           onleave={() => {

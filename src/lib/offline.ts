@@ -152,6 +152,8 @@ export interface Unanswered {
   readonly offer: string;
   /** Every part on offer. */
   readonly parts: readonly Part[];
+  /** Every running service installing them stops and starts again. */
+  readonly restarts: readonly string[];
 }
 
 /**
@@ -175,6 +177,7 @@ export function unansweredStart(work: Work): Unanswered | undefined {
     given: work.given,
     offer,
     parts: installsOf(installs),
+    restarts: report.restarts,
   };
 }
 

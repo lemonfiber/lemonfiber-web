@@ -13,12 +13,8 @@
     unansweredStart,
     type Unanswered,
   } from "../../lib/offline";
-  import {
-    interruptedBy,
-    interruptsNothing,
-    stoppingForms,
-    stoppingServices,
-  } from "../../lib/inflight";
+  import { cutOff, stopsOf } from "../../lib/cutoff";
+  import { interruptedBy, stoppingForms } from "../../lib/inflight";
   import {
     offeredStop,
     rehearsalTitle,
@@ -269,6 +265,7 @@
       {#if unanswered !== undefined}
         <StartOffer
           {unanswered}
+          {inflight}
           {busy}
           onstart={(answered: Unanswered, given: readonly string[]) => {
             onstart(answered, given);
@@ -301,15 +298,12 @@
         />
       {:else}
         {const asked = $derived(stopQuestion(offered))}
-        {const told = $derived(
-          offered.stops.length === 0
-            ? interruptsNothing
-            : interruptedBy(inflight(stoppingServices(offered.stops)), false),
-        )}
+        {const told = $derived(cutOff(inflight, stopsOf(one)))}
         {#snippet interrupting()}
           {#if offered.parts.length > 0}
             <OfflineParts
               parts={offered.parts}
+              restarts={offered.restarts}
               {approved}
               onflip={(approval: string) => {
                 flip(one.id, approval);

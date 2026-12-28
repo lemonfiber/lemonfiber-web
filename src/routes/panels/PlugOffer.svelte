@@ -5,6 +5,7 @@
   import {
     describedLines,
     grantingLine,
+    interruptsLines,
     reachesLines,
     removalLines,
     takingLines,
@@ -37,6 +38,9 @@
     isRecipeDecidable,
     isTakingDecidable,
   } from "../../lib/decided";
+  import { cutOff, stopsOfPlug } from "../../lib/cutoff";
+  import type { InFlightOf } from "../../lib/inflight";
+  import Unfinished from "./Unfinished.svelte";
   import type { Called } from "../../lib/whose";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
@@ -44,6 +48,8 @@
   interface Props {
     /** The reading standing for a yes. */
     offered: Offered;
+    /** What the stack said is still downloading in what the yes would stop. */
+    inflight: InFlightOf;
     /** Whether asking is under way, which silences the yes. */
     busy: boolean;
     /** Agree to the reading, carrying its name and each value approved. */
@@ -54,7 +60,7 @@
     called: Called;
   }
 
-  let { offered, busy, onyes, onleave, called }: Props = $props();
+  let { offered, inflight, busy, onyes, onleave, called }: Props = $props();
 
   const titleId = $props.id();
 
@@ -64,6 +70,7 @@
   /** What has been typed for each input the reading asks, by its name. */
   let given = $state<Readonly<Record<string, string>>>({});
 
+  const told = $derived(cutOff(inflight, stopsOfPlug(offered)));
   const install = $derived(installOf(offered));
   const demanded = $derived(
     offered.doing === "plugin-run" ? offered.demand.recipe : undefined,
@@ -102,6 +109,12 @@
       drawn.push({
         title: m.plug_section_removal(),
         lines: removalLines(offered.removal, called),
+      });
+    }
+    if (offered.doing === "plugin-install") {
+      drawn.push({
+        title: m.plug_section_stopping(),
+        lines: interruptsLines([], offered.install.restarts),
       });
     }
     if (offered.doing === "plugin-prove") {
@@ -202,8 +215,8 @@
 </script>
 
 <!--
-  A reading, drawn whole before its yes: for an update or a removal what stops
-  and what goes back first, then what the plugin is, everything it would write,
+  A reading, drawn whole before its yes: what stops, with what goes back for an
+  update or a removal, first, then what the plugin is, everything it would write,
   everywhere it and its recipes would reach, how it is proved and checked, each
   service it would leave held back with what it waits for, and
   every recipe with each call it makes and each value it could carry, every
@@ -322,11 +335,13 @@
     <p class="prose"><Said text={m.act_unrecognised()} /></p>
   {/if}
 
+  <Unfinished {told} />
+
   <div class="acts">
     <Action
       label={yes}
       weight="firm"
-      off={busy || !answered || !decidable}
+      off={busy || !answered || !decidable || !told.ready}
       onclick={agree}
     />
     <Action label={m.action_leave_as_is()} onclick={onleave} />

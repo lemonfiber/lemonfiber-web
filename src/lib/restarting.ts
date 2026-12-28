@@ -28,6 +28,8 @@ export interface Offered {
   readonly forms: readonly string[];
   /** Every service it would restart or stop, in the order the stack gives them. */
   readonly stops: readonly string[];
+  /** Every running service installing its parts stops and starts again. */
+  readonly restarts: readonly string[];
   /** The name the offer gave itself, which the yes carries, where it gave one. */
   readonly offer: string | undefined;
   /** Every part of this build it would install, none for a restart. */
@@ -50,7 +52,12 @@ export function offeredStop(work: Work): Offered | undefined {
   const { report } = work.came;
   if (!report.rehearsed) return undefined;
   const offer = report.offer ?? undefined;
-  const shared = { id: work.id, scoped: work.scoped, forms: report.plan.forms };
+  const shared = {
+    id: work.id,
+    scoped: work.scoped,
+    forms: report.plan.forms,
+    restarts: report.restarts,
+  };
   if (work.doing === "switch") {
     const switched = report.switched ?? undefined;
     if (switched === undefined) return undefined;

@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/svelte";
 import { describe, expect, it } from "vitest";
+import { quietStack } from "../../api/inflights";
 import Plugging from "./Plugging.svelte";
 import { tellingIn, type Telling } from "../telling";
 import type { Plugger } from "../../lib/plugging";
@@ -21,6 +22,7 @@ const plugger: Plugger = {
   ],
   busy: false,
   asked: undefined,
+  inflight: quietStack,
   onleave: () => undefined,
   onask: () => undefined,
   ondrop: () => undefined,

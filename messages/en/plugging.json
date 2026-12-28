@@ -90,6 +90,7 @@
   "plug_section_taking": "Its privileged shapes",
   "plug_section_granting": "Credentials granted",
   "plug_section_update": "The update",
+  "plug_section_stopping": "What stops",
   "plug_section_removal": "The removal",
   "plug_recipes_none": "It declares no recipe, so it carries nothing anywhere.",
   "plug_taking_none": "No service of it takes a privileged shape.",

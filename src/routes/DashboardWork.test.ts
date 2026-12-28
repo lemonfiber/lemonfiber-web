@@ -510,6 +510,42 @@ describe("a start that offers parts of this build", () => {
     );
   });
 
+  it("names what its installs restart and what is downloading there, before the yes", () => {
+    const restarting = startCame({ ...unansweredReport, restarts: ["sonarr"] });
+    const inflight = vi.fn(() => coming);
+    board({ controls: { ...controls, work: [restarting], inflight } });
+
+    expect(
+      screen.getByText(m.act_restarts({ services: "sonarr" })),
+    ).toBeInTheDocument();
+    expect(inflight).toHaveBeenCalledWith({ forms: [], services: ["sonarr"] });
+    expect(
+      screen.getByRole("progressbar", { name: expanse.name }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: m.inflight_finish() }),
+    ).toBeNull();
+    expect(
+      screen.getByRole("button", { name: m.action_install_start() }),
+    ).toBeInTheDocument();
+  });
+
+  it("holds its yes back while what is downloading is still being asked", () => {
+    const restarting = startCame({ ...unansweredReport, restarts: ["sonarr"] });
+    board({
+      controls: {
+        ...controls,
+        work: [restarting],
+        inflight: () => undefined,
+      },
+    });
+
+    expect(screen.getByText(m.inflight_checking())).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: m.action_install_start() }),
+    ).toBeNull();
+  });
+
   it("asks nothing apart from the offer where no part takes a shape", async () => {
     const onstart = vi.fn();
     const plain = startCame({
