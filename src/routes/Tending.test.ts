@@ -65,7 +65,7 @@ describe("running the household", () => {
   it("offers no invitation where the media server signs people in itself, and says where", () => {
     const itself = {
       said: "Plex signs people in with an account made there.",
-      address: "http://media.home.lan:32400",
+      address: claimAt,
     };
     render(Requests, {
       household: { ok: true, value: { ...household, signs_in_itself: itself } },

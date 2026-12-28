@@ -57,7 +57,6 @@
   "offline_start_eyebrow": "Before it starts",
   "offline_start_title": "Install these parts",
   "offline_start_prose": "Nothing was written or started. This start installs these parts first, and waits for your yes.",
-  "act_restarts": "These stop and start again while it happens: {services}.",
   "offline_given": "{given} of the {asked} approvals are given. Each shape is taken only once it is approved by itself, and the yes waits for every one.",
   "action_install_start": "Yes, install",
   "doing_restart_reading": "Checking the restart",

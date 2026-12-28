@@ -271,7 +271,7 @@
   "member_new": "New",
   "member_door_title": "Where to watch",
   "tending_itself_open": "Open where accounts are made",
-  "tending_itself_code": "Code for where accounts are made",
+  "tending_itself_code": "Sign-up code",
   "member_browser_unset": "Watching in this browser isn't set up here. You can watch at these places.",
   "member_door_unread": "Where to watch could not be read just now.",
   "member_door_open": "Open {service}",

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { cutOff, stopsOf } from "./cutoff";
-import { interruptsNothing } from "./inflight";
+import { cutOff, stopsOf } from "../lib/cutoff";
+import { interruptsNothing } from "../lib/inflight";
 import { coming, quietStack, unreachable } from "../api/inflights";
 import { wouldInstall, wouldUpdate } from "../api/plugs";
 import {
@@ -10,14 +10,10 @@ import {
   removeRead,
   runRead,
   updateRead,
-} from "../routes/pluggings";
-import {
-  startCame,
-  startUnanswered,
-  unansweredReport,
-} from "../routes/installs";
-import { finished, restartOffered } from "../routes/fixture";
-import type { Work } from "./work";
+} from "./pluggings";
+import { startCame, startUnanswered, unansweredReport } from "./installs";
+import { finished, restartOffered } from "./fixture";
+import type { Work } from "../lib/work";
 import * as m from "../paraglide/messages.js";
 
 /** A plugin's reading with what it stops changed. */
