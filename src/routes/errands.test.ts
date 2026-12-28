@@ -15,7 +15,7 @@ vi.mock("../api/redeeming", async (whole) => ({
   redeeming,
 }));
 
-const lost: Redeemed = { at: "adrift", said: "Nothing answered." };
+const silent: Redeemed = { at: "unanswered", said: "Nothing answered." };
 const running: Redeemed = { at: "running" };
 const stopped: Redeemed = { at: "stopped", said: "Another act holds it." };
 
@@ -51,7 +51,7 @@ describe("following work to what it came to", () => {
   });
 
   it("goes on through askings nothing answered, however many in all", async () => {
-    const short = Array.from({ length: UNANSWERED - 1 }, () => lost);
+    const short = Array.from({ length: UNANSWERED - 1 }, () => silent);
     const record = await followed([...short, running, ...short, stopped]);
     expect(record.at).toBe("stopped");
     expect(redeeming).toHaveBeenCalledTimes(2 * UNANSWERED);
@@ -59,10 +59,19 @@ describe("following work to what it came to", () => {
 
   it("says it lost track once that many in a row went unanswered", async () => {
     const record = await followed(
-      Array.from({ length: UNANSWERED }, () => lost),
+      Array.from({ length: UNANSWERED }, () => silent),
     );
     expect(record.at).toBe("adrift");
     expect(redeeming).toHaveBeenCalledTimes(UNANSWERED);
+  });
+
+  it("says so at once where what answered cannot be read", async () => {
+    const record = await followed([
+      running,
+      { at: "adrift", said: "Not lemonfiber." },
+    ]);
+    expect(record).toMatchObject({ at: "adrift", said: "Not lemonfiber." });
+    expect(redeeming).toHaveBeenCalledTimes(2);
   });
 });
 

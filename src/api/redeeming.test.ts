@@ -222,7 +222,7 @@ describe("when the reply did not come from lemonfiber", () => {
     const came = await redeeming(asking({ sending: saying(502, body) }), job);
 
     expect(came).toStrictEqual({
-      at: "stopped",
+      at: "unanswered",
       said: unreachable().message,
     });
   });
@@ -265,7 +265,7 @@ describe("when the asking itself fails", () => {
     const came = await redeeming(asking({ sending }), job);
 
     expect(came).toStrictEqual({
-      at: "adrift",
+      at: "unanswered",
       said: unreachable().message,
     });
   });
