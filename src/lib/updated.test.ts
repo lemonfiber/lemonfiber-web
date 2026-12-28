@@ -55,6 +55,18 @@ describe("one step an update would take", () => {
 });
 
 describe("what an update would change, or changed", () => {
+  it("never calls the stack current while a part is behind this build", () => {
+    const current: Updated = { ...plan, state: "current", changes: [] };
+    const behind = [{ plugin: "plex", service: "plex", from: "1.2.0" }];
+    expect(updateLines({ ...current, moves: behind })[0]).toBe(
+      m.came_update_parts(),
+    );
+    expect(updateLines({ ...current, moves: [] })[0]).toBe(
+      m.came_update_current(),
+    );
+    expect(updateLines(current)[0]).toBe(m.came_update_current());
+  });
+
   it("lists each step before anything moves, and what is still coming down", () => {
     expect(updateLines(plan)).toStrictEqual([
       m.came_update_available(),

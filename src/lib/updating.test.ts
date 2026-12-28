@@ -5,13 +5,12 @@ import {
   isUpdating,
   movesApart,
   standingPlan,
-  stoppingOfUpdate,
   titleOfPlan,
   titleOfUpdate,
   updating,
   yesTo,
 } from "./updating";
-import { stoppingServices, wholeStack } from "./inflight";
+import { wholeStack } from "./inflight";
 import type { Work } from "./work";
 import { moved, plan } from "../api/lines";
 import * as m from "../paraglide/messages.js";
@@ -86,11 +85,11 @@ describe("what the updates panel asks for", () => {
     });
   });
 
-  it("reads what is downloading for what it would stop, before the yes alone", () => {
+  it("reads what is downloading in the whole stack, one service's update included, before the yes alone", () => {
     expect(updating.stops?.({ doing: "update" })).toStrictEqual(wholeStack);
     expect(
       updating.stops?.({ doing: "update", service: "sonarr" }),
-    ).toStrictEqual(stoppingServices(["sonarr"]));
+    ).toStrictEqual(wholeStack);
     expect(
       updating.stops?.({
         doing: "update",
@@ -101,7 +100,6 @@ describe("what the updates panel asks for", () => {
         approved: [],
       }),
     ).toBeUndefined();
-    expect(stoppingOfUpdate(undefined)).toStrictEqual(wholeStack);
   });
 });
 
@@ -134,6 +132,20 @@ describe("the plan standing on the screen", () => {
     expect(
       standingPlan([answered("9", { kind: "update", report: current })]),
     ).toBeUndefined();
+  });
+
+  it("stands where every image is current and a part is behind this build", () => {
+    const behind = {
+      ...plan,
+      state: "current" as const,
+      changes: [],
+      moves: [{ plugin: "plex", service: "plex", from: "1.2.0" }],
+    };
+    const standing = standingPlan([
+      answered("9", { kind: "update", report: behind }),
+    ]);
+    expect(standing?.steps).toStrictEqual([]);
+    expect(standing?.parts.map((part) => part.plugin)).toStrictEqual(["plex"]);
   });
 
   it("is nothing while the newest is under way, or came to no plan", () => {

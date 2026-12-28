@@ -7,13 +7,12 @@
   import OfflineParts from "./OfflineParts.svelte";
   import { everyGiven, flipped } from "../../lib/offline";
   import { linesOf } from "../../lib/came";
-  import { interruptedBy } from "../../lib/inflight";
+  import { interruptedBy, wholeStack } from "../../lib/inflight";
   import type { Freshness } from "../../lib/freshness";
   import { stepLine } from "../../lib/updated";
   import {
     movesApart,
     standingPlan,
-    stoppingOfUpdate,
     titleOfPlan,
     titleOfUpdate,
     yesTo,
@@ -65,8 +64,8 @@
   every one is.
 
   Beside each step of the whole stack's plan, moving that service alone is
-  offered. It is read first the same way, and what is downloading is named for
-  that service alone.
+  offered. It is read first the same way. Whatever moves, the whole stack stops
+  for its snapshot, so what is downloading is named for all of it.
 -->
 <Panel title={m.panel_updates()} {freshness} flush>
   <div class="scope">
@@ -93,31 +92,32 @@
     bind:this={asked}
   >
     {#if plan !== undefined}
-      {const stopping = $derived(stoppingOfUpdate(plan.service))}
-      {const told = $derived(interruptedBy(updater.inflight(stopping), true))}
+      {const told = $derived(interruptedBy(updater.inflight(wholeStack), true))}
       {const approved = $derived(approvedBy[plan.id] ?? [])}
       {const given = $derived(everyGiven(plan.parts, approved))}
       <section class="plan" aria-labelledby={planId}>
         <h3 id={planId}>{titleOfPlan(plan)}</h3>
         <p class="prose"><Said text={m.update_plan_prose()} /></p>
-        <ul class="steps">
-          {#each rowsOf(plan.steps, (step) => step.service) as { key, row: step } (key)}
-            <li>
-              <Said text={stepLine(step)} />
-              {#if movesApart(plan)}
-                <Action
-                  acts="update"
-                  label={m.action_update_one({ service: step.service })}
-                  off={updater.busy}
-                  onclick={() => {
-                    updater.onask({ doing: "update", service: step.service });
-                    landing();
-                  }}
-                />
-              {/if}
-            </li>
-          {/each}
-        </ul>
+        {#if plan.steps.length > 0}
+          <ul class="steps">
+            {#each rowsOf(plan.steps, (step) => step.service) as { key, row: step } (key)}
+              <li>
+                <Said text={stepLine(step)} />
+                {#if movesApart(plan)}
+                  <Action
+                    acts="update"
+                    label={m.action_update_one({ service: step.service })}
+                    off={updater.busy}
+                    onclick={() => {
+                      updater.onask({ doing: "update", service: step.service });
+                      landing();
+                    }}
+                  />
+                {/if}
+              </li>
+            {/each}
+          </ul>
+        {/if}
         {#if plan.parts.length > 0}
           <OfflineParts
             parts={plan.parts}

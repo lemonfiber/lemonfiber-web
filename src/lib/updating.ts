@@ -14,13 +14,14 @@
  * offer.
  *
  * Either asking may name one service, which narrows the steps to that
- * service's alone; the yes then carries the name with the offer read for it,
- * and what is downloading is read for that service alone.
+ * service's alone; the yes then carries the name with the offer read for it.
+ * What is downloading is read for the whole stack either way, since all of it
+ * stops for the snapshot.
  */
 import type { Arguments } from "../api/acting";
 import { sameDoing, type Asker, type Family, type Stopper } from "./asker";
 import { approving, movesOf, type Part } from "./offline";
-import { stoppingServices, wholeStack, type Stopping } from "./inflight";
+import { wholeStack } from "./inflight";
 import type { Step } from "./updated";
 import { titleOfDoing } from "./titled";
 import type { Requested, Updating, Work } from "./work";
@@ -62,19 +63,13 @@ export function givenForUpdate(update: Update): Arguments {
     : named;
 }
 
-/** What moving the whole stack, or one service of it, would stop. */
-export function stoppingOfUpdate(service: string | undefined): Stopping {
-  return service === undefined ? wholeStack : stoppingServices([service]);
-}
-
 /** How the updates panel's requests are asked for. */
 export const updating: Family<Update> = {
   owns: isUpdating,
   question: () => undefined,
   given: givenForUpdate,
   same: sameDoing,
-  stops: (update) =>
-    "confirm" in update ? undefined : stoppingOfUpdate(update.service),
+  stops: (update) => ("confirm" in update ? undefined : wholeStack),
 };
 
 /** A plan standing for a yes, and the record it came on. */
@@ -99,15 +94,15 @@ export function standingPlan(work: readonly Work[]): Plan | undefined {
   const newest = work.find((one) => one.doing === "update");
   if (newest?.at !== "done" || newest.came.kind !== "update") return undefined;
   const { report } = newest.came;
-  if (report.confirmed || report.state !== "updates-available") {
-    return undefined;
-  }
+  const moves = report.moves ?? [];
+  const nothing = report.changes.length === 0 && moves.length === 0;
+  if (report.confirmed || nothing) return undefined;
   return {
     id: newest.id,
     steps: report.changes,
     offer: report.offer,
     service: newest.given.service,
-    parts: movesOf(report.moves ?? []),
+    parts: movesOf(moves),
   };
 }
 

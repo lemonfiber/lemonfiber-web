@@ -7,7 +7,7 @@ import { rendering } from "./installs";
 import type { Freshness } from "../lib/freshness";
 import { stepLine } from "../lib/updated";
 import type { Updater } from "../lib/updating";
-import { stoppingServices, type Stopping } from "../lib/inflight";
+import { wholeStack, type Stopping } from "../lib/inflight";
 import { coming, expanse, nothingComing } from "../api/inflights";
 import * as m from "../paraglide/messages.js";
 
@@ -136,7 +136,7 @@ describe("updating the stack from the settings screen", () => {
     expect(asked()).toHaveFocus();
   });
 
-  it("reads one service's plan for what stopping it alone interrupts, and moves it on a yes naming it", async () => {
+  it("reads one service's plan for what the whole stack stopping interrupts, says it stops, and moves it on a yes naming it", async () => {
     const onask = vi.fn();
     const one = plan.changes.slice(0, 1);
     const service = one[0]?.service ?? "";
@@ -163,7 +163,8 @@ describe("updating the stack from the settings screen", () => {
     const shown = within(asked()).getByRole("region", {
       name: m.update_one_title({ service }),
     });
-    expect(read).toContainEqual(stoppingServices([service]));
+    expect(read).toContainEqual(wholeStack);
+    expect(within(shown).getByText(m.update_plan_prose())).toBeVisible();
     expect(
       within(shown).queryByRole("button", {
         name: m.action_update_one({ service }),

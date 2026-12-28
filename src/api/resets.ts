@@ -25,7 +25,7 @@ export const wouldReset: Reset = {
   ],
   reverted_connections: ["sonarr → prowlarr"],
   guards: [
-    { plugin: "lf-guard-tls", service: "guard", taken: true },
+    { plugin: "lf-guard-tls", service: "guard", taken: false },
     {
       plugin: "lf-guard-dns",
       service: "resolver",
@@ -36,4 +36,11 @@ export const wouldReset: Reset = {
 };
 
 /** Everything reverted under that reading. */
-export const wasReset: Reset = { ...wouldReset, confirmed: true };
+export const wasReset: Reset = {
+  ...wouldReset,
+  confirmed: true,
+  guards: (wouldReset.guards ?? []).map((guard) => ({
+    ...guard,
+    taken: guard.why === undefined,
+  })),
+};
