@@ -29,6 +29,7 @@
     titleOfDoing,
     wordOfDoing,
     type Controls,
+    type Work,
   } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
@@ -36,6 +37,8 @@
   interface Props extends Controls {
     /** When this panel's source last answered. */
     freshness: Freshness;
+    /** The records other panels on the same screen draw, with what they say. */
+    elsewhere?: readonly Work[] | undefined;
   }
 
   let {
@@ -53,13 +56,16 @@
     onrestart,
     onstart,
     freshness,
+    elsewhere = [],
   }: Props = $props();
 
   const telling = tellingHere();
 
-  /** Every line drawn beside the record of the job that said it. */
+  /** Every line this screen draws beside the record of the job that said it. */
   const beside = $derived(
-    work.flatMap((one) => (one.at === "under-way" ? telling(one.job) : [])),
+    [...work, ...elsewhere].flatMap((one) =>
+      one.at === "under-way" ? telling(one.job) : [],
+    ),
   );
 
   /** Every approval given so far under each record that offers parts, by its id. */

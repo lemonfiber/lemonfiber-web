@@ -3,7 +3,6 @@
   import Item from "../../components/Item.svelte";
   import Panel from "../../components/Panel.svelte";
   import Said from "../../components/Said.svelte";
-  import { linesOf } from "../../lib/came";
   import type { Freshness } from "../../lib/freshness";
   import {
     linesOfScheduled,
@@ -16,6 +15,7 @@
   import { readingOf, titleOfDoing } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
+  import { besideOf, tellingHere } from "../telling";
 
   interface Props {
     /** Every run-and-exit service, with how its last run ended. */
@@ -30,6 +30,9 @@
   }
 
   let { scheduled, freshness, runner }: Props = $props();
+
+  /** What each job says while it runs. */
+  const telling = tellingHere();
 
   const rehearsalId = $props.id();
 
@@ -147,9 +150,7 @@
           eyebrow={said.eyebrow}
           title={titleOfDoing(one.doing, one.scoped)}
           prose={said.prose}
-          lines={one.at === "done"
-            ? { named: m.came_heading(), said: linesOf(one.came) }
-            : undefined}
+          lines={besideOf(one, telling)}
           actions={dropping}
         />
       {/each}

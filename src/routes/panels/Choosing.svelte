@@ -4,7 +4,6 @@
   import Field from "../../components/Field.svelte";
   import Item from "../../components/Item.svelte";
   import Segmented from "../../components/Segmented.svelte";
-  import { linesOf } from "../../lib/came";
   import {
     choosable,
     standingFill,
@@ -16,6 +15,7 @@
   import type { Called } from "../../lib/whose";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
+  import { besideOf, tellingHere } from "../telling";
 
   interface Props {
     /** What the stack wires to what, as last read. */
@@ -27,6 +27,9 @@
   }
 
   let { wiring, filler, called }: Props = $props();
+
+  /** What each job says while it runs. */
+  const telling = tellingHere();
 
   const offerId = $props.id();
 
@@ -166,9 +169,7 @@
         eyebrow={said.eyebrow}
         title={titleOfDoing(one.doing, one.scoped)}
         prose={said.prose}
-        lines={one.at === "done"
-          ? { named: m.came_heading(), said: linesOf(one.came, called) }
-          : undefined}
+        lines={besideOf(one, telling, called)}
         actions={dropping}
       />
     {/each}

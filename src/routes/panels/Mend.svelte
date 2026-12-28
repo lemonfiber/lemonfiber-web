@@ -5,7 +5,6 @@
   import Panel from "../../components/Panel.svelte";
   import Switch from "../../components/Switch.svelte";
   import type { Reading } from "@lemonfiber/sdk-ts";
-  import { linesOf } from "../../lib/came";
   import type { Freshness } from "../../lib/freshness";
   import {
     acceptable,
@@ -19,6 +18,7 @@
   import { readingOf, titleOfDoing } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
+  import { besideOf, tellingHere } from "../telling";
 
   interface Props {
     /** What the checks screen can ask for, and what has come of asking. */
@@ -30,6 +30,9 @@
   }
 
   let { mender, diagnosis, freshness }: Props = $props();
+
+  /** What each job says while it runs. */
+  const telling = tellingHere();
 
   const offerId = $props.id();
   const resetId = `${offerId}-reset`;
@@ -289,9 +292,7 @@
         eyebrow={read.eyebrow}
         title={titleOfDoing(one.doing, one.scoped)}
         prose={read.prose}
-        lines={one.at === "done"
-          ? { named: m.came_heading(), said: linesOf(one.came) }
-          : undefined}
+        lines={besideOf(one, telling)}
         actions={dropping}
       />
     {/each}

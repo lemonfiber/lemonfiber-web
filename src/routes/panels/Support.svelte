@@ -6,7 +6,6 @@
   import Panel from "../../components/Panel.svelte";
   import Switch from "../../components/Switch.svelte";
   import Value from "../../components/Value.svelte";
-  import { linesOf } from "../../lib/came";
   import type { Freshness } from "../../lib/freshness";
   import {
     LOG_LINES,
@@ -19,6 +18,7 @@
   import { readingOf, titleOfDoing } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
+  import { besideOf, tellingHere } from "../telling";
 
   interface Props {
     /** What the support panel can ask for, and what has come of asking. */
@@ -33,6 +33,9 @@
   }
 
   let { keeper, freshness, saver }: Props = $props();
+
+  /** What each job says while it runs. */
+  const telling = tellingHere();
 
   const bundleId = $props.id();
 
@@ -195,9 +198,7 @@
         eyebrow={read.eyebrow}
         title={titleOfDoing(one.doing, one.scoped)}
         prose={read.prose}
-        lines={one.at === "done"
-          ? { named: m.came_heading(), said: linesOf(one.came) }
-          : undefined}
+        lines={besideOf(one, telling)}
         actions={dropping}
       />
     {/each}
