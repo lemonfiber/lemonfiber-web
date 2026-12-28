@@ -1,4 +1,6 @@
 <script lang="ts">
+  import WayOut from "./WayOut.svelte";
+  import { sentenceOf, type Told } from "../lib/refused";
   import { showingFor, type State } from "../lib/state";
   import * as m from "../paraglide/messages.js";
 
@@ -7,8 +9,8 @@
     state: State;
     /** The figure as it should read, units and all. */
     figure?: string | undefined;
-    /** Stands in for the figure when there is none. */
-    absent?: string | undefined;
+    /** Stands in for the figure when there is none: a sentence, or a refusal with its way out. */
+    absent?: Told | undefined;
     /**
      * Drops the caption that marks a figure as the last one given, for a place
      * that already says as much beside the figure and has no room to say it
@@ -20,7 +22,7 @@
   let { state, figure, absent, unmarked = false }: Props = $props();
 
   const showing = $derived(figure === undefined ? "words" : showingFor(state));
-  const said = $derived(absent ?? m.value_not_known());
+  const said = $derived(sentenceOf(absent ?? m.value_not_known()));
   const lastKnown = m.value_last_known();
 </script>
 
@@ -38,6 +40,7 @@
 -->
 {#if showing === "words"}
   <em class="absent">{said}</em>
+  <WayOut told={absent} />
 {:else if showing === "dim"}
   <span class="dim">
     <span class="figure">{figure}</span>

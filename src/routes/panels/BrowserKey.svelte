@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { sentenceOf } from "../../lib/refused";
+  import WayOut from "../../components/WayOut.svelte";
   import Said from "../../components/Said.svelte";
   import Action from "../../components/Action.svelte";
   import Field from "../../components/Field.svelte";
@@ -120,7 +122,8 @@
   {/if}
   <div role="status" aria-label={m.browser_asked()}>
     {#if keyer.browserSaid !== undefined}
-      <p><Said text={keyer.browserSaid} /></p>
+      <p><Said text={sentenceOf(keyer.browserSaid)} /></p>
+      <WayOut told={keyer.browserSaid} />
     {/if}
   </div>
 </section>

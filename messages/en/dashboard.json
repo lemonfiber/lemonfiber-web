@@ -112,7 +112,6 @@
   "finding_about": "about {service}",
   "finding_explained_by": "This follows from what {check} found.",
   "finding_said": "What it said for itself",
-  "finding_to_do": "What to do",
   "category_environment": "Docker and this machine",
   "category_storage": "The disk",
   "category_network": "Ports and reaching things",

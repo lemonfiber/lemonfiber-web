@@ -5,6 +5,19 @@ import { addressAt, kitsDoor } from "../api/hearings";
 import * as m from "../paraglide/messages.js";
 
 describe("where a member goes to watch", () => {
+  it("says once that this browser plays nothing here, above the places that do", () => {
+    const { unmount } = render(WhereToWatch, {
+      door: { at: "answered", value: kitsDoor },
+      unset: true,
+    });
+    expect(screen.getAllByText(m.member_browser_unset())).toHaveLength(1);
+    expect(screen.getAllByRole("link")).toHaveLength(2);
+    unmount();
+
+    render(WhereToWatch, { door: { at: "answered", value: kitsDoor } });
+    expect(screen.queryByText(m.member_browser_unset())).toBeNull();
+  });
+
   it("hands each place as a link and as a code, in lemonfiber's words", () => {
     render(WhereToWatch, { door: { at: "answered", value: kitsDoor } });
 

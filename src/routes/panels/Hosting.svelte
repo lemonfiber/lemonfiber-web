@@ -19,6 +19,7 @@
   import { readingOf, titleOfDoing } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
+  import { refusedBy } from "../../lib/refused";
 
   interface Props {
     /** What this machine keeps running, or why it could not be read. */
@@ -48,7 +49,7 @@
 
   const report = $derived(hosted?.ok === true ? hosted.value : undefined);
   const problem = $derived(
-    hosted?.ok === false ? hosted.problem.message : undefined,
+    hosted?.ok === false ? refusedBy(hosted.problem) : undefined,
   );
   const question = $derived(
     hoster.asked === undefined ? undefined : questionOfHost(hoster.asked),

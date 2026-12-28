@@ -6,6 +6,7 @@
   import type { Reading } from "@lemonfiber/sdk-ts";
   import type { Freshness } from "../lib/freshness";
   import type { Logged } from "../lib/wire";
+  import { refusedBy } from "../lib/refused";
   import * as m from "../paraglide/messages.js";
 
   interface Props {
@@ -21,7 +22,7 @@
     scrollback?.ok === true ? scrollback.value : undefined,
   );
   const problem = $derived(
-    scrollback?.ok === false ? scrollback.problem.message : undefined,
+    scrollback?.ok === false ? refusedBy(scrollback.problem) : undefined,
   );
   const listed = $derived(lines !== undefined && lines.length > 0);
 </script>

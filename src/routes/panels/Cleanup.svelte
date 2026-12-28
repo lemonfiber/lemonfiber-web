@@ -22,6 +22,7 @@
   import { readingOf, titleOfDoing } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
+  import { refusedBy } from "../../lib/refused";
 
   interface Props {
     /** Where cleanup stands, or why it could not be read. */
@@ -44,7 +45,7 @@
 
   const read = $derived(cleanup?.ok === true ? cleanup.value : undefined);
   const problem = $derived(
-    cleanup?.ok === false ? cleanup.problem.message : undefined,
+    cleanup?.ok === false ? refusedBy(cleanup.problem) : undefined,
   );
   const plan = $derived(read?.plan ?? undefined);
   const applied = $derived(read?.applied ?? undefined);

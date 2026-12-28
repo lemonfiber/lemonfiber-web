@@ -5,7 +5,6 @@ import {
   memberMenu,
   nameOfRoom,
   pathOfRoom,
-  readOf,
   whereabouts,
   type Away,
 } from "./rooms";
@@ -90,18 +89,4 @@ describe("where an address puts a member", () => {
       expect(whereabouts(pathOf(place))).toBeDefined();
     }
   });
-});
-
-describe("the read an address away is drawn from", () => {
-  it.each([
-    ["checks", "/api/checks"],
-    ["storage", "/api/storage"],
-    ["logs", "/api/logs"],
-    ["settings", "/api/quality"],
-  ] satisfies [Away, string][])(
-    "asks for %s where the console does",
-    (away, read) => {
-      expect(readOf(away)).toBe(read);
-    },
-  );
 });

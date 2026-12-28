@@ -4,7 +4,9 @@
   import Code from "./Code.svelte";
   import Port from "./Port.svelte";
   import StateMark from "./StateMark.svelte";
+  import WayOut from "./WayOut.svelte";
   import type { Coded } from "../lib/qr";
+  import { sentenceOf, type Told } from "../lib/refused";
   import { toneFor, type State } from "../lib/state";
 
   interface Props {
@@ -14,8 +16,8 @@
     eyebrow: string;
     /** What happened, as a sentence an operator can act on. */
     title: string;
-    /** The rest of it: what it means, and what lemonfiber can do about it. */
-    prose: string;
+    /** The rest of it: what it means, or the refusal with its way out. */
+    prose: Told;
     /**
      * What it came to, one fact a line, and the name the list is read out
      * under. Omitted where there is nothing more to say.
@@ -59,7 +61,8 @@
       <span class="word">{eyebrow}</span>
     </p>
     <h3>{title}</h3>
-    <p class="prose"><Said text={prose} /></p>
+    <p class="prose"><Said text={sentenceOf(prose)} /></p>
+    <WayOut told={prose} />
     {#if lines !== undefined}
       <ul class="lines" aria-label={lines.named}>
         {#each lines.said as line, at (at)}

@@ -3,7 +3,7 @@
  * endpoint, asked of lemonfiber the way the member's surface asks it.
  *
  * The stack's public key answers a member's session only while browser waking
- * is on, so reading it is also what says whether this device can be offered.
+ * is on, which the capabilities say, so it is read only where they do.
  * The browser subscribes the surface's worker with it, and the subscription
  * is registered under a name drawn from its address, so asking again from the
  * same subscription names the same endpoint and is found already there.
@@ -14,8 +14,8 @@ import { subscribed, type Subscribed, type Subscribing } from "./webpush";
 import { deviceName } from "../lib/devicename";
 import type { Reaching } from "./asking";
 
-/** Where the stack's public key is read. */
-const KEY = "/api/push-endpoints/key";
+/** Where the stack's public key is read, which its capabilities name too. */
+export const KEY = "/api/push-endpoints/key";
 
 /** Where a push endpoint is registered. */
 const ENDPOINTS = "/api/push-endpoints";

@@ -10,6 +10,7 @@
 import type { Reading } from "@lemonfiber/sdk-ts";
 import { movedBy, standingOf } from "../api/setting";
 import { turnedAway, type Reaching } from "../api/asking";
+import type { Told } from "../lib/refused";
 import {
   refusedWords,
   type Move,
@@ -31,7 +32,7 @@ export class Setting {
   busy = $state(false);
 
   /** What lemonfiber said refusing the last step, where it refused one. */
-  said = $state<string | undefined>(undefined);
+  said = $state<Told | undefined>(undefined);
 
   /** The credential the last answer carried, where it carried one. */
   proving = $state<Proving | undefined>(undefined);

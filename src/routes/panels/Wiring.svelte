@@ -11,6 +11,7 @@
   import { linkLines, unfilledLine, type Wiring } from "../../lib/wiring";
   import { SHORT_DETAILED, Shortening } from "../../lib/shortening.svelte";
   import { NONE_CALLED, type Called } from "../../lib/whose";
+  import { refusedBy } from "../../lib/refused";
   import * as m from "../../paraglide/messages.js";
 
   interface Props {
@@ -33,7 +34,7 @@
 
   const wired = $derived(wiring?.ok === true ? wiring.value : undefined);
   const problem = $derived(
-    wiring?.ok === false ? wiring.problem.message : undefined,
+    wiring?.ok === false ? refusedBy(wiring.problem) : undefined,
   );
 
   /** Whether the list is shown whole. */

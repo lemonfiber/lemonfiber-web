@@ -9,6 +9,7 @@
  * the way it reads every other one.
  */
 import { Client } from "@lemonfiber/sdk-ts";
+import { refusedBy, type Told } from "../lib/refused";
 import type { Reaching } from "./asking";
 
 /** A file handed over, or why it was not. */
@@ -16,7 +17,7 @@ export type Taken =
   /** The file, and the name it was written under. */
   | { readonly ok: true; readonly file: Blob; readonly name: string }
   /** Why not, in lemonfiber's words where it wrote any. */
-  | { readonly ok: false; readonly said: string; readonly refused: boolean };
+  | { readonly ok: false; readonly said: Told; readonly refused: boolean };
 
 /** The name a file was written under: the last part of its path. */
 export function nameIn(path: string): string {
@@ -37,13 +38,13 @@ export async function takingBundle(
     sending: reaching.sending,
   });
   if (!opened.ok) {
-    return { ok: false, said: opened.problem.message, refused: false };
+    return { ok: false, said: refusedBy(opened.problem), refused: false };
   }
   const handed = await opened.client.bundle({ path });
   if (handed.ok) return { ok: true, file: handed.value, name: nameIn(path) };
   return {
     ok: false,
-    said: handed.problem.message,
+    said: refusedBy(handed.problem),
     refused: handed.problem.kind === "refused",
   };
 }

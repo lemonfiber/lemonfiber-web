@@ -16,6 +16,7 @@
   import { listed } from "../../lib/listed";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
+  import { refusedBy } from "../../lib/refused";
 
   interface Props {
     /** Every form the stack declares, which is where their names come from. */
@@ -41,7 +42,7 @@
   );
   const plan = $derived(preview?.ok === true ? preview.value : undefined);
   const problem = $derived(
-    preview?.ok === false ? preview.problem.message : undefined,
+    preview?.ok === false ? refusedBy(preview.problem) : undefined,
   );
 
   /** The names of the forms named here, as one run of words. */

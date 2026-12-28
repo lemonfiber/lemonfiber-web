@@ -1,6 +1,7 @@
 <script lang="ts">
+  import WayOut from "../../components/WayOut.svelte";
+  import { remediesOf } from "../../lib/refused";
   import ShowAll from "../../components/ShowAll.svelte";
-  import Said from "../../components/Said.svelte";
   import Panel from "../../components/Panel.svelte";
   import Note from "../../components/Note.svelte";
   import Port from "../../components/Port.svelte";
@@ -10,7 +11,7 @@
   import type { Freshness } from "../../lib/freshness";
   import type { Tone } from "../../lib/state";
   import { toneOfAlert, wordOfSeverity, wordOfWay } from "../../lib/trouble";
-  import type { Alert } from "../../lib/wire";
+  import type { Remedy, Alert } from "../../lib/wire";
   import { Shortening } from "../../lib/shortening.svelte";
   import * as m from "../../paraglide/messages.js";
 
@@ -38,7 +39,7 @@
     /** What it costs the operator, which is the half between the two. */
     readonly meaning: string;
     /** What to do about it, most likely first. */
-    readonly remedies: readonly string[];
+    readonly remedies: readonly Remedy[];
     /** Every check it speaks for, where it speaks for more than one. */
     readonly grouped: readonly string[];
   }
@@ -54,7 +55,7 @@
       tone: toneOfAlert(alert),
       summary: alert.summary,
       meaning: alert.meaning,
-      remedies: alert.remedies,
+      remedies: remediesOf(alert.remedies),
       grouped: alert.affected.length > 1 ? alert.affected : [],
     };
   }
@@ -105,14 +106,7 @@
           </p>
           <h3>{one.summary}</h3>
           <p class="prose">{one.meaning}</p>
-          {#if one.remedies.length > 0}
-            <p class="eyebrow">{m.finding_to_do()}</p>
-            <ul class="listed">
-              {#each one.remedies as action, which (which)}
-                <li><Said text={action} /></li>
-              {/each}
-            </ul>
-          {/if}
+          <WayOut told={{ said: one.summary, remedies: one.remedies }} />
           {#if one.grouped.length > 0}
             <p class="eyebrow">{m.told_speaks_for()}</p>
             <ul class="listed">

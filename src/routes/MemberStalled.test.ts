@@ -13,7 +13,10 @@ import * as m from "../paraglide/messages.js";
 /** What Kit's session may use, letting a device in among it, with each act in `acts` not working right now. */
 const kitsAble = (acts: readonly MemberAct[]): Able => ({
   scope: "member",
-  capabilities: { [actedAt("device-approve")]: "available" },
+  capabilities: {
+    [actedAt("device-approve")]: "available",
+    [actedAt("play")]: "available",
+  },
   stalled: acts.map((act) => ({ act, obstacle: markedToMembers })),
 });
 

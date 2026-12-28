@@ -135,7 +135,10 @@ describe("where the work got to", () => {
             code: "engine-absent",
             summary,
             meaning: "Nothing can be started until it is.",
-            remedies: [],
+            remedies: [
+              { action: "Start the engine", detail: "lemonfiber up" },
+              { action: "Read what it says" },
+            ],
             severity: "error",
             state: "actionable",
           }),
@@ -144,7 +147,18 @@ describe("where the work got to", () => {
       job,
     );
 
-    expect(came).toStrictEqual({ at: "stopped", said: summary });
+    expect(came).toStrictEqual({
+      at: "stopped",
+      said: {
+        said: summary,
+        meaning: "Nothing can be started until it is.",
+        detail: undefined,
+        remedies: [
+          { action: "Start the engine", detail: "lemonfiber up" },
+          { action: "Read what it says" },
+        ],
+      },
+    });
   });
 
   it.each(["released", "let-go", "quiet"] as const)(

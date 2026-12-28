@@ -6,7 +6,6 @@
   import type { Reaching } from "../../api/asking";
   import type { Pausing } from "../../api/redeeming";
   import StartOffer from "../panels/StartOffer.svelte";
-  import { linesOf } from "../../lib/came";
   import {
     agreedStart,
     unansweredStart,
@@ -14,6 +13,8 @@
   } from "../../lib/offline";
   import { readingOf, titleOfDoing } from "../../lib/work";
   import { Desk } from "../desk.svelte";
+  import { Listening } from "../listening.svelte";
+  import { besideOf } from "../telling";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
 
@@ -45,6 +46,9 @@
     settled: () => undefined,
   });
 
+  /** What the stack says while it starts and connects. */
+  const stream = new Listening(() => reaching);
+
   /** The newest start asked for, where one was. */
   const started = $derived(desk.work.find((one) => one.doing === "up"));
 
@@ -61,8 +65,12 @@
     void desk.answer(unanswered, "up", agreedStart(unanswered, approved));
   }
 
-  onMount(() => () => {
-    here = false;
+  onMount(() => {
+    stream.listen();
+    return () => {
+      here = false;
+      stream.stop();
+    };
   });
 </script>
 
@@ -73,6 +81,9 @@
   until it is given a yes, which is asked here as the overview asks it.
   Connecting the services, as seeding does, is offered once the start has
   finished, since a stack that did not start has nothing to answer the calls.
+  A pass that left a connection to be made is not called finished: it names each
+  one, and connecting stays one press away. What the stack says while either runs
+  stands beside its record.
   The console is one press away throughout, and leaving early lands
   on the overview, where the same two controls are.
 -->
@@ -109,9 +120,7 @@
           eyebrow={said.eyebrow}
           title={titleOfDoing(one.doing, one.scoped)}
           prose={said.prose}
-          lines={one.at === "done"
-            ? { named: m.came_heading(), said: linesOf(one.came) }
-            : undefined}
+          lines={besideOf(one, stream.telling)}
         />
       {:else}
         <StartOffer

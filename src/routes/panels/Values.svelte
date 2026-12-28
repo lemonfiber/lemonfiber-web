@@ -28,6 +28,7 @@
   import type { Enterer } from "../../lib/entering";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
+  import { refusedBy } from "../../lib/refused";
 
   interface Props {
     /** Every setting and secret the services read, or why they could not be read. */
@@ -67,7 +68,7 @@
 
   const report = $derived(values?.ok === true ? values.value : undefined);
   const problem = $derived(
-    values?.ok === false ? values.problem.message : undefined,
+    values?.ok === false ? refusedBy(values.problem) : undefined,
   );
   const drafted = $derived(Object.entries(draft));
 

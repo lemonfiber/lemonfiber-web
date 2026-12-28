@@ -11,6 +11,7 @@
   import type { Keyer } from "../keying.svelte";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
+  import { refusedBy } from "../../lib/refused";
 
   interface Props {
     /** What keeping keys asks for, and what came of it. */
@@ -35,7 +36,7 @@
     keyer.phones?.ok === true ? keyer.phones.value : undefined,
   );
   const problem = $derived(
-    keyer.phones?.ok === false ? keyer.phones.problem.message : undefined,
+    keyer.phones?.ok === false ? refusedBy(keyer.phones.problem) : undefined,
   );
   const revoked = $derived(revokedLine(phones));
 </script>

@@ -279,7 +279,7 @@ describe("what is drawn follows who signed in", () => {
   });
 
   // Not the address: a member who signed in at the console's address for the
-  // logs is still a member, and is shown lemonfiber's refusal of that read.
+  // logs is still a member, and is told that address is not theirs.
   it("opens a member's own surface whatever address they signed in at", async () => {
     globalThis.history.replaceState(undefined, "", "/logs");
     app(aMembersRun({ removed: false }));

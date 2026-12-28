@@ -46,6 +46,22 @@ describe("live TV beside the shelf", () => {
     expect(props.onwatch).toHaveBeenCalledWith("c1", "News");
   });
 
+  it("lists the channels and the guide with nothing to watch where no browser plays", () => {
+    drawn({
+      onwatch: undefined,
+      guide: { at: "answered", value: kitsGuide },
+    });
+    expect(screen.getAllByText("News")).not.toHaveLength(0);
+    for (const name of ["News", "Nature"]) {
+      expect(
+        screen.queryByRole("button", { name: m.member_live_watch({ name }) }),
+      ).toBeNull();
+    }
+    expect(
+      screen.getByRole("button", { name: m.member_live_guide() }),
+    ).toBeInTheDocument();
+  });
+
   it("keeps a channel already playing in sight, so it is never played unseen", () => {
     drawn({
       listed: [],

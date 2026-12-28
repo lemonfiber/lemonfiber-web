@@ -6,6 +6,7 @@
   import type { Freshness } from "../../lib/freshness";
   import { obstacleLines } from "../../lib/obstacle";
   import { playedOf, sessionLine, type Playing } from "../../lib/playing";
+  import { refusedBy } from "../../lib/refused";
   import * as m from "../../paraglide/messages.js";
 
   interface Props {
@@ -42,7 +43,7 @@
       {/each}
     {/if}
     {#if !playing.ok}
-      <Value state="unknown" absent={playing.problem.message} />
+      <Value state="unknown" absent={refusedBy(playing.problem)} />
     {/if}
   </div>
 

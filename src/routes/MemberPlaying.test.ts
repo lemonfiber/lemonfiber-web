@@ -4,6 +4,7 @@ import type { ByKind, Sending } from "@lemonfiber/sdk-ts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { enveloped } from "../api/bodies";
 import { serverSilentToMembers } from "../api/obstacles";
+import { actedAt, type Able } from "../lib/able";
 import { PASS } from "../lib/played";
 import { nameOfRoom } from "../lib/rooms";
 import { kitsReading, ok, signedIn, type Sent } from "./Member.testing";
@@ -170,5 +171,53 @@ describe("a member playing a title in this browser", () => {
 
     expect(screen.queryByRole("alert")).toBeNull();
     expect(screen.getByRole("dialog", { name: "Arrival" })).toBeInTheDocument();
+  });
+});
+
+/** What Kit's session may use, with playing in a browser as `play`. */
+const ableTo = (play: Able["capabilities"][string]): Able => ({
+  scope: "member",
+  capabilities: { [actedAt("play")]: play },
+});
+
+describe("a house no browser plays anything from", () => {
+  beforeEach(() => {
+    globalThis.history.replaceState(undefined, "", "/held");
+  });
+
+  it("offers no title to play, and says once where to watch instead", async () => {
+    const { sending, sent } = kitsReading({
+      "/api/capabilities": ok(
+        enveloped("capabilities", ableTo("unconfigured")),
+      ),
+    });
+    signedIn(sending);
+
+    expect(await screen.findAllByText(m.member_browser_unset())).toHaveLength(
+      1,
+    );
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Arrival" }),
+    );
+    const card = await screen.findByRole("dialog", { name: "Arrival" });
+    await waitFor(() => {
+      expect(within(card).queryByRole("status")).toBeNull();
+    });
+    expect(
+      within(card).queryByRole("button", { name: m.member_play() }),
+    ).toBeNull();
+    expect(sent.map((one) => one.url.pathname)).not.toContain(
+      "/api/actions/play",
+    );
+  });
+
+  it("offers playing, and says nothing of it, where one does", async () => {
+    const { sending } = kitsReading({
+      "/api/capabilities": ok(enveloped("capabilities", ableTo("available"))),
+      "/api/actions/play": ok(enveloped("play", playing)),
+    });
+    signedIn(sending);
+    await playArrival();
+    expect(screen.queryByText(m.member_browser_unset())).toBeNull();
   });
 });

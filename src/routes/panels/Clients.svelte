@@ -7,6 +7,7 @@
   import { causeLines, deviceLines, type Guidance } from "../../lib/clients";
   import type { Freshness } from "../../lib/freshness";
   import { SHORT_DETAILED, Shortening } from "../../lib/shortening.svelte";
+  import { refusedBy } from "../../lib/refused";
   import * as m from "../../paraglide/messages.js";
 
   interface Props {
@@ -53,7 +54,7 @@
       <p>{clients.value.nothing_is_installed}</p>
     {/if}
     {#if !clients.ok}
-      <Value state="unknown" absent={clients.problem.message} />
+      <Value state="unknown" absent={refusedBy(clients.problem)} />
     {/if}
   </div>
 

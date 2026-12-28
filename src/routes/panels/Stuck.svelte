@@ -6,6 +6,7 @@
   import type { Reading } from "@lemonfiber/sdk-ts";
   import type { Freshness } from "../../lib/freshness";
   import { heldLine, shortLines, type Stuck } from "../../lib/stuck";
+  import { refusedBy } from "../../lib/refused";
   import type { Tracer } from "../tracing.svelte";
   import * as m from "../../paraglide/messages.js";
 
@@ -42,7 +43,7 @@
       {/if}
     {/if}
     {#if !stuck.ok}
-      <Value state="unknown" absent={stuck.problem.message} />
+      <Value state="unknown" absent={refusedBy(stuck.problem)} />
     {/if}
   </div>
 

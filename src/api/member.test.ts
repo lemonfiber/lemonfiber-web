@@ -151,6 +151,7 @@ describe("a member's read", () => {
         kind: "failed",
         message: said,
         code: codeNamed("SERVER_SILENT"),
+        meaning: failure(said).meaning,
       },
     });
   });

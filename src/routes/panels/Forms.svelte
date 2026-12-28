@@ -10,6 +10,7 @@
   import { Shortening } from "../../lib/shortening.svelte";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
+  import { refusedBy } from "../../lib/refused";
 
   interface Props {
     /** Every form the stack declares, or why they could not be listed. */
@@ -26,7 +27,7 @@
 
   const declared = $derived(forms?.ok === true ? forms.value.forms : undefined);
   const problem = $derived(
-    forms?.ok === false ? forms.problem.message : undefined,
+    forms?.ok === false ? refusedBy(forms.problem) : undefined,
   );
   const listed = $derived(declared !== undefined && declared.length > 0);
 

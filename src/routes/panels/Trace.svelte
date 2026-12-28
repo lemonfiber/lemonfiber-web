@@ -14,6 +14,7 @@
   import type { Tracer } from "../tracing.svelte";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
+  import { refusedBy } from "../../lib/refused";
 
   interface Props {
     /** Where the item looked up last is, and how to look one up. */
@@ -119,7 +120,7 @@
           {/each}
         </ul>
       {:else if reading?.ok === false}
-        <Value state="unknown" absent={reading.problem.message} />
+        <Value state="unknown" absent={refusedBy(reading.problem)} />
       {:else}
         <Skeleton width="16rem" label={m.waiting_answer()} />
       {/if}

@@ -100,20 +100,3 @@ export function whereabouts(path: string): Whereabouts {
     ? { room: "asked" }
     : { away: place };
 }
-
-/**
- * The read a place of the console's is drawn from, which is what a member
- * standing at its address is answered by.
- */
-export function readOf(away: Away): string {
-  switch (away) {
-    case "checks":
-      return "/api/checks";
-    case "storage":
-      return "/api/storage";
-    case "logs":
-      return "/api/logs";
-    case "settings":
-      return "/api/quality";
-  }
-}

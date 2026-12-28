@@ -1,6 +1,8 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import Port from "./Port.svelte";
+  import WayOut from "./WayOut.svelte";
+  import { sentenceOf, type Told } from "../lib/refused";
   import { severityWord, type Tone } from "../lib/state";
 
   interface Props {
@@ -8,8 +10,8 @@
     tone: Tone;
     /** What happened, in one clause. */
     lead: string;
-    /** What it means for everything below it. */
-    prose: string;
+    /** What it means for everything below it, or the refusal with its way out. */
+    prose: Told;
     /** Buttons. Omitted where there is nothing to press. */
     actions?: Snippet | undefined;
   }
@@ -36,10 +38,13 @@
   role={urgent ? "alert" : "status"}
 >
   <Port {tone} label={named} />
-  <p class="says">
-    <strong class="lead">{lead}</strong>
-    <span class="rest">{prose}</span>
-  </p>
+  <div class="says">
+    <p class="line">
+      <strong class="lead">{lead}</strong>
+      <span class="rest">{sentenceOf(prose)}</span>
+    </p>
+    <WayOut told={prose} />
+  </div>
   {#if actions !== undefined}
     <div class="acts">{@render actions()}</div>
   {/if}

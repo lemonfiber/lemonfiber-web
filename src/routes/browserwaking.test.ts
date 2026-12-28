@@ -168,7 +168,9 @@ describe("waking this browser", () => {
       [],
     );
     await woke(keying);
-    expect(keying.keyer.waker.said).toBe("Browser waking is off.");
+    expect(keying.keyer.waker.said).toMatchObject({
+      said: "Browser waking is off.",
+    });
   });
 
   it("passes a refused key on, and subscribes nothing", async () => {

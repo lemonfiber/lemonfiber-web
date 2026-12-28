@@ -16,8 +16,8 @@
     guide: Heard<Guide> | "asking";
     /** The moment the guide is drawn from, in seconds since the Unix epoch. */
     now: Instant;
-    /** Watch one channel, by its id and its name. */
-    onwatch: (id: string, name: string) => void;
+    /** Watch one channel, by its id and its name. Left out, no channel is offered to watch. */
+    onwatch?: ((id: string, name: string) => void) | undefined;
     /** Put the guide away. */
     onclose: () => void;
     /** What stands in the way of live TV right now, where lemonfiber said so. Left out, nothing is said. */
@@ -72,12 +72,14 @@
             {/if}
             <span class="word">{channel.name}</span>
           </h3>
-          <Action
-            label={m.member_live_watch({ name: channel.name })}
-            onclick={() => {
-              onwatch(channel.id, channel.name);
-            }}
-          />
+          {#if onwatch !== undefined}
+            <Action
+              label={m.member_live_watch({ name: channel.name })}
+              onclick={() => {
+                onwatch(channel.id, channel.name);
+              }}
+            />
+          {/if}
         </div>
         {#if slots.length > 0}
           <ol class="slots">

@@ -2,11 +2,11 @@
   import Action from "../../components/Action.svelte";
   import Item from "../../components/Item.svelte";
   import Panel from "../../components/Panel.svelte";
-  import { linesOf } from "../../lib/came";
   import type { Freshness } from "../../lib/freshness";
   import Unfinished from "./Unfinished.svelte";
   import OfflineParts from "./OfflineParts.svelte";
   import StartOffer from "./StartOffer.svelte";
+  import { besideOf, tellingHere } from "../telling";
   import {
     everyGiven,
     flipped,
@@ -58,6 +58,13 @@
     onstart,
     freshness,
   }: Props = $props();
+
+  const telling = tellingHere();
+
+  /** Every line drawn beside the record of the job that said it. */
+  const beside = $derived(
+    work.flatMap((one) => (one.at === "under-way" ? telling(one.job) : [])),
+  );
 
   /** Every approval given so far under each record that offers parts, by its id. */
   let approvedBy = $state<Readonly<Record<string, readonly string[]>>>({});
@@ -235,7 +242,7 @@
       />
     {/if}
 
-    {#if waiting !== undefined}
+    {#if waiting !== undefined && !beside.includes(waiting)}
       {#snippet hushing()}
         <Action
           label={m.action_hide_line()}
@@ -289,9 +296,7 @@
             ? rehearsalTitle(one.doing)
             : titleOfDoing(one.doing, one.scoped)}
           prose={read.prose}
-          lines={one.at === "done"
-            ? { named: m.came_heading(), said: linesOf(one.came) }
-            : undefined}
+          lines={besideOf(one, telling)}
           actions={dropping}
         />
       {:else}

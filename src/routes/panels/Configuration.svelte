@@ -25,6 +25,7 @@
   import { Shortening } from "../../lib/shortening.svelte";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
+  import { refusedBy } from "../../lib/refused";
 
   interface Props {
     /** Every setting, or why they could not be read. */
@@ -66,7 +67,7 @@
     settings?.ok === true ? settings.value : undefined,
   );
   const problem = $derived(
-    settings?.ok === false ? settings.problem.message : undefined,
+    settings?.ok === false ? refusedBy(settings.problem) : undefined,
   );
   const work = $derived(configurer?.work ?? []);
   const standing = $derived(standingChange(work));
