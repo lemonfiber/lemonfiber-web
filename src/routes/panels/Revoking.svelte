@@ -36,16 +36,15 @@
   reading gave itself.
 -->
 <div
-  class="asked"
-  class:parted
+  class={["asked", { parted }]}
   role="status"
   aria-label={m.credential_readings_asked()}
   tabindex="-1"
   bind:this={asked}
 >
   {#if offered !== undefined}
-    {@const reading = offered}
-    {@const drawn = drawnOffer(reading)}
+    {const reading = $derived(offered)}
+    {const drawn = $derived(drawnOffer(reading))}
     {#key reading.offer}
       <section class="offer" aria-labelledby={titleId}>
         <h3 id={titleId}>{drawn.title}</h3>
@@ -81,7 +80,7 @@
   {/if}
 
   {#each rowsOf(revoker.work, (one) => one.id) as { key, row: one } (key)}
-    {@const said = readingOf(one)}
+    {const said = $derived(readingOf(one))}
     {#snippet dropping()}
       <Action
         label={m.action_hide_record()}

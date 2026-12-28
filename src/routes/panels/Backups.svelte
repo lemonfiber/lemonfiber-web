@@ -172,15 +172,14 @@
   {/if}
 
   <div
-    class="asked"
-    class:parted
+    class={["asked", { parted }]}
     role="status"
     aria-label={m.backups_asked()}
     tabindex="-1"
     bind:this={asked}
   >
     {#if keeper.asked !== undefined && question !== undefined}
-      {@const asking = keeper.asked}
+      {const asking = $derived(keeper.asked)}
       {#snippet answering()}
         <Action
           acts={asking.doing}
@@ -259,7 +258,7 @@
     {/if}
 
     {#each rowsOf(work, (one) => one.id) as { key, row: one } (key)}
-      {@const read = readingOf(one)}
+      {const read = $derived(readingOf(one))}
       {#snippet dropping()}
         <Action
           label={m.action_hide_record()}

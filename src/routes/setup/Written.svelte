@@ -101,8 +101,8 @@
 
   <div class="records" role="status" aria-label={m.wizard_written_asked()}>
     {#each rowsOf(desk.work, (one) => one.id) as { key, row: one } (key)}
-      {@const said = readingOf(one)}
-      {@const unanswered = unansweredStart(one)}
+      {const said = $derived(readingOf(one))}
+      {const unanswered = $derived(unansweredStart(one))}
       {#if unanswered === undefined}
         <Item
           state={said.state}

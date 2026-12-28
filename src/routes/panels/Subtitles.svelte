@@ -112,7 +112,7 @@
     {:else}
       <ul class="rows" aria-label={m.subtitles_missing()}>
         {#each read.missing as missing, at (at)}
-          {@const name = itemName(missing.item)}
+          {const name = $derived(itemName(missing.item))}
           <li class="row">
             <p class="named">{name}</p>
             <p class="note"><Said text={lacksLine(missing)} /></p>
@@ -170,8 +170,7 @@
   {/if}
 
   <div
-    class="asked"
-    class:parted={work.length > 0}
+    class={["asked", { parted: work.length > 0 }]}
     role="status"
     aria-label={m.subtitles_asked()}
     tabindex="-1"
@@ -179,7 +178,7 @@
   >
     {#if subtitler !== undefined}
       {#each rowsOf(work, (one) => one.id) as { key, row: one } (key)}
-        {@const said = readingOf(one)}
+        {const said = $derived(readingOf(one))}
         {#snippet dropping()}
           <Action
             label={m.action_hide_record()}

@@ -96,8 +96,8 @@
             {/each}
           </ul>
           {#if plugger !== undefined}
-            {@const acting = plugger}
-            {@const named = demandRecipes(plugin.recipes)}
+            {const acting = $derived(plugger)}
+            {const named = $derived(demandRecipes(plugin.recipes))}
             <div class="acts">
               <Action
                 acts="plugin-update"

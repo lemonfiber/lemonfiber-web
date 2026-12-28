@@ -20,7 +20,7 @@
 import type { Arguments } from "../api/acting";
 import { sameDoing, type Asker, type Family, type Stopper } from "./asker";
 import { approving, movesOf, type Part } from "./offline";
-import { stoppingServices, wholeStack, type Stopping } from "./inflight";
+import { wholeStack } from "./inflight";
 import type { Step } from "./updated";
 import { titleOfDoing } from "./titled";
 import type { Requested, Updating, Work } from "./work";
@@ -62,19 +62,13 @@ export function givenForUpdate(update: Update): Arguments {
     : named;
 }
 
-/** What moving the whole stack, or one service of it, would stop. */
-export function stoppingOfUpdate(service: string | undefined): Stopping {
-  return service === undefined ? wholeStack : stoppingServices([service]);
-}
-
 /** How the updates panel's requests are asked for. */
 export const updating: Family<Update> = {
   owns: isUpdating,
   question: () => undefined,
   given: givenForUpdate,
   same: sameDoing,
-  stops: (update) =>
-    "confirm" in update ? undefined : stoppingOfUpdate(update.service),
+  stops: (update) => ("confirm" in update ? undefined : wholeStack),
 };
 
 /** A plan standing for a yes, and the record it came on. */

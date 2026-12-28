@@ -253,8 +253,7 @@
   {/if}
 
   <div
-    class="asked"
-    class:parted
+    class={["asked", { parted }]}
     role="status"
     aria-label={m.quality_asked()}
     tabindex="-1"
@@ -262,7 +261,7 @@
   >
     {#if tuner !== undefined}
       {#if weighed !== undefined}
-        {@const choice = weighed}
+        {const choice = $derived(weighed)}
         <section class="cost" aria-labelledby={choiceId}>
           <h3 id={choiceId}>{m.quality_choice_title()}</h3>
           <p class="prose">
@@ -302,7 +301,7 @@
       {/if}
 
       {#if replacing !== undefined}
-        {@const record = replacing}
+        {const record = $derived(replacing)}
         <section class="cost" aria-labelledby={reapplyId}>
           <h3 id={reapplyId}>{m.quality_reapply_title()}</h3>
           <p class="prose"><Said text={m.quality_reapply_prose()} /></p>
@@ -329,7 +328,7 @@
       {/if}
 
       {#if syncing !== undefined}
-        {@const record = syncing}
+        {const record = $derived(syncing)}
         <section class="cost" aria-labelledby={syncId}>
           <h3 id={syncId}>{m.quality_sync_title()}</h3>
           <p class="prose"><Said text={m.quality_sync_prose()} /></p>
@@ -382,7 +381,7 @@
       {/if}
 
       {#each rowsOf(work, (one) => one.id) as { key, row: one } (key)}
-        {@const said = readingOf(one)}
+        {const said = $derived(readingOf(one))}
         {#snippet dropping()}
           <Action
             label={m.action_hide_record()}

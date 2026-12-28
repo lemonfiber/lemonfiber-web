@@ -92,15 +92,14 @@
   </div>
 
   <div
-    class="asked"
-    class:parted
+    class={["asked", { parted }]}
     role="status"
     aria-label={m.pairing_asked()}
     tabindex="-1"
     bind:this={asked}
   >
     {#if reading !== undefined}
-      {@const offered = reading}
+      {const offered = $derived(reading)}
       {#key offered.offer}
         <section class="reading" aria-labelledby={readingId}>
           <h3 id={readingId}>{m.pairing_certificate_title()}</h3>
@@ -164,7 +163,7 @@
     {/if}
 
     {#each rowsOf(pairer.work, (one) => one.id) as { key, row: one } (key)}
-      {@const said = readingOf(one)}
+      {const said = $derived(readingOf(one))}
       {#snippet dropping()}
         <Action
           label={m.action_hide_record()}

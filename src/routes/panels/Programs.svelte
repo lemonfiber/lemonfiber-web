@@ -159,7 +159,7 @@
   flush={anyServed}
 >
   {#if running !== undefined}
-    <div class="running" class:inset={!anyServed}>
+    <div class={["running", { inset: !anyServed }]}>
       <p class="eyebrow">{m.programs_forms_running()}</p>
       {#if running.length > 0}
         <ul class="forms">

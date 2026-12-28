@@ -20,11 +20,15 @@
   alone does not.
 -->
 <svg
-  class="mark"
-  class:calm={tone === "calm"}
-  class:watch={tone === "watch"}
-  class:alarm={tone === "alarm"}
-  class:unknown={state === "unknown"}
+  class={[
+    "mark",
+    {
+      calm: tone === "calm",
+      watch: tone === "watch",
+      alarm: tone === "alarm",
+      unknown: state === "unknown",
+    },
+  ]}
   viewBox="0 0 24 24"
   role="img"
   aria-label={described}

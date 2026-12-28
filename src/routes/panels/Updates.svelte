@@ -7,13 +7,12 @@
   import OfflineParts from "./OfflineParts.svelte";
   import { everyGiven, flipped } from "../../lib/offline";
   import { linesOf } from "../../lib/came";
-  import { interruptedBy } from "../../lib/inflight";
+  import { interruptedBy, wholeStack } from "../../lib/inflight";
   import type { Freshness } from "../../lib/freshness";
   import { stepLine } from "../../lib/updated";
   import {
     movesApart,
     standingPlan,
-    stoppingOfUpdate,
     titleOfPlan,
     titleOfUpdate,
     yesTo,
@@ -65,8 +64,8 @@
   every one is.
 
   Beside each step of the whole stack's plan, moving that service alone is
-  offered. It is read first the same way, and what is downloading is named for
-  that service alone.
+  offered. It is read first the same way. Whatever moves, the whole stack stops
+  for its snapshot, so what is downloading is named for all of it.
 -->
 <Panel title={m.panel_updates()} {freshness} flush>
   <div class="scope">
@@ -86,18 +85,16 @@
   </div>
 
   <div
-    class="asked"
-    class:parted
+    class={["asked", { parted }]}
     role="status"
     aria-label={m.updates_asked()}
     tabindex="-1"
     bind:this={asked}
   >
     {#if plan !== undefined}
-      {@const stopping = stoppingOfUpdate(plan.service)}
-      {@const told = interruptedBy(updater.inflight(stopping), true)}
-      {@const approved = approvedBy[plan.id] ?? []}
-      {@const given = everyGiven(plan.parts, approved)}
+      {const told = $derived(interruptedBy(updater.inflight(wholeStack), true))}
+      {const approved = $derived(approvedBy[plan.id] ?? [])}
+      {const given = $derived(everyGiven(plan.parts, approved))}
       <section class="plan" aria-labelledby={planId}>
         <h3 id={planId}>{titleOfPlan(plan)}</h3>
         <p class="prose"><Said text={m.update_plan_prose()} /></p>
@@ -171,7 +168,7 @@
     {/if}
 
     {#each rowsOf(updater.work, (one) => one.id) as { key, row: one } (key)}
-      {@const said = readingOf(one)}
+      {const said = $derived(readingOf(one))}
       {#snippet dropping()}
         <Action
           label={m.action_hide_record()}

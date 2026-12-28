@@ -154,7 +154,7 @@
     {/if}
 
     {#if valuer !== undefined && drafted.length > 0}
-      {@const acting = valuer}
+      {const acting = $derived(valuer)}
       <section class="part" aria-labelledby={draftId}>
         <h3 id={draftId}>{m.values_draft_title()}</h3>
         <ul class="lines">
@@ -186,7 +186,7 @@
     {/if}
 
     {#if valuer !== undefined && clearing.length > 0}
-      {@const acting = valuer}
+      {const acting = $derived(valuer)}
       <section class="part" aria-labelledby={clearingId}>
         <h3 id={clearingId}>{m.values_clearing_title()}</h3>
         <ul class="lines">

@@ -166,12 +166,32 @@ describe("the parts of this build on offer", () => {
         line: m.offline_update({ plugin: "plex", from: "0.19.2" }),
         more: [
           m.offline_shipped({ release: "0.19.2" }),
-          m.offline_withdrawn({ plugin: "plex", why: move.withdrawn }),
+          m.offline_withdrawn({ why: move.withdrawn }),
           stepLine(change),
         ],
         taking: [],
         besides: [],
       },
+    ]);
+  });
+
+  it("says a part stays as it is where lemonfiber refuses a step of it", () => {
+    const refused = {
+      service: "plex",
+      current: "1.41",
+      target: "1.40",
+      jump: "minor",
+      irreversible: true,
+      refused: true,
+      because: "it goes back",
+    } as const;
+    const move = { plugin: "plex", service: "plex", changes: [refused] };
+
+    expect(
+      movesOf([{ ...move, from: "0.19.2" }, move]).map(({ line }) => line),
+    ).toStrictEqual([
+      m.offline_not_updated({ plugin: "plex", from: "0.19.2" }),
+      m.offline_not_moved(move),
     ]);
   });
 

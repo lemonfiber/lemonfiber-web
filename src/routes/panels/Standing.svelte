@@ -102,7 +102,7 @@
 -->
 <Panel title={m.panel_standing()} {freshness} reads="status" answer={stack}>
   {#if health !== undefined}
-    {@const wrong = health.affected.map(read)}
+    {const wrong = $derived(health.affected.map(read))}
     <BigFigure
       state={stateOfStanding(health.standing)}
       figure={tally(health.wanting_attention)}

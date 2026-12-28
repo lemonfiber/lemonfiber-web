@@ -151,7 +151,7 @@
 
   {#if members !== undefined && nothing === undefined}
     {#each rowsOf(members, (member) => member.name) as { key, row: member } (key)}
-      {@const asked = member.requests.length > 0}
+      {const asked = $derived(member.requests.length > 0)}
       <Panel
         title={member.name}
         {freshness}
@@ -160,7 +160,7 @@
         {#if asked}
           <DataTable label={member.name} {columns} rows={rows(member)} />
         {:else}
-          <div class:none={tender !== undefined}>
+          <div class={{ none: tender !== undefined }}>
             {#if read}
               <Value state="known" absent={m.requests_member_none()} />
             {:else}

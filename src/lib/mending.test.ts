@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  acceptable,
   changedTheChecks,
   everyMending,
   givenForMend,
@@ -10,6 +11,7 @@ import {
   standingReset,
 } from "./mending";
 import type { Checked } from "./came";
+import type { Diagnosis } from "./wire";
 import type { Work } from "./work";
 import { agreement, carried, offer, undone } from "../api/reports";
 import { resetOffer, wasReset, wouldReset } from "../api/resets";
@@ -28,6 +30,64 @@ const offered: Work = {
   job: "5c63e1ab7d0e9f24",
   came: { kind: "repair", report: offer },
 };
+
+/** One finding of `check`, warning of `summary` where it says one. */
+function finding(
+  check: string,
+  summary?: string,
+  state = "actionable",
+): Diagnosis["findings"][number] {
+  const base = {
+    check,
+    category: "network",
+    title: `The title of ${check}`,
+    origin: { origin: "bundled" },
+  } as const;
+  return summary === undefined
+    ? { ...base, verdict: { outcome: "pass", note: "All well." } }
+    : {
+        ...base,
+        verdict: {
+          outcome: "warn",
+          code: "BIND-2",
+          severity: "warning",
+          state: state as "actionable",
+          summary,
+          meaning: "Why it matters.",
+          remedies: [],
+        },
+      };
+}
+
+describe("the warnings a yes accepts", () => {
+  it("are every one its check gives, named together and in one act", () => {
+    expect(
+      acceptable([
+        finding("bindings"),
+        finding("bindings", "A firewall rule may not apply."),
+        finding("egress", "One service is open."),
+        finding("bindings", "A port answers everybody."),
+        finding("disk", "Set aside before.", "suppressed"),
+      ]),
+    ).toStrictEqual([
+      {
+        doing: "accept",
+        check: "bindings",
+        title: "The title of bindings",
+        warnings: [
+          "A firewall rule may not apply.",
+          "A port answers everybody.",
+        ],
+      },
+      {
+        doing: "accept",
+        check: "egress",
+        title: "The title of egress",
+        warnings: ["One service is open."],
+      },
+    ]);
+  });
+});
 
 describe("what the checks screen can ask for", () => {
   it("offers seeing what can be put right before anything that changes it", () => {
@@ -76,6 +136,7 @@ describe("what goes with each asking", () => {
         doing: "accept",
         check: "storage.headroom",
         title: "Room",
+        warnings: [],
       }),
     ).toStrictEqual({ check: "storage.headroom" });
   });
@@ -105,6 +166,7 @@ describe("what is asked before anything is sent", () => {
         doing: "accept",
         check: "storage.headroom",
         title: "Room",
+        warnings: [],
       })?.title,
     ).toBe(m.confirm_accept_title({ check: "Room" }));
   });
@@ -131,8 +193,8 @@ describe("whether a yes is a yes to what was asked", () => {
   it("is not, where a different warning was asked about", () => {
     expect(
       sameMend(
-        { doing: "accept", check: "a", title: "A" },
-        { doing: "accept", check: "b", title: "B" },
+        { doing: "accept", check: "a", title: "A", warnings: [] },
+        { doing: "accept", check: "b", title: "B", warnings: [] },
       ),
     ).toBe(false);
   });
@@ -140,8 +202,8 @@ describe("whether a yes is a yes to what was asked", () => {
   it("is, where the same warning was asked about", () => {
     expect(
       sameMend(
-        { doing: "accept", check: "a", title: "A" },
-        { doing: "accept", check: "a", title: "A" },
+        { doing: "accept", check: "a", title: "A", warnings: [] },
+        { doing: "accept", check: "a", title: "A", warnings: [] },
       ),
     ).toBe(true);
   });

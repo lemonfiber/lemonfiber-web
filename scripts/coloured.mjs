@@ -170,12 +170,46 @@ function paintsOnly(rules, names, colours) {
 const written = (source, node) =>
   source.slice(node.start, node.end).replaceAll(/\s+/g, "");
 
+/** The kind of hook one class of a bound `class` is, beside Svelte's own kinds. */
+const SWITCHED_CLASS = "SwitchedClass";
+
+/** The parts an expression binding `class` is written as, an array's each. */
+const partsOf = (expression) =>
+  expression.type === "ArrayExpression" ? expression.elements : [expression];
+
+/** Whether an object names every class it switches, none of them computed. */
+const namesEach = (expression) =>
+  expression.type === "ObjectExpression" &&
+  expression.properties.every(
+    (property) => property.type === "Property" && !property.computed,
+  );
+
 /**
- * The condition an attribute's value is chosen by, as it is written, where it
- * is chosen. A directive written without a value is chosen by its own name.
+ * The hooks an attribute is. A `class` bound to an object, alone or in an array
+ * beside the classes always worn, is one hook for each class it switches; any
+ * other attribute, and a `class` bound to anything else, is one hook whole.
+ */
+function hooksIn(attribute) {
+  const bound = attribute.value?.expression;
+  if (attribute.name !== "class" || bound === undefined) return [attribute];
+  const switched = partsOf(bound).filter((part) => part?.type !== "Literal");
+  if (!switched.every((part) => part !== null && namesEach(part)))
+    return [attribute];
+  return switched.flatMap((part) =>
+    part.properties.map(({ key, value }) => ({
+      type: SWITCHED_CLASS,
+      name: key.type === "Literal" ? String(key.value) : key.name,
+      expression: value,
+    })),
+  );
+}
+
+/**
+ * The condition a hook is chosen by, as it is written, where it is chosen. A
+ * style directive written without a value is chosen by its own name.
  */
 function chosenBy(attribute, source) {
-  if (attribute.type === "ClassDirective")
+  if (attribute.type === SWITCHED_CLASS)
     return written(source, attribute.expression);
   if (attribute.type !== "Attribute" && attribute.type !== "StyleDirective")
     return undefined;
@@ -188,8 +222,8 @@ function chosenBy(attribute, source) {
   return tag === undefined ? undefined : written(source, tag.expression);
 }
 
-/** What a directive is written after, before its name. */
-const WRITTEN_AFTER = { ClassDirective: "class:", StyleDirective: "style:" };
+/** What a hook is named after, before its own name. */
+const WRITTEN_AFTER = { [SWITCHED_CLASS]: "class:", StyleDirective: "style:" };
 
 /**
  * Whether an attribute paints by what it is handed and lays nothing out. A
@@ -198,7 +232,7 @@ const WRITTEN_AFTER = { ClassDirective: "class:", StyleDirective: "style:" };
  */
 function paintsBy(attribute, rules, colours) {
   switch (attribute.type) {
-    case "ClassDirective":
+    case SWITCHED_CLASS:
       return paintsOnly(rules, namesClass(attribute.name), colours);
     case "StyleDirective":
       return paints(attribute.name, colours);
@@ -213,7 +247,7 @@ function paintsBy(attribute, rules, colours) {
 /** The ways an element is handed a colour by a state, each with its condition. */
 function hooksOf(element, rules, colours, source) {
   const found = [];
-  for (const attribute of element.attributes ?? []) {
+  for (const attribute of (element.attributes ?? []).flatMap(hooksIn)) {
     const condition = chosenBy(attribute, source);
     if (condition === undefined || !paintsBy(attribute, rules, colours))
       continue;

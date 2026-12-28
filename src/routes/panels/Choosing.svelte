@@ -71,7 +71,7 @@
 <section class="choosing" aria-label={m.fill_said()}>
   <p class="prose"><Said text={m.fill_prose()} /></p>
   {#each rowsOf(choices, (one) => one.capability) as { key, row: one } (key)}
-    {@const service = pickedFor(one)}
+    {const service = $derived(pickedFor(one))}
     <div class="choice">
       <h3>{one.capability}</h3>
       <Segmented
@@ -112,8 +112,7 @@
   {/each}
 
   <div
-    class="asked"
-    class:parted
+    class={["asked", { parted }]}
     role="status"
     aria-label={m.fill_asked()}
     tabindex="-1"
@@ -152,7 +151,7 @@
     {/if}
 
     {#each rowsOf(filler.work, (one) => one.id) as { key, row: one } (key)}
-      {@const said = readingOf(one)}
+      {const said = $derived(readingOf(one))}
       {#snippet dropping()}
         <Action
           label={m.action_hide_record()}

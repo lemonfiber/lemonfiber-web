@@ -68,16 +68,25 @@ export function installsOf(installs: readonly Install[]): readonly Part[] {
   });
 }
 
+/** What becomes of one part: where a step of it is refused, lemonfiber takes none. */
+function movingLine(move: Move): string {
+  const refused = (move.changes ?? []).some((change) => change.refused);
+  if (updates(move)) {
+    return refused ? m.offline_not_updated(move) : m.offline_update(move);
+  }
+  return refused ? m.offline_not_moved(move) : m.offline_move(move);
+}
+
 /** What a move or an update of a plugin asks its reader to know besides. */
 function movingLines(move: Move): readonly string[] {
-  const { plugin, shipped_in: release, withdrawn: why } = move;
+  const { shipped_in: release, withdrawn: why } = move;
   return [
     ...(release === undefined || release === null
       ? []
       : [m.offline_shipped({ release })]),
     ...(why === undefined || why === null
       ? []
-      : [m.offline_withdrawn({ plugin, why })]),
+      : [m.offline_withdrawn({ why })]),
     ...(move.changes ?? []).map(stepLine),
   ];
 }
@@ -88,7 +97,7 @@ export function movesOf(moves: readonly Move[]): readonly Part[] {
     const taking = move.taking ?? [];
     return {
       plugin: move.plugin,
-      line: updates(move) ? m.offline_update(move) : m.offline_move(move),
+      line: movingLine(move),
       more: movingLines(move),
       taking,
       besides: besidesTaking(move.approvals ?? [], taking),

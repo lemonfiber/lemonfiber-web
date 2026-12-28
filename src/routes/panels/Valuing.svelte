@@ -51,15 +51,14 @@
   that reading gave itself.
 -->
 <div
-  class="asked"
-  class:parted
+  class={["asked", { parted }]}
   role="status"
   aria-label={m.values_asked()}
   tabindex="-1"
   bind:this={asked}
 >
   {#if offered !== undefined}
-    {@const reading = offered}
+    {const reading = $derived(offered)}
     {#key reading.offer}
       <section class="offer" aria-labelledby={titleId}>
         <h3 id={titleId}>{m.values_offer_title()}</h3>
@@ -93,7 +92,7 @@
   {/if}
 
   {#each rowsOf(valuer.work, (one) => one.id) as { key, row: one } (key)}
-    {@const said = readingOf(one)}
+    {const said = $derived(readingOf(one))}
     {#snippet dropping()}
       <Action
         label={m.action_hide_record()}

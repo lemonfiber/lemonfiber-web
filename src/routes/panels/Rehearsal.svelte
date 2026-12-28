@@ -79,7 +79,7 @@
   {#if chosen.length === 0}
     <Value state="unknown" absent={m.rehearsal_choose()} />
   {:else if plan !== undefined}
-    {@const figure = estimate(plan)}
+    {const figure = $derived(estimate(plan))}
     <p class="lead">
       <Said text={m.rehearsal_lead({ form: named(plan.forms) })} />
     </p>
