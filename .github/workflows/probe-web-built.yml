@@ -67,8 +67,8 @@ jobs:
           # history is the source repository's, which is where history belongs.
           git commit --quiet -m "The app as built at ${RELEASE}, from ${SHA}."
 
-          git push --force --quiet \
+          git push --quiet \
             "https://x-access-token:${GH_TOKEN}@github.com/${REPOSITORY}.git" \
-            "HEAD:refs/heads/probe/web-built"
+            "HEAD:refs/heads/probe/web-built-${GITHUB_RUN_NUMBER}"
 
           echo "::notice title=Published::built-${RELEASE} carries the app as built at ${RELEASE}."
