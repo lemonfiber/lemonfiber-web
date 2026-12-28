@@ -25,6 +25,7 @@ const report: Lifecycle = {
     services: ["gluetun", "sonarr"],
   },
   rehearsed: true,
+  restarts: [],
   services: [],
   stack_edits: [],
   offer: "restart:gluetun,sonarr",

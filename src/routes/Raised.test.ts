@@ -17,7 +17,7 @@ describe("an alert as the stream says it starts or ends, over any screen", () =>
       m.told_live_lead({ way: wordOfWay("onset"), summary: raised.summary }),
     );
     expect(banner).toHaveTextContent(raised.meaning);
-    expect(banner).toHaveTextContent(raised.remedies[0] ?? "");
+    expect(banner).toHaveTextContent(raised.remedies[0]?.action ?? "");
   });
 
   it("says one that ended without interrupting, and is put away when asked", async () => {

@@ -86,6 +86,7 @@ export const described: Bundled = {
     terms: {
       filenames: false,
       revealed: [],
+      unreplaced: "A service's own words can still name what somebody watched.",
       window: "the last 200 lines of each service",
     },
   },

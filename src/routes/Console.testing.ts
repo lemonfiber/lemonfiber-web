@@ -157,6 +157,7 @@ export const rendered: Says = {
       services: ["gluetun"],
     },
     rehearsed: false,
+    restarts: [],
     services: [],
     stack_edits: [],
     condition: "active",

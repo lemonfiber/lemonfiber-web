@@ -167,7 +167,12 @@ export const raised: Alert = {
   summary: "Downloading left this machine outside the tunnel.",
   meaning:
     "Traffic that should have been inside the tunnel was not, for as long as this lasted.",
-  remedies: ["Stop the download client, then start the tunnel again."],
+  remedies: [
+    {
+      action: "Stop the download client, then start the tunnel again.",
+      detail: "lemonfiber stop torrent",
+    },
+  ],
   affected: ["vpn.egress-match", "vpn.killswitch"],
 };
 
@@ -207,8 +212,11 @@ export const moment: Moment = {
           "Nothing new is being found, and anything waiting on a search stays where it is.",
         onset: 1_787_650_862,
         remedies: [
-          "Read what it said for itself, then start it again.",
-          "Check that nothing else holds the port it binds to.",
+          {
+            action: "Read what it said for itself, then start it again.",
+            detail: "lemonfiber logs qbittorrent",
+          },
+          { action: "Check that nothing else holds the port it binds to." },
         ],
         downstream: ["queue.depth", "providers.reachable"],
       },
@@ -374,6 +382,7 @@ export const ran: Lifecycle = {
     services: ["gluetun", "sonarr"],
   },
   rehearsed: false,
+  restarts: [],
   services: [
     {
       criticality: "critical",
@@ -431,6 +440,7 @@ export const restartOffered: Work = {
       action: "restart",
       plan: { ...ran.plan, forms: [chosenForm] },
       rehearsed: true,
+      restarts: [],
       services: [],
       offer: "restart:gluetun,sonarr",
     },

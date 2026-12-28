@@ -74,6 +74,9 @@ export const stoppedWalk: Walked = {
 export const guarded: Guarded = {
   rehearsed: false,
   forms: ["media"],
+  outside: [],
   reason: "The data location vanished, so the forms were stopped.",
+  services: ["sonarr"],
   stopped: true,
+  unstopped: [],
 };

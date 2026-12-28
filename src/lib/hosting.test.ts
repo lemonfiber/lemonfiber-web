@@ -19,6 +19,7 @@ const standing = (where: Command["standing"], name = "expiring"): Command => ({
   command: `lemonfiber ${name}`,
   guarantees: "closes requests nobody has ruled on",
   standing: where,
+  takes_forms: name === "watch",
 });
 
 const guard = standing("not-hosted", "watch");

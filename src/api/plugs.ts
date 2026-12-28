@@ -114,6 +114,7 @@ export const wouldInstall: PluginInstall = {
   ],
   recipes_ran: [],
   recorded: false,
+  restarts: [],
   taking: [],
   would: {
     ...subtitles,

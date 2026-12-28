@@ -43,15 +43,10 @@ export function explainedBy(told: Told | undefined): Refused | undefined {
   return typeof told === "string" ? undefined : told;
 }
 
-/** Each remedy lemonfiber gave as a sentence alone, as the remedy it is. */
-export function remediesOf(actions: readonly string[]): readonly Remedy[] {
-  return actions.map((action) => ({ action }));
-}
-
 /** What an alert says beside its lead: what it means, and every way out. */
 export function raisedBy(alert: Alert): Refused {
   return {
     said: alert.meaning,
-    remedies: remediesOf(alert.remedies),
+    remedies: alert.remedies,
   };
 }
