@@ -258,7 +258,7 @@
   "came_bundle_taken": "Taken on {when} from {stack}, by lemonfiber {lemonfiber}.",
   "came_bundle_window": "Logs: {window}.",
   "came_bundle_filenames_shown": "Media filenames are shown as they are.",
-  "came_bundle_filenames_replaced": "Media filenames are replaced by marks, except the part before a space in one.",
+  "came_bundle_filenames_replaced": "Media filenames are replaced by marks.",
   "came_bundle_revealed": "Settings shown as they are: {names}",
   "came_bundle_missing": "Could not be gathered: {names}",
   "confirm_keep_eyebrow": "Before anything is written",
