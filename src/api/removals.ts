@@ -219,6 +219,7 @@ export const removed: Uninstalled = {
     state: "complete",
     gone: ["jellyfin", "lscr.io/linuxserver/sonarr:4"],
     credentials: ["The service keys"],
+    not_backed_up: false,
   },
 };
 
@@ -229,6 +230,7 @@ export const partlyRemoved: Uninstalled = {
     state: "partial",
     gone: ["jellyfin"],
     credentials: ["The service keys"],
+    not_backed_up: false,
     left: [
       {
         name: "lscr.io/linuxserver/sonarr:4",

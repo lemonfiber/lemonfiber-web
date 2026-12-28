@@ -15,6 +15,7 @@ import type { ByKind } from "@lemonfiber/sdk-ts";
 import { bytes } from "./figures";
 import { whenOf } from "./instant";
 import { listed } from "./listed";
+import { unkeptByBackup, unkeptLines } from "./unkept";
 import * as m from "../paraglide/messages.js";
 
 /** The backups this machine keeps, by the names they were written under. */
@@ -57,6 +58,12 @@ export function backupLines(report: Backed): readonly string[] {
     m.came_backup_path({ path: report.path, scope: scopeWords(report.scope) }),
   );
   if (report.sensitive) lines.push(m.came_sensitive());
+  const unkept = unkeptByBackup(report);
+  if (unkept !== undefined && report.rehearsed) {
+    lines.push(m.unkept_would({ parts: listed(unkept.parts) }));
+  } else {
+    lines.push(...unkeptLines(unkept));
+  }
   if (report.pruned.length > 0) {
     lines.push(m.came_backup_pruned({ names: listed(report.pruned) }));
   }

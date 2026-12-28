@@ -15,6 +15,7 @@
 import type { ByKind } from "@lemonfiber/sdk-ts";
 import { bytes } from "./figures";
 import { listed } from "./listed";
+import { unkeptByRemoving, unkeptLines } from "./unkept";
 import * as m from "../paraglide/messages.js";
 
 /** Everything lemonfiber keeps on this machine, or what forgetting it did. */
@@ -102,6 +103,7 @@ export function uninstallLines(report: Uninstalled): readonly string[] {
   const { manifest } = report;
   const lines: string[] = [
     ...removalLines(report.removal),
+    ...unkeptLines(unkeptByRemoving(report)),
     manifest.removes,
     manifest.keeps,
     m.remove_size({ size: bytes(manifest.bytes) }),
