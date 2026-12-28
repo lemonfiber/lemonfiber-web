@@ -63,7 +63,7 @@
   {#if waiting.length > 0}
     <ul class="waiting" aria-label={m.tended_waiting({ name: member.name })}>
       {#each rowsOf(waiting, (request) => request.id) as { key, row: request } (key)}
-        {@const title = nameOfRequest(request)}
+        {const title = $derived(nameOfRequest(request))}
         <li>
           <div class="acts">
             <Action

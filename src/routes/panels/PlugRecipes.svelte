@@ -45,7 +45,7 @@
             {#if pair.approval !== undefined && !isRecipeDecidable(recipe)}
               <p class="prose"><Said text={m.act_unrecognised()} /></p>
             {:else if pair.approval !== undefined}
-              {@const approval = pair.approval}
+              {const approval = $derived(pair.approval)}
               <Switch
                 on={approved.includes(approval)}
                 label={m.plug_approve({ approval })}

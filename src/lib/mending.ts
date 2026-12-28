@@ -25,6 +25,7 @@
 import type { Arguments } from "../api/acting";
 import type { Asker, Family } from "./asker";
 import type { Came, Offered } from "./came";
+import type { Diagnosis } from "./wire";
 import type { Mending, Question, Requested, Work } from "./work";
 import * as m from "../paraglide/messages.js";
 
@@ -55,8 +56,14 @@ export type Mend =
     }
   /** The checks that disturb a running stack. */
   | { readonly doing: "diagnose" }
-  /** One warning, accepted as a deliberate choice. */
-  | { readonly doing: "accept"; readonly check: string; readonly title: string }
+  /** Every warning one check gives, accepted together as a deliberate choice. */
+  | {
+      readonly doing: "accept";
+      readonly check: string;
+      readonly title: string;
+      /** What each of those warnings says. */
+      readonly warnings: readonly string[];
+    }
   /** The last repair, put back. */
   | { readonly doing: "undo" }
   /** What a full reset would revert, with nothing reverted. */
@@ -118,6 +125,33 @@ export function questionOfMend(mend: Mend): Question | undefined {
         yes: m.action_undo_yes(),
       };
   }
+}
+
+/**
+ * Each check that warns and was not set aside, with what each of its warnings
+ * says. A check is accepted by its name, so a yes to it is a yes to every one.
+ */
+export function acceptable(
+  findings: Diagnosis["findings"],
+): readonly Extract<Mend, { readonly doing: "accept" }>[] {
+  const asking = findings.flatMap(({ check, title, verdict }) =>
+    verdict.outcome === "warn" && verdict.state !== "suppressed"
+      ? [{ check, title, says: verdict.summary }]
+      : [],
+  );
+  return asking
+    .filter(
+      (one, at) =>
+        asking.findIndex((other) => other.check === one.check) === at,
+    )
+    .map(({ check, title }) => ({
+      doing: "accept",
+      check,
+      title,
+      warnings: asking
+        .filter((one) => one.check === check)
+        .map((one) => one.says),
+    }));
 }
 
 /**

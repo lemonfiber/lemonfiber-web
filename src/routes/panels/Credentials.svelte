@@ -82,11 +82,11 @@
   </div>
 
   {#if inventory !== undefined}
-    {@const called = calledIn(inventory)}
+    {const called = $derived(calledIn(inventory))}
     {#if inventory.held.length > 0}
       <ul class="held" aria-label={m.credential_said()}>
         {#each short.of(inventory.held) as one, place (place)}
-          {@const grants = grantsOf(one, inventory.grants)}
+          {const grants = $derived(grantsOf(one, inventory.grants))}
           <li>
             <h3>{one.name}</h3>
             <ul class="lines">
@@ -95,7 +95,7 @@
               {/each}
             </ul>
             {#if revoker !== undefined && one.setting === INTERNAL_CERTIFICATE}
-              {@const acting = revoker}
+              {const acting = $derived(revoker)}
               <div class="acts">
                 <Action
                   acts="internal-certificate-replace"
@@ -124,7 +124,7 @@
       <ShowAll items={inventory.held} shortening={short} />
     {/if}
 
-    {@const strays = strayGrants(inventory)}
+    {const strays = $derived(strayGrants(inventory))}
     {#if strays.length > 0}
       <section class="stray" aria-labelledby={strayId}>
         <h3 id={strayId}>{m.credential_grants_stray()}</h3>

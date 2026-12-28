@@ -10,6 +10,9 @@
   }
 
   let { children }: Props = $props();
+
+  /** Draws it again, given with each failure. */
+  let again!: () => void;
 </script>
 
 <!--
@@ -18,15 +21,21 @@
   stays. What went wrong still reaches the browser's own console.
 -->
 <svelte:boundary
-  onerror={(error) => {
+  onerror={(error, reset) => {
+    again = reset;
     globalThis.reportError(error);
   }}
 >
   {@render children()}
-  {#snippet failed(_error, reset)}
+  {#snippet failed()}
     <div class="undrawn" role="alert">
       <Value state="unknown" absent={m.undrawn()} />
-      <Action label={m.action_try_again()} onclick={reset} />
+      <Action
+        label={m.action_try_again()}
+        onclick={() => {
+          again();
+        }}
+      />
     </div>
   {/snippet}
 </svelte:boundary>

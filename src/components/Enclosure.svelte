@@ -35,9 +35,7 @@
 -->
 <div class="frame">
   <section
-    class="encl"
-    class:bare={label === undefined}
-    class:column
+    class={["encl", { bare: label === undefined, column }]}
     aria-labelledby={named}
   >
     {#if label !== undefined}

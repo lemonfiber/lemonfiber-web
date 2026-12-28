@@ -95,8 +95,7 @@
   </div>
 
   <div
-    class="asked"
-    class:parted
+    class={["asked", { parted }]}
     role="status"
     aria-label={m.removal_asked()}
     tabindex="-1"
@@ -129,7 +128,7 @@
     {/if}
 
     {#if survey !== undefined}
-      {@const told = interruptedBy(remover.inflight(wholeStack), true)}
+      {const told = $derived(interruptedBy(remover.inflight(wholeStack), true))}
       <section class="plan" aria-labelledby={`${forgetId}-remove`}>
         <h3 id={`${forgetId}-remove`}>
           {m.remove_plan_title({ tier: labelOfTier(survey.tier) })}
@@ -188,7 +187,7 @@
     {/if}
 
     {#each rowsOf(remover.work, (one) => one.id) as { key, row: one } (key)}
-      {@const said = readingOf(one)}
+      {const said = $derived(readingOf(one))}
       {#snippet dropping()}
         <Action
           label={m.action_hide_record()}

@@ -63,7 +63,7 @@
   <div class="scope">
     <p>{m.glossary_prose()}</p>
     {#if explained !== undefined}
-      {@const shown = explained}
+      {const shown = $derived(explained)}
       <div class="switching">
         <p>{m.glossary_explain_prose()}</p>
         <Switch
@@ -76,7 +76,7 @@
       </div>
     {/if}
     {#if definer !== undefined}
-      {@const asking = definer}
+      {const asking = $derived(definer)}
       <form
         onsubmit={(event: SubmitEvent) => {
           event.preventDefault();
@@ -98,7 +98,7 @@
         />
       </form>
       {#if asking.reading?.ok === true}
-        {@const entry = asking.reading.value}
+        {const entry = $derived(asking.reading.value)}
         <div class="looked" role="status">
           <h3>{entry.word}</h3>
           {#each entryLines(entry) as line, at (at)}

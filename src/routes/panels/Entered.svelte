@@ -21,13 +21,12 @@
   record names the secret and never the value it was entered with.
 -->
 <div
-  class="entered"
-  class:parted={enterer.work.length > 0}
+  class={["entered", { parted: enterer.work.length > 0 }]}
   role="status"
   aria-label={m.secret_entered()}
 >
   {#each rowsOf(enterer.work, (one) => one.id) as { key, row: one } (key)}
-    {@const said = readingOf(one)}
+    {const said = $derived(readingOf(one))}
     {#snippet dropping()}
       <Action
         label={m.action_hide_record()}

@@ -8,6 +8,7 @@
   import { linesOf } from "../../lib/came";
   import type { Freshness } from "../../lib/freshness";
   import {
+    acceptable,
     questionOfMend,
     standingOffer,
     standingReset,
@@ -47,14 +48,9 @@
     mender.asked === undefined ? undefined : questionOfMend(mender.asked),
   );
   const silent = $derived(mender.busy || question !== undefined);
-  const warnings = $derived(
-    diagnosis?.ok === true
-      ? diagnosis.value.findings.filter(
-          (finding) =>
-            finding.verdict.outcome === "warn" &&
-            finding.verdict.state !== "suppressed",
-        )
-      : [],
+  /** Each check that warns, with every warning it gives: one yes accepts them all. */
+  const warned = $derived(
+    diagnosis?.ok === true ? acceptable(diagnosis.value.findings) : [],
   );
   const parted = $derived(
     question !== undefined ||
@@ -137,19 +133,15 @@
     />
   </div>
 
-  {#if warnings.length > 0}
+  {#if warned.length > 0}
     <div class="controls" role="group" aria-label={m.mending_warnings()}>
-      {#each rowsOf(warnings, (finding) => finding.check) as { key, row: finding } (key)}
+      {#each rowsOf(warned, (one) => one.check) as { key, row: one } (key)}
         <Action
           acts="accept"
-          label={m.action_accept({ check: finding.title })}
+          label={m.action_accept({ check: one.title })}
           off={silent}
           onclick={() => {
-            ask({
-              doing: "accept",
-              check: finding.check,
-              title: finding.title,
-            });
+            ask(one);
           }}
         />
       {/each}
@@ -157,15 +149,14 @@
   {/if}
 
   <div
-    class="asked"
-    class:parted
+    class={["asked", { parted }]}
     role="status"
     aria-label={m.mending_asked()}
     tabindex="-1"
     bind:this={asked}
   >
     {#if mender.asked !== undefined && question !== undefined}
-      {@const asking = mender.asked}
+      {const asking = $derived(mender.asked)}
       {#snippet answering()}
         <Action
           acts={asking.doing}
@@ -189,6 +180,9 @@
         eyebrow={question.eyebrow}
         title={question.title}
         prose={question.prose}
+        lines={asking.doing === "accept"
+          ? { named: m.confirm_accept_said(), said: asking.warnings }
+          : undefined}
         actions={answering}
       />
     {/if}
@@ -251,7 +245,7 @@
     {/if}
 
     {#if resetting !== undefined}
-      {@const reading = resetting}
+      {const reading = $derived(resetting)}
       <section class="offer" aria-labelledby={resetId}>
         <h3 id={resetId}>{m.mending_reset_title()}</h3>
         <p class="prose">
@@ -280,7 +274,7 @@
     {/if}
 
     {#each rowsOf(mender.work, (one) => one.id) as { key, row: one } (key)}
-      {@const read = readingOf(one)}
+      {const read = $derived(readingOf(one))}
       {#snippet dropping()}
         <Action
           label={m.action_hide_record()}

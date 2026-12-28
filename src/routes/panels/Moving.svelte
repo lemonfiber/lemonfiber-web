@@ -61,15 +61,14 @@
   </div>
 
   <div
-    class="asked"
-    class:parted
+    class={["asked", { parted }]}
     role="status"
     aria-label={m.move_asked()}
     tabindex="-1"
     bind:this={asked}
   >
     {#if standing !== undefined}
-      {@const mode = wordOf(standing.doing)}
+      {const mode = $derived(wordOf(standing.doing))}
       <section class="plan" aria-labelledby={offerId}>
         <h3 id={offerId}>{m.move_plan_title({ mode })}</h3>
         <p class="prose">
@@ -107,7 +106,7 @@
     {/if}
 
     {#each rowsOf(mover.work, (one) => one.id) as { key, row: one } (key)}
-      {@const said = readingOf(one)}
+      {const said = $derived(readingOf(one))}
       {#snippet dropping()}
         <Action
           label={m.action_hide_record()}

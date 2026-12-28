@@ -102,8 +102,7 @@
   </div>
 
   <div
-    class="asked"
-    class:parted
+    class={["asked", { parted }]}
     role="status"
     aria-label={m.walk_asked()}
     tabindex="-1"
@@ -138,7 +137,7 @@
     {/if}
 
     {#each rowsOf(work, (one) => one.id) as { key, row: one } (key)}
-      {@const said = readingOf(one)}
+      {const said = $derived(readingOf(one))}
       {#snippet dropping()}
         <Action
           label={m.action_hide_record()}
