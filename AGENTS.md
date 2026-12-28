@@ -77,7 +77,7 @@ the compiled output instead and names the file.
 ```svelte
 <!-- interpolation inside an attribute string -->
 <span class="tag {tone}">          <!-- wrong -->
-<span class:watch={tone === "watch"}>   <!-- right -->
+<span class={["tag", { watch: tone === "watch" }]}>   <!-- right -->
 
 <!-- an interpolation with a sibling in the same parent -->
 <span><Mark /> {text}</span>                        <!-- wrong -->

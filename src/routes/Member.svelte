@@ -511,7 +511,7 @@
       {/snippet}
     </Shelf>
     {#if screening.screen !== undefined}
-      {@const playing = screening.screen}
+      {const playing = $derived(screening.screen)}
       <Player
         screen={playing}
         onstop={screening.stopped}

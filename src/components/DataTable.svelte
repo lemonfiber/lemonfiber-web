@@ -134,7 +134,9 @@
           {#each columns as column, index (index)}
             <th
               scope="col"
-              class:end={column.kind === "figure" || column.kind === "control"}
+              class={{
+                end: column.kind === "figure" || column.kind === "control",
+              }}
             >
               {#if column.head !== undefined}
                 <span class="word">{column.head}</span>
@@ -155,13 +157,16 @@
           {:else}
             {#each line.cells as laid, index (index)}
               <td
-                class:end={laid.column.kind === "figure" ||
-                  laid.column.kind === "control"}
-                class:figure={laid.column.kind === "figure"}
-                class:control={laid.column.kind === "control"}
-                class:quiet={laid.ink === "quiet"}
-                class:lead={laid.ink === "lead"}
-                class:alarm={laid.ink === "alarm"}
+                class={{
+                  end:
+                    laid.column.kind === "figure" ||
+                    laid.column.kind === "control",
+                  figure: laid.column.kind === "figure",
+                  control: laid.column.kind === "control",
+                  quiet: laid.ink === "quiet",
+                  lead: laid.ink === "lead",
+                  alarm: laid.ink === "alarm",
+                }}
               >
                 {#if laid.ink === "alarm"}
                   <ToneMark tone="alarm" label={wanting} />
@@ -170,7 +175,7 @@
                   <span class="word">{laid.text}</span>
                 {/if}
                 {#if laid.caption !== undefined}
-                  <span class="caption" class:below={laid.below}>
+                  <span class={["caption", { below: laid.below }]}>
                     {laid.caption}
                   </span>
                 {/if}

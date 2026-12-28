@@ -24,7 +24,7 @@
   written beside the tile everywhere this appears — so the tile is kept out of
   the reading, which would otherwise be given a letter it cannot expand.
 -->
-<span class="avatar" class:small aria-hidden="true">{initial}</span>
+<span class={["avatar", { small }]} aria-hidden="true">{initial}</span>
 
 <style>
   .avatar {

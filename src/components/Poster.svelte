@@ -55,7 +55,7 @@
 -->
 <div class="poster">
   {#if artwork === undefined || failed}
-    <div class="art blank" class:outline aria-hidden="true">{title}</div>
+    <div class={["art blank", { outline }]} aria-hidden="true">{title}</div>
   {:else}
     <img
       class="art"

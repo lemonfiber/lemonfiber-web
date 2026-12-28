@@ -90,11 +90,11 @@
             {/each}
           </ul>
           {#if entry.code !== undefined}
-            {@const code = entry.code}
+            {const code = $derived(entry.code)}
             <Code text={code.text} label={code.label} />
           {/if}
           {#if entry.opens !== undefined}
-            {@const opens = entry.opens}
+            {const opens = $derived(entry.opens)}
             <a
               class="open"
               href={opens.path}
@@ -104,8 +104,8 @@
             </a>
           {/if}
           {#if onfollow !== undefined && entry.follow !== undefined}
-            {@const follow = entry.follow}
-            {@const following = onfollow}
+            {const follow = $derived(entry.follow)}
+            {const following = $derived(onfollow)}
             <div>
               <Action
                 label={follow.label}

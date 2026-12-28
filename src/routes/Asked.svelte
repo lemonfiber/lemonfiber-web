@@ -160,7 +160,7 @@
     </Panel>
   {:else}
     {#each household.members as member, at (at)}
-      {@const asked = member.requests.length > 0}
+      {const asked = $derived(member.requests.length > 0)}
       <Panel stamped="quiet" title={m.member_asking_title()} {freshness}>
         {#if quiet}
           <p class="line">

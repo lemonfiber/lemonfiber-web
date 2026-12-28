@@ -82,9 +82,7 @@
 -->
 {#if shown}
   <button
-    class="act"
-    class:firm={weight === "firm"}
-    class:off
+    class={["act", { firm: weight === "firm", off }]}
     type={submits ? "submit" : "button"}
     aria-disabled={off}
     onclick={pressed}

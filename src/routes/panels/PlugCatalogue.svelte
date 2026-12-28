@@ -51,7 +51,7 @@
             {/each}
           </ul>
           {#if plugger !== undefined}
-            {@const acting = plugger}
+            {const acting = $derived(plugger)}
             <div class="acts">
               <Action
                 acts="plugin-install"

@@ -156,15 +156,14 @@
   {/if}
 
   <div
-    class="asked"
-    class:parted
+    class={["asked", { parted }]}
     role="status"
     aria-label={m.mending_asked()}
     tabindex="-1"
     bind:this={asked}
   >
     {#if mender.asked !== undefined && question !== undefined}
-      {@const asking = mender.asked}
+      {const asking = $derived(mender.asked)}
       {#snippet answering()}
         <Action
           acts={asking.doing}
@@ -250,7 +249,7 @@
     {/if}
 
     {#if resetting !== undefined}
-      {@const reading = resetting}
+      {const reading = $derived(resetting)}
       <section class="offer" aria-labelledby={resetId}>
         <h3 id={resetId}>{m.mending_reset_title()}</h3>
         <p class="prose">
@@ -279,7 +278,7 @@
     {/if}
 
     {#each mender.work as one (one.id)}
-      {@const read = readingOf(one)}
+      {const read = $derived(readingOf(one))}
       {#snippet dropping()}
         <Action
           label={m.action_hide_record()}

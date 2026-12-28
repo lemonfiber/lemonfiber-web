@@ -253,7 +253,7 @@
 </Board>
 
 {#if opened !== undefined}
-  {@const title = opened}
+  {const title = $derived(opened)}
   <AskCard
     {title}
     artwork={gallery.drawnFrom(keyOf(title))}

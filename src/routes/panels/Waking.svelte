@@ -72,7 +72,7 @@
     {:else}
       <p><Said text={on ? m.waking_on() : m.waking_off()} /></p>
       {#if valuer !== undefined}
-        {@const acting = valuer}
+        {const acting = $derived(valuer)}
         <div class="acts">
           <Action
             acts="settings-set"
@@ -88,7 +88,7 @@
   </div>
 
   {#if offered !== undefined}
-    {@const { acting, reading } = offered}
+    {const { acting, reading } = $derived(offered)}
     <section class="part" aria-labelledby={offerId}>
       <h3 id={offerId}>{m.waking_offer_title()}</h3>
       <ul class="lines">

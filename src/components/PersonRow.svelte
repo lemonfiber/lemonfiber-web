@@ -51,8 +51,7 @@
   </div>
   <div class="quota">
     <span
-      class="lbl"
-      class:plain={!drawn}
+      class={["lbl", { plain: !drawn }]}
       aria-hidden={drawn ? "true" : undefined}
     >
       {quota}

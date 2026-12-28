@@ -52,8 +52,8 @@
         <p class="prose"><Said text={m.act_unrecognised()} /></p>
       </div>
     {:else if question.asks === "choice"}
-      {@const offers = offered(questions, settings, question)}
-      {@const description = descriptionOf(question)}
+      {const offers = $derived(offered(questions, settings, question))}
+      {const description = $derived(descriptionOf(question))}
       <div class="question">
         {#if description !== undefined}
           <p class="prose">{description}</p>

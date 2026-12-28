@@ -6,7 +6,13 @@
   import type { Freshness } from "../../lib/freshness";
   import Unfinished from "./Unfinished.svelte";
   import OfflineParts from "./OfflineParts.svelte";
-  import { everyGiven, flipped, unansweredStart } from "../../lib/offline";
+  import StartOffer from "./StartOffer.svelte";
+  import {
+    everyGiven,
+    flipped,
+    unansweredStart,
+    type Unanswered,
+  } from "../../lib/offline";
   import {
     interruptedBy,
     interruptsNothing,
@@ -175,15 +181,16 @@
   </div>
 
   <div
-    class="asked"
-    class:parted
+    class={["asked", { parted }]}
     role="status"
     aria-label={m.running_asked()}
     tabindex="-1"
     bind:this={asked}
   >
     {#if asking !== undefined}
-      {@const told = interruptedBy(inflight(stoppingForms(chosen)), true)}
+      {const told = $derived(
+        interruptedBy(inflight(stoppingForms(chosen)), true),
+      )}
       {#snippet stopping()}
         <Unfinished {told} />
       {/snippet}
@@ -247,45 +254,22 @@
     {/if}
 
     {#each work as one (one.id)}
-      {@const read = readingOf(one)}
-      {@const offered = offeredStop(one)}
-      {@const unanswered = unansweredStart(one)}
-      {@const approved = approvedBy[one.id] ?? []}
+      {const read = $derived(readingOf(one))}
+      {const offered = $derived(offeredStop(one))}
+      {const unanswered = $derived(unansweredStart(one))}
+      {const approved = $derived(approvedBy[one.id] ?? [])}
       {#if unanswered !== undefined}
-        {#snippet installing()}
-          <OfflineParts
-            parts={unanswered.parts}
-            {approved}
-            onflip={(approval: string) => {
-              flip(one.id, approval);
-            }}
-          />
-        {/snippet}
-        {#snippet starting()}
-          <Action
-            label={m.action_install_start()}
-            weight="firm"
-            off={busy || !everyGiven(unanswered.parts, approved)}
-            onclick={() => {
-              onstart(unanswered, approved);
-              landing();
-            }}
-          />
-          <Action
-            label={m.action_leave_as_is()}
-            onclick={() => {
-              ondrop(one.id);
-              landing();
-            }}
-          />
-        {/snippet}
-        <Item
-          state="stopped"
-          eyebrow={m.offline_start_eyebrow()}
-          title={m.offline_start_title()}
-          prose={m.offline_start_prose()}
-          more={installing}
-          actions={starting}
+        <StartOffer
+          {unanswered}
+          {busy}
+          onstart={(answered: Unanswered, given: readonly string[]) => {
+            onstart(answered, given);
+            landing();
+          }}
+          onleave={() => {
+            ondrop(one.id);
+            landing();
+          }}
         />
       {:else if offered === undefined}
         {#snippet dropping()}
@@ -310,11 +294,12 @@
           actions={dropping}
         />
       {:else}
-        {@const asked = stopQuestion(offered)}
-        {@const told =
+        {const asked = $derived(stopQuestion(offered))}
+        {const told = $derived(
           offered.stops.length === 0
             ? interruptsNothing
-            : interruptedBy(inflight(stoppingServices(offered.stops)), false)}
+            : interruptedBy(inflight(stoppingServices(offered.stops)), false),
+        )}
         {#snippet interrupting()}
           {#if offered.parts.length > 0}
             <OfflineParts
