@@ -6,7 +6,13 @@
   import type { Freshness } from "../../lib/freshness";
   import Unfinished from "./Unfinished.svelte";
   import OfflineParts from "./OfflineParts.svelte";
-  import { everyGiven, flipped, unansweredStart } from "../../lib/offline";
+  import StartOffer from "./StartOffer.svelte";
+  import {
+    everyGiven,
+    flipped,
+    unansweredStart,
+    type Unanswered,
+  } from "../../lib/offline";
   import {
     interruptedBy,
     interruptsNothing,
@@ -252,40 +258,17 @@
       {@const unanswered = unansweredStart(one)}
       {@const approved = approvedBy[one.id] ?? []}
       {#if unanswered !== undefined}
-        {#snippet installing()}
-          <OfflineParts
-            parts={unanswered.parts}
-            {approved}
-            onflip={(approval: string) => {
-              flip(one.id, approval);
-            }}
-          />
-        {/snippet}
-        {#snippet starting()}
-          <Action
-            label={m.action_install_start()}
-            weight="firm"
-            off={busy || !everyGiven(unanswered.parts, approved)}
-            onclick={() => {
-              onstart(unanswered, approved);
-              landing();
-            }}
-          />
-          <Action
-            label={m.action_leave_as_is()}
-            onclick={() => {
-              ondrop(one.id);
-              landing();
-            }}
-          />
-        {/snippet}
-        <Item
-          state="stopped"
-          eyebrow={m.offline_start_eyebrow()}
-          title={m.offline_start_title()}
-          prose={m.offline_start_prose()}
-          more={installing}
-          actions={starting}
+        <StartOffer
+          {unanswered}
+          {busy}
+          onstart={(answered: Unanswered, given: readonly string[]) => {
+            onstart(answered, given);
+            landing();
+          }}
+          onleave={() => {
+            ondrop(one.id);
+            landing();
+          }}
         />
       {:else if offered === undefined}
         {#snippet dropping()}
