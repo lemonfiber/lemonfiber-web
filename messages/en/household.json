@@ -130,6 +130,7 @@
   "member_play_unreached": "This can't be reached from where you are now, so it isn't playing.",
   "member_play_stopped": "This stopped playing, and isn't starting again by itself.",
   "member_play_unplayable": "This browser can't play it.",
+  "member_play_unloaded": "The player didn't load. Try again, or open this page again.",
   "member_play_unlocated": "This can't be played in a browser just now.",
   "member_play_unasked": "Playing this could not be asked for just now.",
   "member_live_title": "On now",

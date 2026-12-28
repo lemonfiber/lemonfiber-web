@@ -22,5 +22,8 @@ export default mount(App, {
     fetching,
     authenticating: authenticatorOf(globalThis.navigator.credentials),
     subscribing: subscriberOf(globalThis.navigator.serviceWorker, worker),
+    reloading: () => {
+      globalThis.location.reload();
+    },
   },
 });

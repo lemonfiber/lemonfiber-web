@@ -7,7 +7,6 @@ import * as m from "../paraglide/messages.js";
 
 /** What the stand-in for the stream module was handed, and what it answers. */
 const streaming = vi.hoisted(() => ({
-  unplayable: false,
   handed: [] as {
     source: string;
     onstop: (why: string) => void;
@@ -21,14 +20,10 @@ vi.mock("../api/streaming", () => ({
     source: string,
     onstop: (why: string) => void,
   ) => {
-    if (streaming.unplayable) return { at: "unplayable" };
     const one = { source, onstop, stopped: 0 };
     streaming.handed.push(one);
-    return {
-      at: "playing",
-      stop: () => {
-        one.stopped += 1;
-      },
+    return () => {
+      one.stopped += 1;
     };
   },
 }));
@@ -61,7 +56,6 @@ const player = (): HTMLElement =>
 
 afterEach(() => {
   streaming.handed.length = 0;
-  streaming.unplayable = false;
 });
 
 describe("one title, playing", () => {
@@ -88,6 +82,8 @@ describe("one title, playing", () => {
   it.each([
     ["unreached", m.member_play_unreached()],
     ["stopped", m.member_play_stopped()],
+    ["unplayable", m.member_play_unplayable()],
+    ["unloaded", m.member_play_unloaded()],
   ])("says why a stream stopped for good (%s)", (why, said) => {
     const { onstop } = drawn({
       at: "playing",
@@ -97,18 +93,6 @@ describe("one title, playing", () => {
     });
     streaming.handed[0]?.onstop(why);
     expect(onstop).toHaveBeenCalledExactlyOnceWith(said);
-  });
-
-  it("says this browser cannot play it, rather than drawing a player that never starts", () => {
-    streaming.unplayable = true;
-    const { onstop, unmount } = drawn({
-      at: "playing",
-      id: "f01",
-      name: "Arrival",
-      source,
-    });
-    expect(onstop).toHaveBeenCalledExactlyOnceWith(m.member_play_unplayable());
-    unmount();
   });
 
   it("says why it plays nowhere, and asks again when asked to", async () => {

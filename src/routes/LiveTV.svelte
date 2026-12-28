@@ -2,6 +2,7 @@
   import Guide from "./Guide.svelte";
   import OnNow from "./OnNow.svelte";
   import Player from "./Player.svelte";
+  import { readied } from "../api/streaming";
   import type { Heard } from "../api/member";
   import type { Channel, Guide as Guided } from "../lib/live";
   import type { Screen } from "./screening.svelte";
@@ -46,6 +47,10 @@
     onclose,
     stalled,
   }: Props = $props();
+
+  $effect(() => {
+    if (listed.length > 0) readied();
+  });
 </script>
 
 <!--
@@ -54,7 +59,8 @@
 
   Nothing is drawn where lemonfiber listed no channel for them: no empty list,
   and no way to the guide or to a channel. A channel already playing stays in
-  sight until it is left, so it is never played or renewed unseen.
+  sight until it is left, so it is never played or renewed unseen. What playing
+  needs is loaded as soon as there is a channel to press.
 -->
 {#if listed.length > 0}
   <OnNow channels={listed} {onwatch} {onguide} {stalled} />

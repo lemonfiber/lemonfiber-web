@@ -6,7 +6,7 @@ import {
   type Fetching,
   type Sending,
 } from "@lemonfiber/sdk-ts";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App.svelte";
 import { memberOf, remember, remembered } from "./api/token";
 import { stack, worstService } from "./routes/fixture";
@@ -66,8 +66,16 @@ const app = (sending: Sending = answering): void => {
     store: sessionStorage,
     sending,
     fetching: silent,
+    reloading: () => undefined,
   });
 };
+
+/** Each screen the app loads by itself, loaded once so no case waits on it. */
+const SCREENS_WITHIN = 60_000;
+beforeAll(async () => {
+  await import("./routes/Setup.svelte");
+  await import("./routes/Member.svelte");
+}, SCREENS_WITHIN);
 
 describe("App", () => {
   beforeEach(() => {
@@ -122,6 +130,7 @@ describe("App", () => {
       store: sessionStorage,
       sending: sent,
       fetching: silent,
+      reloading: () => undefined,
     });
 
     await userEvent.type(

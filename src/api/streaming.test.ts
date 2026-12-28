@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { played, UNFETCHED } from "./streaming";
+import { played, readied, UNFETCHED } from "./streaming";
 
 /** The code an element gives up with where the stream is not one it can play. */
 const UNPLAYABLE = 4;
@@ -80,13 +80,12 @@ afterEach(() => {
 describe("a stream handed to a browser that plays playlists itself", () => {
   it("is given the address as it came, and let go on stop", () => {
     const video = element(true);
-    const handed = played(video, stream, vi.fn());
+    const stop = played(video, stream, vi.fn());
 
-    expect(handed.at).toBe("playing");
     expect(video.getAttribute("src")).toBe(stream);
     expect(hls.made).toHaveLength(0);
 
-    if (handed.at === "playing") handed.stop();
+    stop();
     expect(video.hasAttribute("src")).toBe(false);
   });
 
@@ -112,34 +111,41 @@ describe("a stream handed to a browser that plays playlists itself", () => {
   it("says nothing once it was let go", () => {
     const onstop = vi.fn();
     const video = element(true);
-    const handed = played(video, stream, onstop);
-    if (handed.at === "playing") handed.stop();
+    played(video, stream, onstop)();
     failingWith(video, UNFETCHED);
     expect(onstop).not.toHaveBeenCalled();
   });
 });
 
-describe("a stream handed through hls.js", () => {
-  it("is read into the element in the page, from the address as it came", () => {
-    const video = element(false);
-    const handed = played(video, stream, vi.fn());
-
-    expect(handed.at).toBe("playing");
-    const [made] = hls.made;
-    expect(made?.config).toEqual({ enableWorker: false });
-    expect(made?.loaded).toBe(stream);
-    expect(made?.attached).toBe(video);
-
-    if (handed.at === "playing") handed.stop();
-    expect(made?.destroyed).toBe(1);
+/** hls.js reading a stream, once it arrived. */
+const made = (): Promise<(typeof hls.made)[number]> =>
+  vi.waitFor(() => {
+    const [one] = hls.made;
+    if (one === undefined) throw new Error("nothing is reading a stream");
+    return one;
   });
 
-  it("rides out an error that is not fatal", () => {
+describe("a stream handed through hls.js", () => {
+  it("is read into the element in the page, from the address as it came", async () => {
+    const video = element(false);
+    const stop = played(video, stream, vi.fn());
+
+    const one = await made();
+    expect(one.config).toEqual({ enableWorker: false });
+    expect(one.loaded).toBe(stream);
+    expect(one.attached).toBe(video);
+
+    stop();
+    expect(one.destroyed).toBe(1);
+  });
+
+  it("rides out an error that is not fatal", async () => {
     const onstop = vi.fn();
     played(element(false), stream, onstop);
-    hls.made[0]?.failing?.("hlsError", { fatal: false });
+    const one = await made();
+    one.failing?.("hlsError", { fatal: false });
     expect(onstop).not.toHaveBeenCalled();
-    expect(hls.made[0]?.destroyed).toBe(0);
+    expect(one.destroyed).toBe(0);
   });
 
   it.each([
@@ -155,18 +161,47 @@ describe("a stream handed through hls.js", () => {
       "stopped",
     ],
     ["it was no stream", { type: "mediaError" }, "stopped"],
-  ])("stops for good where %s, and says which", (_where, failing, why) => {
+  ])(
+    "stops for good where %s, and says which",
+    async (_where, failing, why) => {
+      const onstop = vi.fn();
+      played(element(false), stream, onstop);
+      const one = await made();
+      one.failing?.("hlsError", { fatal: true, ...failing });
+      expect(onstop).toHaveBeenCalledExactlyOnceWith(why);
+      expect(one.destroyed).toBe(1);
+    },
+  );
+
+  it("is not played where the browser can play no such stream, which is said", async () => {
+    hls.supported = false;
     const onstop = vi.fn();
     played(element(false), stream, onstop);
-    hls.made[0]?.failing?.("hlsError", { fatal: true, ...failing });
-    expect(onstop).toHaveBeenCalledExactlyOnceWith(why);
-    expect(hls.made[0]?.destroyed).toBe(1);
+    await vi.waitFor(() => {
+      expect(onstop).toHaveBeenCalledExactlyOnceWith("unplayable");
+    });
+    expect(hls.made).toHaveLength(0);
   });
 
-  it("is not played where the browser can play no such stream", () => {
-    hls.supported = false;
-    expect(played(element(false), stream, vi.fn())).toEqual({
-      at: "unplayable",
-    });
+  it("is never read where it was let go before the reader arrived", async () => {
+    const onstop = vi.fn();
+    played(element(false), stream, onstop)();
+    played(element(false), stream, vi.fn());
+    await made();
+    expect(hls.made).toHaveLength(1);
+    expect(onstop).not.toHaveBeenCalled();
+  });
+});
+
+describe("loading what a browser needs before a stream is asked for", () => {
+  it("draws nothing and reads nothing", () => {
+    readied(element(false));
+    readied(element(true));
+    vi.spyOn(HTMLMediaElement.prototype, "canPlayType").mockReturnValue(
+      "maybe",
+    );
+    readied();
+    expect(hls.made).toHaveLength(0);
+    vi.restoreAllMocks();
   });
 });
