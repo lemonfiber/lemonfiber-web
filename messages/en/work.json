@@ -478,6 +478,7 @@
   "action_trace": "Look it up",
   "action_search": "Search indexers now",
   "action_host": "Keep {name} running",
+  "action_host_again": "Start {name} again",
   "action_unhost": "Stop keeping {name}",
   "confirm_host_title": "Keep {name} running on this machine?",
   "confirm_host_prose": "What it does while it runs: {guarantees}. It is handed to this machine's service manager as {command} and started, and it keeps running when no terminal is open.",

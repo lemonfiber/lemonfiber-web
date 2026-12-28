@@ -14,7 +14,9 @@
  */
 import type { ByKind } from "@lemonfiber/sdk-ts";
 import { bytes } from "./figures";
+import { given } from "./readout";
 import { listed } from "./listed";
+import { wakesLines } from "./rhythm";
 import { onlyLines, stayingLines, type Backups } from "./staying";
 import { unkeptByRemoving, unkeptLines } from "./unkept";
 import * as m from "../paraglide/messages.js";
@@ -245,8 +247,8 @@ export function wordOfHosting(standing: Standing): string {
 
 /**
  * What one long-running command does, how it runs and where it stands, line
- * by line: what it does while it runs, the command it runs, and where its
- * definition, its output and anything missing are.
+ * by line: what it does while it runs, whether it still wakes on time, the
+ * command it runs, the forms it guards, and where its definition, its output and anything missing are.
  */
 export function commandLines(command: Command): readonly string[] {
   const lines = [
@@ -255,9 +257,13 @@ export function commandLines(command: Command): readonly string[] {
       name: command.name,
       standing: wordOfHosting(command.standing),
     }),
+    ...(given(command.wakes) ? wakesLines(command.wakes) : []),
     m.hosting_typed({ command: command.command }),
   ];
-  const { runs, definition, output, missing } = command;
+  const { runs, definition, output, missing, forms } = command;
+  if (given(forms) && forms.length > 0) {
+    lines.push(m.hosting_guards({ forms: listed(forms) }));
+  }
   if (runs !== undefined && runs !== null) lines.push(m.hosting_runs({ runs }));
   if (definition !== undefined && definition !== null) {
     lines.push(m.hosting_service_file({ at: definition }));
@@ -269,6 +275,18 @@ export function commandLines(command: Command): readonly string[] {
     lines.push(m.hosting_missing({ program: missing }));
   }
   return lines;
+}
+
+/** What the guard guards after a run, beside what it guarded before where that moved. */
+function guardedLines(
+  changed: NonNullable<Hosted["changed"]>,
+): readonly string[] {
+  const forms = listed(changed.forms ?? []);
+  const before = listed(changed.forms_before ?? []);
+  if (forms === "") return [];
+  return before === "" || before === forms
+    ? [m.hosting_guards({ forms })]
+    : [m.hosting_guards_moved({ before, forms })];
 }
 
 /** What a hosting run changed, or where every command stands, line by line. */
@@ -285,6 +303,7 @@ export function hostingLines(report: Hosted): readonly string[] {
     if (changed.installed && !changed.started) {
       lines.push(m.hosting_not_started({ name: changed.name }));
     }
+    lines.push(...guardedLines(changed));
     lines.push(...changed.touched);
   }
   lines.push(

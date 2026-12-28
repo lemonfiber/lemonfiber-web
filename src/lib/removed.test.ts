@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { wakesLines } from "./rhythm";
 import {
   commandLines,
   everyTier,
@@ -209,6 +210,46 @@ describe("what this machine keeps running", () => {
         at: "/Users/ada/.local/state/lemonfiber/expiring.log",
       }),
     ]);
+  });
+
+  it("says which forms the guard guards, and how it has been waking", () => {
+    const wakes: NonNullable<Hosted["commands"][number]["wakes"]> = {
+      every_s: 60,
+      grace_s: 600,
+      state: "late",
+    };
+    const lines = commandLines({
+      ...clock,
+      name: "watch",
+      takes_forms: true,
+      forms: ["tv", "films"],
+      wakes,
+    });
+    expect(lines).toContain(m.hosting_guards({ forms: "tv, films" }));
+    expect(lines).toStrictEqual(expect.arrayContaining([...wakesLines(wakes)]));
+  });
+
+  it("says what the guard guards after a run, and what it guarded before where that moved", () => {
+    const run = (changed: object): Hosted => ({
+      ...guardKept,
+      changed: {
+        name: "watch",
+        installed: true,
+        rehearsed: false,
+        started: true,
+        touched: [],
+        ...changed,
+      },
+    });
+    expect(hostingLines(run({ forms: ["tv"] }))[1]).toBe(
+      m.hosting_guards({ forms: "tv" }),
+    );
+    expect(hostingLines(run({ forms: ["tv"], forms_before: ["tv"] }))[1]).toBe(
+      m.hosting_guards({ forms: "tv" }),
+    );
+    expect(
+      hostingLines(run({ forms: ["tv"], forms_before: ["films"] }))[1],
+    ).toBe(m.hosting_guards_moved({ before: "films", forms: "tv" }));
   });
 
   it("names the program a definition points at that is gone", () => {

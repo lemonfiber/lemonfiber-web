@@ -141,6 +141,30 @@ describe("keeping one running, or taking it back", () => {
     ).toBeVisible();
   });
 
+  it("starts one that stopped again as it was, beside taking it back", async () => {
+    const onask = vi.fn();
+    const stopped: Hosted["commands"][number] = {
+      ...guard,
+      standing: "stopped",
+      forms: ["tv"],
+    };
+    hosting(
+      { onask },
+      { ok: true, value: { ...hosted, commands: [stopped] } },
+      [],
+    );
+
+    await press(m.action_host_again({ name: "watch" }));
+    expect(onask).toHaveBeenCalledWith({
+      doing: "hosting-install",
+      command: stopped,
+      forms: [],
+    });
+    expect(
+      screen.getByRole("button", { name: m.action_unhost({ name: "watch" }) }),
+    ).toBeVisible();
+  });
+
   // Nothing comes back to read before either, so the question states what the
   // command does and what it guards, and the yes is to that question.
   it("asks first, in the words of what it does, and goes ahead on a yes", async () => {
