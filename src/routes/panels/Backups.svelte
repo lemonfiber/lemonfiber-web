@@ -19,6 +19,7 @@
   import { servicesOf, type Stack } from "../../lib/wire";
   import { readingOf } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** What the backups panel can ask for, and what has come of asking. */
@@ -112,7 +113,7 @@
 
   {#if names.length > 0}
     <ul class="archives" aria-label={m.backups_kept()}>
-      {#each names as archive (archive)}
+      {#each rowsOf(names, (archive) => archive) as { key, row: archive } (key)}
         <li class="archive">
           <p class="name">{archive}</p>
           <Action
@@ -141,7 +142,7 @@
 
   {#if each.length > 0}
     <ul class="archives" aria-label={m.backups_services()}>
-      {#each each as service (service.id)}
+      {#each rowsOf(each, (service) => service.id) as { key, row: service } (key)}
         <li class="archive">
           <p class="name">{service.name}</p>
           <Action
@@ -171,15 +172,14 @@
   {/if}
 
   <div
-    class="asked"
-    class:parted
+    class={["asked", { parted }]}
     role="status"
     aria-label={m.backups_asked()}
     tabindex="-1"
     bind:this={asked}
   >
     {#if keeper.asked !== undefined && question !== undefined}
-      {@const asking = keeper.asked}
+      {const asking = $derived(keeper.asked)}
       {#snippet answering()}
         <Action
           acts={asking.doing}
@@ -257,8 +257,8 @@
       </section>
     {/if}
 
-    {#each work as one (one.id)}
-      {@const read = readingOf(one)}
+    {#each rowsOf(work, (one) => one.id) as { key, row: one } (key)}
+      {const read = $derived(readingOf(one))}
       {#snippet dropping()}
         <Action
           label={m.action_hide_record()}

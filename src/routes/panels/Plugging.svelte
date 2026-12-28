@@ -9,6 +9,7 @@
   import PlugOffer from "./PlugOffer.svelte";
   import type { Called } from "../../lib/whose";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** What acting on a plugin asks for, and what came of it. */
@@ -72,8 +73,7 @@
 </section>
 
 <div
-  class="asked"
-  class:parted
+  class={["asked", { parted }]}
   role="status"
   aria-label={m.plug_asked()}
   tabindex="-1"
@@ -94,8 +94,8 @@
     {/key}
   {/if}
 
-  {#each plugger.work as one (one.id)}
-    {@const said = readingOf(one)}
+  {#each rowsOf(plugger.work, (one) => one.id) as { key, row: one } (key)}
+    {const said = $derived(readingOf(one))}
     {#snippet dropping()}
       <Action
         label={m.action_hide_record()}

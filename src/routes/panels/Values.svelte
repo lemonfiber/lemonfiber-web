@@ -27,6 +27,7 @@
   import Entered from "./Entered.svelte";
   import type { Enterer } from "../../lib/entering";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** Every setting and secret the services read, or why they could not be read. */
@@ -112,12 +113,12 @@
         <h3 id={heldId}>{m.waits_title()}</h3>
         <p><Said text={m.waits_heading()} /></p>
         <ul class="lines">
-          {#each report.waiting as one (one.service)}
+          {#each rowsOf(report.waiting, (one) => one.service) as { key, row: one } (key)}
             <li>
               <Said text={waitingWords(one)} /><Described
                 entries={describedWants(one)}
               />{#if enterer !== undefined}
-                {#each secretsWanted(one) as secret (secret)}
+                {#each rowsOf(secretsWanted(one), (secret) => secret) as { key, row: secret } (key)}
                   <Entering {secret} {enterer} />
                 {/each}
               {/if}
@@ -132,7 +133,7 @@
 
     {#if report.settings.length > 0}
       <ul class="settings" aria-label={m.values_settings()}>
-        {#each short.of(report.settings) as setting (setting.name)}
+        {#each rowsOf(short.of(report.settings), (setting) => setting.name) as { key, row: setting } (key)}
           <Valued
             {setting}
             drafted={draft[setting.name]}
@@ -153,11 +154,11 @@
     {/if}
 
     {#if valuer !== undefined && drafted.length > 0}
-      {@const acting = valuer}
+      {const acting = $derived(valuer)}
       <section class="part" aria-labelledby={draftId}>
         <h3 id={draftId}>{m.values_draft_title()}</h3>
         <ul class="lines">
-          {#each drafted as [setting, value] (setting)}
+          {#each rowsOf(drafted, ([setting]) => setting) as { key, row: [setting, value] } (key)}
             <li class="drafted">
               <Said text={m.values_draft_line({ setting, value })} />
               <Action
@@ -185,11 +186,11 @@
     {/if}
 
     {#if valuer !== undefined && clearing.length > 0}
-      {@const acting = valuer}
+      {const acting = $derived(valuer)}
       <section class="part" aria-labelledby={clearingId}>
         <h3 id={clearingId}>{m.values_clearing_title()}</h3>
         <ul class="lines">
-          {#each clearing as setting (setting)}
+          {#each rowsOf(clearing, (setting) => setting) as { key, row: setting } (key)}
             <li class="drafted">
               <Said text={m.values_clearing_line({ setting })} />
               <Action
@@ -226,7 +227,7 @@
         <p><Said text={m.values_secrets_none()} /></p>
       {:else}
         <ul class="secrets">
-          {#each report.secrets as secret (secret.name)}
+          {#each rowsOf(report.secrets, (secret) => secret.name) as { key, row: secret } (key)}
             <li>
               <h4>{secret.name}</h4>
               <ul class="lines">

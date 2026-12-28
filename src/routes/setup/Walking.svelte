@@ -18,6 +18,7 @@
     type Wizard,
   } from "../../lib/wizard";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** Where setup stands. */
@@ -90,7 +91,7 @@
     {#if wizard.at === "review"}
       {#if wizard.plan.length > 0}
         <ul class="plan" aria-label={m.wizard_plan_said()}>
-          {#each wizard.plan as setting (setting.key)}
+          {#each rowsOf(wizard.plan, (setting) => setting.key) as { key, row: setting } (key)}
             <li><Said text={plannedLine(setting)} /></li>
           {/each}
         </ul>
@@ -115,7 +116,7 @@
         />
       </div>
     {:else if asks(wizard.at)}
-      {@const asking = wizard.at}
+      {const asking = $derived(wizard.at)}
       {#key asking}
         <Answering
           step={asking}

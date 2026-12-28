@@ -5,6 +5,7 @@
   import { isRecipeDecidable } from "../../lib/decided";
   import type { PluginRecipe } from "../../lib/proving";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** The recipes a reading would run. */
@@ -25,7 +26,7 @@
 -->
 <div class="part">
   <h4>{m.plug_section_recipes()}</h4>
-  {#each recipes as recipe (recipe.id)}
+  {#each rowsOf(recipes, (recipe) => recipe.id) as { key, row: recipe } (key)}
     <div class="recipe">
       <h5>{recipe.title}</h5>
       <ul class="lines">
@@ -44,7 +45,7 @@
             {#if pair.approval !== undefined && !isRecipeDecidable(recipe)}
               <p class="prose"><Said text={m.act_unrecognised()} /></p>
             {:else if pair.approval !== undefined}
-              {@const approval = pair.approval}
+              {const approval = $derived(pair.approval)}
               <Switch
                 on={approved.includes(approval)}
                 label={m.plug_approve({ approval })}

@@ -12,6 +12,7 @@
   import { standingOffer, type Letter } from "../../lib/seeding";
   import { readingOf, titleOfDoing } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** The disk accounting, or why it could not be read. */
@@ -66,7 +67,7 @@
 
   {#if candidates !== undefined && candidates.length > 0}
     <ul class="candidates" aria-label={m.letting_said()}>
-      {#each candidates as candidate (candidate.name)}
+      {#each rowsOf(candidates, (candidate) => candidate.name) as { key, row: candidate } (key)}
         <li>
           <h3>{candidate.name}</h3>
           <ul class="lines">
@@ -94,8 +95,7 @@
   {/if}
 
   <div
-    class="asked"
-    class:parted
+    class={["asked", { parted }]}
     role="status"
     aria-label={m.letting_asked()}
     tabindex="-1"
@@ -131,8 +131,8 @@
       </section>
     {/if}
 
-    {#each letter.work as one (one.id)}
-      {@const said = readingOf(one)}
+    {#each rowsOf(letter.work, (one) => one.id) as { key, row: one } (key)}
+      {const said = $derived(readingOf(one))}
       {#snippet dropping()}
         <Action
           label={m.action_hide_record()}

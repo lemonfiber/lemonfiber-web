@@ -21,6 +21,7 @@
   import type { Freshness } from "../../lib/freshness";
   import { SHORT_DETAILED, Shortening } from "../../lib/shortening.svelte";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** Every credential, without values, or why they could not be read. */
@@ -81,11 +82,11 @@
   </div>
 
   {#if inventory !== undefined}
-    {@const called = calledIn(inventory)}
+    {const called = $derived(calledIn(inventory))}
     {#if inventory.held.length > 0}
       <ul class="held" aria-label={m.credential_said()}>
         {#each short.of(inventory.held) as one, place (place)}
-          {@const grants = grantsOf(one, inventory.grants)}
+          {const grants = $derived(grantsOf(one, inventory.grants))}
           <li>
             <h3>{one.name}</h3>
             <ul class="lines">
@@ -94,7 +95,7 @@
               {/each}
             </ul>
             {#if revoker !== undefined && one.setting === INTERNAL_CERTIFICATE}
-              {@const acting = revoker}
+              {const acting = $derived(revoker)}
               <div class="acts">
                 <Action
                   acts="internal-certificate-replace"
@@ -108,7 +109,7 @@
             {/if}
             {#if grants.length > 0}
               <ul class="lines grants" aria-label={m.credential_grants_said()}>
-                {#each grants as grant (grant.plugin)}
+                {#each rowsOf(grants, (grant) => grant.plugin) as { key, row: grant } (key)}
                   <Granted
                     {grant}
                     lines={grantLines(grant, called)}
@@ -123,7 +124,7 @@
       <ShowAll items={inventory.held} shortening={short} />
     {/if}
 
-    {@const strays = strayGrants(inventory)}
+    {const strays = $derived(strayGrants(inventory))}
     {#if strays.length > 0}
       <section class="stray" aria-labelledby={strayId}>
         <h3 id={strayId}>{m.credential_grants_stray()}</h3>

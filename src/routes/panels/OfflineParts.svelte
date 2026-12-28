@@ -4,6 +4,7 @@
   import { approvalsOf, type Part } from "../../lib/offline";
   import { takingLines } from "../../lib/plugged";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** Every part of this build on offer. */
@@ -30,12 +31,12 @@
 <div class="parts">
   <h4>{m.offline_heading()}</h4>
   <ul class="lines">
-    {#each parts as part (part.plugin)}
+    {#each rowsOf(parts, (part) => part.plugin) as { key, row: part } (key)}
       <li>
         <p class="prose"><Said text={part.line} /></p>
         {#if part.taking.length > 0 || part.besides.length > 0}
           <ul class="pairs">
-            {#each part.taking as taking (taking.approval)}
+            {#each rowsOf(part.taking, (taking) => taking.approval) as { key, row: taking } (key)}
               <li>
                 <ul class="lines">
                   {#each takingLines(taking) as line, place (place)}
@@ -51,7 +52,7 @@
                 />
               </li>
             {/each}
-            {#each part.besides as approval (approval)}
+            {#each rowsOf(part.besides, (approval) => approval) as { key, row: approval } (key)}
               <li>
                 <p class="prose">
                   <Said text={m.plug_approval({ approval })} />

@@ -29,6 +29,7 @@
   import { provable } from "../../lib/phones";
   import type { Keyer } from "../keying.svelte";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** What keeping keys asks for, and what came of it. */
@@ -205,7 +206,7 @@
 
   {#if listing !== undefined && listing.keys.length > 0}
     <ul class="entries" aria-label={m.keys_said()}>
-      {#each listing.keys as key (key.name)}
+      {#each rowsOf(listing.keys, (key) => key.name) as { key: at, row: key } (at)}
         <li>
           <h3>{key.name}</h3>
           <ul class="lines">
@@ -345,7 +346,7 @@
         <Action label={m.action_keys_mint()} weight="firm" off />
       {/if}
       {#if typed !== undefined}
-        {@const minting = typed}
+        {const minting = $derived(typed)}
         <Action
           label={m.action_keys_mint()}
           weight="firm"

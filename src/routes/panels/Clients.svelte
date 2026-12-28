@@ -44,7 +44,7 @@
   <div class="scope">
     <p><Said text={m.clients_prose()} /></p>
     {#if clients.ok}
-      {@const straining = clients.value.straining}
+      {const straining = $derived(clients.value.straining)}
       {#if straining !== undefined && straining !== null}
         <p>{straining.caution}</p>
         <p>{straining.instead}</p>

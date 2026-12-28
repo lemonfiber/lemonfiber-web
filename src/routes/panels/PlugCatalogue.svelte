@@ -9,6 +9,7 @@
   } from "../../lib/catalogued";
   import type { Plugger } from "../../lib/plugging";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** What the catalogue offers, or why it could not be read. */
@@ -42,7 +43,7 @@
 
   {#if shown.entries.length > 0}
     <ul class="entries" aria-label={m.plug_catalogue_said()}>
-      {#each shown.entries as entry (entry.id)}
+      {#each rowsOf(shown.entries, (entry) => entry.id) as { key, row: entry } (key)}
         <li>
           <h4>{entry.name}</h4>
           <ul class="lines">
@@ -51,7 +52,7 @@
             {/each}
           </ul>
           {#if plugger !== undefined}
-            {@const acting = plugger}
+            {const acting = $derived(plugger)}
             <div class="acts">
               <Action
                 acts="plugin-install"

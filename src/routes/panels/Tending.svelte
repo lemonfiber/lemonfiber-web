@@ -20,6 +20,7 @@
   import type { Policy } from "../../lib/wire";
   import { readingOf, titleOfDoing } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** What the household panel can ask for, and what has come of asking. */
@@ -194,15 +195,14 @@
   {/if}
 
   <div
-    class="asked"
-    class:parted
+    class={["asked", { parted }]}
     role="status"
     aria-label={m.tending_asked()}
     tabindex="-1"
     bind:this={asked}
   >
     {#if tender.asked !== undefined && question !== undefined}
-      {@const asking = tender.asked}
+      {const asking = $derived(tender.asked)}
       {#snippet answering()}
         <Action
           acts={asking.doing}
@@ -262,7 +262,7 @@
     {/if}
 
     {#if departing !== undefined}
-      {@const reading = departing}
+      {const reading = $derived(departing)}
       <section class="offer" aria-labelledby={departureId}>
         <h3 id={departureId}>{m.departure_title({ name: reading.name })}</h3>
         <p class="prose">
@@ -294,8 +294,8 @@
       </section>
     {/if}
 
-    {#each tender.work as one (one.id)}
-      {@const said = readingOf(one)}
+    {#each rowsOf(tender.work, (one) => one.id) as { key, row: one } (key)}
+      {const said = $derived(readingOf(one))}
       {#snippet dropping()}
         <Action
           label={m.action_hide_record()}

@@ -29,14 +29,13 @@
   for the drawing that stands on its own.
 -->
 <svg
-  class="ic"
-  class:small={size === "small"}
+  class={["ic", { small: size === "small" }]}
   viewBox="0 0 24 24"
   role={named ? "img" : undefined}
   aria-label={label}
   aria-hidden={named ? undefined : "true"}
 >
-  {#each shapes as shape (shape)}
+  {#each shapes as shape, at (at)}
     {#if shape.kind === "path"}
       <path d={shape.d} />
     {:else if shape.kind === "rect"}

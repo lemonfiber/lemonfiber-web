@@ -31,6 +31,7 @@
   import { Shortening } from "../../lib/shortening.svelte";
   import { markedFirst, markLines, markOn, markTag } from "../../lib/marked";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** What each service is doing, or why it could not be asked. */
@@ -158,7 +159,7 @@
   flush={anyServed}
 >
   {#if running !== undefined}
-    <div class="running" class:inset={!anyServed}>
+    <div class={["running", { inset: !anyServed }]}>
       <p class="eyebrow">{m.programs_forms_running()}</p>
       {#if running.length > 0}
         <ul class="forms">
@@ -215,7 +216,7 @@
     <div class="aside">
       <p class="eyebrow">{m.marked_heading()}</p>
       <ul class="listed">
-        {#each marked as mark (mark.service)}
+        {#each rowsOf(marked, (mark) => mark.service) as { key, row: mark } (key)}
           <li>
             <span class="named">{calledOf(mark.service)}</span>
             {#each markLines(mark, calledOf(mark.service)) as line, at (at)}
@@ -232,7 +233,7 @@
       <p class="eyebrow">{m.programs_left_out()}</p>
       <p class="prose"><Said text={m.programs_left_out_prose()} /></p>
       <ul class="listed">
-        {#each left as one (one.id)}
+        {#each rowsOf(left, (one) => one.id) as { key, row: one } (key)}
           <li>
             <span class="named">{one.name}</span>
             <span class="because">{wordOfNeed(one.needs)}</span>
@@ -249,12 +250,12 @@
     <div class="aside">
       <p class="eyebrow">{m.waits_heading()}</p>
       <ul class="listed">
-        {#each held as one (one.service)}
+        {#each rowsOf(held, (one) => one.service) as { key, row: one } (key)}
           <li>
             <span class="because">{waitingWords(one)}</span><Described
               entries={describedWants(one)}
             />{#if enterer !== undefined}
-              {#each secretsWanted(one) as secret (secret)}
+              {#each rowsOf(secretsWanted(one), (secret) => secret) as { key, row: secret } (key)}
                 <Entering {secret} {enterer} />
               {/each}
             {/if}

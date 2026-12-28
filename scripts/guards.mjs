@@ -253,6 +253,38 @@ function proseIn(tree) {
 }
 
 /**
+ * Every keyed list whose key is not certain to be the row's own.
+ *
+ * Two rows under one key stop the list being drawn, and no answer promises that
+ * it names no two rows alike. A key is a row's place, or the one `rowsOf` gives.
+ */
+function sharedKeysIn(tree) {
+  const found = [];
+  const visit = (node) => {
+    if (node === null || typeof node !== "object") return;
+    if (Array.isArray(node)) {
+      for (const child of node) visit(child);
+      return;
+    }
+    if (
+      node.type === "EachBlock" &&
+      node.key !== undefined &&
+      node.key !== null
+    ) {
+      const byPlace =
+        node.key.type === "Identifier" && node.key.name === node.index;
+      const byRow = node.expression.callee?.name === "rowsOf";
+      if (!byPlace && !byRow) found.push(node.start);
+    }
+    for (const [key, child] of Object.entries(node)) {
+      if (key !== "metadata") visit(child);
+    }
+  };
+  visit(tree);
+  return found;
+}
+
+/**
  * Where one block of custom properties and another disagree.
  *
  * The second must state every property the first does, at the same value. It is
@@ -473,6 +505,20 @@ const REFUSES = [
     ],
   },
   {
+    rule: "a list whose rows could share a key",
+    find: (markup) => sharedKeysIn(parse(markup, { modern: true }).fragment),
+    refuses: [
+      "{#each rows as row (row.id)}<p></p>{/each}",
+      "{#each rows as row, at (row)}<p></p>{/each}",
+      "{#if any}{#each rows as row (row)}<p></p>{/each}{/if}",
+    ],
+    allows: [
+      "{#each rows as row, at (at)}<p></p>{/each}",
+      "{#each rows as row}<p></p>{/each}",
+      "{#each rowsOf(rows, (one) => one.id) as { key, row } (key)}<p></p>{/each}",
+    ],
+  },
+  {
     rule: "a name that runs to a sentence",
     find: (markup) =>
       tooLong(
@@ -552,20 +598,21 @@ const REFUSES = [
     rule: "a state told by colour alone",
     find: bareIn,
     refuses: [
-      "<span class:hot={urgent}>{n}</span><style>.hot { color: var(--alarm); }</style>",
-      '<td class:alarm={ink === "alarm"}><span>{text}</span></td><style>td.alarm { color: var(--alarm); background: var(--alarm-tint); }</style>',
-      "<b class:alarm={hot}>{n}</b><style>.alarm { --text: var(--alarm); }</style>",
+      "<span class={{ hot: urgent }}>{n}</span><style>.hot { color: var(--alarm); }</style>",
+      '<td class={["figure", { alarm: ink === "alarm" }]}><span>{text}</span></td><style>td.alarm { color: var(--alarm); background: var(--alarm-tint); }</style>',
+      "<b class={{ alarm: hot }}>{n}</b><style>.alarm { --text: var(--alarm); }</style>",
       '<button aria-pressed={on}>{label}</button><style>[aria-pressed="true"] { color: var(--text); }</style>',
-      "<i class:dim={!now}></i><style>@media (min-width: 40rem) { .wide .dim { border-color: var(--faint); } }</style>",
+      "<i class={{ dim: !now }}></i><style>@media (min-width: 40rem) { .wide .dim { border-color: var(--faint); } }</style>",
       "<div style:background={ground}></div>",
+      '<b class={["mark", hot && "alarm"]}>{n}</b><style>.alarm { color: var(--alarm); }</style>',
     ],
     allows: [
-      '<span class:hot={urgent}>{#if urgent}<ToneMark tone="alarm" />{/if}{n}</span><style>.hot { color: var(--alarm); }</style>',
-      '<article class:alarm={hot}><Port tone="alarm" /></article><style>.alarm { background: var(--alarm-tint); }</style>',
-      '<li class:gap={at === "gap"}>{#if at === "gap"}<span>{m.gap()}</span>{/if}</li><style>.gap { color: var(--muted); }</style>',
-      "<div class:quiet={gone}></div><style>.quiet { border-style: dashed; border-color: var(--faint); }</style>",
-      "<span class:read></span><style>.read { border-bottom-style: dotted; border-bottom-color: var(--line); }</style>",
-      "<span class:tall={first}></span><style>.tall { grid-row: span 2; }</style>",
+      '<span class={{ hot: urgent }}>{#if urgent}<ToneMark tone="alarm" />{/if}{n}</span><style>.hot { color: var(--alarm); }</style>',
+      '<article class={{ alarm: hot }}><Port tone="alarm" /></article><style>.alarm { background: var(--alarm-tint); }</style>',
+      '<li class={["slot", { gap: at === "gap" }]}>{#if at === "gap"}<span>{m.gap()}</span>{/if}</li><style>.gap { color: var(--muted); }</style>',
+      "<div class={{ quiet: gone }}></div><style>.quiet { border-style: dashed; border-color: var(--faint); }</style>",
+      "<span class={{ read }}></span><style>.read { border-bottom-style: dotted; border-bottom-color: var(--line); }</style>",
+      "<span class={{ tall: first }}></span><style>.tall { grid-row: span 2; }</style>",
     ],
   },
   {
@@ -766,6 +813,14 @@ for (const [file, text] of sources) {
         file,
         null,
         `prose in the template ("${found.slice(0, 44)}…") — move it to messages/`,
+      );
+    }
+
+    for (const start of tree === undefined ? [] : sharedKeysIn(tree.fragment)) {
+      fail(
+        file,
+        text.slice(0, start).split("\n").length,
+        "a list keyed by what its rows name — key it by place, or draw it from rowsOf()",
       );
     }
 

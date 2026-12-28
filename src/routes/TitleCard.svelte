@@ -15,6 +15,7 @@
   } from "../lib/title";
   import type { Obstacle } from "../lib/obstacle";
   import * as m from "../paraglide/messages.js";
+  import { rowsOf } from "../lib/rows";
 
   interface Props {
     /** Its name, as the shelf has it, so the card is named before it is read. */
@@ -94,9 +95,9 @@
   {#if answer === undefined}
     <Skeleton width="16rem" label={m.waiting_answer()} />
   {:else if title !== undefined}
-    {@const genres = genresOf(title)}
-    {@const overview = title.overview ?? undefined}
-    <div class="lead" class:pictured={artwork !== undefined}>
+    {const genres = $derived(genresOf(title))}
+    {const overview = $derived(title.overview ?? undefined)}
+    <div class={["lead", { pictured: artwork !== undefined }]}>
       {#if artwork !== undefined}
         <img class="art" src={artwork} alt="" />
       {/if}
@@ -129,13 +130,13 @@
     {#if title.seasons.length > 0}
       <section aria-labelledby="{uid}-seasons">
         <h3 id="{uid}-seasons">{m.member_title_seasons()}</h3>
-        {#each title.seasons as season (season.id)}
+        {#each rowsOf(title.seasons, (season) => season.id) as { key, row: season } (key)}
           <details class="season">
             <summary>{seasonOf(season)}</summary>
             <ol class="episodes">
-              {#each season.episodes as episode (episode.id)}
-                {@const runs = runsOf(episode)}
-                {@const plot = episode.overview ?? undefined}
+              {#each rowsOf(season.episodes, (episode) => episode.id) as { key, row: episode } (key)}
+                {const runs = $derived(runsOf(episode))}
+                {const plot = $derived(episode.overview ?? undefined)}
                 <li>
                   <span class="name">{episodeOf(episode)}</span>
                   {#if runs !== undefined}

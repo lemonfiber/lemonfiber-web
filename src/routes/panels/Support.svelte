@@ -18,6 +18,7 @@
   } from "../../lib/upkeep";
   import { readingOf, titleOfDoing } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** What the support panel can ask for, and what has come of asking. */
@@ -132,8 +133,7 @@
   {/if}
 
   <div
-    class="asked"
-    class:parted
+    class={["asked", { parted }]}
     role="status"
     aria-label={m.support_asked()}
     tabindex="-1"
@@ -144,7 +144,7 @@
         <h3 id={bundleId}>{m.support_bundle_title()}</h3>
         <p class="prose"><Said text={m.support_bundle_prose()} /></p>
         <ul class="pieces">
-          {#each standing.pieces as piece (piece.name)}
+          {#each rowsOf(standing.pieces, (piece) => piece.name) as { key, row: piece } (key)}
             <li>
               <details>
                 <summary>{piece.name}</summary>
@@ -179,8 +179,8 @@
       </section>
     {/if}
 
-    {#each work as one (one.id)}
-      {@const read = readingOf(one)}
+    {#each rowsOf(work, (one) => one.id) as { key, row: one } (key)}
+      {const read = $derived(readingOf(one))}
       {#snippet dropping()}
         <Action
           label={m.action_hide_record()}

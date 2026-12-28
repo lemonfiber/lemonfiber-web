@@ -105,7 +105,7 @@
           {#if metadata === undefined}
             <Action label={m.action_metadata_import()} off />
           {:else}
-            {@const file = metadata}
+            {const file = $derived(metadata)}
             <Action
               label={m.action_metadata_import()}
               off={keyer.busy || password === ""}

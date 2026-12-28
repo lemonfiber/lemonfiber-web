@@ -32,9 +32,7 @@
   wants them now interrupts.
 -->
 <div
-  class="banner"
-  class:watch={tone === "watch"}
-  class:alarm={urgent}
+  class={["banner", { watch: tone === "watch", alarm: urgent }]}
   role={urgent ? "alert" : "status"}
 >
   <Port {tone} label={named} />

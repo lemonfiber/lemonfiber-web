@@ -39,10 +39,12 @@
 
   /** Hand the stream to the element, and let it go however the player closes. */
   function streaming(source: string): (video: HTMLVideoElement) => () => void {
-    return (video) =>
-      played(video, source, (why) => {
+    return (video) => {
+      video.autoplay = true;
+      return played(video, source, (why) => {
         onstop(STOPPED[why]());
       });
+    };
   }
 
   /**
@@ -108,7 +110,6 @@
     {#key screen.source}
       <video
         controls
-        autoplay
         playsinline
         {@attach streaming(screen.source)}
         {@attach following}

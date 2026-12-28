@@ -77,7 +77,7 @@ the compiled output instead and names the file.
 ```svelte
 <!-- interpolation inside an attribute string -->
 <span class="tag {tone}">          <!-- wrong -->
-<span class:watch={tone === "watch"}>   <!-- right -->
+<span class={["tag", { watch: tone === "watch" }]}>   <!-- right -->
 
 <!-- an interpolation with a sibling in the same parent -->
 <span><Mark /> {text}</span>                        <!-- wrong -->
@@ -85,6 +85,14 @@ the compiled output instead and names the file.
 ```
 
 Give the interpolation its own element and `display: contents` so nothing moves.
+
+## A list never stops a page
+
+Two rows under one key stop Svelte drawing the list, and an answer may name two
+rows alike. So a keyed `{#each}` is keyed by place, or drawn from `rowsOf` in
+`src/lib/rows.ts`, which gives every row a key of its own; `scripts/guards.mjs`
+refuses any other. `Panel` and `Shell` draw what they hold inside `Undrawn`, so a
+part that cannot be drawn says so in its own place and the rest stays.
 
 ## Before you commit
 

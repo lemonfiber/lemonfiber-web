@@ -10,6 +10,7 @@
   import { walkingLines, type Heard } from "../../lib/stepping";
   import { readingOf, titleOfDoing, type Work } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** What walking one thing through asks for, and what came of it. */
@@ -101,8 +102,7 @@
   </div>
 
   <div
-    class="asked"
-    class:parted
+    class={["asked", { parted }]}
     role="status"
     aria-label={m.walk_asked()}
     tabindex="-1"
@@ -136,8 +136,8 @@
       />
     {/if}
 
-    {#each work as one (one.id)}
-      {@const said = readingOf(one)}
+    {#each rowsOf(work, (one) => one.id) as { key, row: one } (key)}
+      {const said = $derived(readingOf(one))}
       {#snippet dropping()}
         <Action
           label={m.action_hide_record()}

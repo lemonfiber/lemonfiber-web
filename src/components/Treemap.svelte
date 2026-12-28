@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Block } from "../lib/ground";
+  import { rowsOf } from "../lib/rows";
 
   interface Props {
     /** What the blocks add up to; the name the list is announced by. */
@@ -21,14 +22,18 @@
   the reading already carries, so a reader who has neither still has all of it.
 -->
 <ul class="treemap" aria-label={label}>
-  {#each ordered as block, index (block.name)}
+  {#each rowsOf(ordered, (block) => block.name) as { key, row: block }, index (key)}
     <li
-      class="tm"
-      class:tall={index === 0}
-      class:biggest={block.ground === "biggest"}
-      class:next={block.ground === "next"}
-      class:other={block.ground === "other"}
-      class:free={block.ground === "free"}
+      class={[
+        "tm",
+        {
+          tall: index === 0,
+          biggest: block.ground === "biggest",
+          next: block.ground === "next",
+          other: block.ground === "other",
+          free: block.ground === "free",
+        },
+      ]}
     >
       <span class="name">{block.name}</span>
       <span class="amount">{block.value}</span>

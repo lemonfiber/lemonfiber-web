@@ -138,9 +138,10 @@
           >
             {#each panel.series as series, line (line)}
               <path
-                class="line"
-                class:second={line % 3 === 1}
-                class:third={line % 3 === 2}
+                class={[
+                  "line",
+                  { second: line % 3 === 1, third: line % 3 === 2 },
+                ]}
                 d={lineOf(series, panel)}
               />
             {/each}

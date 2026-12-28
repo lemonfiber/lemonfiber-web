@@ -5,6 +5,7 @@
   import type { Enterer } from "../../lib/entering";
   import { readingOf, titleOfDoing } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** What entering a secret asked for, and what came of it. */
@@ -20,13 +21,12 @@
   record names the secret and never the value it was entered with.
 -->
 <div
-  class="entered"
-  class:parted={enterer.work.length > 0}
+  class={["entered", { parted: enterer.work.length > 0 }]}
   role="status"
   aria-label={m.secret_entered()}
 >
-  {#each enterer.work as one (one.id)}
-    {@const said = readingOf(one)}
+  {#each rowsOf(enterer.work, (one) => one.id) as { key, row: one } (key)}
+    {const said = $derived(readingOf(one))}
     {#snippet dropping()}
       <Action
         label={m.action_hide_record()}

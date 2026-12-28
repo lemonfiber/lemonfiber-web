@@ -15,6 +15,7 @@
   } from "../../lib/pairing";
   import { readingOf, titleOfDoing } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** What the pairing panel can ask for, and what has come of asking. */
@@ -91,15 +92,14 @@
   </div>
 
   <div
-    class="asked"
-    class:parted
+    class={["asked", { parted }]}
     role="status"
     aria-label={m.pairing_asked()}
     tabindex="-1"
     bind:this={asked}
   >
     {#if reading !== undefined}
-      {@const offered = reading}
+      {const offered = $derived(reading)}
       {#key offered.offer}
         <section class="reading" aria-labelledby={readingId}>
           <h3 id={readingId}>{m.pairing_certificate_title()}</h3>
@@ -162,8 +162,8 @@
       </section>
     {/if}
 
-    {#each pairer.work as one (one.id)}
-      {@const said = readingOf(one)}
+    {#each rowsOf(pairer.work, (one) => one.id) as { key, row: one } (key)}
+      {const said = $derived(readingOf(one))}
       {#snippet dropping()}
         <Action
           label={m.action_hide_record()}

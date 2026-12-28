@@ -14,6 +14,8 @@
 </script>
 
 <script lang="ts">
+  import { rowsOf } from "../lib/rows";
+
   interface Props {
     /** The name the whole group is announced by. */
     label: string;
@@ -71,7 +73,7 @@
   to show and asks for the rest.
 -->
 <div class="seg" bind:this={group} role="radiogroup" aria-label={label}>
-  {#each options as option, at (option.value)}
+  {#each rowsOf(options, (option) => option.value) as { key, row: option }, at (key)}
     <button
       type="button"
       role="radio"

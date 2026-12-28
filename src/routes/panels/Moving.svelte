@@ -7,6 +7,7 @@
   import type { Survey } from "../../lib/survey";
   import { readingOf, titleOfDoing } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** What is already on this machine, as last surveyed. */
@@ -46,7 +47,7 @@
 -->
 <div class="moving">
   <div class="acts">
-    {#each offered as one (one.doing)}
+    {#each rowsOf(offered, (one) => one.doing) as { key, row: one } (key)}
       <Action
         acts={one.doing}
         label={m.action_move_preview({ mode: one.mode })}
@@ -60,15 +61,14 @@
   </div>
 
   <div
-    class="asked"
-    class:parted
+    class={["asked", { parted }]}
     role="status"
     aria-label={m.move_asked()}
     tabindex="-1"
     bind:this={asked}
   >
     {#if standing !== undefined}
-      {@const mode = wordOf(standing.doing)}
+      {const mode = $derived(wordOf(standing.doing))}
       <section class="plan" aria-labelledby={offerId}>
         <h3 id={offerId}>{m.move_plan_title({ mode })}</h3>
         <p class="prose">
@@ -105,8 +105,8 @@
       </section>
     {/if}
 
-    {#each mover.work as one (one.id)}
-      {@const said = readingOf(one)}
+    {#each rowsOf(mover.work, (one) => one.id) as { key, row: one } (key)}
+      {const said = $derived(readingOf(one))}
       {#snippet dropping()}
         <Action
           label={m.action_hide_record()}

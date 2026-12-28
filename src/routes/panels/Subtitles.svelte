@@ -21,6 +21,7 @@
   import type { Subtitler } from "../../lib/subtitling";
   import { readingOf, titleOfDoing } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** Where finding subtitles stands, or why it could not be read. */
@@ -94,7 +95,7 @@
       <p class="part prose"><Said text={m.subtitles_no_providers()} /></p>
     {:else}
       <ul class="rows" aria-label={m.subtitles_providers()}>
-        {#each read.providers as provider (provider.name)}
+        {#each rowsOf(read.providers, (provider) => provider.name) as { key, row: provider } (key)}
           <li class="row">
             <p class="named">{provider.name}</p>
             {#each providerLines(provider) as line, at (at)}
@@ -111,7 +112,7 @@
     {:else}
       <ul class="rows" aria-label={m.subtitles_missing()}>
         {#each read.missing as missing, at (at)}
-          {@const name = itemName(missing.item)}
+          {const name = $derived(itemName(missing.item))}
           <li class="row">
             <p class="named">{name}</p>
             <p class="note"><Said text={lacksLine(missing)} /></p>
@@ -169,16 +170,15 @@
   {/if}
 
   <div
-    class="asked"
-    class:parted={work.length > 0}
+    class={["asked", { parted: work.length > 0 }]}
     role="status"
     aria-label={m.subtitles_asked()}
     tabindex="-1"
     bind:this={asked}
   >
     {#if subtitler !== undefined}
-      {#each work as one (one.id)}
-        {@const said = readingOf(one)}
+      {#each rowsOf(work, (one) => one.id) as { key, row: one } (key)}
+        {const said = $derived(readingOf(one))}
         {#snippet dropping()}
           <Action
             label={m.action_hide_record()}

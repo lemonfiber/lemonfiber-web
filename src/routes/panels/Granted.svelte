@@ -30,7 +30,7 @@
     {/each}
   </span>
   {#if revoker !== undefined && waits(grant)}
-    {@const acting = revoker}
+    {const acting = $derived(revoker)}
     <Action
       acts="credentials-grant"
       label={m.action_grant_give({
@@ -47,7 +47,7 @@
       }}
     />
   {:else if revoker !== undefined}
-    {@const acting = revoker}
+    {const acting = $derived(revoker)}
     <Action
       acts="credentials-revoke"
       label={m.action_grant_revoke({

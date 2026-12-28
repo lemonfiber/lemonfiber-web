@@ -6,6 +6,7 @@
   import { spanFor, type Freshness } from "../../lib/freshness";
   import { stateOfStall, wordOfStall, type Stall } from "../../lib/wire";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** What has stopped in the pipeline, worst first. */
@@ -42,7 +43,7 @@
 -->
 <Panel title={m.panel_attention()} {freshness} flush={listed}>
   {#if stuck !== undefined && listed}
-    {#each stuck as one (one.name)}
+    {#each rowsOf(stuck, (one) => one.name) as { key, row: one } (key)}
       <Item
         state={stateOfStall(one.stall)}
         eyebrow={one.items === 1

@@ -8,6 +8,7 @@
   import { standingValue, type Offered, type Valuer } from "../../lib/valuing";
   import { readingOf, titleOfDoing } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** What changing the settings asks for, and what came of it. */
@@ -50,15 +51,14 @@
   that reading gave itself.
 -->
 <div
-  class="asked"
-  class:parted
+  class={["asked", { parted }]}
   role="status"
   aria-label={m.values_asked()}
   tabindex="-1"
   bind:this={asked}
 >
   {#if offered !== undefined}
-    {@const reading = offered}
+    {const reading = $derived(offered)}
     {#key reading.offer}
       <section class="offer" aria-labelledby={titleId}>
         <h3 id={titleId}>{m.values_offer_title()}</h3>
@@ -91,8 +91,8 @@
     {/key}
   {/if}
 
-  {#each valuer.work as one (one.id)}
-    {@const said = readingOf(one)}
+  {#each rowsOf(valuer.work, (one) => one.id) as { key, row: one } (key)}
+    {const said = $derived(readingOf(one))}
     {#snippet dropping()}
       <Action
         label={m.action_hide_record()}

@@ -24,6 +24,7 @@
   import { readingOf, titleOfDoing } from "../../lib/work";
   import { Shortening } from "../../lib/shortening.svelte";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** Every setting, or why they could not be read. */
@@ -105,7 +106,7 @@
 
   {#if configured !== undefined}
     <ul class="settings" aria-label={m.config_settings()}>
-      {#each short.of(configured.settings) as setting (setting.key)}
+      {#each rowsOf(short.of(configured.settings), (setting) => setting.key) as { key, row: setting } (key)}
         <li class="setting">
           <div class="row">
             <div class="words">
@@ -125,7 +126,7 @@
             {/if}
           </div>
           {#if configurer !== undefined && editing?.key === setting.key}
-            {@const changing = editing}
+            {const changing = $derived(editing)}
             <div class="editor">
               <Field
                 label={m.config_new_value({ key: changing.key })}
@@ -169,7 +170,7 @@
         <h3 id={`${reviewId}-decisions`}>{m.decision_heading()}</h3>
         <p class="prose"><Said text={m.decision_prose()} /></p>
         <ul class="settings">
-          {#each configured.decisions as decision (decision.key)}
+          {#each rowsOf(configured.decisions, (decision) => decision.key) as { key, row: decision } (key)}
             <li class="setting">
               <p class="key">{decision.key}</p>
               {#each decisionLines(decision, m.values_title()) as line, at (at)}
@@ -215,8 +216,7 @@
   {/if}
 
   <div
-    class="asked"
-    class:parted
+    class={["asked", { parted }]}
     role="status"
     aria-label={m.config_asked()}
     tabindex="-1"
@@ -224,7 +224,9 @@
   >
     {#if configurer !== undefined}
       {#if standing !== undefined}
-        {@const told = interruptedBy(configurer.inflight(wholeStack), true)}
+        {const told = $derived(
+          interruptedBy(configurer.inflight(wholeStack), true),
+        )}
         <section class="review" aria-labelledby={reviewId}>
           <h3 id={reviewId}>{m.config_review_title({ key: standing.key })}</h3>
           <p class="prose"><Said text={m.config_review_prose()} /></p>
@@ -277,8 +279,8 @@
         </section>
       {/if}
 
-      {#each work as one (one.id)}
-        {@const said = readingOf(one)}
+      {#each rowsOf(work, (one) => one.id) as { key, row: one } (key)}
+        {const said = $derived(readingOf(one))}
         {#snippet dropping()}
           <Action
             label={m.action_hide_record()}

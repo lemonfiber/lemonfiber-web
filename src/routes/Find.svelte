@@ -24,6 +24,7 @@
   import { Gallery, onScreen, type Taking } from "../lib/gallery.svelte";
   import { leftOf } from "../lib/yours";
   import * as m from "../paraglide/messages.js";
+  import { rowsOf } from "../lib/rows";
 
   /** What a page of the search that was not answered came to. */
   type Unread = Exclude<Heard<Found>, { at: "answered" }>;
@@ -145,7 +146,7 @@
     {#if choices !== undefined && choices.length > 1}
       <fieldset class="kinds">
         <legend class="legend">{m.found_kind()}</legend>
-        {#each choices as choice (choice.key)}
+        {#each rowsOf(choices, (choice) => choice.key) as { key, row: choice } (key)}
           <label class="kind">
             <input
               type="radio"
@@ -201,7 +202,7 @@
     >
       {#if titles.length > 0}
         <ul class="posters" aria-label={m.found_for({ term: first.term })}>
-          {#each titles as title (keyOf(title))}
+          {#each rowsOf( titles, (title) => keyOf(title) ) as { key, row: title } (key)}
             <li {@attach onScreen(gallery, keyOf(title))}>
               <Poster
                 title={title.title}
@@ -253,7 +254,7 @@
 </Board>
 
 {#if opened !== undefined}
-  {@const title = opened}
+  {const title = $derived(opened)}
   <AskCard
     {title}
     artwork={gallery.drawnFrom(keyOf(title))}

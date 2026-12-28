@@ -14,6 +14,7 @@
     type Noticed,
   } from "../../lib/news";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** Everything the stack lists as new, or why it could not be read. */
@@ -43,11 +44,12 @@
 -->
 <Panel title={m.panel_news()} {freshness} reads="news" answer={news} flush>
   {#if news.ok}
-    {@const told = freshNews(news.value, noticed)}
-    {@const anything =
-      told.problems.length + told.requests.length + told.updates.length > 0}
+    {const told = $derived(freshNews(news.value, noticed))}
+    {const anything = $derived(
+      told.problems.length + told.requests.length + told.updates.length > 0,
+    )}
     <div class="scope">
-      {#each news.value.unread as kind (kind)}
+      {#each rowsOf(news.value.unread, (kind) => kind) as { key, row: kind } (key)}
         <p><Said text={(unreadSaid[kind] ?? m.said_unrecognised)()} /></p>
       {/each}
       {#if !anything}
@@ -57,7 +59,7 @@
     {#if told.problems.length > 0}
       <h3>{m.news_kind_problems()}</h3>
       <ul aria-label={m.news_kind_problems()}>
-        {#each told.problems as one (`${one.check}@${String(one.onset)}`)}
+        {#each rowsOf(told.problems, (one) => `${one.check}@${String(one.onset)}`) as { key, row: one } (key)}
           <li>
             <p>{one.summary}</p>
             <p>{m.news_problem_since({ when: whenOf(one.onset) })}</p>
@@ -68,7 +70,7 @@
     {#if told.requests.length > 0}
       <h3>{m.news_kind_requests()}</h3>
       <ul aria-label={m.news_kind_requests()}>
-        {#each told.requests as one (one.request)}
+        {#each rowsOf(told.requests, (one) => one.request) as { key, row: one } (key)}
           <li><p>{requestLine(one)}</p></li>
         {/each}
       </ul>
@@ -76,7 +78,7 @@
     {#if told.updates.length > 0}
       <h3>{m.news_kind_updates()}</h3>
       <ul aria-label={m.news_kind_updates()}>
-        {#each told.updates as one (one.version)}
+        {#each rowsOf(told.updates, (one) => one.version) as { key, row: one } (key)}
           <li>
             {#each updateLines(one) as line, at (at)}
               <p>{line}</p>

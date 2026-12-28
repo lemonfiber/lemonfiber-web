@@ -21,6 +21,7 @@
   } from "../../lib/updating";
   import { readingOf } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** What moving onto this build's pins asks for, and what came of it. */
@@ -85,23 +86,22 @@
   </div>
 
   <div
-    class="asked"
-    class:parted
+    class={["asked", { parted }]}
     role="status"
     aria-label={m.updates_asked()}
     tabindex="-1"
     bind:this={asked}
   >
     {#if plan !== undefined}
-      {@const stopping = stoppingOfUpdate(plan.service)}
-      {@const told = interruptedBy(updater.inflight(stopping), true)}
-      {@const approved = approvedBy[plan.id] ?? []}
-      {@const given = everyGiven(plan.parts, approved)}
+      {const stopping = $derived(stoppingOfUpdate(plan.service))}
+      {const told = $derived(interruptedBy(updater.inflight(stopping), true))}
+      {const approved = $derived(approvedBy[plan.id] ?? [])}
+      {const given = $derived(everyGiven(plan.parts, approved))}
       <section class="plan" aria-labelledby={planId}>
         <h3 id={planId}>{titleOfPlan(plan)}</h3>
         <p class="prose"><Said text={m.update_plan_prose()} /></p>
         <ul class="steps">
-          {#each plan.steps as step (step.service)}
+          {#each rowsOf(plan.steps, (step) => step.service) as { key, row: step } (key)}
             <li>
               <Said text={stepLine(step)} />
               {#if movesApart(plan)}
@@ -167,8 +167,8 @@
       </section>
     {/if}
 
-    {#each updater.work as one (one.id)}
-      {@const said = readingOf(one)}
+    {#each rowsOf(updater.work, (one) => one.id) as { key, row: one } (key)}
+      {const said = $derived(readingOf(one))}
       {#snippet dropping()}
         <Action
           label={m.action_hide_record()}

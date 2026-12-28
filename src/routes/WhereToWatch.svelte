@@ -7,6 +7,7 @@
   import type { Freshness } from "../lib/freshness";
   import { nowhereOf, waysOf, type Door } from "../lib/ways";
   import * as m from "../paraglide/messages.js";
+  import { rowsOf } from "../lib/rows";
 
   interface Props {
     door: Heard<Door> | undefined;
@@ -29,12 +30,12 @@
   {#if door === undefined}
     <Skeleton width="14rem" label={m.waiting_answer()} />
   {:else if door.at === "answered"}
-    {@const nowhere = nowhereOf(door.value)}
+    {const nowhere = $derived(nowhereOf(door.value))}
     {#if nowhere !== undefined}
       <p class="line"><span class="word">{nowhere}</span></p>
     {/if}
     <ul class="ways">
-      {#each waysOf(door.value) as way (way.key)}
+      {#each rowsOf(waysOf(door.value), (way) => way.key) as { key, row: way } (key)}
         <li class="way">
           <p class="name"><span class="word">{way.service}</span></p>
           <p class="line"><span class="word">{way.said}</span></p>

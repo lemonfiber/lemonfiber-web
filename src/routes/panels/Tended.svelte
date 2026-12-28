@@ -9,6 +9,7 @@
   import { standingHandoff, type Limits, type Tender } from "../../lib/tending";
   import type { Member } from "../../lib/wire";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** The person acted on. */
@@ -61,8 +62,8 @@
 <div class="tended">
   {#if waiting.length > 0}
     <ul class="waiting" aria-label={m.tended_waiting({ name: member.name })}>
-      {#each waiting as request (request.id)}
-        {@const title = nameOfRequest(request)}
+      {#each rowsOf(waiting, (request) => request.id) as { key, row: request } (key)}
+        {const title = $derived(nameOfRequest(request))}
         <li>
           <div class="acts">
             <Action

@@ -18,6 +18,7 @@
   import type { Column, Row } from "../../lib/table";
   import { reasonOf, type Folk, type House } from "../../lib/wire";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** Who is in the house, as the stream last read them. */
@@ -120,8 +121,8 @@
   dead={reason === undefined ? undefined : unfilled}
 >
   {#if shown !== undefined}
-    {@const waiting = waitingOn(shown.members)}
-    {@const unread = obstacleLines(shown.findings)}
+    {const waiting = $derived(waitingOn(shown.members))}
+    {const unread = $derived(obstacleLines(shown.findings))}
     <div class="says">
       <p class="prose">
         <span class="word">{saidOfPolicy(shown.policy)}</span>
@@ -161,8 +162,8 @@
 
       <p class="eyebrow"><span class="word">{m.household_members()}</span></p>
       <div class="people">
-        {#each shown.members as person (person.name)}
-          {@const read = shownOf(person)}
+        {#each rowsOf(shown.members, (person) => person.name) as { key, row: person } (key)}
+          {const read = $derived(shownOf(person))}
           <PersonRow
             name={read.name}
             tag={read.tag}

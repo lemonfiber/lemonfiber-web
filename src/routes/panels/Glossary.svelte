@@ -13,6 +13,7 @@
   import { SHORT_DETAILED, Shortening } from "../../lib/shortening.svelte";
   import * as m from "../../paraglide/messages.js";
   import type { Definer } from "../defining.svelte";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** Every word lemonfiber explains, or why they could not be read. */
@@ -62,7 +63,7 @@
   <div class="scope">
     <p>{m.glossary_prose()}</p>
     {#if explained !== undefined}
-      {@const shown = explained}
+      {const shown = $derived(explained)}
       <div class="switching">
         <p>{m.glossary_explain_prose()}</p>
         <Switch
@@ -75,7 +76,7 @@
       </div>
     {/if}
     {#if definer !== undefined}
-      {@const asking = definer}
+      {const asking = $derived(definer)}
       <form
         onsubmit={(event: SubmitEvent) => {
           event.preventDefault();
@@ -97,7 +98,7 @@
         />
       </form>
       {#if asking.reading?.ok === true}
-        {@const entry = asking.reading.value}
+        {const entry = $derived(asking.reading.value)}
         <div class="looked" role="status">
           <h3>{entry.word}</h3>
           {#each entryLines(entry) as line, at (at)}
@@ -121,7 +122,7 @@
 
   {#if words !== undefined && words.words.length > 0}
     <ul class="entries" aria-label={m.glossary_said()}>
-      {#each short.of(words.words) as entry (entry.word)}
+      {#each rowsOf(short.of(words.words), (entry) => entry.word) as { key, row: entry } (key)}
         <li>
           <h3>{entry.word}</h3>
           <ul class="lines">

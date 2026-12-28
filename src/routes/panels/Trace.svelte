@@ -13,6 +13,7 @@
   import { readingOf, titleOfDoing } from "../../lib/work";
   import type { Tracer } from "../tracing.svelte";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** Where the item looked up last is, and how to look one up. */
@@ -84,7 +85,7 @@
         <Action label={m.action_trace()} weight="firm" off />
         <Action label={m.action_search()} off />
       {:else}
-        {@const looking = sought}
+        {const looking = $derived(sought)}
         <Action
           label={m.action_trace()}
           weight="firm"
@@ -126,15 +127,14 @@
   {/if}
 
   <div
-    class="asked"
-    class:parted={work.length > 0}
+    class={["asked", { parted: work.length > 0 }]}
     role="status"
     aria-label={m.trace_asked()}
     tabindex="-1"
     bind:this={asked}
   >
-    {#each work as one (one.id)}
-      {@const said = readingOf(one)}
+    {#each rowsOf(work, (one) => one.id) as { key, row: one } (key)}
+      {const said = $derived(readingOf(one))}
       {#snippet dropping()}
         <Action
           label={m.action_hide_record()}

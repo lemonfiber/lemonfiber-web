@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Described } from "../lib/described";
+  import { rowsOf } from "../lib/rows";
 
   interface Props {
     /** Each setting or value, with what it is for. */
@@ -14,7 +15,7 @@
 -->
 {#if entries.length > 0}
   <dl class="described">
-    {#each entries as one (one.name)}
+    {#each rowsOf(entries, (one) => one.name) as { key, row: one } (key)}
       <div class="entry">
         <dt>{one.name}</dt>
         <dd>{one.description}</dd>

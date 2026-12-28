@@ -10,6 +10,7 @@
   import { phoneLines, revokedLine, standing } from "../../lib/phones";
   import type { Keyer } from "../keying.svelte";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** What keeping keys asks for, and what came of it. */
@@ -83,7 +84,7 @@
 
   {#if phones !== undefined && phones.keys.length > 0}
     <ul class="entries" aria-label={m.phones_said()}>
-      {#each phones.keys as phone (phone.name)}
+      {#each rowsOf(phones.keys, (phone) => phone.name) as { key, row: phone } (key)}
         <li>
           <h3>{phone.name}</h3>
           <ul class="lines">

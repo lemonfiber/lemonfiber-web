@@ -15,6 +15,7 @@
   import { readingOf, titleOfDoing } from "../../lib/work";
   import type { Called } from "../../lib/whose";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** What the stack wires to what, as last read. */
@@ -69,8 +70,8 @@
 -->
 <section class="choosing" aria-label={m.fill_said()}>
   <p class="prose"><Said text={m.fill_prose()} /></p>
-  {#each choices as one (one.capability)}
-    {@const service = pickedFor(one)}
+  {#each rowsOf(choices, (one) => one.capability) as { key, row: one } (key)}
+    {const service = $derived(pickedFor(one))}
     <div class="choice">
       <h3>{one.capability}</h3>
       <Segmented
@@ -111,8 +112,7 @@
   {/each}
 
   <div
-    class="asked"
-    class:parted
+    class={["asked", { parted }]}
     role="status"
     aria-label={m.fill_asked()}
     tabindex="-1"
@@ -150,8 +150,8 @@
       </section>
     {/if}
 
-    {#each filler.work as one (one.id)}
-      {@const said = readingOf(one)}
+    {#each rowsOf(filler.work, (one) => one.id) as { key, row: one } (key)}
+      {const said = $derived(readingOf(one))}
       {#snippet dropping()}
         <Action
           label={m.action_hide_record()}
