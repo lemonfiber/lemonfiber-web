@@ -57,6 +57,19 @@ describe("what the stream says while a walk goes, and as alerts start and end", 
     expect(listening.waitingSaid).toBe("Waiting.");
   });
 
+  it("puts the newest line away with the job that said it, and with no other", async () => {
+    const listening = await heard([said("start", "Fetching.", "5c63")]);
+    listening.over("77aa");
+    listening.over(undefined);
+    expect(listening.waitingSaid).toBe("Fetching.");
+    listening.over("5c63");
+    expect(listening.waitingSaid).toBeUndefined();
+
+    const nameless = await heard([said("start", "Waiting.")]);
+    nameless.over(undefined);
+    expect(nameless.waitingSaid).toBe("Waiting.");
+  });
+
   it("holds the newest alert said, until it is put away", async () => {
     const listening = await heard([
       said("alert", raised),

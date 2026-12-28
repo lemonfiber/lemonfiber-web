@@ -77,6 +77,9 @@ export class Listening {
   /** Whether anything is still listening. */
   listening = $state(false);
 
+  /** The job that said the newest line, where one did. */
+  #waitingFor: string | undefined = undefined;
+
   /** What ends the listening there is, for as long as there is one. */
   #gate = new AbortController();
 
@@ -117,8 +120,6 @@ export class Listening {
             this.flow = "stale";
             this.carriedAt = Date.now() - arrival.quietForMs;
           }
-        } else if (carrying(arrival, WAITING)) {
-          this.#said(arrival, arrival.data);
         } else if (carrying(arrival, NEWS)) {
           this.newest = arrival.data;
         } else if (arrival.at === "live") {
@@ -145,6 +146,13 @@ export class Listening {
   /** What `job` said so far, or nothing where it said nothing. */
   readonly telling = (job: string): readonly string[] => this.lines[job] ?? [];
 
+  /** Put away the newest line where `job`, which has ended, is what said it. */
+  readonly over = (job: string | undefined): void => {
+    if (job !== undefined && job === this.#waitingFor) {
+      this.waitingSaid = undefined;
+    }
+  };
+
   /** Put away the alert on the screen, which the next one replaces anyway. */
   readonly dismiss = (): void => {
     this.told = undefined;
@@ -156,16 +164,18 @@ export class Listening {
   };
 
   /**
-   * A step, an alert, a running copy or a replay that has just arrived.
+   * A line, a step, an alert, a running copy or a replay that has just arrived.
    *
    * Only what arrives live is taken: what the stream hands over again after a
    * break is the last of each kind held from before it, already heard once,
-   * and taking it twice would narrate a step twice, raise an alert again or
-   * say again that alerts may be missing after it was seen. A step said for no
-   * job belongs to no walk this console can show.
+   * and taking it twice would bring back a line put away, narrate a step twice,
+   * raise an alert again or say again that alerts may be missing after it was
+   * seen. A step said for no job belongs to no walk this console can show.
    */
   #heard(arrival: Extract<Arrival, { at: "live" }>): void {
-    if (carrying(arrival, STEP) && arrival.job !== undefined) {
+    if (carrying(arrival, WAITING)) {
+      this.#said(arrival.job, arrival.data);
+    } else if (carrying(arrival, STEP) && arrival.job !== undefined) {
       this.steps = heardWith(this.steps, arrival.job, arrival.data);
     } else if (carrying(arrival, ALERT)) {
       this.told = arrival.data;
@@ -178,13 +188,12 @@ export class Listening {
 
   /**
    * What the stack says while it works, kept under the job that said it where
-   * it has just arrived and names one.
+   * one did.
    */
-  #said(arrival: Arrival, line: string): void {
+  #said(job: string | undefined, line: string): void {
     this.waitingSaid = line;
-    if (arrival.at === "live" && arrival.job !== undefined) {
-      this.lines = toldWith(this.lines, arrival.job, line);
-    }
+    this.#waitingFor = job;
+    if (job !== undefined) this.lines = toldWith(this.lines, job, line);
   }
 
   /** Stop listening, for a screen that is being put away. */

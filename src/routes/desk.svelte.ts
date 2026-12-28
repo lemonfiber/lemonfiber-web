@@ -49,8 +49,8 @@ export class Desk {
     this.interrupting = new Interrupting(handed);
     this.send = errands({
       ...handed,
-      settled: (record) => {
-        handed.settled(record);
+      settled: (record, job) => {
+        handed.settled(record, job);
         const stops = offeredStop(record)?.stops ?? [];
         if (stops.length > 0) {
           void this.interrupting.read(stoppingServices(stops));

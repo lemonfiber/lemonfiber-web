@@ -53,8 +53,11 @@ export interface Holding {
   readonly keep: (work: readonly Work[]) => void;
   /** Say whether a request is in flight. */
   readonly busy: (busy: boolean) => void;
-  /** What a record that came to an end changes elsewhere on the screen. */
-  readonly settled: (record: Work) => void;
+  /**
+   * What a record that came to an end changes elsewhere on the screen, with the
+   * name of the job it was followed under where it was one.
+   */
+  readonly settled: (record: Work, job?: string) => void;
 }
 
 /** Sending one request, keeping a record of it and following it. */
@@ -93,7 +96,9 @@ export function errands(holding: Holding): Sender {
     holding
       .records()
       .filter((one) => one.id === id)
-      .forEach(holding.settled);
+      .forEach((one) => {
+        holding.settled(one, job);
+      });
   }
 
   return async (doing, scoped, given) => {
