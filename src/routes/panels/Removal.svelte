@@ -5,7 +5,6 @@
   import Panel from "../../components/Panel.svelte";
   import Segmented from "../../components/Segmented.svelte";
   import Unfinished from "./Unfinished.svelte";
-  import { linesOf } from "../../lib/came";
   import { bytes } from "../../lib/figures";
   import { interruptedBy, wholeStack } from "../../lib/inflight";
   import type { Freshness } from "../../lib/freshness";
@@ -19,6 +18,7 @@
   import { readingOf, titleOfDoing } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
+  import { besideOf, tellingHere } from "../telling";
 
   interface Props {
     /** What forgetting and removing ask for, and what came of each. */
@@ -28,6 +28,9 @@
   }
 
   let { remover, freshness }: Props = $props();
+
+  /** What each job says while it runs. */
+  const telling = tellingHere();
 
   const forgetId = $props.id();
 
@@ -202,9 +205,7 @@
         eyebrow={said.eyebrow}
         title={titleOfDoing(one.doing, one.scoped)}
         prose={said.prose}
-        lines={one.at === "done"
-          ? { named: m.came_heading(), said: linesOf(one.came) }
-          : undefined}
+        lines={besideOf(one, telling)}
         actions={dropping}
       />
     {/each}

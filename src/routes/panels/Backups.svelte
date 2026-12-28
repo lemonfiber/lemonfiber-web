@@ -7,7 +7,6 @@
   import Switch from "../../components/Switch.svelte";
   import Value from "../../components/Value.svelte";
   import type { Reading } from "@lemonfiber/sdk-ts";
-  import { linesOf } from "../../lib/came";
   import type { Freshness } from "../../lib/freshness";
   import type { Archives } from "../../lib/kept";
   import {
@@ -21,6 +20,7 @@
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
   import { refusedBy } from "../../lib/refused";
+  import { besideOf, tellingHere } from "../telling";
 
   interface Props {
     /** What the backups panel can ask for, and what has come of asking. */
@@ -34,6 +34,9 @@
   }
 
   let { keeper, archives, services, freshness }: Props = $props();
+
+  /** What each job says while it runs. */
+  const telling = tellingHere();
 
   const listingId = $props.id();
 
@@ -274,9 +277,7 @@
         eyebrow={read.eyebrow}
         title={titleOfKept(one)}
         prose={read.prose}
-        lines={one.at === "done"
-          ? { named: m.came_heading(), said: linesOf(one.came) }
-          : undefined}
+        lines={besideOf(one, telling)}
         actions={dropping}
       />
     {/each}

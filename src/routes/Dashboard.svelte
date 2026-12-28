@@ -114,6 +114,13 @@
   const tunnel = $derived(
     moment === undefined ? undefined : (moment.vpn ?? null),
   );
+
+  /** The records the other panels on this screen draw. */
+  const elsewhere = $derived([
+    ...(hosting?.hoster.work ?? []),
+    ...(enterer?.work ?? []),
+    ...(runner?.work ?? []),
+  ]);
 </script>
 
 <!--
@@ -228,7 +235,7 @@
     freshness={controls.previewed}
   />
 
-  <Running {...controls} freshness={live} />
+  <Running {...controls} freshness={live} {elsewhere} />
 
   {#if playing !== undefined}
     <Playing {playing} freshness={read} />

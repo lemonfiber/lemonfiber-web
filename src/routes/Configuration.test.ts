@@ -15,6 +15,7 @@ import type { Configured } from "../lib/configured";
 import type { Configurer } from "../lib/configuring";
 import type { Freshness } from "../lib/freshness";
 import type { Work } from "../lib/work";
+import { tellingIn } from "./telling";
 import * as m from "../paraglide/messages.js";
 
 const answered: Freshness = { kind: "answered", secondsAgo: 6 };
@@ -281,5 +282,31 @@ describe("a change that costs something", () => {
     await press(m.action_config_edit({ key: "data_location" }));
     await press(m.action_config_change());
     expect(within(asked()).queryByRole("heading")).toBeNull();
+  });
+});
+
+describe("a change that waits for its turn", () => {
+  it("says so beside its record while it runs", () => {
+    const work: Work = {
+      id: "4",
+      doing: "config-set",
+      scoped: false,
+      given: { key: "SONARR_API_KEY", confirm: true },
+      at: "under-way",
+      job: "7d2a",
+    };
+    const line = "Waiting: a backup holds the stack.";
+    render(Settings, {
+      props: {
+        quality: { ok: true, value: inForce },
+        settings: { ok: true, value: everySetting },
+        freshness: answered,
+        configurer: { ...configurer, work: [work] },
+      },
+      context: tellingIn((job) => (job === "7d2a" ? [line] : [])),
+    });
+    expect(
+      within(asked()).getByRole("list", { name: m.telling_heading() }),
+    ).toHaveTextContent(line);
   });
 });

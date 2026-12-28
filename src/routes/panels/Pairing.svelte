@@ -5,7 +5,6 @@
   import Field from "../../components/Field.svelte";
   import Item from "../../components/Item.svelte";
   import Panel from "../../components/Panel.svelte";
-  import { linesOf } from "../../lib/came";
   import type { Freshness } from "../../lib/freshness";
   import { certificateLines } from "../../lib/paired";
   import {
@@ -16,6 +15,7 @@
   import { readingOf, titleOfDoing } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
+  import { besideOf, tellingHere } from "../telling";
 
   interface Props {
     /** What the pairing panel can ask for, and what has come of asking. */
@@ -25,6 +25,9 @@
   }
 
   let { pairer, freshness }: Props = $props();
+
+  /** What each job says while it runs. */
+  const telling = tellingHere();
 
   const materialId = $props.id();
   const readingId = `${materialId}-reading`;
@@ -178,9 +181,7 @@
         eyebrow={said.eyebrow}
         title={titleOfDoing(one.doing, one.scoped)}
         prose={said.prose}
-        lines={one.at === "done"
-          ? { named: m.came_heading(), said: linesOf(one.came) }
-          : undefined}
+        lines={besideOf(one, telling)}
         actions={dropping}
       />
     {/each}

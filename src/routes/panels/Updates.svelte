@@ -6,7 +6,6 @@
   import Unfinished from "./Unfinished.svelte";
   import OfflineParts from "./OfflineParts.svelte";
   import { everyGiven, flipped } from "../../lib/offline";
-  import { linesOf } from "../../lib/came";
   import { interruptedBy } from "../../lib/inflight";
   import type { Freshness } from "../../lib/freshness";
   import { stepLine } from "../../lib/updated";
@@ -22,6 +21,7 @@
   import { readingOf } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
+  import { besideOf, tellingHere } from "../telling";
 
   interface Props {
     /** What moving onto this build's pins asks for, and what came of it. */
@@ -31,6 +31,9 @@
   }
 
   let { updater, freshness }: Props = $props();
+
+  /** What each job says while it runs. */
+  const telling = tellingHere();
 
   const planId = $props.id();
 
@@ -183,9 +186,7 @@
         eyebrow={said.eyebrow}
         title={titleOfUpdate(one)}
         prose={said.prose}
-        lines={one.at === "done"
-          ? { named: m.came_heading(), said: linesOf(one.came) }
-          : undefined}
+        lines={besideOf(one, telling)}
         actions={dropping}
       />
     {/each}

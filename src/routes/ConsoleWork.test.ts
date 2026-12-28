@@ -159,7 +159,7 @@ describe("what became of the work", () => {
       url.includes("/api/jobs/")
         ? Promise.reject(new Error("no route"))
         : acting(accepted)(url, init);
-    console_({ sending });
+    console_({ sending, pausing: atOnce });
 
     await press(wordOfDoing("up", false));
 
@@ -242,7 +242,7 @@ describe("what became of the work", () => {
         text: () => Promise.resolve(going.body),
       });
     };
-    console_({ sending });
+    console_({ sending, pausing: atOnce });
 
     await press(wordOfDoing("up", false));
     await screen.findByText(m.eyebrow_lost_track());
@@ -371,7 +371,11 @@ describe("what a wait says while it is still waiting", () => {
       url.includes("/api/jobs/")
         ? Promise.reject(new Error("no route"))
         : acting(accepted)(url, init);
-    console_({ sending, fetching: saying([framed("start", line, job)]) });
+    console_({
+      sending,
+      fetching: saying([framed("start", line, job)]),
+      pausing: atOnce,
+    });
     await screen.findByText(line);
     await press(wordOfDoing("up", false));
 

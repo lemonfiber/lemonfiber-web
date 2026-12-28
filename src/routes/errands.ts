@@ -16,6 +16,12 @@ import type { Reaching } from "../api/asking";
 import { BETWEEN_ASKS, redeeming, type Pausing } from "../api/redeeming";
 import { recordAfter, recordOf, type Requested, type Work } from "../lib/work";
 
+/**
+ * How many askings in a row may go without an answer before the page says it
+ * lost track of the work: half a minute of them.
+ */
+export const UNANSWERED = 15;
+
 /** The fields a record never keeps: a recipe's inputs, and a password. */
 const UNKEPT: readonly string[] = ["inputs", "password"];
 
@@ -77,8 +83,10 @@ export function errands(holding: Holding): Sender {
     holding.records().some((one) => one.id === id);
 
   async function follow(id: string, job: string): Promise<void> {
+    let left = UNANSWERED - 1;
     let came = await redeeming(holding.reaching(), job);
-    while (came.at === "running") {
+    while (came.at === "running" || (came.at === "adrift" && left > 0)) {
+      left = came.at === "running" ? UNANSWERED - 1 : left - 1;
       await holding.pausing()(BETWEEN_ASKS);
       if (!holding.here() || !kept(id)) return;
       came = await redeeming(holding.reaching(), job);
