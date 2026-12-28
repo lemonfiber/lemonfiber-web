@@ -53,16 +53,10 @@ export function unkeptByRemoving(
 
 /** What the backup an act took does not hold, where one act took one. */
 export function unkeptBy(came: Came): Unkept | undefined {
-  switch (came.kind) {
-    case "backup":
-      return came.report.rehearsed ? undefined : unkeptByBackup(came.report);
-    case "adoption":
-      return unkeptByAdopting(came.report);
-    case "uninstall":
-      return unkeptByRemoving(came.report);
-    default:
-      return undefined;
-  }
+  if (came.kind === "adoption") return unkeptByAdopting(came.report);
+  if (came.kind === "uninstall") return unkeptByRemoving(came.report);
+  if (came.kind !== "backup" || came.report.rehearsed) return undefined;
+  return unkeptByBackup(came.report);
 }
 
 /** That, in a sentence, or nothing where the backup holds it all. */
