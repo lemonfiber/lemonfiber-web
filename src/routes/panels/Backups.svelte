@@ -19,6 +19,7 @@
   import { servicesOf, type Stack } from "../../lib/wire";
   import { readingOf } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** What the backups panel can ask for, and what has come of asking. */
@@ -112,7 +113,7 @@
 
   {#if names.length > 0}
     <ul class="archives" aria-label={m.backups_kept()}>
-      {#each names as archive (archive)}
+      {#each rowsOf(names, (archive) => archive) as { key, row: archive } (key)}
         <li class="archive">
           <p class="name">{archive}</p>
           <Action
@@ -141,7 +142,7 @@
 
   {#if each.length > 0}
     <ul class="archives" aria-label={m.backups_services()}>
-      {#each each as service (service.id)}
+      {#each rowsOf(each, (service) => service.id) as { key, row: service } (key)}
         <li class="archive">
           <p class="name">{service.name}</p>
           <Action
@@ -257,7 +258,7 @@
       </section>
     {/if}
 
-    {#each work as one (one.id)}
+    {#each rowsOf(work, (one) => one.id) as { key, row: one } (key)}
       {@const read = readingOf(one)}
       {#snippet dropping()}
         <Action

@@ -15,6 +15,7 @@
   } from "../../lib/wire";
   import { listed } from "../../lib/listed";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** Every form the stack declares, which is where their names come from. */
@@ -97,7 +98,7 @@
     {#if plan.filtered.length > 0}
       <p class="eyebrow">{m.rehearsal_would_leave_out()}</p>
       <ul class="listed">
-        {#each plan.filtered as one (one.id)}
+        {#each rowsOf(plan.filtered, (one) => one.id) as { key, row: one } (key)}
           <li>
             <span class="named">{one.name}</span>
             <span class="because">{wordOfNeed(one.needs)}</span>

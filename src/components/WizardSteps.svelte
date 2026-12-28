@@ -1,6 +1,7 @@
 <script lang="ts">
   import WizardStep from "./WizardStep.svelte";
   import { standingAt, type Step } from "../lib/steps";
+  import { rowsOf } from "../lib/rows";
 
   interface Props {
     /** The steps, in the order they are taken. */
@@ -25,7 +26,7 @@
   holding all of them can put them side by side.
 -->
 <div class="vsteps">
-  {#each steps as step, index (step.title)}
+  {#each rowsOf(steps, (step) => step.title) as { key, row: step }, index (key)}
     <WizardStep
       position={index + 1}
       total={steps.length}

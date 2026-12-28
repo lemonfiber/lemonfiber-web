@@ -23,6 +23,7 @@
   import type { Access } from "../lib/wire";
   import { captionOf, watchOf, type Holding, type Shelf } from "../lib/yours";
   import * as m from "../paraglide/messages.js";
+  import { rowsOf } from "../lib/rows";
 
   interface Props {
     /** What the member signed in may watch, as lemonfiber answered it this time. */
@@ -160,7 +161,7 @@
   {#if partWay !== undefined}
     <Panel stamped="quiet" title={m.member_partway_title()} {freshness}>
       <ul class="posters" aria-label={m.member_partway_title()}>
-        {#each partWay as one (one.id)}
+        {#each rowsOf(partWay, (one) => one.id) as { key, row: one } (key)}
           {@const part = partOf(one)}
           <li class="part-way" {@attach onScreen(gallery, one.id)}>
             <Poster
@@ -188,7 +189,7 @@
   <Panel stamped="quiet" title={m.member_shelf_title()} {freshness}>
     {#if held !== undefined && held.holdings.length > 0}
       <ul class="posters" aria-label={m.member_shelf_title()}>
-        {#each held.holdings as holding (holding.id)}
+        {#each rowsOf(held.holdings, (holding) => holding.id) as { key, row: holding } (key)}
           <li {@attach onScreen(gallery, holding.id)}>
             <Poster
               title={holding.title}

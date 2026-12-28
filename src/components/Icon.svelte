@@ -36,7 +36,7 @@
   aria-label={label}
   aria-hidden={named ? undefined : "true"}
 >
-  {#each shapes as shape (shape)}
+  {#each shapes as shape, at (at)}
     {#if shape.kind === "path"}
       <path d={shape.d} />
     {:else if shape.kind === "rect"}

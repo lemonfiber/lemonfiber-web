@@ -20,6 +20,7 @@
   } from "../../lib/tuning";
   import { readingOf, titleOfDoing } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** The choice in force, or why it could not be read. */
@@ -113,7 +114,7 @@
 
   {#if read !== undefined}
     <ul class="choices" aria-label={m.quality_choices()}>
-      {#each read.choices as choice (choice.scope)}
+      {#each rowsOf(read.choices, (choice) => choice.scope) as { key, row: choice } (key)}
         <li class="choice">
           <p class="named">
             {m.quality_choice({ scope: choice.scope, preset: choice.preset })}
@@ -380,7 +381,7 @@
         </section>
       {/if}
 
-      {#each work as one (one.id)}
+      {#each rowsOf(work, (one) => one.id) as { key, row: one } (key)}
         {@const said = readingOf(one)}
         {#snippet dropping()}
           <Action

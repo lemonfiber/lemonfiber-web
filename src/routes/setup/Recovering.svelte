@@ -10,6 +10,7 @@
     type Wizard,
   } from "../../lib/wizard";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** Where setup stands: an apply that stopped part-way. */
@@ -58,7 +59,7 @@
   {/if}
 
   <ul class="ways">
-    {#each everyRecovery as choice (choice)}
+    {#each rowsOf(everyRecovery, (choice) => choice) as { key, row: choice } (key)}
       <li>
         <Action
           label={titleOfRecovery(choice)}

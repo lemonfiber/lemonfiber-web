@@ -30,6 +30,7 @@
   import type { Tender } from "../lib/tending";
   import type { Household, Member } from "../lib/wire";
   import * as m from "../paraglide/messages.js";
+  import { rowsOf } from "../lib/rows";
 
   interface Props {
     /** What the household asked for, or why it could not be asked. */
@@ -149,7 +150,7 @@
   {/if}
 
   {#if members !== undefined && nothing === undefined}
-    {#each members as member (member.name)}
+    {#each rowsOf(members, (member) => member.name) as { key, row: member } (key)}
       {@const asked = member.requests.length > 0}
       <Panel
         title={member.name}

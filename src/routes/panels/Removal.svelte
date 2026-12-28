@@ -18,6 +18,7 @@
   } from "../../lib/removing";
   import { readingOf, titleOfDoing } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** What forgetting and removing ask for, and what came of each. */
@@ -186,7 +187,7 @@
       </section>
     {/if}
 
-    {#each remover.work as one (one.id)}
+    {#each rowsOf(remover.work, (one) => one.id) as { key, row: one } (key)}
       {@const said = readingOf(one)}
       {#snippet dropping()}
         <Action

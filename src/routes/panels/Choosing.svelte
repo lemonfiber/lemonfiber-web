@@ -15,6 +15,7 @@
   import { readingOf, titleOfDoing } from "../../lib/work";
   import type { Called } from "../../lib/whose";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** What the stack wires to what, as last read. */
@@ -69,7 +70,7 @@
 -->
 <section class="choosing" aria-label={m.fill_said()}>
   <p class="prose"><Said text={m.fill_prose()} /></p>
-  {#each choices as one (one.capability)}
+  {#each rowsOf(choices, (one) => one.capability) as { key, row: one } (key)}
     {@const service = pickedFor(one)}
     <div class="choice">
       <h3>{one.capability}</h3>
@@ -150,7 +151,7 @@
       </section>
     {/if}
 
-    {#each filler.work as one (one.id)}
+    {#each rowsOf(filler.work, (one) => one.id) as { key, row: one } (key)}
       {@const said = readingOf(one)}
       {#snippet dropping()}
         <Action

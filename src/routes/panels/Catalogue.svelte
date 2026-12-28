@@ -14,6 +14,7 @@
   import type { Freshness } from "../../lib/freshness";
   import { SHORT_DETAILED, Shortening } from "../../lib/shortening.svelte";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** What each service is for, or why it could not be read. */
@@ -73,7 +74,7 @@
 
   {#if held !== undefined && held.services.length > 0}
     <ul class="entries" aria-label={m.catalogue_said()}>
-      {#each short.of(held.services) as service (service.id)}
+      {#each rowsOf(short.of(held.services), (service) => service.id) as { key, row: service } (key)}
         <li>
           <h3>{service.name}</h3>
           <ul class="lines">

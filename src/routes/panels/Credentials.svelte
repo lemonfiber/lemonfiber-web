@@ -21,6 +21,7 @@
   import type { Freshness } from "../../lib/freshness";
   import { SHORT_DETAILED, Shortening } from "../../lib/shortening.svelte";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** Every credential, without values, or why they could not be read. */
@@ -108,7 +109,7 @@
             {/if}
             {#if grants.length > 0}
               <ul class="lines grants" aria-label={m.credential_grants_said()}>
-                {#each grants as grant (grant.plugin)}
+                {#each rowsOf(grants, (grant) => grant.plugin) as { key, row: grant } (key)}
                   <Granted
                     {grant}
                     lines={grantLines(grant, called)}

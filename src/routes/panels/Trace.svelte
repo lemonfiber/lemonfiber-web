@@ -13,6 +13,7 @@
   import { readingOf, titleOfDoing } from "../../lib/work";
   import type { Tracer } from "../tracing.svelte";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** Where the item looked up last is, and how to look one up. */
@@ -133,7 +134,7 @@
     tabindex="-1"
     bind:this={asked}
   >
-    {#each work as one (one.id)}
+    {#each rowsOf(work, (one) => one.id) as { key, row: one } (key)}
       {@const said = readingOf(one)}
       {#snippet dropping()}
         <Action

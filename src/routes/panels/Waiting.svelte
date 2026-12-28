@@ -8,6 +8,7 @@
   import type { Freshness } from "../../lib/freshness";
   import { reasonOf, type Queues } from "../../lib/wire";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** The per-service queues, as the stream last read them. */
@@ -44,7 +45,7 @@
     <Value state="unknown" absent={m.waiting_nothing()} />
   {:else}
     <Enclosure label={m.head_waiting()}>
-      {#each queued as one (one.service)}
+      {#each rowsOf(queued, (one) => one.service) as { key, row: one } (key)}
         <Node name={one.service} figure={tally(one.depth)} />
       {/each}
     </Enclosure>

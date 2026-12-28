@@ -39,6 +39,7 @@
   } from "../../lib/decided";
   import type { Called } from "../../lib/whose";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** The reading standing for a yes. */
@@ -222,7 +223,7 @@
     <Said text={m.plug_offer_prose({ offer: offered.offer })} />
   </p>
 
-  {#each sections as section (section.title)}
+  {#each rowsOf(sections, (section) => section.title) as { key, row: section } (key)}
     <div class="part">
       <h4>{section.title}</h4>
       <ul class="lines">
@@ -242,7 +243,7 @@
       <h4>{m.plug_section_taking()}</h4>
       {#if install.taking.length > 0}
         <ul class="pairs">
-          {#each install.taking as taking (taking.approval)}
+          {#each rowsOf(install.taking, (taking) => taking.approval) as { key, row: taking } (key)}
             <li>
               <ul class="lines">
                 {#each takingLines(taking) as line, place (place)}
@@ -273,7 +274,7 @@
       {#if install.granting.length > 0}
         <p class="prose"><Said text={m.plug_granting_prose()} /></p>
         <ul class="pairs">
-          {#each install.granting as granting (granting.approval)}
+          {#each rowsOf(install.granting, (granting) => granting.approval) as { key, row: granting } (key)}
             <li>
               <p class="prose">
                 <Said text={grantingLine(granting, called)} />

@@ -13,6 +13,7 @@
   import { SHORT_DETAILED, Shortening } from "../../lib/shortening.svelte";
   import * as m from "../../paraglide/messages.js";
   import type { Definer } from "../defining.svelte";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** Every word lemonfiber explains, or why they could not be read. */
@@ -121,7 +122,7 @@
 
   {#if words !== undefined && words.words.length > 0}
     <ul class="entries" aria-label={m.glossary_said()}>
-      {#each short.of(words.words) as entry (entry.word)}
+      {#each rowsOf(short.of(words.words), (entry) => entry.word) as { key, row: entry } (key)}
         <li>
           <h3>{entry.word}</h3>
           <ul class="lines">

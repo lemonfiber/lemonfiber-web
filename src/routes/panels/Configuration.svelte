@@ -24,6 +24,7 @@
   import { readingOf, titleOfDoing } from "../../lib/work";
   import { Shortening } from "../../lib/shortening.svelte";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** Every setting, or why they could not be read. */
@@ -105,7 +106,7 @@
 
   {#if configured !== undefined}
     <ul class="settings" aria-label={m.config_settings()}>
-      {#each short.of(configured.settings) as setting (setting.key)}
+      {#each rowsOf(short.of(configured.settings), (setting) => setting.key) as { key, row: setting } (key)}
         <li class="setting">
           <div class="row">
             <div class="words">
@@ -169,7 +170,7 @@
         <h3 id={`${reviewId}-decisions`}>{m.decision_heading()}</h3>
         <p class="prose"><Said text={m.decision_prose()} /></p>
         <ul class="settings">
-          {#each configured.decisions as decision (decision.key)}
+          {#each rowsOf(configured.decisions, (decision) => decision.key) as { key, row: decision } (key)}
             <li class="setting">
               <p class="key">{decision.key}</p>
               {#each decisionLines(decision, m.values_title()) as line, at (at)}
@@ -277,7 +278,7 @@
         </section>
       {/if}
 
-      {#each work as one (one.id)}
+      {#each rowsOf(work, (one) => one.id) as { key, row: one } (key)}
         {@const said = readingOf(one)}
         {#snippet dropping()}
           <Action

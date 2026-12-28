@@ -9,6 +9,7 @@
   import PlugOffer from "./PlugOffer.svelte";
   import type { Called } from "../../lib/whose";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** What acting on a plugin asks for, and what came of it. */
@@ -94,7 +95,7 @@
     {/key}
   {/if}
 
-  {#each plugger.work as one (one.id)}
+  {#each rowsOf(plugger.work, (one) => one.id) as { key, row: one } (key)}
     {@const said = readingOf(one)}
     {#snippet dropping()}
       <Action

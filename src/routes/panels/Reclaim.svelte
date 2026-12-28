@@ -14,6 +14,7 @@
   import type { Reclaimer } from "../../lib/reclaiming";
   import { readingOf, titleOfDoing } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** The disk accounting, or why it could not be read. */
@@ -97,7 +98,7 @@
     tabindex="-1"
     bind:this={asked}
   >
-    {#each reclaimer.work as one (one.id)}
+    {#each rowsOf(reclaimer.work, (one) => one.id) as { key, row: one } (key)}
       {@const said = readingOf(one)}
       {#snippet dropping()}
         <Action

@@ -7,6 +7,7 @@
   import { severityWord } from "../lib/state";
   import type { Cell, Column, Emphasis, Row } from "../lib/table";
   import * as m from "../paraglide/messages.js";
+  import { rowsOf } from "../lib/rows";
 
   interface Props {
     /** What the table is a table of; the name it is announced by. */
@@ -145,7 +146,7 @@
       </thead>
     {/if}
     <tbody>
-      {#each lines as line (line.key)}
+      {#each rowsOf(lines, (line) => line.key) as { key, row: line } (key)}
         <tr>
           {#if line.silent !== undefined}
             <td class="quiet"><span class="word">{line.silent}</span></td>

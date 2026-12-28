@@ -15,6 +15,7 @@
   import { standingRun, type Runner } from "../../lib/scheduling";
   import { readingOf, titleOfDoing } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** Every run-and-exit service, with how its last run ended. */
@@ -49,7 +50,7 @@
   go, or what holds it back, and the yes is offered only where nothing does.
 -->
 <Panel title={m.panel_scheduled()} {freshness} flush>
-  {#each scheduled as one (one.id)}
+  {#each rowsOf(scheduled, (one) => one.id) as { key, row: one } (key)}
     {@const lines = linesOfScheduled(one)}
     {@const item = {
       state: stateOfScheduled(one),
@@ -128,7 +129,7 @@
         </section>
       {/if}
 
-      {#each runner.work as one (one.id)}
+      {#each rowsOf(runner.work, (one) => one.id) as { key, row: one } (key)}
         {@const said = readingOf(one)}
         {#snippet dropping()}
           <Action

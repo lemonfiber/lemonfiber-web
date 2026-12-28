@@ -9,6 +9,7 @@
   import { removedLine, wakeableLines } from "../../lib/woken";
   import type { Keyer } from "../keying.svelte";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** What keeping keys and phones asks for, and what came of it. */
@@ -82,7 +83,7 @@
 
   {#if woken !== undefined && woken.endpoints.length > 0}
     <ul class="entries" aria-label={m.woken_said()}>
-      {#each woken.endpoints as phone (phone.name)}
+      {#each rowsOf(woken.endpoints, (phone) => phone.name) as { key, row: phone } (key)}
         <li>
           <h3>{phone.name}</h3>
           <ul class="lines">

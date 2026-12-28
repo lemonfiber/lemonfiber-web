@@ -17,6 +17,7 @@
   import type { Diagnosis } from "../../lib/wire";
   import { readingOf, titleOfDoing } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** What the checks screen can ask for, and what has come of asking. */
@@ -138,7 +139,7 @@
 
   {#if warnings.length > 0}
     <div class="controls" role="group" aria-label={m.mending_warnings()}>
-      {#each warnings as finding (finding.check)}
+      {#each rowsOf(warnings, (finding) => finding.check) as { key, row: finding } (key)}
         <Action
           acts="accept"
           label={m.action_accept({ check: finding.title })}
@@ -197,7 +198,7 @@
         <h3 id={offerId}>{m.mending_offer_title()}</h3>
         <p class="prose"><Said text={m.mending_offer_prose()} /></p>
         <ul class="repairs">
-          {#each standing.offered as one (one.check)}
+          {#each rowsOf(standing.offered, (one) => one.check) as { key, row: one } (key)}
             <li class="repair">
               <div class="words">
                 <p class="check">{one.check}</p>
@@ -278,7 +279,7 @@
       </section>
     {/if}
 
-    {#each mender.work as one (one.id)}
+    {#each rowsOf(mender.work, (one) => one.id) as { key, row: one } (key)}
       {@const read = readingOf(one)}
       {#snippet dropping()}
         <Action

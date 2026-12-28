@@ -15,6 +15,7 @@
   } from "../../lib/pairing";
   import { readingOf, titleOfDoing } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** What the pairing panel can ask for, and what has come of asking. */
@@ -162,7 +163,7 @@
       </section>
     {/if}
 
-    {#each pairer.work as one (one.id)}
+    {#each rowsOf(pairer.work, (one) => one.id) as { key, row: one } (key)}
       {@const said = readingOf(one)}
       {#snippet dropping()}
         <Action

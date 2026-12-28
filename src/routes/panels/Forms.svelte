@@ -9,6 +9,7 @@
   import type { Forms } from "../../lib/wire";
   import { Shortening } from "../../lib/shortening.svelte";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** Every form the stack declares, or why they could not be listed. */
@@ -56,7 +57,7 @@
   flush={listed}
 >
   {#if declared !== undefined && listed}
-    {#each short.keeping( declared, (form) => chosen.includes(form.id) ) as form (form.id)}
+    {#each rowsOf( short.keeping( declared, (form) => chosen.includes(form.id) ), (form) => form.id ) as { key, row: form } (key)}
       <FormRow
         name={form.name}
         description={form.description}

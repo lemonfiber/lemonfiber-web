@@ -253,6 +253,38 @@ function proseIn(tree) {
 }
 
 /**
+ * Every keyed list whose key is not certain to be the row's own.
+ *
+ * Two rows under one key stop the list being drawn, and no answer promises that
+ * it names no two rows alike. A key is a row's place, or the one `rowsOf` gives.
+ */
+function sharedKeysIn(tree) {
+  const found = [];
+  const visit = (node) => {
+    if (node === null || typeof node !== "object") return;
+    if (Array.isArray(node)) {
+      for (const child of node) visit(child);
+      return;
+    }
+    if (
+      node.type === "EachBlock" &&
+      node.key !== undefined &&
+      node.key !== null
+    ) {
+      const byPlace =
+        node.key.type === "Identifier" && node.key.name === node.index;
+      const byRow = node.expression.callee?.name === "rowsOf";
+      if (!byPlace && !byRow) found.push(node.start);
+    }
+    for (const [key, child] of Object.entries(node)) {
+      if (key !== "metadata") visit(child);
+    }
+  };
+  visit(tree);
+  return found;
+}
+
+/**
  * Where one block of custom properties and another disagree.
  *
  * The second must state every property the first does, at the same value. It is
@@ -470,6 +502,20 @@ const REFUSES = [
       '<Action label={m.action_try_again()} weight="firm" />',
       '<span class="tag alarm" role="status"></span>',
       "{#if lost}<p>{m.banner_contact_prose()}</p>{/if}",
+    ],
+  },
+  {
+    rule: "a list whose rows could share a key",
+    find: (markup) => sharedKeysIn(parse(markup, { modern: true }).fragment),
+    refuses: [
+      "{#each rows as row (row.id)}<p></p>{/each}",
+      "{#each rows as row, at (row)}<p></p>{/each}",
+      "{#if any}{#each rows as row (row)}<p></p>{/each}{/if}",
+    ],
+    allows: [
+      "{#each rows as row, at (at)}<p></p>{/each}",
+      "{#each rows as row}<p></p>{/each}",
+      "{#each rowsOf(rows, (one) => one.id) as { key, row } (key)}<p></p>{/each}",
     ],
   },
   {
@@ -766,6 +812,14 @@ for (const [file, text] of sources) {
         file,
         null,
         `prose in the template ("${found.slice(0, 44)}…") — move it to messages/`,
+      );
+    }
+
+    for (const start of tree === undefined ? [] : sharedKeysIn(tree.fragment)) {
+      fail(
+        file,
+        text.slice(0, start).split("\n").length,
+        "a list keyed by what its rows name — key it by place, or draw it from rowsOf()",
       );
     }
 

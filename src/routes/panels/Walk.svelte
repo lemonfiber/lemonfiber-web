@@ -10,6 +10,7 @@
   import { walkingLines, type Heard } from "../../lib/stepping";
   import { readingOf, titleOfDoing, type Work } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** What walking one thing through asks for, and what came of it. */
@@ -136,7 +137,7 @@
       />
     {/if}
 
-    {#each work as one (one.id)}
+    {#each rowsOf(work, (one) => one.id) as { key, row: one } (key)}
       {@const said = readingOf(one)}
       {#snippet dropping()}
         <Action

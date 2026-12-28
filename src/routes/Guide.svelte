@@ -9,6 +9,7 @@
   import type { Obstacle } from "../lib/obstacle";
   import type { Instant } from "@lemonfiber/sdk-ts/contract";
   import * as m from "../paraglide/messages.js";
+  import { rowsOf } from "../lib/rows";
 
   interface Props {
     /** The guide as lemonfiber answered it, or that it is being asked for. */
@@ -61,7 +62,7 @@
   {#if guide === "asking"}
     <Skeleton width="16rem" label={m.waiting_answer()} />
   {:else if guide.at === "answered" && guide.value.channels.length > 0}
-    {#each guide.value.channels as channel (channel.id)}
+    {#each rowsOf(guide.value.channels, (channel) => channel.id) as { key, row: channel } (key)}
       {@const slots = slotsOf(channel, now)}
       <section class="channel" aria-labelledby={`${uid}-${channel.id}`}>
         <div class="head">

@@ -9,6 +9,7 @@
   import { phoneOf, type Telling } from "../lib/telling";
   import type { Choosing, Device } from "./hearing.svelte";
   import * as m from "../paraglide/messages.js";
+  import { rowsOf } from "../lib/rows";
 
   interface Props {
     telling: Heard<Telling> | undefined;
@@ -49,7 +50,7 @@
     <p class="line"><span class="word">{m.member_tell_lead()}</span></p>
     {#if telling.value.offered.length > 0}
       <ul class="ways" aria-busy={choosing === "sending"}>
-        {#each telling.value.offered as way (way.id)}
+        {#each rowsOf(telling.value.offered, (way) => way.id) as { key, row: way } (key)}
           <li>
             <Choice
               words={way.name}
