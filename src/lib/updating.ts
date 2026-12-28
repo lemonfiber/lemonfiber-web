@@ -14,8 +14,9 @@
  * offer.
  *
  * Either asking may name one service, which narrows the steps to that
- * service's alone; the yes then carries the name with the offer read for it,
- * and what is downloading is read for that service alone.
+ * service's alone; the yes then carries the name with the offer read for it.
+ * What is downloading is read for the whole stack either way, since all of it
+ * stops for the snapshot.
  */
 import type { Arguments } from "../api/acting";
 import { sameDoing, type Asker, type Family, type Stopper } from "./asker";
