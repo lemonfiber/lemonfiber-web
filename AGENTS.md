@@ -79,6 +79,7 @@ the compiled output instead and names the file.
 ```
 
 Give the interpolation its own element and `display: contents` so nothing moves.
+A keyed `{#each}` is keyed by place or drawn from `rowsOf`: `scripts/keyed.mjs` says why.
 
 ## Before you commit
 

@@ -1,6 +1,7 @@
 <script lang="ts">
   import Action from "../components/Action.svelte";
   import * as m from "../paraglide/messages.js";
+  import { rowsOf } from "../lib/rows";
 
   interface Props {
     /** The title or episode, by the id the shelf lists it under. */
@@ -44,7 +45,7 @@
         role="group"
         aria-label={m.member_subtitle_which({ name })}
       >
-        {#each languages as language (language)}
+        {#each rowsOf(languages, (language) => language) as { key, row: language } (key)}
           <Action
             label={language}
             off={asking}

@@ -20,6 +20,7 @@
   import type { Policy } from "../../lib/wire";
   import { readingOf, titleOfDoing } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** What the household panel can ask for, and what has come of asking. */
@@ -293,7 +294,7 @@
       </section>
     {/if}
 
-    {#each tender.work as one (one.id)}
+    {#each rowsOf(tender.work, (one) => one.id) as { key, row: one } (key)}
       {const said = $derived(readingOf(one))}
       {#snippet dropping()}
         <Action

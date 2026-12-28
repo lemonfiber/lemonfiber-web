@@ -3,6 +3,8 @@
   import MenuItem from "../components/MenuItem.svelte";
   import type { Menu } from "../lib/places";
   import SignOut from "./SignOut.svelte";
+  import Undrawn from "../components/Undrawn.svelte";
+  import { rowsOf } from "../lib/rows";
 
   interface Props {
     /**
@@ -54,7 +56,7 @@
 
   <nav class="menu" aria-label={menu.named()}>
     <ul>
-      {#each menu.places as one (one)}
+      {#each rowsOf(menu.places, (one) => one) as { key, row: one } (key)}
         <li {@attach one === place ? inView : undefined}>
           <MenuItem
             href={menu.pathOf(one)}
@@ -72,7 +74,9 @@
   </nav>
 
   <main>
-    {@render children()}
+    {#key place}
+      <Undrawn>{@render children()}</Undrawn>
+    {/key}
   </main>
 </div>
 

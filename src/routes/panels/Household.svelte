@@ -18,6 +18,7 @@
   import type { Column, Row } from "../../lib/table";
   import { reasonOf, type Folk, type House } from "../../lib/wire";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** Who is in the house, as the stream last read them. */
@@ -161,7 +162,7 @@
 
       <p class="eyebrow"><span class="word">{m.household_members()}</span></p>
       <div class="people">
-        {#each shown.members as person (person.name)}
+        {#each rowsOf(shown.members, (person) => person.name) as { key, row: person } (key)}
           {const read = $derived(shownOf(person))}
           <PersonRow
             name={read.name}

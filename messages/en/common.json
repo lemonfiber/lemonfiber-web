@@ -240,5 +240,6 @@
   "said_unrecognised": "Something this page has no word for",
   "named_unrecognised": "{name}: something this page has no word for",
   "act_unrecognised": "This page has to be updated to do this.",
-  "word_unrecognised": "something this page has no word for"
+  "word_unrecognised": "something this page has no word for",
+  "undrawn": "This part of the page could not be drawn."
 }

@@ -18,6 +18,7 @@
   import { commandLines, type Hosted } from "../../lib/removed";
   import { readingOf, titleOfDoing } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** What this machine keeps running, or why it could not be read. */
@@ -90,7 +91,7 @@
 
   {#if report !== undefined}
     <ul class="commands" aria-label={m.hosting_said()}>
-      {#each report.commands as command (command.name)}
+      {#each rowsOf(report.commands, (command) => command.name) as { key, row: command } (key)}
         {const act = $derived(actOf(command))}
         <li>
           <h3>{command.name}</h3>
@@ -168,7 +169,7 @@
       />
     {/if}
 
-    {#each hoster.work as one (one.id)}
+    {#each rowsOf(hoster.work, (one) => one.id) as { key, row: one } (key)}
       {const said = $derived(readingOf(one))}
       {#snippet dropping()}
         <Action

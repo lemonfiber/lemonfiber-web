@@ -21,6 +21,7 @@
   import type { Freshness } from "../../lib/freshness";
   import { readingOf, titleOfDoing } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** Where cleanup stands, or why it could not be read. */
@@ -118,11 +119,11 @@
     <div class="parts">
       <p><Said text={planLine(plan)} /></p>
       <ul class="lines" aria-label={m.cleanup_planned()}>
-        {#each plan.titles as title (`${title.curator}/${typeof title.id}/${String(title.id)}`)}
+        {#each rowsOf(plan.titles, (title) => `${title.curator}/${typeof title.id}/${String(title.id)}`) as { key, row: title } (key)}
           <li>
             <Said text={titleLine(title)} />
             <ul class="lines candidates">
-              {#each title.candidates as candidate (candidate.file.id)}
+              {#each rowsOf(title.candidates, (candidate) => candidate.file.id) as { key, row: candidate } (key)}
                 <li><Said text={candidateLine(candidate)} /></li>
               {/each}
             </ul>
@@ -164,7 +165,7 @@
     tabindex="-1"
     bind:this={asked}
   >
-    {#each cleaner.work as one (one.id)}
+    {#each rowsOf(cleaner.work, (one) => one.id) as { key, row: one } (key)}
       {const said = $derived(readingOf(one))}
       {#snippet dropping()}
         <Action

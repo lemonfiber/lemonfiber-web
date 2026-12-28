@@ -15,6 +15,7 @@
   import { readingOf, titleOfDoing } from "../../lib/work";
   import { Desk } from "../desk.svelte";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** What reaching this run takes. */
@@ -99,7 +100,7 @@
   </div>
 
   <div class="records" role="status" aria-label={m.wizard_written_asked()}>
-    {#each desk.work as one (one.id)}
+    {#each rowsOf(desk.work, (one) => one.id) as { key, row: one } (key)}
       {const said = $derived(readingOf(one))}
       {const unanswered = $derived(unansweredStart(one))}
       {#if unanswered === undefined}

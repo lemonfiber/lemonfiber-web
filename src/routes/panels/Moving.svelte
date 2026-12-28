@@ -7,6 +7,7 @@
   import type { Survey } from "../../lib/survey";
   import { readingOf, titleOfDoing } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** What is already on this machine, as last surveyed. */
@@ -46,7 +47,7 @@
 -->
 <div class="moving">
   <div class="acts">
-    {#each offered as one (one.doing)}
+    {#each rowsOf(offered, (one) => one.doing) as { key, row: one } (key)}
       <Action
         acts={one.doing}
         label={m.action_move_preview({ mode: one.mode })}
@@ -104,7 +105,7 @@
       </section>
     {/if}
 
-    {#each mover.work as one (one.id)}
+    {#each rowsOf(mover.work, (one) => one.id) as { key, row: one } (key)}
       {const said = $derived(readingOf(one))}
       {#snippet dropping()}
         <Action

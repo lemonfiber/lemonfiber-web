@@ -3,6 +3,7 @@
   import Field from "../../components/Field.svelte";
   import type { RecipeInput } from "../../lib/proving";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** Every value the reading's recipes ask the operator for. */
@@ -24,7 +25,7 @@
 <div class="part">
   <h4>{m.plug_section_inputs()}</h4>
   <p class="prose"><Said text={m.plug_inputs_prose()} /></p>
-  {#each inputs as input (input.name)}
+  {#each rowsOf(inputs, (input) => input.name) as { key, row: input } (key)}
     <Field
       label={input.ask}
       value={given[input.name] ?? ""}

@@ -6,6 +6,7 @@
   import { drawnOffer, standingRevoke, type Revoker } from "../../lib/revoking";
   import { readingOf, titleOfDoing } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** What the credentials panel asks for, and what came of it. */
@@ -78,7 +79,7 @@
     {/key}
   {/if}
 
-  {#each revoker.work as one (one.id)}
+  {#each rowsOf(revoker.work, (one) => one.id) as { key, row: one } (key)}
     {const said = $derived(readingOf(one))}
     {#snippet dropping()}
       <Action

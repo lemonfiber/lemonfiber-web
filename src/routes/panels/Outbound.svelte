@@ -16,6 +16,7 @@
   } from "../../lib/leaving";
   import { SHORT_DETAILED, Shortening } from "../../lib/shortening.svelte";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** Everything that leaves this machine, or why it could not be read. */
@@ -81,7 +82,7 @@
         <p><Said text={m.outbound_none()} /></p>
       {/if}
       <ul class="requests">
-        {#each shortOurs.of(leaving.ours) as one (one.reach)}
+        {#each rowsOf(shortOurs.of(leaving.ours), (one) => one.reach) as { key, row: one } (key)}
           <li>
             <h4>{one.purpose}</h4>
             {#if configurer !== undefined}

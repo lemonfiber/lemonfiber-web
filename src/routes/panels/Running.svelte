@@ -35,6 +35,7 @@
     type Controls,
   } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props extends Controls {
     /** When this panel's source last answered. */
@@ -155,7 +156,7 @@
   </div>
 
   <div class="controls" role="group" aria-label={m.running_controls()}>
-    {#each byForm as doing (doing)}
+    {#each rowsOf(byForm, (doing) => doing) as { key, row: doing } (key)}
       <Action
         acts={doing}
         label={wordOfDoing(doing, scoped)}
@@ -168,7 +169,7 @@
   </div>
 
   <div class="controls" role="group" aria-label={m.running_whole_controls()}>
-    {#each whole as doing (doing)}
+    {#each rowsOf(whole, (doing) => doing) as { key, row: doing } (key)}
       <Action
         acts={doing}
         label={wordOfDoing(doing, scoped)}
@@ -253,7 +254,7 @@
       />
     {/if}
 
-    {#each work as one (one.id)}
+    {#each rowsOf(work, (one) => one.id) as { key, row: one } (key)}
       {const read = $derived(readingOf(one))}
       {const offered = $derived(offeredStop(one))}
       {const unanswered = $derived(unansweredStart(one))}

@@ -21,6 +21,7 @@
   } from "../../lib/sharing";
   import { readingOf, titleOfDoing } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** How the line is shared, or why it could not be read. */
@@ -238,7 +239,7 @@
     bind:this={asked}
   >
     {#if sharer !== undefined}
-      {#each work as one (one.id)}
+      {#each rowsOf(work, (one) => one.id) as { key, row: one } (key)}
         {const reading = $derived(readingOf(one))}
         {#snippet dropping()}
           <Action

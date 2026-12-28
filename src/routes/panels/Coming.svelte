@@ -12,6 +12,7 @@
     type Transfers,
   } from "../../lib/wire";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** The active downloads, as the stream last listed them. */
@@ -58,7 +59,7 @@
     <Value state="unknown" absent={m.moving_nothing()} />
   {:else}
     <ul class="moving">
-      {#each moving as transfer (transfer.name)}
+      {#each rowsOf(moving, (transfer) => transfer.name) as { key, row: transfer } (key)}
         {const speed = $derived(figureOf(transfer.speed, rate))}
         <li>
           <p class="what">{transfer.name}</p>

@@ -15,6 +15,7 @@
   } from "../lib/title";
   import type { Obstacle } from "../lib/obstacle";
   import * as m from "../paraglide/messages.js";
+  import { rowsOf } from "../lib/rows";
 
   interface Props {
     /** Its name, as the shelf has it, so the card is named before it is read. */
@@ -129,11 +130,11 @@
     {#if title.seasons.length > 0}
       <section aria-labelledby="{uid}-seasons">
         <h3 id="{uid}-seasons">{m.member_title_seasons()}</h3>
-        {#each title.seasons as season (season.id)}
+        {#each rowsOf(title.seasons, (season) => season.id) as { key, row: season } (key)}
           <details class="season">
             <summary>{seasonOf(season)}</summary>
             <ol class="episodes">
-              {#each season.episodes as episode (episode.id)}
+              {#each rowsOf(season.episodes, (episode) => episode.id) as { key, row: episode } (key)}
                 {const runs = $derived(runsOf(episode))}
                 {const plot = $derived(episode.overview ?? undefined)}
                 <li>

@@ -21,6 +21,7 @@
   import type { Subtitler } from "../../lib/subtitling";
   import { readingOf, titleOfDoing } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** Where finding subtitles stands, or why it could not be read. */
@@ -94,7 +95,7 @@
       <p class="part prose"><Said text={m.subtitles_no_providers()} /></p>
     {:else}
       <ul class="rows" aria-label={m.subtitles_providers()}>
-        {#each read.providers as provider (provider.name)}
+        {#each rowsOf(read.providers, (provider) => provider.name) as { key, row: provider } (key)}
           <li class="row">
             <p class="named">{provider.name}</p>
             {#each providerLines(provider) as line, at (at)}
@@ -176,7 +177,7 @@
     bind:this={asked}
   >
     {#if subtitler !== undefined}
-      {#each work as one (one.id)}
+      {#each rowsOf(work, (one) => one.id) as { key, row: one } (key)}
         {const said = $derived(readingOf(one))}
         {#snippet dropping()}
           <Action

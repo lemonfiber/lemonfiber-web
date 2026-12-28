@@ -8,6 +8,7 @@
   import { holdingLine, shelfLines } from "../../lib/watchable";
   import type { Shelf } from "../../lib/yours";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** The member whose shelf this is, by the name they are known by. */
@@ -62,7 +63,7 @@
     {/each}
     {#if shelf.value.holdings.length > 0}
       <ul class="lines" aria-label={m.watch_said({ name })}>
-        {#each shelf.value.holdings as holding (holding.id)}
+        {#each rowsOf(shelf.value.holdings, (holding) => holding.id) as { key, row: holding } (key)}
           <li><Said text={holdingLine(holding)} /></li>
         {/each}
       </ul>

@@ -2,6 +2,7 @@
   import type { Snippet } from "svelte";
   import type { ReadName, Reading } from "@lemonfiber/sdk-ts";
   import StateMark from "./StateMark.svelte";
+  import Undrawn from "./Undrawn.svelte";
   import { ableHere } from "./able";
   import { silenced } from "../lib/able";
   import {
@@ -77,7 +78,8 @@
   stamp says when it was asked, not that it was checked, and carries no tick.
   A panel whose read the signed-in key cannot use is silenced the same way:
   one sentence saying why stands in place of everything it would have drawn,
-  its controls with it.
+  its controls with it. A body that cannot be drawn says so inside its own
+  border too, and takes nothing else on the screen with it.
 -->
 <section
   class={["panel", { "is-dead": isDead, "is-silenced": hushed !== undefined }]}
@@ -96,7 +98,7 @@
     {#if hushed !== undefined}
       <p class="hushed">{hushed}</p>
     {:else if dead === undefined}
-      {@render children()}
+      <Undrawn>{@render children()}</Undrawn>
     {:else}
       {@render dead()}
     {/if}

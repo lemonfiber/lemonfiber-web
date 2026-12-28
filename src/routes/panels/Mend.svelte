@@ -8,6 +8,7 @@
   import { linesOf } from "../../lib/came";
   import type { Freshness } from "../../lib/freshness";
   import {
+    acceptable,
     questionOfMend,
     standingOffer,
     standingReset,
@@ -17,6 +18,7 @@
   import type { Diagnosis } from "../../lib/wire";
   import { readingOf, titleOfDoing } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** What the checks screen can ask for, and what has come of asking. */
@@ -46,14 +48,9 @@
     mender.asked === undefined ? undefined : questionOfMend(mender.asked),
   );
   const silent = $derived(mender.busy || question !== undefined);
-  const warnings = $derived(
-    diagnosis?.ok === true
-      ? diagnosis.value.findings.filter(
-          (finding) =>
-            finding.verdict.outcome === "warn" &&
-            finding.verdict.state !== "suppressed",
-        )
-      : [],
+  /** Each check that warns, with every warning it gives: one yes accepts them all. */
+  const warned = $derived(
+    diagnosis?.ok === true ? acceptable(diagnosis.value.findings) : [],
   );
   const parted = $derived(
     question !== undefined ||
@@ -136,19 +133,15 @@
     />
   </div>
 
-  {#if warnings.length > 0}
+  {#if warned.length > 0}
     <div class="controls" role="group" aria-label={m.mending_warnings()}>
-      {#each warnings as finding (finding.check)}
+      {#each rowsOf(warned, (one) => one.check) as { key, row: one } (key)}
         <Action
           acts="accept"
-          label={m.action_accept({ check: finding.title })}
+          label={m.action_accept({ check: one.title })}
           off={silent}
           onclick={() => {
-            ask({
-              doing: "accept",
-              check: finding.check,
-              title: finding.title,
-            });
+            ask(one);
           }}
         />
       {/each}
@@ -187,6 +180,9 @@
         eyebrow={question.eyebrow}
         title={question.title}
         prose={question.prose}
+        lines={asking.doing === "accept"
+          ? { named: m.confirm_accept_said(), said: asking.warnings }
+          : undefined}
         actions={answering}
       />
     {/if}
@@ -196,7 +192,7 @@
         <h3 id={offerId}>{m.mending_offer_title()}</h3>
         <p class="prose"><Said text={m.mending_offer_prose()} /></p>
         <ul class="repairs">
-          {#each standing.offered as one (one.check)}
+          {#each rowsOf(standing.offered, (one) => one.check) as { key, row: one } (key)}
             <li class="repair">
               <div class="words">
                 <p class="check">{one.check}</p>
@@ -277,7 +273,7 @@
       </section>
     {/if}
 
-    {#each mender.work as one (one.id)}
+    {#each rowsOf(mender.work, (one) => one.id) as { key, row: one } (key)}
       {const read = $derived(readingOf(one))}
       {#snippet dropping()}
         <Action

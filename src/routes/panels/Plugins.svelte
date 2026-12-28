@@ -20,6 +20,7 @@
   import type { Granted } from "../../lib/credentials";
   import { NONE_CALLED, type Called } from "../../lib/whose";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** The plugins on this machine, or why they could not be read. */
@@ -86,7 +87,7 @@
 
   {#if held !== undefined && held.installed.length > 0}
     <ul class="entries" aria-label={m.plugin_said()}>
-      {#each held.installed as plugin (plugin.plugin)}
+      {#each rowsOf(held.installed, (plugin) => plugin.plugin) as { key, row: plugin } (key)}
         <li>
           <h3>{nameOf(plugin)}</h3>
           <ul class="lines">
@@ -138,7 +139,7 @@
                 <h4>{m.plug_run_title()}</h4>
                 <p><Said text={m.plug_run_prose()} /></p>
                 <ul class="lines">
-                  {#each named as recipe (recipe.id)}
+                  {#each rowsOf(named, (recipe) => recipe.id) as { key, row: recipe } (key)}
                     <li>
                       <Action
                         acts="plugin-run"

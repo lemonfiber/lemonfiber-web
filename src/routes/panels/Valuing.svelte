@@ -8,6 +8,7 @@
   import { standingValue, type Offered, type Valuer } from "../../lib/valuing";
   import { readingOf, titleOfDoing } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** What changing the settings asks for, and what came of it. */
@@ -90,7 +91,7 @@
     {/key}
   {/if}
 
-  {#each valuer.work as one (one.id)}
+  {#each rowsOf(valuer.work, (one) => one.id) as { key, row: one } (key)}
     {const said = $derived(readingOf(one))}
     {#snippet dropping()}
       <Action

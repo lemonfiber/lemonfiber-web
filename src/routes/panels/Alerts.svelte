@@ -12,6 +12,7 @@
   } from "../../lib/alerts";
   import type { Freshness } from "../../lib/freshness";
   import * as m from "../../paraglide/messages.js";
+  import { rowsOf } from "../../lib/rows";
 
   interface Props {
     /** What the operator is told about, or why it could not be read. */
@@ -60,7 +61,7 @@
 
   {#if told !== undefined && told.exceptions.length > 0}
     <ul class="exceptions" aria-label={m.alerts_said()}>
-      {#each told.exceptions as exception (exception.kind)}
+      {#each rowsOf(told.exceptions, (exception) => exception.kind) as { key, row: exception } (key)}
         <li><Said text={exceptionLine(exception)} /></li>
       {/each}
     </ul>

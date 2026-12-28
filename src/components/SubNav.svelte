@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { rowsOf } from "../lib/rows";
+
   /** One place the strip leads to. */
   interface Place {
     /** Tells this place from the others. Never shown. */
@@ -37,7 +39,7 @@
 -->
 <nav class="sub" aria-label={label}>
   <ul class="subnav">
-    {#each items as item (item.id)}
+    {#each rowsOf(items, (item) => item.id) as { key, row: item } (key)}
       <li>
         <button
           type="button"

@@ -6,6 +6,7 @@
   import { nowOf, type Channel } from "../lib/live";
   import type { Obstacle } from "../lib/obstacle";
   import * as m from "../paraglide/messages.js";
+  import { rowsOf } from "../lib/rows";
 
   interface Props {
     /** The channels the channels read listed for the member, at least one. */
@@ -35,7 +36,7 @@
 <Panel stamped="quiet" title={m.member_live_title()} freshness={UNSTAMPED}>
   <Stalled obstacle={stalled} />
   <ul class="channels" aria-label={m.member_live_title()}>
-    {#each channels as channel (channel.id)}
+    {#each rowsOf(channels, (channel) => channel.id) as { key, row: channel } (key)}
       <li class="channel">
         <p class="name">
           {#if channel.number !== undefined && channel.number !== null}
