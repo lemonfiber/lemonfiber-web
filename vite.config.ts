@@ -1,6 +1,7 @@
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { defineConfig } from "vitest/config";
+import { weighed } from "./scripts/weight.mjs";
 
 /** The messages compiled for the page and for the worker it registers. */
 const messages = () =>
@@ -10,7 +11,7 @@ const messages = () =>
   });
 
 export default defineConfig({
-  plugins: [svelte(), messages()],
+  plugins: [svelte(), messages(), weighed()],
 
   worker: { plugins: () => [messages()] },
 

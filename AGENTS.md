@@ -56,6 +56,12 @@ ratio_ live in one table compiled into the binary and served at `/api/explain`.
 `Term.svelte` asks for one when a reader presses it; `scripts/words.mjs` refuses a
 message here that explains one of them again.
 
+**A first page weighs at most 250 kB compressed.** The door, the console and a
+member's screens are what a person waits for, so the console and the member's
+screens are each loaded by themselves from `src/App.svelte`, and hls.js by
+`src/api/streaming.ts` once something can be played. `scripts/weight.mjs` stops
+the build where a first page grows past the limit.
+
 **Accessibility is a gate, not an aspiration.** A Svelte `a11y_*` compiler warning
 stops the build (`onwarn` in `svelte.config.js`) and `scripts/guards.mjs` too.
 `npm run a11y` renders every story in five themes and contrast modes, runs axe

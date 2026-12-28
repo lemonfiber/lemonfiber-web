@@ -28,6 +28,7 @@
     type Answer,
     type Heard,
   } from "../api/member";
+  import { readied } from "../api/streaming";
   import {
     foundBy,
     type Asked as Wished,
@@ -302,6 +303,7 @@
     const latest = opening;
     opened = holding;
     told = undefined;
+    readied();
     const where = titleOf(member, holding.id);
     void flagging.open();
     const answer = await heard(reaching, where, "title");

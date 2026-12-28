@@ -33,20 +33,16 @@
   const STOPPED: Readonly<Record<Stopped, () => string>> = {
     unreached: m.member_play_unreached,
     stopped: m.member_play_stopped,
+    unplayable: m.member_play_unplayable,
+    unloaded: m.member_play_unloaded,
   };
 
   /** Hand the stream to the element, and let it go however the player closes. */
   function streaming(source: string): (video: HTMLVideoElement) => () => void {
-    return (video) => {
-      const handed = played(video, source, (why) => {
+    return (video) =>
+      played(video, source, (why) => {
         onstop(STOPPED[why]());
       });
-      if (handed.at === "unplayable") {
-        onstop(m.member_play_unplayable());
-        return () => undefined;
-      }
-      return handed.stop;
-    };
   }
 
   /**

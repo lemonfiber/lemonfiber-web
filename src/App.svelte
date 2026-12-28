@@ -1,8 +1,8 @@
 <script lang="ts">
   import { untrack } from "svelte";
-  import Setup from "./routes/Setup.svelte";
-  import Member from "./routes/Member.svelte";
+  import Skeleton from "./components/Skeleton.svelte";
   import SignedIn from "./routes/SignedIn.svelte";
+  import Unloaded from "./routes/Unloaded.svelte";
   import Unlock from "./routes/Unlock.svelte";
   import type { Fetching, Sending } from "@lemonfiber/sdk-ts";
   import type { Authenticating } from "./api/webauthn";
@@ -24,10 +24,19 @@
     authenticating?: Authenticating | undefined;
     /** This browser's push manager, where it has one. */
     subscribing?: Subscribing | undefined;
+    /** Load the page again, where a screen's code did not arrive. */
+    reloading: () => void;
   }
 
-  let { at, store, sending, fetching, authenticating, subscribing }: Props =
-    $props();
+  let {
+    at,
+    store,
+    sending,
+    fetching,
+    authenticating,
+    subscribing,
+    reloading,
+  }: Props = $props();
 
   // Read once. Where the key is kept is settled before the page draws, and a
   // page that re-read it would take back a key the run has since refused.
@@ -109,7 +118,16 @@
   replaced mid-read leaves a reader looking at a screen they did not ask for,
   and one who cannot see it is told nothing at all unless the new screen says
   what happened.
+
+  The console and a member's screens are each loaded by themselves once the door
+  has said who signed in, so neither person waits for the other's.
 -->
+{#snippet loading()}
+  <Skeleton width="18rem" label={m.waiting_answer()} />
+{/snippet}
+{#snippet unloaded()}
+  <Unloaded onagain={reloading} />
+{/snippet}
 {#if token === undefined}
   <Unlock
     {refused}
@@ -126,16 +144,35 @@
 {:else}
   <SignedIn {token} onsignout={signOut}>
     {#if member === undefined}
-      <Setup
-        reaching={{ at, token, sending, fetching, authenticating, subscribing }}
-        onrefused={turnedAway}
-      />
+      {#await import("./routes/Setup.svelte")}
+        {@render loading()}
+      {:then { default: Setup }}
+        <Setup
+          reaching={{
+            at,
+            token,
+            sending,
+            fetching,
+            authenticating,
+            subscribing,
+          }}
+          onrefused={turnedAway}
+        />
+      {:catch}
+        {@render unloaded()}
+      {/await}
     {:else}
-      <Member
-        reaching={{ at, token, sending, fetching, subscribing }}
-        {member}
-        onrefused={turnedAway}
-      />
+      {#await import("./routes/Member.svelte")}
+        {@render loading()}
+      {:then { default: Member }}
+        <Member
+          reaching={{ at, token, sending, fetching, subscribing }}
+          {member}
+          onrefused={turnedAway}
+        />
+      {:catch}
+        {@render unloaded()}
+      {/await}
     {/if}
   </SignedIn>
 {/if}
