@@ -10,12 +10,17 @@
 import type { Came } from "./came";
 
 /** Every way a connection can turn out that leaves it to be made. */
-const LEFT: readonly string[] = ["skipped", "failed", "refused", "conflicted"];
+const LEFT: ReadonlySet<string> = new Set([
+  "skipped",
+  "failed",
+  "refused",
+  "conflicted",
+]);
 
 /** The connections `came` left to be made, or none where it made no pass. */
 export function unconnected(came: Came): readonly string[] {
   if (came.kind !== "seed" || came.report.rehearsed) return [];
   return came.report.wirings
-    .filter((wiring) => LEFT.includes(wiring.state.state))
+    .filter((wiring) => LEFT.has(wiring.state.state))
     .map((wiring) => wiring.connection);
 }

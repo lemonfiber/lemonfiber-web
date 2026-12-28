@@ -118,10 +118,7 @@ export class Listening {
             this.carriedAt = Date.now() - arrival.quietForMs;
           }
         } else if (carrying(arrival, WAITING)) {
-          this.waitingSaid = arrival.data;
-          if (arrival.at === "live" && arrival.job !== undefined) {
-            this.lines = toldWith(this.lines, arrival.job, arrival.data);
-          }
+          this.#said(arrival, arrival.data);
         } else if (carrying(arrival, NEWS)) {
           this.newest = arrival.data;
         } else if (arrival.at === "live") {
@@ -176,6 +173,17 @@ export class Listening {
       this.copying = arrival.data;
     } else if (carrying(arrival, REPLAY) && arrival.data.alerts === "partial") {
       this.missing = true;
+    }
+  }
+
+  /**
+   * What the stack says while it works, kept under the job that said it where
+   * it has just arrived and names one.
+   */
+  #said(arrival: Arrival, line: string): void {
+    this.waitingSaid = line;
+    if (arrival.at === "live" && arrival.job !== undefined) {
+      this.lines = toldWith(this.lines, arrival.job, line);
     }
   }
 
