@@ -1,4 +1,5 @@
 <script lang="ts">
+  import WayOut from "../../components/WayOut.svelte";
   import type { ReadName } from "@lemonfiber/sdk-ts";
   import ShowAll from "../../components/ShowAll.svelte";
   import Said from "../../components/Said.svelte";
@@ -18,8 +19,9 @@
     wordOfCategory,
     wordOfOutcome,
   } from "../../lib/verdict";
-  import type { Diagnosis, Finding } from "../../lib/wire";
+  import type { Remedy, Diagnosis, Finding } from "../../lib/wire";
   import { Shortening } from "../../lib/shortening.svelte";
+  import { refusedBy } from "../../lib/refused";
   import * as m from "../../paraglide/messages.js";
 
   interface Props {
@@ -36,14 +38,6 @@
   }
 
   let { reads, diagnosis, freshness, title, absent }: Props = $props();
-
-  /** One thing to do about a finding, as the row sets it out. */
-  interface Doing {
-    /** The action, phrased as something to do. */
-    readonly action: string;
-    /** Where to look, where saying so helps. */
-    readonly detail: string | undefined;
-  }
 
   /** One finding, and everything the row sets out for it. */
   interface Shown {
@@ -64,7 +58,7 @@
     /** What it means for the operator. */
     readonly meaning: string | undefined;
     /** What to do, most likely first. */
-    readonly doings: readonly Doing[];
+    readonly doings: readonly Remedy[];
     /** Which service it is about, where it is about one. */
     readonly about: string | undefined;
     /** The check whose finding explains this one, where another does. */
@@ -81,7 +75,7 @@
     diagnosis?.ok === true ? diagnosis.value.findings.map(read) : undefined,
   );
   const problem = $derived(
-    diagnosis?.ok === false ? diagnosis.problem.message : undefined,
+    diagnosis?.ok === false ? refusedBy(diagnosis.problem) : undefined,
   );
   const listed = $derived(shown !== undefined && shown.length > 0);
 
@@ -106,10 +100,7 @@
       origin: markOfOrigin(finding.origin),
       summary: account.summary,
       meaning: account.meaning,
-      doings: account.remedies.map((remedy) => ({
-        action: remedy.action,
-        detail: remedy.detail ?? undefined,
-      })),
+      doings: account.remedies,
       about: service === undefined ? undefined : m.finding_about({ service }),
       caused:
         caused === undefined
@@ -200,19 +191,7 @@
           {#if one.meaning !== undefined}
             <p class="prose">{one.meaning}</p>
           {/if}
-          {#if one.doings.length > 0}
-            <p class="eyebrow">{m.finding_to_do()}</p>
-            <ul class="todo">
-              {#each one.doings as doing, which (which)}
-                <li>
-                  <span class="act">{doing.action}</span>
-                  {#if doing.detail !== undefined}
-                    <span class="detail">{doing.detail}</span>
-                  {/if}
-                </li>
-              {/each}
-            </ul>
-          {/if}
+          <WayOut told={{ said: one.title, remedies: one.doings }} />
           {#if one.cause !== undefined}
             <p class="eyebrow">{m.finding_caused()}</p>
             <p class="prose">{one.cause}</p>
@@ -328,29 +307,6 @@
     color: var(--faint);
   }
 
-  .todo {
-    display: grid;
-    gap: var(--sp-1);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    max-width: 76ch;
-  }
-
-  li {
-    font-size: var(--text-prose);
-  }
-
-  .act {
-    font-weight: 600;
-  }
-
-  .detail {
-    display: block;
-    color: var(--faint);
-    font-size: var(--text-note);
-  }
-
   .quiet {
     margin: var(--sp-2) 0 0;
     font-size: var(--text-note);
@@ -363,7 +319,6 @@
      the muted one, which holds in every palette. */
   .alarm .about,
   .alarm .eyebrow,
-  .alarm .detail,
   .alarm .quiet {
     color: var(--muted);
   }

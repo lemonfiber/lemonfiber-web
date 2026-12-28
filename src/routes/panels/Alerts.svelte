@@ -13,6 +13,7 @@
   import type { Freshness } from "../../lib/freshness";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
+  import { refusedBy } from "../../lib/refused";
 
   interface Props {
     /** What the operator is told about, or why it could not be read. */
@@ -25,7 +26,7 @@
 
   const told = $derived(alerts?.ok === true ? alerts.value : undefined);
   const problem = $derived(
-    alerts?.ok === false ? alerts.problem.message : undefined,
+    alerts?.ok === false ? refusedBy(alerts.problem) : undefined,
   );
 </script>
 

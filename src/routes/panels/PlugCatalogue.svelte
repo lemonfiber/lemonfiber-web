@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { sentenceOf } from "../../lib/refused";
+  import WayOut from "../../components/WayOut.svelte";
   import Said from "../../components/Said.svelte";
   import Action from "../../components/Action.svelte";
   import type { Reading } from "@lemonfiber/sdk-ts";
@@ -38,7 +40,8 @@
   <h3 id={titleId}>{m.plug_catalogue_title()}</h3>
   <p class="prose"><Said text={m.plug_catalogue_prose()} /></p>
   {#if shown.said !== undefined}
-    <p class="prose"><Said text={shown.said} /></p>
+    <p class="prose"><Said text={sentenceOf(shown.said)} /></p>
+    <WayOut told={shown.said} />
   {/if}
 
   {#if shown.entries.length > 0}

@@ -241,5 +241,8 @@
   "named_unrecognised": "{name}: something this page has no word for",
   "act_unrecognised": "This page has to be updated to do this.",
   "word_unrecognised": "something this page has no word for",
+  "way_out": "Ways out",
+  "way_out_first": "What to do",
+  "way_out_or": "Or",
   "undrawn": "This part of the page could not be drawn."
 }

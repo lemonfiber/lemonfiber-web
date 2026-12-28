@@ -19,6 +19,7 @@
  */
 import type { Arguments } from "../api/acting";
 import { sameDoing, type Asker, type Family } from "./asker";
+import type { Told } from "./refused";
 import type { Came } from "./came";
 import type { Relocation } from "./kept";
 import { titleOfDoing } from "./titled";
@@ -205,7 +206,7 @@ export interface Saver {
   /** Whether the bundle is being asked for, which silences the control. */
   readonly busy: boolean;
   /** Why the last one asked for was not handed over, where it was not. */
-  readonly said: string | undefined;
+  readonly said: Told | undefined;
   /** What saving the bundle written to this path asks for. */
   readonly onsave: (path: string) => void;
 }

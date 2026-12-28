@@ -21,6 +21,7 @@
   import { readingOf, titleOfDoing } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
+  import { refusedBy } from "../../lib/refused";
 
   interface Props {
     /** The choice in force, or why it could not be read. */
@@ -61,7 +62,7 @@
 
   const read = $derived(quality?.ok === true ? quality.value : undefined);
   const problem = $derived(
-    quality?.ok === false ? quality.problem.message : undefined,
+    quality?.ok === false ? refusedBy(quality.problem) : undefined,
   );
   const work = $derived(tuner?.work ?? []);
   const standing = $derived(standingCost(work));

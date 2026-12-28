@@ -43,6 +43,7 @@ import type { Claimed, Listing, Minted } from "../lib/keys";
 import type { BrowserKey, Phones } from "../lib/phones";
 import { previewOf, type Previewed, type Revocation } from "../lib/previewed";
 import * as m from "../paraglide/messages.js";
+import { refusedBy, type Told } from "../lib/refused";
 import type { Woken } from "../lib/woken";
 import { Waking, type Waker } from "./waking.svelte";
 
@@ -121,17 +122,17 @@ export interface Keyer {
   /** Every phone's hardware key, or why they could not be read. Nothing until asked. */
   readonly phones: Reading<Phones> | undefined;
   /** Why the last revoke of a phone's key was not carried out, in lemonfiber's words. */
-  readonly phoneSaid: string | undefined;
+  readonly phoneSaid: Told | undefined;
   /** Every phone that can be woken, or why they could not be read. Nothing until asked. */
   readonly woken: Reading<Woken> | undefined;
   /** Why the last removal of a phone that can be woken was not carried out, in lemonfiber's words. */
-  readonly wokenSaid: string | undefined;
+  readonly wokenSaid: Told | undefined;
   /** Why the last mint or revoke was not carried out, in lemonfiber's words. */
-  readonly said: string | undefined;
+  readonly said: Told | undefined;
   /** Whether this browser's key can be registered from where the console is reached. */
   readonly keyable: boolean;
   /** What registering this browser's key or importing metadata last came to, as a sentence. */
-  readonly browserSaid: string | undefined;
+  readonly browserSaid: Told | undefined;
   /** Whether the last registration was refused for want of authenticator metadata. */
   readonly metadataNamed: boolean;
   /** What the last preview of a revocation answered, until it is answered or left as it is. */
@@ -154,12 +155,12 @@ export class Keying {
   minted = $state<Minted | undefined>(undefined);
   claimed = $state<Claimed | undefined>(undefined);
   phones = $state<Reading<Phones> | undefined>(undefined);
-  said = $state<string | undefined>(undefined);
-  phoneSaid = $state<string | undefined>(undefined);
+  said = $state<Told | undefined>(undefined);
+  phoneSaid = $state<Told | undefined>(undefined);
   woken = $state<Reading<Woken> | undefined>(undefined);
-  wokenSaid = $state<string | undefined>(undefined);
+  wokenSaid = $state<Told | undefined>(undefined);
   previewed = $state<Previewed | undefined>(undefined);
-  browserSaid = $state<string | undefined>(undefined);
+  browserSaid = $state<Told | undefined>(undefined);
   metadataNamed = $state(false);
   busy = $state(false);
 
@@ -186,10 +187,10 @@ export class Keying {
   }
 
   /** Why a browser's asking was not carried out, as the sentence the panel shows. */
-  #sentence(answer: Exclude<Keyed<unknown>, { ok: true }>): string {
+  #sentence(answer: Exclude<Keyed<unknown>, { ok: true }>): Told {
     if ("authenticator" in answer) return failing[answer.authenticator]();
     if (turnedAway(answer)) this.#handing.onrefused();
-    return answer.problem.message;
+    return refusedBy(answer.problem);
   }
 
   /** Register this browser's key under `name`, then read the device keys again. */
@@ -297,7 +298,7 @@ export class Keying {
     );
     this.busy = false;
     if (!made.ok) {
-      this.said = made.problem.message;
+      this.said = refusedBy(made.problem);
       return;
     }
     this.claimed = undefined;
@@ -314,7 +315,7 @@ export class Keying {
     );
     this.busy = false;
     if (!made.ok) {
-      this.said = made.problem.message;
+      this.said = refusedBy(made.problem);
       return;
     }
     this.minted = undefined;
@@ -344,7 +345,7 @@ export class Keying {
       return;
     }
     if (left.ok) this.listing = left;
-    else this.said = left.problem.message;
+    else this.said = refusedBy(left.problem);
   }
 
   /** Revoke one phone's hardware key, taking them as they now stand, or preview revoking it. */
@@ -366,7 +367,7 @@ export class Keying {
       return;
     }
     if (left.ok) this.phones = left;
-    else this.phoneSaid = left.problem.message;
+    else this.phoneSaid = refusedBy(left.problem);
   }
 
   /** Stop waking one phone, taking them as they now stand, or preview removing it. */
@@ -388,7 +389,7 @@ export class Keying {
       return;
     }
     if (left.ok) this.woken = left;
-    else this.wokenSaid = left.problem.message;
+    else this.wokenSaid = refusedBy(left.problem);
   }
 
   /** Carry out one asking. */

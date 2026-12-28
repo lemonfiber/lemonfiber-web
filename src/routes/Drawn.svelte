@@ -21,6 +21,7 @@
   import type { Freshness } from "../lib/freshness";
   import { pathOf } from "../lib/places";
   import type { Column, Row } from "../lib/table";
+  import { refusedBy } from "../lib/refused";
   import * as m from "../paraglide/messages.js";
 
   interface Props {
@@ -104,7 +105,7 @@
       {#if dashboard === undefined}
         <Value state="unknown" />
       {:else if !dashboard.ok}
-        <Value state="unknown" absent={dashboard.problem.message} />
+        <Value state="unknown" absent={refusedBy(dashboard.problem)} />
       {:else}
         <div class="ranges">
           <Segmented

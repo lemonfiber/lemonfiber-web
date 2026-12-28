@@ -15,7 +15,7 @@
   import type { Reading } from "@lemonfiber/sdk-ts";
   import { asked, scrollback, turnedAway, type Reaching } from "../api/asking";
   import { heldIn, runningOf } from "../lib/copying";
-  import { Explained, handExplained } from "../lib/explained.svelte";
+  import { explaining } from "./explaining";
   import { pausing as waiting, type Pausing } from "../api/redeeming";
   import { Desk } from "./desk.svelte";
   import { asksAt } from "./asks";
@@ -109,7 +109,7 @@
   const stream = new Listening(() => reaching);
 
   /** How terms are explained where they stand, kept per browser. */
-  const explained = handExplained(new Explained());
+  const explained = explaining();
 
   /** Whether this screen is still being looked at. */
   let here = true;

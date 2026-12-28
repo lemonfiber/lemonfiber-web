@@ -7,6 +7,7 @@
   import type { Freshness } from "../../lib/freshness";
   import { changeLines, type History } from "../../lib/history";
   import { Shortening } from "../../lib/shortening.svelte";
+  import { refusedBy } from "../../lib/refused";
   import * as m from "../../paraglide/messages.js";
 
   interface Props {
@@ -44,7 +45,7 @@
       {/if}
     {/if}
     {#if !history.ok}
-      <Value state="unknown" absent={history.problem.message} />
+      <Value state="unknown" absent={refusedBy(history.problem)} />
     {/if}
   </div>
 

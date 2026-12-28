@@ -101,7 +101,7 @@ describe("how things stand", () => {
     expect(panel()).toHaveTextContent(
       "Less than a tenth of the data volume is free.",
     );
-    expect(panel()).toHaveTextContent(m.finding_to_do());
+    expect(panel()).toHaveTextContent(m.way_out_first());
     expect(panel()).toHaveTextContent(
       "Read what it said for itself, then start it again.",
     );
@@ -347,7 +347,7 @@ describe("what the operator has been told", () => {
       "Downloading left this machine outside the tunnel.",
     );
     expect(panel()).toHaveTextContent(wordOfSeverity("critical"));
-    expect(panel()).toHaveTextContent(m.finding_to_do());
+    expect(panel()).toHaveTextContent(m.way_out_first());
     expect(panel()).toHaveTextContent(
       "Stop the download client, then start the tunnel again.",
     );

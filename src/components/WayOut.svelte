@@ -1,0 +1,117 @@
+<script lang="ts">
+  import { linesHere } from "./lines";
+  import { explainedBy, type Told } from "../lib/refused";
+  import { piecesOf } from "../lib/terms";
+  import * as m from "../paraglide/messages.js";
+
+  interface Props {
+    /** What went wrong, whose sentence is drawn above this. */
+    told: Told | undefined;
+  }
+
+  let { told }: Props = $props();
+
+  const explained = $derived(explainedBy(told));
+  const Line = linesHere();
+</script>
+
+<!--
+  What lemonfiber explained beside the sentence it refused with, or raised an
+  alert with: what it means, what it names, and every way out in the order it
+  gave them. The first is what to do; each one after it is another way.
+
+  Where to look, or the command to run, is drawn word for word on a line of its
+  own. One press selects the whole of it, so it is copied whole without a
+  script, which a console served without encryption could not use. Where nothing
+  was explained, nothing is drawn.
+
+  All of it is text lemonfiber sent, and is drawn as text.
+-->
+{#snippet line(text: string)}
+  {#if Line === undefined}
+    {#each piecesOf(text, undefined) as piece, at (at)}{#if piece.code === true}<code
+          class="lit"
+        >
+          {piece.text}
+        </code>{:else}{piece.text}{/if}{/each}
+  {:else}
+    <Line {text} />
+  {/if}
+{/snippet}
+{#if explained !== undefined}
+  {#if explained.meaning !== undefined}
+    <p class="meaning">{@render line(explained.meaning)}</p>
+  {/if}
+  {#if explained.detail !== undefined}
+    <p class="names">{explained.detail}</p>
+  {/if}
+  {#if explained.remedies.length > 0}
+    <ol class="ways" aria-label={m.way_out()}>
+      {#each explained.remedies as remedy, at (at)}
+        <li>
+          <span class="lead">
+            {at === 0 ? m.way_out_first() : m.way_out_or()}
+          </span>
+          <span class="act">{@render line(remedy.action)}</span>
+          {#if remedy.detail !== undefined && remedy.detail !== null}
+            <code class="copy">{remedy.detail}</code>
+          {/if}
+        </li>
+      {/each}
+    </ol>
+  {/if}
+{/if}
+
+<style>
+  .meaning,
+  .names {
+    margin: var(--sp-1) 0 0;
+    font-size: var(--text-prose);
+    color: var(--muted);
+    max-width: 76ch;
+    overflow-wrap: anywhere;
+  }
+
+  .names {
+    font-family: var(--mono);
+    font-size: var(--text-note);
+    white-space: pre-wrap;
+  }
+
+  .ways {
+    display: grid;
+    gap: var(--sp-2);
+    margin: var(--sp-2) 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-prose);
+    color: var(--ink);
+    max-width: 76ch;
+  }
+
+  .lead {
+    font-weight: 600;
+  }
+
+  .copy {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin: var(--sp-1) 0 0;
+    padding: var(--sp-1) var(--sp-2);
+    font-family: var(--mono);
+    font-size: var(--text-note);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    user-select: all;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+  }
+
+  .lit {
+    font-family: var(--mono);
+    font-size: 0.92em;
+    overflow-wrap: anywhere;
+  }
+</style>

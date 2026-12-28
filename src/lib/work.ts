@@ -31,6 +31,7 @@ import type { Reading } from "@lemonfiber/sdk-ts";
 import type { Acted, Arguments } from "../api/acting";
 import type { Ending, Redeemed } from "../api/redeeming";
 import type { Came } from "./came";
+import type { Told } from "./refused";
 import type { State } from "./state";
 import type { Freshness } from "./freshness";
 import type { Forms, Preview } from "./wire";
@@ -264,7 +265,7 @@ export type Work =
   | (Asked & {
       readonly at: "stopped";
       /** What went wrong, in lemonfiber's own words. */
-      readonly said: string;
+      readonly said: Told;
     })
   | (Asked & {
       readonly at: "ended";
@@ -282,7 +283,7 @@ export type Work =
   | (Asked & {
       readonly at: "declined";
       /** Why not, in lemonfiber's own words. */
-      readonly said: string;
+      readonly said: Told;
     });
 
 /**
@@ -370,8 +371,8 @@ export interface Read {
   readonly state: State;
   /** Where it got to, in the record's own words. */
   readonly eyebrow: string;
-  /** The rest of it. */
-  readonly prose: string;
+  /** The rest of it: a sentence, or a refusal with its way out. */
+  readonly prose: Told;
 }
 
 /**

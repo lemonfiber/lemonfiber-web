@@ -12,6 +12,7 @@
   import type { Freshness } from "../../lib/freshness";
   import type { Readout } from "../../lib/readout";
   import { Shortening } from "../../lib/shortening.svelte";
+  import { refusedBy } from "../../lib/refused";
 
   interface Props {
     /** The read it is drawn from, which silences it where the signed-in key cannot use it. */
@@ -75,7 +76,7 @@
         <Command label={command.label} text={command.text} />
       {/each}
     {:else}
-      <Value state="unknown" absent={readout.problem.message} />
+      <Value state="unknown" absent={refusedBy(readout.problem)} />
     {/if}
   </div>
 

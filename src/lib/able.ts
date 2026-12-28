@@ -16,6 +16,7 @@ import {
   type Reading,
 } from "@lemonfiber/sdk-ts";
 import type { Revocation } from "./previewed";
+import { refusedBy, type Told } from "./refused";
 import * as m from "../paraglide/messages.js";
 
 /** What the stack can do, as the signed-in key may do it. */
@@ -114,8 +115,8 @@ export function silenced(
   able: Able | undefined,
   name: ReadName,
   answer?: Reading<unknown>,
-): string | undefined {
+): Told | undefined {
   const standing = standingAt(able, readAt(name));
   if (standing === undefined || standing === "available") return undefined;
-  return answer?.ok === false ? answer.problem.message : because(standing);
+  return answer?.ok === false ? refusedBy(answer.problem) : because(standing);
 }

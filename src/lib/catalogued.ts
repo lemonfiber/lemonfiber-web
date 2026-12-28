@@ -8,6 +8,7 @@
  * the index could not be read, lemonfiber's sentence is all there is.
  */
 import type { ByKind, Reading } from "@lemonfiber/sdk-ts";
+import { refusedBy, type Told } from "./refused";
 import * as m from "../paraglide/messages.js";
 
 /** What the catalogue offers, or why it was not read. */
@@ -64,14 +65,14 @@ export function unlistedLine(catalogue: PluginCatalogue): string | undefined {
 /** What the catalogue section draws: why nothing is listed, and each entry listed. */
 export interface Shown {
   /** Why nothing is listed, where nothing is. */
-  readonly said: string | undefined;
+  readonly said: Told | undefined;
   /** Each entry, where the catalogue was read. */
   readonly entries: readonly Catalogued[];
 }
 
 /** What a read of the catalogue draws, its entries only where it was read. */
 export function shownOf(offering: Reading<PluginCatalogue>): Shown {
-  if (!offering.ok) return { said: offering.problem.message, entries: [] };
+  if (!offering.ok) return { said: refusedBy(offering.problem), entries: [] };
   const catalogue = offering.value;
   return {
     said: unlistedLine(catalogue),

@@ -15,6 +15,7 @@
   } from "../../lib/news";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
+  import { refusedBy } from "../../lib/refused";
 
   interface Props {
     /** Everything the stack lists as new, or why it could not be read. */
@@ -99,7 +100,7 @@
     {/if}
   {:else}
     <div class="scope">
-      <Value state="unknown" absent={news.problem.message} />
+      <Value state="unknown" absent={refusedBy(news.problem)} />
     </div>
   {/if}
 </Panel>

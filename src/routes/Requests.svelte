@@ -31,6 +31,7 @@
   import type { Household, Member } from "../lib/wire";
   import * as m from "../paraglide/messages.js";
   import { rowsOf } from "../lib/rows";
+  import { refusedBy } from "../lib/refused";
 
   interface Props {
     /** What the household asked for, or why it could not be asked. */
@@ -84,7 +85,7 @@
 
   const report = $derived(household?.ok === true ? household.value : undefined);
   const problem = $derived(
-    household?.ok === false ? household.problem.message : undefined,
+    household?.ok === false ? refusedBy(household.problem) : undefined,
   );
   const members = $derived(report?.members);
   const read = $derived(askingWasRead(report?.policy));

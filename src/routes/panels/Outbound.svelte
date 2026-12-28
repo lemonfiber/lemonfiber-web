@@ -17,6 +17,7 @@
   import { SHORT_DETAILED, Shortening } from "../../lib/shortening.svelte";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
+  import { refusedBy } from "../../lib/refused";
 
   interface Props {
     /** Everything that leaves this machine, or why it could not be read. */
@@ -37,7 +38,7 @@
 
   const leaving = $derived(outbound?.ok === true ? outbound.value : undefined);
   const problem = $derived(
-    outbound?.ok === false ? outbound.problem.message : undefined,
+    outbound?.ok === false ? refusedBy(outbound.problem) : undefined,
   );
 
   /** Whether lemonfiber's own requests are listed whole. */

@@ -9,6 +9,7 @@
   import type { Shelf } from "../../lib/yours";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
+  import { refusedBy } from "../../lib/refused";
 
   interface Props {
     /** The member whose shelf this is, by the name they are known by. */
@@ -55,7 +56,7 @@
     <Skeleton width="16rem" label={m.waiting_answer()} />
   {/if}
   {#if open && shelf !== undefined && !shelf.ok}
-    <Value state="unknown" absent={shelf.problem.message} />
+    <Value state="unknown" absent={refusedBy(shelf.problem)} />
   {/if}
   {#if open && shelf?.ok === true}
     {#each shelfLines(shelf.value) as line, at (at)}

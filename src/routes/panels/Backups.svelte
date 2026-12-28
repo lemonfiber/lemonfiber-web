@@ -20,6 +20,7 @@
   import { readingOf } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
+  import { refusedBy } from "../../lib/refused";
 
   interface Props {
     /** What the backups panel can ask for, and what has come of asking. */
@@ -59,7 +60,7 @@
   const silent = $derived(keeper.busy || question !== undefined);
   const names = $derived(archives?.ok === true ? archives.value.archives : []);
   const problem = $derived(
-    archives?.ok === false ? archives.problem.message : undefined,
+    archives?.ok === false ? refusedBy(archives.problem) : undefined,
   );
   const each = $derived(
     services?.ok === true ? servicesOf(services.value) : [],
@@ -164,7 +165,7 @@
       {#if services?.ok === true}
         <Value state="known" absent={m.backups_services_none()} />
       {:else if services?.ok === false}
-        <Value state="unknown" absent={services.problem.message} />
+        <Value state="unknown" absent={refusedBy(services.problem)} />
       {:else}
         <Skeleton width="18rem" label={m.waiting_answer()} />
       {/if}

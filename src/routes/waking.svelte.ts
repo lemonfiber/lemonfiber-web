@@ -8,6 +8,7 @@
  */
 import { turnedAway, type Handing } from "../api/asking";
 import { wakingOf } from "../api/waking";
+import { refusedBy, type Told } from "../lib/refused";
 import { said } from "../lib/said";
 import * as m from "../paraglide/messages.js";
 
@@ -22,7 +23,7 @@ export interface Waker {
   /** Whether this browser has a push manager to subscribe. */
   readonly wakeable: boolean;
   /** What waking this browser last came to, as a sentence. */
-  readonly said: string | undefined;
+  readonly said: Told | undefined;
   /** Whether a registration is under way, which silences the controls. */
   readonly busy: boolean;
   /** Subscribe this browser and register it under `name`. */
@@ -31,7 +32,7 @@ export interface Waker {
 
 /** This browser's registration as a push endpoint, and what it came to. */
 export class Waking {
-  said = $state<string | undefined>(undefined);
+  said = $state<Told | undefined>(undefined);
   busy = $state(false);
 
   readonly #handing: Handing;
@@ -57,7 +58,7 @@ export class Waking {
     }
     if (!answer.ok) {
       if (turnedAway(answer)) this.#handing.onrefused();
-      this.said = answer.problem.message;
+      this.said = refusedBy(answer.problem);
       return;
     }
     const { note } = answer.value;

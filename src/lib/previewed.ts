@@ -9,6 +9,7 @@
  * it, so nothing it shows can carry a secret or a whole wake address.
  */
 import type { Reading } from "@lemonfiber/sdk-ts";
+import { refusedBy, type Told } from "./refused";
 import * as m from "../paraglide/messages.js";
 
 /** The three revocations that can be previewed, named as the parity names them. */
@@ -30,7 +31,7 @@ export interface Previewed {
 
 /** What a preview says: lemonfiber's sentence where it could not be read, and a line. */
 export interface PreviewSaid {
-  readonly problem: string | undefined;
+  readonly problem: Told | undefined;
   readonly line: string;
 }
 
@@ -70,7 +71,7 @@ function wouldOf(doing: Revocation, name: string): string {
 export function previewSaid(previewed: Previewed): PreviewSaid {
   const { answer, doing, name } = previewed;
   if (!answer.ok) {
-    return { problem: answer.problem.message, line: m.preview_unread() };
+    return { problem: refusedBy(answer.problem), line: m.preview_unread() };
   }
   return {
     problem: undefined,

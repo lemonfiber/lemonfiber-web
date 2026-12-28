@@ -38,6 +38,7 @@
  */
 import { isKind, parse, refusalIn, type ByKind } from "@lemonfiber/sdk-ts";
 import type { Came } from "../lib/came";
+import { refusedBy, type Told } from "../lib/refused";
 import { opened, type Reaching } from "./asking";
 import { outcomeOf } from "./outcome";
 import { READING, reached, succeeded } from "./reached";
@@ -64,7 +65,7 @@ export type Redeemed =
   /** Finished, and lemonfiber rendered what it came to. */
   | { readonly at: "finished"; readonly came: Came }
   /** Stopped, in the words of whatever stopped it. */
-  | { readonly at: "stopped"; readonly said: string }
+  | { readonly at: "stopped"; readonly said: Told }
   /** Ended before it finished, for the reason lemonfiber gave. */
   | { readonly at: "ended"; readonly ending: Ending }
   /** lemonfiber answers nothing about that name to this page. */
@@ -105,7 +106,7 @@ export async function redeeming(
     const problem = refusalIn(status, said);
     return problem.kind === "refused"
       ? { at: "turned-away" }
-      : { at: "stopped", said: problem.message };
+      : { at: "stopped", said: refusedBy(problem) };
   }
 
   const read = parse(said);

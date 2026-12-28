@@ -4,6 +4,15 @@ import Value from "./Value.svelte";
 import { everyState, showingFor } from "../lib/state";
 import * as m from "../paraglide/messages.js";
 
+const refusal = {
+  said: "The data location is not there.",
+  meaning: "Nothing was started.",
+  remedies: [
+    { action: "Connect the drive" },
+    { action: "Name the location again", detail: "lemonfiber settings" },
+  ],
+};
+
 describe("Value", () => {
   it("shows a measured figure as it reads", () => {
     render(Value, { state: "known", figure: "4.1 MB/s" });
@@ -96,5 +105,13 @@ describe("when a source falls quiet under a figure already on screen", () => {
 
     expect(screen.getByText("4.1 MB/s")).toBeInTheDocument();
     expect(screen.getByText(m.value_last_known())).toBeInTheDocument();
+  });
+
+  it("draws a refusal with every way out and the command that takes it", () => {
+    render(Value, { state: "unknown", absent: refusal });
+    expect(screen.getByText(refusal.said)).toBeInTheDocument();
+    expect(screen.getByText(refusal.meaning)).toBeInTheDocument();
+    expect(screen.getByText("Connect the drive")).toBeInTheDocument();
+    expect(screen.getByText("lemonfiber settings").tagName).toBe("CODE");
   });
 });

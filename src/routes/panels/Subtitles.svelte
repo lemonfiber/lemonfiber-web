@@ -22,6 +22,7 @@
   import { readingOf, titleOfDoing } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
+  import { refusedBy } from "../../lib/refused";
 
   interface Props {
     /** Where finding subtitles stands, or why it could not be read. */
@@ -47,7 +48,7 @@
 
   const read = $derived(subtitles?.ok === true ? subtitles.value : undefined);
   const problem = $derived(
-    subtitles?.ok === false ? subtitles.problem.message : undefined,
+    subtitles?.ok === false ? refusedBy(subtitles.problem) : undefined,
   );
   const work = $derived(subtitler?.work ?? []);
   const silent = $derived(subtitler?.busy === true);

@@ -14,6 +14,7 @@
   import * as m from "../../paraglide/messages.js";
   import type { Definer } from "../defining.svelte";
   import { rowsOf } from "../../lib/rows";
+  import { refusedBy } from "../../lib/refused";
 
   interface Props {
     /** Every word lemonfiber explains, or why they could not be read. */
@@ -33,7 +34,7 @@
 
   const words = $derived(glossary?.ok === true ? glossary.value : undefined);
   const problem = $derived(
-    glossary?.ok === false ? glossary.problem.message : undefined,
+    glossary?.ok === false ? refusedBy(glossary.problem) : undefined,
   );
 
   /** Whether the list is shown whole. */
@@ -107,7 +108,7 @@
         </div>
       {:else if asking.reading !== undefined}
         <div role="status">
-          <Value state="unknown" absent={asking.reading.problem.message} />
+          <Value state="unknown" absent={refusedBy(asking.reading.problem)} />
         </div>
       {/if}
     {/if}
