@@ -42,7 +42,7 @@
     /** When this panel's source last answered. */
     freshness: Freshness;
     /** The records other panels on the same screen draw, with what they say. */
-    elsewhere?: readonly Work[] | undefined;
+    elsewhere: readonly Work[];
   }
 
   let {
@@ -60,7 +60,7 @@
     onrestart,
     onstart,
     freshness,
-    elsewhere = [],
+    elsewhere,
   }: Props = $props();
 
   const telling = tellingHere();
