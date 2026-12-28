@@ -8,6 +8,7 @@
  * reader and the body agreeing with each other.
  */
 import type { Hosted, Stored, Uninstalled } from "../lib/removed";
+import type { Backups } from "../lib/staying";
 
 /** One long-running command, as the reading lists it. */
 type Command = Hosted["commands"][number];
@@ -118,7 +119,33 @@ export const stored: Stored = {
       why: "It is yours, and a removal of its own takes it.",
     },
   ],
+  services: [
+    {
+      service: "sonarr",
+      at: ["/Users/ada/.config/lemonfiber/services/sonarr"],
+    },
+  ],
+  running: [],
+  backup:
+    "Removing this makes no backup first. To keep a copy, run lemonfiber backup and move the archive out of /Users/ada/.local/share/lemonfiber/backups.",
   removal: { state: "unconfirmed" },
+};
+
+/** The backups on this machine, two of them, one marked as one to keep. */
+export const kept: Backups = {
+  at: "/Users/ada/.local/share/lemonfiber/backups",
+  archives: 2,
+  bytes: 48_000_000,
+  newest: "lemonfiber-whole_stack-20261227T090000Z.tar.gz",
+  newest_made: 1_798_362_000,
+  marked: [
+    {
+      name: "lemonfiber-whole_stack-20261227T090000Z.tar.gz",
+      made: 1_798_362_000,
+    },
+  ],
+  alone: false,
+  by_hand: "rm -r /Users/ada/.local/share/lemonfiber/backups",
 };
 
 /** All of it forgotten, save one directory the machine would not let go. */

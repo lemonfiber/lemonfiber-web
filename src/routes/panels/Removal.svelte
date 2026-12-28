@@ -53,7 +53,9 @@
   Each is listed first: unconfirmed, it removes nothing and answers with what
   it would reach. The yes stands under that listing and is the same request,
   confirmed. A removal's listing names itself, and the yes carries that name,
-  so lemonfiber removes what was read or refuses. Taking the media says what
+  so lemonfiber removes what was read or refuses. Above the yes to a forget
+  stand which services still run and that it makes no backup, and while one
+  runs there is no yes. Taking the media says what
   everything going comes to over its yes. What is still downloading is
   named above the yes, with letting it finish first beside it.
 -->
@@ -105,17 +107,22 @@
       <section class="plan" aria-labelledby={`${forgetId}-forget`}>
         <h3 id={`${forgetId}-forget`}>{m.forget_plan_title()}</h3>
         <p class="prose"><Said text={m.forget_plan_prose()} /></p>
+        {#each forgetting.warnings as warning, at (at)}
+          <p class="prose"><Said text={warning} /></p>
+        {/each}
         <div class="acts">
-          <Action
-            acts="forget"
-            label={m.action_forget_yes()}
-            weight="firm"
-            off={remover.busy}
-            onclick={() => {
-              remover.onask({ doing: "forget", confirm: true });
-              landing();
-            }}
-          />
+          {#if forgetting.ready}
+            <Action
+              acts="forget"
+              label={m.action_forget_yes()}
+              weight="firm"
+              off={remover.busy}
+              onclick={() => {
+                remover.onask({ doing: "forget", confirm: true });
+                landing();
+              }}
+            />
+          {/if}
           <Action
             label={m.action_leave_as_is()}
             onclick={() => {

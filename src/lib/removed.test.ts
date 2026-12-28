@@ -158,6 +158,10 @@ describe("what lemonfiber keeps", () => {
         at: "/Users/ada/.local/state/lemonfiber/history.jsonl",
         why: "It is what putting a change back reads.",
       }),
+      m.forget_service({
+        service: "sonarr",
+        at: "/Users/ada/.config/lemonfiber/services/sonarr",
+      }),
       m.forget_beside({
         what: "The media library",
         why: "It is yours, and a removal of its own takes it.",
