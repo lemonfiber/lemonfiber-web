@@ -15,6 +15,7 @@
   import { SHORT_DETAILED, Shortening } from "../../lib/shortening.svelte";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
+  import { refusedBy } from "../../lib/refused";
 
   interface Props {
     /** What each service is for, or why it could not be read. */
@@ -31,13 +32,13 @@
 
   const held = $derived(catalogue?.ok === true ? catalogue.value : undefined);
   const problem = $derived(
-    catalogue?.ok === false ? catalogue.problem.message : undefined,
+    catalogue?.ok === false ? refusedBy(catalogue.problem) : undefined,
   );
   const origins = $derived(
     provenance?.ok === true ? provenance.value : undefined,
   );
   const originsProblem = $derived(
-    provenance?.ok === false ? provenance.problem.message : undefined,
+    provenance?.ok === false ? refusedBy(provenance.problem) : undefined,
   );
 
   /** Whether the list is shown whole. */

@@ -14,6 +14,15 @@ const lost = {
   prose: "Every figure below is the last one confirmed, not what is true now.",
 } as const;
 
+const refusal = {
+  said: "The data location is not there.",
+  meaning: "Nothing was started.",
+  remedies: [
+    { action: "Connect the drive" },
+    { action: "Name the location again", detail: "lemonfiber settings" },
+  ],
+};
+
 describe("Banner", () => {
   it("leads with what happened", () => {
     render(Banner, lost);
@@ -87,5 +96,13 @@ describe("when a banner's severity changes while it is on screen", () => {
     expect(screen.getByRole("alert")).toBeInTheDocument();
     expect(container.querySelector(".banner.alarm")).not.toBeNull();
     expect(screen.getByText(severityWord("alarm"))).toBeInTheDocument();
+  });
+
+  it("draws a refusal with every way out and the command that takes it", () => {
+    render(Banner, { tone: "watch", lead: "Refused.", prose: refusal });
+    expect(screen.getByText(refusal.said)).toBeInTheDocument();
+    expect(screen.getByText(refusal.meaning)).toBeInTheDocument();
+    expect(screen.getByText("Connect the drive")).toBeInTheDocument();
+    expect(screen.getByText("lemonfiber settings").tagName).toBe("CODE");
   });
 });

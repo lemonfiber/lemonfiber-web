@@ -11,8 +11,8 @@
   interface Props {
     /** The channels the channels read listed for the member, at least one. */
     channels: readonly Channel[];
-    /** Watch one channel, by its id and its name. */
-    onwatch: (id: string, name: string) => void;
+    /** Watch one channel, by its id and its name. Left out, no channel is offered to watch. */
+    onwatch?: ((id: string, name: string) => void) | undefined;
     /** Open the guide to them. */
     onguide: () => void;
     /** What stands in the way of live TV right now, where lemonfiber said so. Left out, nothing is said. */
@@ -45,12 +45,14 @@
           <span class="word">{channel.name}</span>
         </p>
         <p class="line"><span class="word">{nowOf(channel)}</span></p>
-        <Action
-          label={m.member_live_watch({ name: channel.name })}
-          onclick={() => {
-            onwatch(channel.id, channel.name);
-          }}
-        />
+        {#if onwatch !== undefined}
+          <Action
+            label={m.member_live_watch({ name: channel.name })}
+            onclick={() => {
+              onwatch(channel.id, channel.name);
+            }}
+          />
+        {/if}
       </li>
     {/each}
   </ul>

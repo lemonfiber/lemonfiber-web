@@ -21,6 +21,7 @@
   import { NONE_CALLED, type Called } from "../../lib/whose";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
+  import { refusedBy } from "../../lib/refused";
 
   interface Props {
     /** The plugins on this machine, or why they could not be read. */
@@ -50,7 +51,7 @@
 
   const held = $derived(plugins?.ok === true ? plugins.value : undefined);
   const problem = $derived(
-    plugins?.ok === false ? plugins.problem.message : undefined,
+    plugins?.ok === false ? refusedBy(plugins.problem) : undefined,
   );
   const sources = $derived(held?.sources ?? []);
   const substituted = $derived(held?.substituted ?? []);

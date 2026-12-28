@@ -23,6 +23,7 @@ import {
 } from "@lemonfiber/sdk-ts";
 import type { Unlisted } from "@lemonfiber/sdk-ts/contract";
 import { originWords } from "./configured";
+import { refusedBy, type Told } from "./refused";
 import * as m from "../paraglide/messages.js";
 
 /** Where setup stands, and what it is still asking for. */
@@ -426,9 +427,9 @@ const GUARD_UNANSWERED = "GUARD_UNANSWERED";
  * guard asks for, or gives what it does not, in this console's words naming
  * where to look; any other refusal in lemonfiber's.
  */
-export function refusedWords(problem: Problem): string {
+export function refusedWords(problem: Problem): Told {
   const { code } = problem;
   return code !== undefined && REFUSAL_CODES[code].name === GUARD_UNANSWERED
     ? m.wizard_guard_unanswered()
-    : problem.message;
+    : refusedBy(problem);
 }

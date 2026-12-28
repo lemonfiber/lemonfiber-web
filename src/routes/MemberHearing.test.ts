@@ -7,6 +7,7 @@ import { didAsk, firstPage, wouldAsk } from "./found";
 import { addressAt, kitsDoor, kitsKinds, kitsTelling } from "../api/hearings";
 import { kitsNothingPartWay, kitsShelf, yours } from "./mine";
 import { everythingInView } from "../lib/gallery.testing";
+import type { Able } from "../lib/able";
 import type { FoundTitle } from "../lib/askable";
 import { keptAt } from "../lib/seen";
 import type { Telling } from "../lib/telling";
@@ -256,7 +257,13 @@ describe("tell me when", () => {
   });
 
   it("tells this device too, once asked, where the house lets a browser be woken", async () => {
+    const waking: Able = {
+      scope: "member",
+      capabilities: { "/api/push-endpoints/key": "available" },
+    };
     const { sending, sent } = answering((one) => {
+      if (one.url.pathname === "/api/capabilities")
+        return ok(enveloped("capabilities", waking));
       if (one.url.pathname === "/api/push-endpoints/key")
         return ok(enveloped("push-key", pushKey));
       if (one.url.pathname === "/api/push-endpoints")

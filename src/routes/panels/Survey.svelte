@@ -9,6 +9,7 @@
   import type { Mover } from "../../lib/moving";
   import { surveyGroups, type Survey } from "../../lib/survey";
   import { SHORT_DETAILED, Shortening } from "../../lib/shortening.svelte";
+  import { refusedBy } from "../../lib/refused";
   import * as m from "../../paraglide/messages.js";
 
   interface Props {
@@ -51,7 +52,7 @@
   <div class="scope">
     <p><Said text={m.survey_prose()} /></p>
     {#if !survey.ok}
-      <Value state="unknown" absent={survey.problem.message} />
+      <Value state="unknown" absent={refusedBy(survey.problem)} />
     {/if}
     {#if survey.ok && !survey.value.read}
       <p><Said text={m.survey_unread()} /></p>

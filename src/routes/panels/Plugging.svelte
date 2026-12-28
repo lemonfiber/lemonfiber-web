@@ -3,10 +3,10 @@
   import Action from "../../components/Action.svelte";
   import Field from "../../components/Field.svelte";
   import Item from "../../components/Item.svelte";
-  import { linesOf } from "../../lib/came";
   import { standingPlug, type Plug, type Plugger } from "../../lib/plugging";
   import { readingOf, titleOfDoing } from "../../lib/work";
   import PlugOffer from "./PlugOffer.svelte";
+  import { besideOf, tellingHere } from "../telling";
   import type { Called } from "../../lib/whose";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
@@ -19,6 +19,8 @@
   }
 
   let { plugger, called }: Props = $props();
+
+  const telling = tellingHere();
 
   const sourceId = $props.id();
 
@@ -110,9 +112,7 @@
       eyebrow={said.eyebrow}
       title={titleOfDoing(one.doing, one.scoped)}
       prose={said.prose}
-      lines={one.at === "done"
-        ? { named: m.came_heading(), said: linesOf(one.came, called) }
-        : undefined}
+      lines={besideOf(one, telling, called)}
       actions={dropping}
     />
   {/each}

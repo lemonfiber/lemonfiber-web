@@ -192,6 +192,18 @@ describe("work that outlives the request that started it", () => {
     expect(screen.getByText(stillWaiting)).toBeInTheDocument();
   });
 
+  it("draws what the wait said beside work that has finished, which says nothing more", () => {
+    board({
+      controls: { ...controls, work: [finished], waiting: stillWaiting },
+    });
+
+    expect(screen.getByText(m.eyebrow_finished())).toBeInTheDocument();
+    expect(screen.getByText(stillWaiting)).toBeInTheDocument();
+    expect(
+      screen.queryByRole("list", { name: m.telling_heading() }),
+    ).toBeNull();
+  });
+
   it("puts the wait's line away when it is asked to", async () => {
     const onhush = vi.fn();
     board({ controls: { ...controls, waiting: stillWaiting, onhush } });

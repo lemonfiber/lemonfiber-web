@@ -8,6 +8,7 @@
  */
 import type { Handing } from "../api/asking";
 import { takingBundle } from "../api/taking";
+import type { Told } from "../lib/refused";
 import type { Saver } from "../lib/upkeep";
 
 /**
@@ -36,7 +37,7 @@ export class Saving {
   busy = $state(false);
 
   /** Why the last file asked for was not handed over, where it was not. */
-  said = $state<string | undefined>(undefined);
+  said = $state<Told | undefined>(undefined);
 
   readonly #handing: Handing;
 

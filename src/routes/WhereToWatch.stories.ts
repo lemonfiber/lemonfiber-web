@@ -27,6 +27,9 @@ export const NowhereYet: Story = {
   },
 };
 
+/** A house no browser plays anything from: said once, above the places that do. */
+export const NotInThisBrowser: Story = { args: { unset: true } };
+
 /** Still waiting for the house to answer. */
 export const Waiting: Story = { args: { door: undefined } };
 

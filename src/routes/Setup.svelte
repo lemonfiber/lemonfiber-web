@@ -1,4 +1,5 @@
 <script lang="ts">
+  import WayOut from "../components/WayOut.svelte";
   import { onMount } from "svelte";
   import Action from "../components/Action.svelte";
   import Banner from "../components/Banner.svelte";
@@ -12,6 +13,7 @@
   import type { Reaching } from "../api/asking";
   import { pausing as waiting, type Pausing } from "../api/redeeming";
   import { entryOf } from "../lib/wizard";
+  import { refusedBy, sentenceOf } from "../lib/refused";
   import * as m from "../paraglide/messages.js";
 
   interface Props {
@@ -99,7 +101,7 @@
       <Banner
         tone="watch"
         lead={m.wizard_unknown_lead()}
-        prose={setting.read.problem.message}
+        prose={refusedBy(setting.read.problem)}
         actions={again}
       />
     {:else}
@@ -107,13 +109,20 @@
     {/if}
     <div role="status" aria-label={m.wizard_asked()}>
       {#if setting.said !== undefined}
-        <p class="refused">{setting.said}</p>
+        <div class="refused">
+          <p class="line">{sentenceOf(setting.said)}</p>
+          <WayOut told={setting.said} />
+        </div>
       {/if}
     </div>
   </main>
 {/if}
 
 <style>
+  .line {
+    margin: 0;
+  }
+
   .setup {
     display: grid;
     gap: var(--sp-5);

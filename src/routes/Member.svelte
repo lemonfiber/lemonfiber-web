@@ -17,7 +17,6 @@
     askableOf,
     freshOnce,
     heard,
-    knocked,
     REQUESTS,
     shelfOf,
     takingArtwork,
@@ -40,7 +39,6 @@
   import {
     memberMenu,
     pathOfRoom,
-    readOf,
     whereabouts,
     type Room,
     type Whereabouts,
@@ -73,7 +71,6 @@
   let shelf = $state<Heard<Held> | undefined>(undefined);
   let shelfAt = $state<number | undefined>(undefined);
   let watching = $state<Heard<PartWays> | undefined>(undefined);
-  let away = $state<Answer<string> | undefined>(undefined);
   let opened = $state<Holding | undefined>(undefined);
   let told = $state<Heard<Told> | undefined>(undefined);
   let term = $state("");
@@ -160,14 +157,12 @@
     shelf = undefined;
     shelfAt = undefined;
     watching = undefined;
-    away = undefined;
     close();
     screening.close();
     live.close();
     forget();
     void ask(to);
-    void approving.read();
-    hearing.arrive(to);
+    hearing.arrive(to, approving.read());
   }
 
   /**
@@ -326,24 +321,15 @@
    *
    * What they asked for is asked everywhere, because it is the one read that is
    * theirs wherever they stand. Refused, it is lemonfiber saying this session no
-   * longer stands, and the page is put away whatever else was asked. Answered,
-   * it is what settles that a refusal of the other read was about that read.
+   * longer stands, and the page is put away whatever else was asked. At an
+   * address of the console's it is all that is asked.
    */
   async function ask(to: Whereabouts): Promise<void> {
     asking += 1;
     const latest = asking;
     const theirs = heard(reaching, REQUESTS, "household");
 
-    if ("away" in to) {
-      const [mine, there] = await Promise.all([
-        theirs,
-        knocked(reaching, readOf(to.away)),
-      ]);
-      if (settled(latest, mine)) away = there;
-      return;
-    }
-
-    if (to.room === "asked" || to.room === "find") {
+    if ("away" in to || to.room === "asked" || to.room === "find") {
       settled(latest, await theirs);
       return;
     }
@@ -403,8 +389,7 @@
 
     globalThis.addEventListener("popstate", back);
     void ask(where);
-    void approving.read();
-    hearing.arrive(where);
+    hearing.arrive(where, approving.read());
     const clock = globalThis.setInterval(() => {
       now = Date.now();
     }, A_TICK);
@@ -424,8 +409,8 @@
 
   Which of the two surfaces is drawn is decided by who signed in, and this is
   the one a member gets whatever address they opened. At an address that is one
-  of the console's it asks lemonfiber the read that address is drawn from, and
-  shows what lemonfiber said rather than an empty page.
+  of the console's it asks for nothing the console draws, and says that what is
+  theirs is in the menu.
 
   Nothing here holds a permission. What is drawn is what lemonfiber answered
   about the member this session is for, and a control this page does not draw is
@@ -440,7 +425,7 @@
     {m.member_house()}
   {/snippet}
   {#if "away" in where}
-    <Away answer={away} />
+    <Away />
   {:else if where.room === "find"}
     <Find
       {term}
@@ -494,9 +479,11 @@
         void open(holding);
       }}
       onclose={close}
-      onplay={(id: string, name: string) => {
-        void screening.play(id, name);
-      }}
+      onplay={approving.plays
+        ? (id: string, name: string) => {
+            void screening.play(id, name);
+          }
+        : undefined}
       stalled={approving.stalled("play")}
       languages={flagging.languages}
       onflag={flagging.flag}

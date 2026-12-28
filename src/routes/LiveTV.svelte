@@ -17,8 +17,8 @@
     screen: Screen | undefined;
     /** The moment the guide is drawn from, in seconds since the Unix epoch. */
     now: Instant;
-    /** Watch one channel, by its id and its name. */
-    onwatch: (id: string, name: string) => void;
+    /** Watch one channel, by its id and its name. Left out, no channel is offered to watch. */
+    onwatch?: ((id: string, name: string) => void) | undefined;
     /** Open the guide. */
     onguide: () => void;
     /** Put the guide away. */
@@ -63,10 +63,12 @@
       {guide}
       {now}
       {stalled}
-      onwatch={(id: string, name: string) => {
-        onunguide();
-        onwatch(id, name);
-      }}
+      onwatch={onwatch === undefined
+        ? undefined
+        : (id: string, name: string) => {
+            onunguide();
+            onwatch(id, name);
+          }}
       onclose={onunguide}
     />
   {/if}

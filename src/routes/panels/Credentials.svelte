@@ -22,6 +22,7 @@
   import { SHORT_DETAILED, Shortening } from "../../lib/shortening.svelte";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
+  import { refusedBy } from "../../lib/refused";
 
   interface Props {
     /** Every credential, without values, or why they could not be read. */
@@ -44,7 +45,7 @@
     credentials?.ok === true ? credentials.value : undefined,
   );
   const problem = $derived(
-    credentials?.ok === false ? credentials.problem.message : undefined,
+    credentials?.ok === false ? refusedBy(credentials.problem) : undefined,
   );
 
   /** Whether the list is shown whole. */

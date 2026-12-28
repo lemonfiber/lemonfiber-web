@@ -1,4 +1,6 @@
 <script lang="ts">
+  import WayOut from "./WayOut.svelte";
+  import { sentenceOf } from "../lib/refused";
   import type { Snippet } from "svelte";
   import type { ReadName, Reading } from "@lemonfiber/sdk-ts";
   import StateMark from "./StateMark.svelte";
@@ -96,7 +98,10 @@
   </header>
   <div class={["body", { flush: flush && hushed === undefined }]}>
     {#if hushed !== undefined}
-      <p class="hushed">{hushed}</p>
+      <div class="hushed">
+        <p class="line">{sentenceOf(hushed)}</p>
+        <WayOut told={hushed} />
+      </div>
     {:else if dead === undefined}
       <Undrawn>{@render children()}</Undrawn>
     {:else}
@@ -106,6 +111,10 @@
 </section>
 
 <style>
+  .line {
+    margin: 0;
+  }
+
   .panel {
     background: var(--paper);
     border: 1px solid var(--line);

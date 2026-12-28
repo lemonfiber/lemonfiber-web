@@ -31,6 +31,9 @@ import type { Reading } from "@lemonfiber/sdk-ts";
 import type { Acted, Arguments } from "../api/acting";
 import type { Ending, Redeemed } from "../api/redeeming";
 import type { Came } from "./came";
+import { unconnected } from "./connected";
+import { listed } from "./listed";
+import type { Told } from "./refused";
 import type { State } from "./state";
 import type { Freshness } from "./freshness";
 import type { Forms, Preview } from "./wire";
@@ -264,7 +267,7 @@ export type Work =
   | (Asked & {
       readonly at: "stopped";
       /** What went wrong, in lemonfiber's own words. */
-      readonly said: string;
+      readonly said: Told;
     })
   | (Asked & {
       readonly at: "ended";
@@ -282,7 +285,7 @@ export type Work =
   | (Asked & {
       readonly at: "declined";
       /** Why not, in lemonfiber's own words. */
-      readonly said: string;
+      readonly said: Told;
     });
 
 /**
@@ -370,8 +373,8 @@ export interface Read {
   readonly state: State;
   /** Where it got to, in the record's own words. */
   readonly eyebrow: string;
-  /** The rest of it. */
-  readonly prose: string;
+  /** The rest of it: a sentence, or a refusal with its way out. */
+  readonly prose: Told;
 }
 
 /**
@@ -392,7 +395,15 @@ export function readingOf(work: Work): Read {
         eyebrow: m.eyebrow_taken_on(),
         prose: m.work_under_way({ job: work.job }),
       };
-    case "done":
+    case "done": {
+      const left = unconnected(work.came);
+      if (left.length > 0) {
+        return {
+          state: "part",
+          eyebrow: m.eyebrow_unconnected(),
+          prose: m.work_left_unconnected({ connections: listed(left) }),
+        };
+      }
       return {
         state: "known",
         eyebrow: m.eyebrow_finished(),
@@ -401,6 +412,7 @@ export function readingOf(work: Work): Read {
             ? m.work_done()
             : m.work_finished({ job: work.job }),
       };
+    }
     case "stopped":
       return {
         state: "stopped",

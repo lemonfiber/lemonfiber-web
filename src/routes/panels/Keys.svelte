@@ -30,6 +30,7 @@
   import type { Keyer } from "../keying.svelte";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
+  import { refusedBy } from "../../lib/refused";
 
   interface Props {
     /** What keeping keys asks for, and what came of it. */
@@ -69,7 +70,7 @@
     keyer.listing?.ok === true ? keyer.listing.value : undefined,
   );
   const problem = $derived(
-    keyer.listing?.ok === false ? keyer.listing.problem.message : undefined,
+    keyer.listing?.ok === false ? refusedBy(keyer.listing.problem) : undefined,
   );
 
   /** The browser keys that can prove it is the operator, where this console may ask one. */

@@ -22,6 +22,7 @@
   import { readingOf, titleOfDoing } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
+  import { refusedBy } from "../../lib/refused";
 
   interface Props {
     /** How the line is shared, or why it could not be read. */
@@ -68,7 +69,7 @@
 
   const said = $derived(line?.ok === true ? lineLines(line.value) : undefined);
   const problem = $derived(
-    line?.ok === false ? line.problem.message : undefined,
+    line?.ok === false ? refusedBy(line.problem) : undefined,
   );
   const declared = $derived(declarationTyped(typed, exceeded));
   const lifted = $derived(minutesTyped(minutes));

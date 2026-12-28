@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Said from "../../components/Said.svelte";
+  import WayOut from "../../components/WayOut.svelte";
   import BigFigure from "../../components/BigFigure.svelte";
   import Panel from "../../components/Panel.svelte";
   import Skeleton from "../../components/Skeleton.svelte";
@@ -17,8 +17,10 @@
     wordOfStanding,
     type Affected,
     type Health,
+    type Remedy,
     type Stack,
   } from "../../lib/wire";
+  import { refusedBy, remediesOf } from "../../lib/refused";
   import * as m from "../../paraglide/messages.js";
 
   interface Props {
@@ -45,7 +47,7 @@
     /** What it costs the operator, which is the half between the two. */
     readonly meaning: string;
     /** What to do about it, most likely first. */
-    readonly remedies: readonly string[];
+    readonly remedies: readonly Remedy[];
     /** What is also wrong because of this, counted with it rather than again. */
     readonly downstream: readonly string[];
   }
@@ -54,7 +56,7 @@
     stack?.ok === true ? wordOfCondition(stack.value.condition) : undefined,
   );
   const problem = $derived(
-    stack?.ok === false ? stack.problem.message : undefined,
+    stack?.ok === false ? refusedBy(stack.problem) : undefined,
   );
 
   /**
@@ -75,7 +77,7 @@
       tone: toneOfSeverity(one.severity),
       summary: one.summary,
       meaning: one.meaning,
-      remedies: one.remedies,
+      remedies: remediesOf(one.remedies),
       downstream: one.downstream,
     };
   }
@@ -122,14 +124,7 @@
             </p>
             <p class="prose">{one.summary}</p>
             <p class="prose">{one.meaning}</p>
-            {#if one.remedies.length > 0}
-              <p class="eyebrow">{m.finding_to_do()}</p>
-              <ul class="listed">
-                {#each one.remedies as action, which (which)}
-                  <li><Said text={action} /></li>
-                {/each}
-              </ul>
-            {/if}
+            <WayOut told={{ said: one.summary, remedies: one.remedies }} />
             {#if one.downstream.length > 0}
               <p class="eyebrow">{m.affected_follows()}</p>
               <ul class="listed">

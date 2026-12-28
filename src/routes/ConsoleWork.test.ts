@@ -339,6 +339,19 @@ describe("what a wait says while it is still waiting", () => {
     expect(screen.getByText(m.waiting_still())).toBeInTheDocument();
   });
 
+  it("stands beside the work it belongs to, and is not drawn twice", async () => {
+    console_({
+      sending: acting(accepted, undefined, [going]),
+      fetching: saying([framed("start", line, job)]),
+    });
+    await press(wordOfDoing("up", false));
+
+    const said = await screen.findByRole("list", { name: m.telling_heading() });
+    expect(said).toHaveTextContent(line);
+    expect(screen.getAllByText(line)).toHaveLength(1);
+    expect(screen.queryByText(m.waiting_still())).toBeNull();
+  });
+
   it("keeps only the newest of them", async () => {
     const older = "Still starting: sonarr, radarr — 5 seconds so far, of 180.";
     console_({

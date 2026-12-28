@@ -12,6 +12,7 @@
   } from "../../lib/copy";
   import type { Freshness } from "../../lib/freshness";
   import { notesOf } from "../../lib/notes";
+  import { refusedBy } from "../../lib/refused";
   import * as m from "../../paraglide/messages.js";
 
   interface Props {
@@ -32,7 +33,7 @@
     versions?.ok === true ? versionLines(versions.value) : undefined,
   );
   const versionsProblem = $derived(
-    versions?.ok === false ? versions.problem.message : undefined,
+    versions?.ok === false ? refusedBy(versions.problem) : undefined,
   );
   /**
    * Where this copy stands, line by line, and what the newer release changes,
@@ -47,7 +48,7 @@
       : undefined,
   );
   const standingProblem = $derived(
-    standing?.ok === false ? standing.problem.message : undefined,
+    standing?.ok === false ? refusedBy(standing.problem) : undefined,
   );
 </script>
 

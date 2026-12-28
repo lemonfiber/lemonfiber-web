@@ -1,4 +1,5 @@
 <script lang="ts">
+  import WayOut from "../../components/WayOut.svelte";
   import Said from "../../components/Said.svelte";
   import Action from "../../components/Action.svelte";
   import Field from "../../components/Field.svelte";
@@ -11,6 +12,7 @@
   import { standingValue, type Valuer } from "../../lib/valuing";
   import { SWITCHED_OFF, SWITCHED_ON } from "../../lib/switched";
   import { BROWSER_PUSH, wakingOn } from "../../lib/waking";
+  import { refusedBy, sentenceOf } from "../../lib/refused";
   import type { Waker } from "../waking.svelte";
   import * as m from "../../paraglide/messages.js";
 
@@ -35,7 +37,7 @@
 
   const on = $derived(values?.ok === true ? wakingOn(values.value) : undefined);
   const problem = $derived(
-    values?.ok === false ? values.problem.message : undefined,
+    values?.ok === false ? refusedBy(values.problem) : undefined,
   );
   /** The reading of switching browser waking standing for a yes, and what the yes asks through. */
   const offered = $derived.by(() => {
@@ -139,7 +141,8 @@
       {/if}
       <div role="status" aria-label={m.waking_asked()}>
         {#if waker.said !== undefined}
-          <p><Said text={waker.said} /></p>
+          <p><Said text={sentenceOf(waker.said)} /></p>
+          <WayOut told={waker.said} />
         {/if}
       </div>
     </section>

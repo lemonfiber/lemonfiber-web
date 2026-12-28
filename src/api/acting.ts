@@ -25,6 +25,7 @@
  */
 import { isKind, malformed, parse, refusalIn } from "@lemonfiber/sdk-ts";
 import type { Came } from "../lib/came";
+import { refusedBy, type Told } from "../lib/refused";
 import type { Reaching } from "./asking";
 import { outcomeOf } from "./outcome";
 import { reached, succeeded } from "./reached";
@@ -172,7 +173,7 @@ export type Acted =
   /** Finished while the request was still open. */
   | { readonly at: "settled"; readonly came: Came }
   /** Not carried out, and why, in lemonfiber's words where it wrote any. */
-  | { readonly at: "declined"; readonly said: string }
+  | { readonly at: "declined"; readonly said: Told }
   /** The key this page is using is not the one this run is expecting. */
   | { readonly at: "turned-away" };
 
@@ -188,14 +189,14 @@ export async function acting(
     method: "POST",
     body: JSON.stringify(given),
   });
-  if (!answer.ok) return { at: "declined", said: answer.problem.message };
+  if (!answer.ok) return { at: "declined", said: refusedBy(answer.problem) };
 
   const { status, said } = answer;
   if (!succeeded(status)) {
     const problem = refusalIn(status, said);
     return problem.kind === "refused"
       ? { at: "turned-away" }
-      : { at: "declined", said: problem.message };
+      : { at: "declined", said: refusedBy(problem) };
   }
 
   const read = parse(said);

@@ -39,14 +39,17 @@ function hearing(sending: Sending): { of: Hearing; turned: () => void } {
   return { of, turned };
 }
 
+/** What the session can use, where nothing was said of it. */
+const unsaid = Promise.resolve(undefined);
+
 const settle = (): Promise<void> => new Promise((done) => setTimeout(done));
 
 describe("what a member's rooms read beside what they asked for", () => {
   it("drops an answer for a room since left", async () => {
     const { sending, answer } = held();
     const { of } = hearing(sending);
-    of.arrive({ room: "find" });
-    of.arrive({ room: "held" });
+    of.arrive({ room: "find" }, unsaid);
+    of.arrive({ room: "held" }, unsaid);
     answer(enveloped("askable-kinds", kitsKinds));
     await settle();
     expect(of.kinds).toBeUndefined();
@@ -56,14 +59,14 @@ describe("what a member's rooms read beside what they asked for", () => {
   it("drops what a choice came to once the member has gone elsewhere", async () => {
     const { sending, answer } = held();
     const { of } = hearing(sending);
-    of.arrive({ room: "asked" });
+    of.arrive({ room: "asked" }, unsaid);
     answer(enveloped("notify-mine", kitsTelling));
     await settle();
     void of.tick("phones");
     expect(of.choosing).toBe("sending");
     void of.tick("family-chat");
     expect(sending).toHaveBeenCalledTimes(2);
-    of.arrive({ room: "held" });
+    of.arrive({ room: "held" }, unsaid);
     answer(enveloped("notify-mine", kitsTelling));
     await settle();
     expect(of.choosing).toBeUndefined();
@@ -72,7 +75,7 @@ describe("what a member's rooms read beside what they asked for", () => {
   it("opens the guide only where a channel is listed, and drops one put away before it is answered", async () => {
     const { sending, answer } = held();
     const { of } = hearing(sending);
-    of.arrive({ room: "held" });
+    of.arrive({ room: "held" }, unsaid);
     of.openGuide();
     expect(of.guide).toBeUndefined();
     answer(enveloped("front-door", kitsDoor));
@@ -98,7 +101,7 @@ describe("what a member's rooms read beside what they asked for", () => {
   it("chooses nothing before the ways are read", async () => {
     const { sending } = held();
     const { of } = hearing(sending);
-    of.arrive({ away: "logs" });
+    of.arrive({ away: "logs" }, unsaid);
     await of.tick("phones");
     expect(sending).not.toHaveBeenCalled();
   });
@@ -106,7 +109,7 @@ describe("what a member's rooms read beside what they asked for", () => {
   it("marks nothing away from the list of what they asked for", () => {
     const { sending } = held();
     const { of } = hearing(sending);
-    of.arrive({ room: "find" });
+    of.arrive({ room: "find" }, unsaid);
     of.saw(yours);
     of.saw(yours);
     expect(of.fresh).toEqual([]);

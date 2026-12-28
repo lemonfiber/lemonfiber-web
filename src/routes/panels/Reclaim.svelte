@@ -15,6 +15,7 @@
   import { readingOf, titleOfDoing } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
+  import { refusedBy } from "../../lib/refused";
 
   interface Props {
     /** The disk accounting, or why it could not be read. */
@@ -37,7 +38,7 @@
 
   const reckoned = $derived(space?.ok === true ? space.value : undefined);
   const problem = $derived(
-    space?.ok === false ? space.problem.message : undefined,
+    space?.ok === false ? refusedBy(space.problem) : undefined,
   );
   const parted = $derived(reclaimer.work.length > 0);
 </script>

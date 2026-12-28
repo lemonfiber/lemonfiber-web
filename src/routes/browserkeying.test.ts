@@ -192,7 +192,9 @@ describe("this browser's key", () => {
     );
     await keying.register("yubikey", password);
     expect(keying.metadataNamed).toBe(true);
-    expect(keying.browserSaid).toBe("No authenticator metadata is imported.");
+    expect(keying.browserSaid).toMatchObject({
+      said: "No authenticator metadata is imported.",
+    });
   });
 
   it("shows a synced passkey's refusal in lemonfiber's words, offering no import", async () => {
@@ -208,9 +210,9 @@ describe("this browser's key", () => {
     );
     await keying.register("yubikey", password);
     expect(keying.metadataNamed).toBe(false);
-    expect(keying.browserSaid).toBe(
-      "That key is a passkey that may be copied to other devices.",
-    );
+    expect(keying.browserSaid).toMatchObject({
+      said: "That key is a passkey that may be copied to other devices.",
+    });
   });
 
   it("sends nothing past the challenge when the reader turns the authenticator down", async () => {
@@ -323,9 +325,9 @@ describe("this browser's key", () => {
       [],
     );
     await keying.importMetadata("not a blob", password);
-    expect(keying.browserSaid).toBe(
-      "That file is not the signed authenticator metadata.",
-    );
+    expect(keying.browserSaid).toMatchObject({
+      said: "That file is not the signed authenticator metadata.",
+    });
   });
 
   it("mints with the browser key's assertion in place of the password", async () => {
@@ -465,7 +467,9 @@ describe("this browser's key", () => {
       false,
       { name: "yubikey", credential: credential },
     );
-    expect(keying.said).toBe("No active device key goes by that name.");
+    expect(keying.said).toMatchObject({
+      said: "No active device key goes by that name.",
+    });
   });
 
   it("registers through the panel's asking", async () => {

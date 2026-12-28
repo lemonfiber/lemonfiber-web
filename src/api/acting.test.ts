@@ -149,7 +149,10 @@ describe("when lemonfiber will not do it", () => {
       code: "engine-absent",
       summary,
       meaning: "Nothing can be started until it is.",
-      remedies: [],
+      remedies: [
+        { action: "Start the engine", detail: "lemonfiber up" },
+        { action: "Read what it says" },
+      ],
       severity: "error",
       state: "actionable",
     });
@@ -160,7 +163,18 @@ describe("when lemonfiber will not do it", () => {
       nothing,
     );
 
-    expect(came).toStrictEqual({ at: "declined", said: summary });
+    expect(came).toStrictEqual({
+      at: "declined",
+      said: {
+        said: summary,
+        meaning: "Nothing can be started until it is.",
+        detail: undefined,
+        remedies: [
+          { action: "Start the engine", detail: "lemonfiber up" },
+          { action: "Read what it says" },
+        ],
+      },
+    });
   });
 
   it("says something of its own where the refusal carried no words", async () => {

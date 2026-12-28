@@ -24,14 +24,15 @@
 <!--
   The ways to watch beside the shelf: live TV where a channel is listed, the
   places the house can be reached at, and letting another device in where the
-  session may. Each act not working right now is said where it is offered.
+  session may. Each act not working right now is said where it is offered, and
+  where no browser plays here, no channel is offered and the places say so.
 -->
 <LiveTV
   listed={hearing.listed}
   guide={hearing.guide}
   screen={live.screen}
   {now}
-  onwatch={live.watch}
+  onwatch={approving.plays ? live.watch : undefined}
   onguide={hearing.openGuide}
   onunguide={hearing.closeGuide}
   onstop={live.stopped}
@@ -39,7 +40,7 @@
   onclose={live.close}
   stalled={approving.stalled("live-tv")}
 />
-<WhereToWatch door={hearing.door} />
+<WhereToWatch door={hearing.door} unset={approving.unset} />
 {#if approving.offered}
   <LetIn onapprove={approving.approve} stalled={approving.stalled("sign-in")} />
 {/if}

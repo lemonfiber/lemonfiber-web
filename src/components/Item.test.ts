@@ -21,6 +21,15 @@ const stuck = {
     "It finished downloading but couldn't be filed into your library. It failed twice, so Sonarr gave up.",
 } as const;
 
+const refusal = {
+  said: "The data location is not there.",
+  meaning: "Nothing was started.",
+  remedies: [
+    { action: "Connect the drive" },
+    { action: "Name the location again", detail: "lemonfiber settings" },
+  ],
+};
+
 describe("Item", () => {
   it("heads the row with what happened", () => {
     render(Item, stuck);
@@ -158,5 +167,13 @@ describe("when a row's state changes while it is on screen", () => {
     expect(
       screen.getByRole("img", { name: wordFor("stopped") }),
     ).toBeInTheDocument();
+  });
+
+  it("draws a refusal with every way out and the command that takes it", () => {
+    render(Item, { ...stuck, prose: refusal });
+    expect(screen.getByText(refusal.said)).toBeInTheDocument();
+    expect(screen.getByText(refusal.meaning)).toBeInTheDocument();
+    expect(screen.getByText("Connect the drive")).toBeInTheDocument();
+    expect(screen.getByText("lemonfiber settings").tagName).toBe("CODE");
   });
 });

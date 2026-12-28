@@ -32,6 +32,7 @@
   import { markedFirst, markLines, markOn, markTag } from "../../lib/marked";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
+  import { refusedBy } from "../../lib/refused";
 
   interface Props {
     /** What each service is doing, or why it could not be asked. */
@@ -68,7 +69,7 @@
   const held = $derived(reading?.waiting ?? []);
   const giving = $derived(givingLine(held));
   const problem = $derived(
-    programs?.ok === false ? programs.problem.message : undefined,
+    programs?.ok === false ? refusedBy(programs.problem) : undefined,
   );
   const anyServed = $derived(services !== undefined && services.length > 0);
 
