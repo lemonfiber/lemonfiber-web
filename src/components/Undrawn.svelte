@@ -21,7 +21,7 @@
   stays. What went wrong still reaches the browser's own console.
 -->
 <svelte:boundary
-  onerror={(error, reset) => {
+  onerror={(error: unknown, reset: () => void) => {
     again = reset;
     globalThis.reportError(error);
   }}
