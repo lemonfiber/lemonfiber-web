@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import Checks from "./Checks.svelte";
 import { allWell, diagnosis } from "./findings";
 import { agreement, mender, offer, offered, putBack } from "./mended";
+import { tellingIn } from "./telling";
 import type { Freshness } from "../lib/freshness";
 import { acceptable, type Mender } from "../lib/mending";
 import type { Diagnosis } from "../lib/wire";
@@ -330,5 +331,30 @@ describe("what came of asking", () => {
 
     expect(ondrop).toHaveBeenCalledWith(putBack.id);
     expect(asked()).toHaveFocus();
+  });
+});
+
+describe("an undo that waits for its turn", () => {
+  it("says so beside its record while it runs", () => {
+    const work: Work = {
+      id: "3",
+      doing: "undo",
+      scoped: false,
+      given: {},
+      at: "under-way",
+      job: "7d2a",
+    };
+    const line = "Waiting: a backup holds the stack.";
+    render(Checks, {
+      props: {
+        diagnosis: { ok: true, value: diagnosis },
+        freshness: answered,
+        mender: { ...mender, work: [work] },
+      },
+      context: tellingIn((job) => (job === "7d2a" ? [line] : [])),
+    });
+    expect(
+      within(asked()).getByRole("list", { name: m.telling_heading() }),
+    ).toHaveTextContent(line);
   });
 });

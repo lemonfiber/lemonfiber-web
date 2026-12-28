@@ -6,7 +6,6 @@
   import Skeleton from "../../components/Skeleton.svelte";
   import Value from "../../components/Value.svelte";
   import type { Reading } from "@lemonfiber/sdk-ts";
-  import { linesOf } from "../../lib/came";
   import { bytes } from "../../lib/figures";
   import type { Freshness } from "../../lib/freshness";
   import type { Reckoned } from "../../lib/letting";
@@ -16,6 +15,7 @@
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
   import { refusedBy } from "../../lib/refused";
+  import { besideOf, tellingHere } from "../telling";
 
   interface Props {
     /** The disk accounting, or why it could not be read. */
@@ -27,6 +27,9 @@
   }
 
   let { space, reclaimer, freshness }: Props = $props();
+
+  /** What each job says while it runs. */
+  const telling = tellingHere();
 
   /** The region a row sits in, bound as soon as the panel draws one. */
   let asked!: HTMLDivElement;
@@ -114,9 +117,7 @@
         eyebrow={said.eyebrow}
         title={titleOfDoing(one.doing, one.scoped)}
         prose={said.prose}
-        lines={one.at === "done"
-          ? { named: m.came_heading(), said: linesOf(one.came) }
-          : undefined}
+        lines={besideOf(one, telling)}
         actions={dropping}
       />
     {/each}

@@ -2,13 +2,13 @@
   import Said from "../../components/Said.svelte";
   import Action from "../../components/Action.svelte";
   import Item from "../../components/Item.svelte";
-  import { linesOf } from "../../lib/came";
   import { unvettedLines } from "../../lib/unvetted";
   import { changeLines } from "../../lib/values";
   import { standingValue, type Offered, type Valuer } from "../../lib/valuing";
   import { readingOf, titleOfDoing } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
+  import { besideOf, tellingHere } from "../telling";
 
   interface Props {
     /** What changing the settings asks for, and what came of it. */
@@ -16,6 +16,9 @@
   }
 
   let { valuer }: Props = $props();
+
+  /** What each job says while it runs. */
+  const telling = tellingHere();
 
   const titleId = $props.id();
 
@@ -107,9 +110,7 @@
       eyebrow={said.eyebrow}
       title={titleOfDoing(one.doing, one.scoped)}
       prose={said.prose}
-      lines={one.at === "done"
-        ? { named: m.came_heading(), said: linesOf(one.came) }
-        : undefined}
+      lines={besideOf(one, telling)}
       actions={dropping}
     />
   {/each}

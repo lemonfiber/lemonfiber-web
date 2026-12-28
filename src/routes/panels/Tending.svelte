@@ -6,7 +6,7 @@
   import Panel from "../../components/Panel.svelte";
   import Switch from "../../components/Switch.svelte";
   import Limiting from "./Limiting.svelte";
-  import { codesOf, linesOf } from "../../lib/came";
+  import { codesOf } from "../../lib/came";
   import type { Freshness } from "../../lib/freshness";
   import {
     offerTyped,
@@ -21,6 +21,7 @@
   import { readingOf, titleOfDoing } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
+  import { besideOf, tellingHere } from "../telling";
 
   interface Props {
     /** What the household panel can ask for, and what has come of asking. */
@@ -32,6 +33,9 @@
   }
 
   let { tender, policy, freshness }: Props = $props();
+
+  /** What each job says while it runs. */
+  const telling = tellingHere();
 
   const offerId = $props.id();
   const departureId = `${offerId}-departure`;
@@ -310,9 +314,7 @@
         eyebrow={said.eyebrow}
         title={titleOfDoing(one.doing, one.scoped)}
         prose={said.prose}
-        lines={one.at === "done"
-          ? { named: m.came_heading(), said: linesOf(one.came) }
-          : undefined}
+        lines={besideOf(one, telling)}
         codes={one.at === "done" ? codesOf(one.came) : undefined}
         actions={dropping}
       />

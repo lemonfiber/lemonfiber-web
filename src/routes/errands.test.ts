@@ -1,5 +1,70 @@
-import { describe, expect, it } from "vitest";
-import { keptOf } from "./errands";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type * as Redeeming from "../api/redeeming";
+import type { Redeemed } from "../api/redeeming";
+import type { Work } from "../lib/work";
+import { errands, keptOf, UNANSWERED } from "./errands";
+
+const { acting, redeeming } = vi.hoisted(() => ({
+  acting: vi.fn(),
+  redeeming: vi.fn(),
+}));
+
+vi.mock("../api/acting", () => ({ acting }));
+vi.mock("../api/redeeming", async (whole) => ({
+  ...(await whole<typeof Redeeming>()),
+  redeeming,
+}));
+
+const lost: Redeemed = { at: "adrift", said: "Nothing answered." };
+const running: Redeemed = { at: "running" };
+const stopped: Redeemed = { at: "stopped", said: "Another act holds it." };
+
+/** One credential changed and followed, over what each asking comes back with. */
+function followed(answers: readonly Redeemed[]): Promise<Work> {
+  let records: readonly Work[] = [];
+  acting.mockResolvedValue({ at: "started", job: "7d2a" });
+  answers.forEach((one) => redeeming.mockResolvedValueOnce(one));
+  return new Promise((settled) => {
+    void errands({
+      reaching: () => ({
+        at: "http://127.0.0.1:4319",
+        token: "",
+        sending: vi.fn(),
+        fetching: vi.fn(),
+      }),
+      pausing: () => () => Promise.resolve(),
+      onrefused: vi.fn(),
+      here: () => true,
+      records: () => records,
+      keep: (work) => {
+        records = work;
+      },
+      busy: vi.fn(),
+      settled,
+    })("config-set", false, { key: "SONARR_API_KEY", confirm: true });
+  });
+}
+
+describe("following work to what it came to", () => {
+  beforeEach(() => {
+    redeeming.mockReset();
+  });
+
+  it("goes on through askings nothing answered, however many in all", async () => {
+    const short = Array.from({ length: UNANSWERED - 1 }, () => lost);
+    const record = await followed([...short, running, ...short, stopped]);
+    expect(record.at).toBe("stopped");
+    expect(redeeming).toHaveBeenCalledTimes(2 * UNANSWERED);
+  });
+
+  it("says it lost track once that many in a row went unanswered", async () => {
+    const record = await followed(
+      Array.from({ length: UNANSWERED }, () => lost),
+    );
+    expect(record.at).toBe("adrift");
+    expect(redeeming).toHaveBeenCalledTimes(UNANSWERED);
+  });
+});
 
 describe("what a record keeps of what was sent", () => {
   it("is everything but the values given for a recipe's inputs", () => {

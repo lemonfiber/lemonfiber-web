@@ -9,7 +9,6 @@
   import Unfinished from "./Unfinished.svelte";
   import Value from "../../components/Value.svelte";
   import type { Reading } from "@lemonfiber/sdk-ts";
-  import { linesOf } from "../../lib/came";
   import {
     coversLine,
     decisionLines,
@@ -26,6 +25,7 @@
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
   import { refusedBy } from "../../lib/refused";
+  import { besideOf, tellingHere } from "../telling";
 
   interface Props {
     /** Every setting, or why they could not be read. */
@@ -40,6 +40,9 @@
   }
 
   let { settings, freshness, configurer }: Props = $props();
+
+  /** What each job says while it runs. */
+  const telling = tellingHere();
 
   const reviewId = $props.id();
 
@@ -296,9 +299,7 @@
           eyebrow={said.eyebrow}
           title={titleOfDoing(one.doing, one.scoped)}
           prose={said.prose}
-          lines={one.at === "done"
-            ? { named: m.came_heading(), said: linesOf(one.came) }
-            : undefined}
+          lines={besideOf(one, telling)}
           actions={dropping}
         />
       {/each}
