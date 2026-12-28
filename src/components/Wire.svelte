@@ -24,7 +24,7 @@
   given the arrow and the word both is given the fact twice, so the drawing
   itself stays out of the reading.
 -->
-<span class="wire" class:quiet>
+<span class={["wire", { quiet }]}>
   <svg class="arrow" viewBox="0 0 48 12" aria-hidden="true">
     <path d="M0 6H34" stroke-width="2.5" stroke-linecap="butt" />
     <path d="M33 1.2 43 6 33 10.8Z" fill="currentColor" stroke="none" />

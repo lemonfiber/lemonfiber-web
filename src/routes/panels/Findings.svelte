@@ -177,7 +177,7 @@
 <Panel {title} {freshness} {reads} answer={diagnosis} flush={listed}>
   {#if shown !== undefined && listed}
     {#each short.of(shown) as one, at (at)}
-      <article class="finding" class:alarm={one.tone === "alarm"}>
+      <article class={["finding", { alarm: one.tone === "alarm" }]}>
         <Port tone={one.tone} />
         <div class="what">
           <p class="marks">

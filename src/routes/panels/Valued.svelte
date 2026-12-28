@@ -111,7 +111,7 @@
         />
       </div>
     {/if}
-    {@const clearable = recorded !== undefined && !cleared}
+    {const clearable = $derived(recorded !== undefined && !cleared)}
     {#if !editing && (choices.length === 0 || clearable)}
       <div class="acts">
         {#if choices.length === 0}

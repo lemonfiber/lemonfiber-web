@@ -185,7 +185,7 @@
   {/if}
 
   {#if moment !== undefined}
-    {@const reach = saidOfTelemetry(moment.telemetry)}
+    {const reach = $derived(saidOfTelemetry(moment.telemetry))}
     {#if reach !== undefined}
       <Banner
         tone={toneOfTelemetry(moment.telemetry)}

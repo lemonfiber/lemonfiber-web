@@ -84,8 +84,7 @@
 <span class="wrap">
   <button
     type="button"
-    class="term"
-    class:read
+    class={["term", { read }]}
     aria-expanded={open}
     aria-describedby={open ? popId : undefined}
     onclick={press}
@@ -99,7 +98,7 @@
       {#if said !== undefined}
         <span class="pop-name">{said.word}</span>
         <span class="pop-meaning">{said.short}</span>
-        {@const deep = deeperOf(said)}
+        {const deep = $derived(deeperOf(said))}
         {#if deep !== undefined}
           {#if deeper}
             <span class="pop-meaning">{deep}</span>

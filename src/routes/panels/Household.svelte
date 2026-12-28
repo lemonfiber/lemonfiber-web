@@ -120,8 +120,8 @@
   dead={reason === undefined ? undefined : unfilled}
 >
   {#if shown !== undefined}
-    {@const waiting = waitingOn(shown.members)}
-    {@const unread = obstacleLines(shown.findings)}
+    {const waiting = $derived(waitingOn(shown.members))}
+    {const unread = $derived(obstacleLines(shown.findings))}
     <div class="says">
       <p class="prose">
         <span class="word">{saidOfPolicy(shown.policy)}</span>
@@ -162,7 +162,7 @@
       <p class="eyebrow"><span class="word">{m.household_members()}</span></p>
       <div class="people">
         {#each shown.members as person (person.name)}
-          {@const read = shownOf(person)}
+          {const read = $derived(shownOf(person))}
           <PersonRow
             name={read.name}
             tag={read.tag}

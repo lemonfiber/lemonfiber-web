@@ -35,7 +35,7 @@
   be trusted, and a box this size has no room to say it twice, so `Value` is
   asked for the figure without the caption it would otherwise carry.
 -->
-<div class="node" class:quiet={gone} class:pending>
+<div class={["node", { quiet: gone, pending }]}>
   <p class="nm">
     {#if state !== undefined}
       <StateMark {state} />

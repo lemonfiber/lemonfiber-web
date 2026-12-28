@@ -63,8 +63,8 @@
   </div>
 
   {#if reckoned !== undefined && reckoned.reclaimable.length > 0}
-    {@const offer = reckoned.agreement}
-    {@const free = offeredBytes(reckoned)}
+    {const offer = $derived(reckoned.agreement)}
+    {const free = $derived(offeredBytes(reckoned))}
     <div class="parts">
       <ul class="lines" aria-label={m.reclaim_said()}>
         {#each reckoned.reclaimable as part, at (at)}
@@ -90,15 +90,14 @@
   {/if}
 
   <div
-    class="asked"
-    class:parted
+    class={["asked", { parted }]}
     role="status"
     aria-label={m.reclaim_asked()}
     tabindex="-1"
     bind:this={asked}
   >
     {#each reclaimer.work as one (one.id)}
-      {@const said = readingOf(one)}
+      {const said = $derived(readingOf(one))}
       {#snippet dropping()}
         <Action
           label={m.action_hide_record()}

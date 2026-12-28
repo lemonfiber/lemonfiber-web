@@ -32,7 +32,7 @@
   for, and is drawn only where a list is longer than what is shown.
 -->
 {#if lists.some((list) => shortening.shortens(list))}
-  <div class="all" class:inset>
+  <div class={["all", { inset }]}>
     <Action
       label={shortening.whole
         ? m.action_show_fewer()

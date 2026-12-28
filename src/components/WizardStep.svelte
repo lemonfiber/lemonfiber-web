@@ -38,7 +38,7 @@
   The line down to the next step is drawn by every step but the last, and a
   step knows it is last only by being the last of its siblings.
 -->
-<div class="vstep" class:done class:now aria-current={now ? "step" : undefined}>
+<div class={["vstep", { done, now }]} aria-current={now ? "step" : undefined}>
   <span class="said">{said}</span>
   <span class="n">
     {#if done}

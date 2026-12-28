@@ -94,8 +94,7 @@
   {/if}
 
   <div
-    class="asked"
-    class:parted
+    class={["asked", { parted }]}
     role="status"
     aria-label={m.letting_asked()}
     tabindex="-1"
@@ -132,7 +131,7 @@
     {/if}
 
     {#each letter.work as one (one.id)}
-      {@const said = readingOf(one)}
+      {const said = $derived(readingOf(one))}
       {#snippet dropping()}
         <Action
           label={m.action_hide_record()}

@@ -94,9 +94,9 @@
   {#if answer === undefined}
     <Skeleton width="16rem" label={m.waiting_answer()} />
   {:else if title !== undefined}
-    {@const genres = genresOf(title)}
-    {@const overview = title.overview ?? undefined}
-    <div class="lead" class:pictured={artwork !== undefined}>
+    {const genres = $derived(genresOf(title))}
+    {const overview = $derived(title.overview ?? undefined)}
+    <div class={["lead", { pictured: artwork !== undefined }]}>
       {#if artwork !== undefined}
         <img class="art" src={artwork} alt="" />
       {/if}
@@ -134,8 +134,8 @@
             <summary>{seasonOf(season)}</summary>
             <ol class="episodes">
               {#each season.episodes as episode (episode.id)}
-                {@const runs = runsOf(episode)}
-                {@const plot = episode.overview ?? undefined}
+                {const runs = $derived(runsOf(episode))}
+                {const plot = $derived(episode.overview ?? undefined)}
                 <li>
                   <span class="name">{episodeOf(episode)}</span>
                   {#if runs !== undefined}

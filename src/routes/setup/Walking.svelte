@@ -115,7 +115,7 @@
         />
       </div>
     {:else if asks(wizard.at)}
-      {@const asking = wizard.at}
+      {const asking = $derived(wizard.at)}
       {#key asking}
         <Answering
           step={asking}

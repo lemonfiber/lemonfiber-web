@@ -42,11 +42,15 @@
   severity's is left to the words beside it.
 -->
 <span
-  class="tag"
-  class:bare={tone === undefined}
-  class:watch={tone === "watch"}
-  class:alarm={tone === "alarm"}
-  class:wraps
+  class={[
+    "tag",
+    {
+      bare: tone === undefined,
+      watch: tone === "watch",
+      alarm: tone === "alarm",
+      wraps,
+    },
+  ]}
   data-state={state}
 >
   {#if state !== undefined}

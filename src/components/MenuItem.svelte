@@ -55,7 +55,7 @@
   <Icon name={icon} />
   <span class="word">{label}</span>
   {#if tally !== undefined}
-    <span class="tally" class:hot={urgent}>
+    <span class={["tally", { hot: urgent }]}>
       {#if urgent}
         <ToneMark tone="alarm" label={severityWord("alarm")} />
       {/if}

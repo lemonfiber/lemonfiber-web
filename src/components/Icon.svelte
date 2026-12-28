@@ -29,8 +29,7 @@
   for the drawing that stands on its own.
 -->
 <svg
-  class="ic"
-  class:small={size === "small"}
+  class={["ic", { small: size === "small" }]}
   viewBox="0 0 24 24"
   role={named ? "img" : undefined}
   aria-label={label}
