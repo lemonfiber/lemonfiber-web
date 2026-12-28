@@ -4,6 +4,7 @@ import type { Unlisted } from "@lemonfiber/sdk-ts/contract";
 import { beforeEach, describe, expect, it } from "vitest";
 import { enveloped, sentTo, walked } from "./setup/Setup.testing";
 import { ran } from "./fixture";
+import { unansweredReport } from "./installs";
 import { fresh, interrupted, reviewing, setUp } from "../api/setups";
 import {
   plannedLine,
@@ -602,6 +603,58 @@ describe("once setup is written", () => {
 
     await press(m.action_wizard_open());
     expect(await screen.findByRole("navigation")).toBeInTheDocument();
+  });
+
+  it("asks a yes to the parts a start installs before the stack counts as started", async () => {
+    const { sent } = walked({
+      "/api/setup": reviewing,
+      "/api/setup/apply": setUp,
+      "/api/actions/up": [
+        { envelope: enveloped("lifecycle", unansweredReport) },
+        started,
+      ],
+    });
+    await screen.findByRole("list", { name: m.wizard_plan_said() });
+    await press(m.action_wizard_write());
+    await screen.findByRole("heading", { name: m.wizard_written_title() });
+    await press(m.action_wizard_start());
+    expect(await screen.findByText(m.offline_start_title())).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: m.action_wizard_connect() }),
+    ).toHaveAttribute("aria-disabled", "true");
+
+    await press(m.plug_approve({ approval: "render@plex" }));
+    await press(m.action_install_start());
+    await waitFor(() => {
+      expect(
+        screen.getByRole("button", { name: m.action_wizard_connect() }),
+      ).not.toHaveAttribute("aria-disabled", "true");
+    });
+    expect(screen.queryByText(m.offline_start_title())).toBeNull();
+    expect(sentTo(sent, "/api/actions/up")).toStrictEqual([
+      '{"forms":[]}',
+      '{"forms":[],"offer":"up:plex","approved":["render@plex"]}',
+    ]);
+  });
+
+  it("offers the start again where the parts it installs are declined", async () => {
+    walked({
+      "/api/setup": reviewing,
+      "/api/setup/apply": setUp,
+      "/api/actions/up": {
+        envelope: enveloped("lifecycle", unansweredReport),
+      },
+    });
+    await screen.findByRole("list", { name: m.wizard_plan_said() });
+    await press(m.action_wizard_write());
+    await screen.findByRole("heading", { name: m.wizard_written_title() });
+    await press(m.action_wizard_start());
+    await screen.findByText(m.offline_start_title());
+    await press(m.action_leave_as_is());
+    expect(screen.queryByText(m.offline_start_title())).toBeNull();
+    expect(
+      screen.getByRole("button", { name: m.action_wizard_start() }),
+    ).not.toHaveAttribute("aria-disabled", "true");
   });
 
   it("follows a start the runtime took on until it finishes", async () => {

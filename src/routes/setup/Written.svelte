@@ -5,7 +5,13 @@
   import Said from "../../components/Said.svelte";
   import type { Reaching } from "../../api/asking";
   import type { Pausing } from "../../api/redeeming";
+  import StartOffer from "../panels/StartOffer.svelte";
   import { linesOf } from "../../lib/came";
+  import {
+    agreedStart,
+    unansweredStart,
+    type Unanswered,
+  } from "../../lib/offline";
   import { readingOf, titleOfDoing } from "../../lib/work";
   import { Desk } from "../desk.svelte";
   import * as m from "../../paraglide/messages.js";
@@ -41,8 +47,18 @@
   /** The newest start asked for, where one was. */
   const started = $derived(desk.work.find((one) => one.doing === "up"));
 
+  /** The newest start, where it waits for a yes to the parts it installs. */
+  const waiting = $derived(
+    started === undefined ? undefined : unansweredStart(started),
+  );
+
   /** Whether the stack started, so there is something to connect. */
-  const running = $derived(started?.at === "done");
+  const running = $derived(started?.at === "done" && waiting === undefined);
+
+  /** Say yes to the parts a start installs, which is the same start again. */
+  function agree(unanswered: Unanswered, approved: readonly string[]): void {
+    void desk.answer(unanswered, "up", agreedStart(unanswered, approved));
+  }
 
   onMount(() => () => {
     here = false;
@@ -52,9 +68,11 @@
 <!--
   Setup is written, and the stack is configured but neither running nor wired.
   Starting it pulls the images and runs every service, followed as the overview
-  follows it. Connecting the services, as seeding does, is offered once the
-  start has finished, since a stack that did not start has nothing to answer
-  the calls. The console is one press away throughout, and leaving early lands
+  follows it. A start that installs parts of this build has started nothing
+  until it is given a yes, which is asked here as the overview asks it.
+  Connecting the services, as seeding does, is offered once the start has
+  finished, since a stack that did not start has nothing to answer the calls.
+  The console is one press away throughout, and leaving early lands
   on the overview, where the same two controls are.
 -->
 <section class="written" aria-labelledby={titleId}>
@@ -63,8 +81,8 @@
   <div class="acts">
     <Action
       label={m.action_wizard_start()}
-      weight={running ? undefined : "firm"}
-      off={desk.busy || running}
+      weight={running || waiting !== undefined ? undefined : "firm"}
+      off={desk.busy || running || waiting !== undefined}
       onclick={() => {
         void desk.send("up", false, { forms: [] });
       }}
@@ -83,15 +101,27 @@
   <div class="records" role="status" aria-label={m.wizard_written_asked()}>
     {#each desk.work as one (one.id)}
       {const said = $derived(readingOf(one))}
-      <Item
-        state={said.state}
-        eyebrow={said.eyebrow}
-        title={titleOfDoing(one.doing, one.scoped)}
-        prose={said.prose}
-        lines={one.at === "done"
-          ? { named: m.came_heading(), said: linesOf(one.came) }
-          : undefined}
-      />
+      {const unanswered = $derived(unansweredStart(one))}
+      {#if unanswered === undefined}
+        <Item
+          state={said.state}
+          eyebrow={said.eyebrow}
+          title={titleOfDoing(one.doing, one.scoped)}
+          prose={said.prose}
+          lines={one.at === "done"
+            ? { named: m.came_heading(), said: linesOf(one.came) }
+            : undefined}
+        />
+      {:else}
+        <StartOffer
+          {unanswered}
+          busy={desk.busy}
+          onstart={agree}
+          onleave={() => {
+            desk.drop(one.id);
+          }}
+        />
+      {/if}
     {/each}
   </div>
 </section>
