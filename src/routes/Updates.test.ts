@@ -227,6 +227,34 @@ describe("a plan that moves a part into a plugin of this build", () => {
     },
   };
 
+  it("says beside a move what else it asks its reader to know, and lists no step where there is none", () => {
+    updating({
+      work: [
+        {
+          ...moving,
+          at: "done",
+          job: "5c63",
+          came: {
+            kind: "update",
+            report: {
+              ...plan,
+              changes: [],
+              moves: [
+                { plugin: "plex", service: "plex", shipped_in: "0.20.0" },
+              ],
+            },
+          },
+        },
+      ],
+    });
+    expect(
+      screen.getByText(m.offline_shipped({ release: "0.20.0" })),
+    ).toBeVisible();
+    for (const step of plan.changes) {
+      expect(screen.queryByText(stepLine(step))).toBeNull();
+    }
+  });
+
   it("names each move, and its yes waits for every approval and carries them", async () => {
     const onask = vi.fn();
     updating({ work: [moving], onask });

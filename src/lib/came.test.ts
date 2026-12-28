@@ -116,6 +116,12 @@ describe("what a start, stop, switch, restart or fetch came to", () => {
     expect(said({ held: null })).toHaveLength(1);
   });
 
+  it("says what Compose last wrote where its command failed, and nothing where it did not", () => {
+    const wrote = "network lemonfiber_default not found";
+    expect(said({ compose_said: wrote })).toContain(wrote);
+    expect(said({ compose_said: null })).toHaveLength(1);
+  });
+
   it("names a status that is not the one everything going through gives", () => {
     expect(said({ status: 1 })).toContain(m.came_exit({ status: "1" }));
   });
