@@ -125,7 +125,7 @@
             {/if}
           </div>
           {#if configurer !== undefined && editing?.key === setting.key}
-            {@const changing = editing}
+            {const changing = $derived(editing)}
             <div class="editor">
               <Field
                 label={m.config_new_value({ key: changing.key })}
@@ -215,8 +215,7 @@
   {/if}
 
   <div
-    class="asked"
-    class:parted
+    class={["asked", { parted }]}
     role="status"
     aria-label={m.config_asked()}
     tabindex="-1"
@@ -224,7 +223,9 @@
   >
     {#if configurer !== undefined}
       {#if standing !== undefined}
-        {@const told = interruptedBy(configurer.inflight(wholeStack), true)}
+        {const told = $derived(
+          interruptedBy(configurer.inflight(wholeStack), true),
+        )}
         <section class="review" aria-labelledby={reviewId}>
           <h3 id={reviewId}>{m.config_review_title({ key: standing.key })}</h3>
           <p class="prose"><Said text={m.config_review_prose()} /></p>
@@ -278,7 +279,7 @@
       {/if}
 
       {#each work as one (one.id)}
-        {@const said = readingOf(one)}
+        {const said = $derived(readingOf(one))}
         {#snippet dropping()}
           <Action
             label={m.action_hide_record()}

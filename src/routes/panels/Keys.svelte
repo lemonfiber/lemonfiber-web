@@ -345,7 +345,7 @@
         <Action label={m.action_keys_mint()} weight="firm" off />
       {/if}
       {#if typed !== undefined}
-        {@const minting = typed}
+        {const minting = $derived(typed)}
         <Action
           label={m.action_keys_mint()}
           weight="firm"

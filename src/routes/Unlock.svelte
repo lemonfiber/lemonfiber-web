@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import Action from "../components/Action.svelte";
   import Banner from "../components/Banner.svelte";
   import Field from "../components/Field.svelte";
@@ -82,7 +83,7 @@
    * title is where the answer begins, so that is where they are put.
    */
   function landing(node: HTMLElement): void {
-    if (refused || left !== undefined) node.focus();
+    if (untrack(() => refused || left !== undefined)) node.focus();
   }
 
   /**
@@ -149,7 +150,7 @@
   thing to anybody moving between landmarks.
 -->
 <main class="ask">
-  <h1 tabindex="-1" use:landing>{m.member_house()}</h1>
+  <h1 tabindex="-1" {@attach landing}>{m.member_house()}</h1>
   {#if left === "told"}
     <div class="why">
       <Banner
@@ -184,7 +185,7 @@
   </p>
 
   {#if onsignin !== undefined}
-    {@const ask = onsignin}
+    {const ask = $derived(onsignin)}
     <section>
       <h2 id={signingIn}>{m.wayin_signin_title()}</h2>
       <p class="prose">{m.wayin_signin_prose()}</p>

@@ -50,8 +50,8 @@
 -->
 <Panel title={m.panel_scheduled()} {freshness} flush>
   {#each scheduled as one (one.id)}
-    {@const lines = linesOfScheduled(one)}
-    {@const item = {
+    {const lines = $derived(linesOfScheduled(one))}
+    {const item = $derived({
       state: stateOfScheduled(one),
       eyebrow: wordOfScheduled(one),
       title: one.name,
@@ -60,7 +60,7 @@
         lines === undefined
           ? undefined
           : { named: m.scheduled_lines(), said: lines },
-    }}
+    })}
     {#if runner === undefined}
       <Item {...item} />
     {:else}
@@ -80,15 +80,17 @@
   {/each}
 
   <div
-    class="asked"
-    class:parted={runner !== undefined && runner.work.length > 0}
+    class={[
+      "asked",
+      { parted: runner !== undefined && runner.work.length > 0 },
+    ]}
     role="status"
     aria-label={m.scheduled_asked()}
     tabindex="-1"
     bind:this={asked}
   >
     {#if runner !== undefined}
-      {@const standing = standingRun(runner.work, scheduled)}
+      {const standing = $derived(standingRun(runner.work, scheduled))}
       {#if standing !== undefined}
         <section class="rehearsal" aria-labelledby={rehearsalId}>
           <h3 id={rehearsalId}>
@@ -129,7 +131,7 @@
       {/if}
 
       {#each runner.work as one (one.id)}
-        {@const said = readingOf(one)}
+        {const said = $derived(readingOf(one))}
         {#snippet dropping()}
           <Action
             label={m.action_hide_record()}

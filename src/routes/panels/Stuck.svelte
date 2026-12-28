@@ -53,7 +53,7 @@
           <h3>{item.title}</h3>
           <p>{heldLine(item)}</p>
           {#if tracer !== undefined}
-            {@const following = tracer}
+            {const following = $derived(tracer)}
             <Action
               label={m.action_stuck_follow({ title: item.title })}
               off={following.busy}

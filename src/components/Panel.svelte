@@ -80,21 +80,19 @@
   its controls with it.
 -->
 <section
-  class="panel"
-  class:is-dead={isDead}
-  class:is-silenced={hushed !== undefined}
+  class={["panel", { "is-dead": isDead, "is-silenced": hushed !== undefined }]}
   aria-labelledby={headingId}
 >
   <header>
     <h2 id={headingId}>{title}</h2>
     {#if stamped === "always" || freshness.kind !== "answered"}
-      <span class="stamp" class:is-dead={isDead}>
+      <span class={["stamp", { "is-dead": isDead }]}>
         <StateMark {state} />
         <span class="age">{stamp}</span>
       </span>
     {/if}
   </header>
-  <div class="body" class:flush={flush && hushed === undefined}>
+  <div class={["body", { flush: flush && hushed === undefined }]}>
     {#if hushed !== undefined}
       <p class="hushed">{hushed}</p>
     {:else if dead === undefined}

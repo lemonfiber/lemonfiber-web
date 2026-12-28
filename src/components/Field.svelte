@@ -107,7 +107,7 @@
   <label for={boxId}>{label}</label>
   <input
     id={boxId}
-    class:figure
+    class={{ figure }}
     {type}
     autocomplete={fills}
     autocapitalize={literal ? "none" : undefined}

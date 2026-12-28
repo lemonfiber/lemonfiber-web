@@ -167,7 +167,7 @@
             off
           />
         {:else}
-          {@const declaring = declared}
+          {const declaring = $derived(declared)}
           <Action
             acts="bandwidth"
             label={m.action_line_declare()}
@@ -195,7 +195,7 @@
         {#if lifted === undefined}
           <Action acts="bandwidth" label={m.action_line_lift()} off />
         {:else}
-          {@const lifting = lifted}
+          {const lifting = $derived(lifted)}
           <Action
             acts="bandwidth"
             label={m.action_line_lift()}
@@ -231,8 +231,7 @@
   {/if}
 
   <div
-    class="asked"
-    class:parted={work.length > 0}
+    class={["asked", { parted: work.length > 0 }]}
     role="status"
     aria-label={m.line_asked()}
     tabindex="-1"
@@ -240,7 +239,7 @@
   >
     {#if sharer !== undefined}
       {#each work as one (one.id)}
-        {@const reading = readingOf(one)}
+        {const reading = $derived(readingOf(one))}
         {#snippet dropping()}
           <Action
             label={m.action_hide_record()}

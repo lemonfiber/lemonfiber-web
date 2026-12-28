@@ -100,7 +100,7 @@
     <Action label={m.member_title_close()} onclick={onclose} />
   </header>
 
-  <div class="lead" class:pictured={artwork !== undefined}>
+  <div class={["lead", { pictured: artwork !== undefined }]}>
     {#if artwork !== undefined}
       <img class="art" src={artwork} alt="" />
     {/if}

@@ -61,7 +61,7 @@
     <p class="eyebrow">{eyebrow}</p>
   {/if}
   <div class="line">
-    <span class="fig" class:alarm>
+    <span class={["fig", { alarm }]}>
       {#if alarm}
         <ToneMark tone="alarm" label={severityWord("alarm")} />
       {/if}

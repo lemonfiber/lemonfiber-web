@@ -175,15 +175,16 @@
   </div>
 
   <div
-    class="asked"
-    class:parted
+    class={["asked", { parted }]}
     role="status"
     aria-label={m.running_asked()}
     tabindex="-1"
     bind:this={asked}
   >
     {#if asking !== undefined}
-      {@const told = interruptedBy(inflight(stoppingForms(chosen)), true)}
+      {const told = $derived(
+        interruptedBy(inflight(stoppingForms(chosen)), true),
+      )}
       {#snippet stopping()}
         <Unfinished {told} />
       {/snippet}
@@ -247,10 +248,10 @@
     {/if}
 
     {#each work as one (one.id)}
-      {@const read = readingOf(one)}
-      {@const offered = offeredStop(one)}
-      {@const unanswered = unansweredStart(one)}
-      {@const approved = approvedBy[one.id] ?? []}
+      {const read = $derived(readingOf(one))}
+      {const offered = $derived(offeredStop(one))}
+      {const unanswered = $derived(unansweredStart(one))}
+      {const approved = $derived(approvedBy[one.id] ?? [])}
       {#if unanswered !== undefined}
         {#snippet installing()}
           <OfflineParts
@@ -310,11 +311,12 @@
           actions={dropping}
         />
       {:else}
-        {@const asked = stopQuestion(offered)}
-        {@const told =
+        {const asked = $derived(stopQuestion(offered))}
+        {const told = $derived(
           offered.stops.length === 0
             ? interruptsNothing
-            : interruptedBy(inflight(stoppingServices(offered.stops)), false)}
+            : interruptedBy(inflight(stoppingServices(offered.stops)), false),
+        )}
         {#snippet interrupting()}
           {#if offered.parts.length > 0}
             <OfflineParts

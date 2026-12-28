@@ -161,7 +161,7 @@
     <Panel stamped="quiet" title={m.member_partway_title()} {freshness}>
       <ul class="posters" aria-label={m.member_partway_title()}>
         {#each partWay as one (one.id)}
-          {@const part = partOf(one)}
+          {const part = $derived(partOf(one))}
           <li class="part-way" {@attach onScreen(gallery, one.id)}>
             <Poster
               title={one.title}
