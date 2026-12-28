@@ -16,7 +16,8 @@
 import type { Arguments } from "../api/acting";
 import type { Lifecycle } from "./came";
 import type { PluginTaking } from "./plugged";
-import type { Updated } from "./updated";
+import { updates } from "./bringing";
+import { stepLine, type Updated } from "./updated";
 import type { Work } from "./work";
 import * as m from "../paraglide/messages.js";
 
@@ -32,6 +33,8 @@ export interface Part {
   readonly plugin: string;
   /** What installing it comes to, or why its install could not be read. */
   readonly line: string;
+  /** What else there is to read before agreeing to it. */
+  readonly more: readonly string[];
   /** Every service it has take a privileged shape, with what the shape gives. */
   readonly taking: readonly PluginTaking[];
   /** Every approval it lists that no shape above names. */
@@ -58,19 +61,35 @@ export function installsOf(installs: readonly Install[]): readonly Part[] {
         install.why === undefined || install.why === null
           ? m.offline_install({ plugin: install.plugin })
           : m.offline_unread({ plugin: install.plugin, why: install.why }),
+      more: [],
       taking,
       besides: besidesTaking(install.approvals ?? [], taking),
     };
   });
 }
 
-/** Each move in place an update offers, as a part on offer. */
+/** What a move or an update of a plugin asks its reader to know besides. */
+function movingLines(move: Move): readonly string[] {
+  const { plugin, shipped_in: release, withdrawn: why } = move;
+  return [
+    ...(release === undefined || release === null
+      ? []
+      : [m.offline_shipped({ release })]),
+    ...(why === undefined || why === null
+      ? []
+      : [m.offline_withdrawn({ plugin, why })]),
+    ...(move.changes ?? []).map(stepLine),
+  ];
+}
+
+/** Each move in place and each update of a plugin an update offers, as a part on offer. */
 export function movesOf(moves: readonly Move[]): readonly Part[] {
   return moves.map((move) => {
     const taking = move.taking ?? [];
     return {
       plugin: move.plugin,
-      line: m.offline_move({ plugin: move.plugin, service: move.service }),
+      line: updates(move) ? m.offline_update(move) : m.offline_move(move),
+      more: movingLines(move),
       taking,
       besides: besidesTaking(move.approvals ?? [], taking),
     };

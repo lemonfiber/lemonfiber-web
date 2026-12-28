@@ -12,6 +12,7 @@
  * unchanged. The words around it live in `messages/`.
  */
 import type { ByKind } from "@lemonfiber/sdk-ts";
+import { broughtLines, stoppedLines } from "./bringing";
 import { listed } from "./listed";
 import { unvettedLines } from "./unvetted";
 import { firstStartLines } from "./claimed";
@@ -108,9 +109,16 @@ function reversalWords(applied: Applied): string {
   }
 }
 
+/** The one word an update comes to, where a part behind this build is not called current. */
+function standingWord(report: Updated): string {
+  return report.state === "current" && (report.moves ?? []).length > 0
+    ? m.came_update_parts()
+    : wordOfState(report.state);
+}
+
 /** What an update would change, or what it changed, line by line. */
 export function updateLines(report: Updated): readonly string[] {
-  const lines: string[] = [wordOfState(report.state)];
+  const lines: string[] = [standingWord(report)];
   if (!report.confirmed) lines.push(...report.changes.map(stepLine));
   for (const applied of report.applied) {
     lines.push(endingWords(applied), reversalWords(applied));
@@ -124,7 +132,11 @@ export function updateLines(report: Updated): readonly string[] {
   if (report.held !== undefined && report.held.length > 0) {
     lines.push(m.came_update_held({ names: listed(report.held) }));
   }
-  lines.push(...firstStartLines(report));
+  lines.push(
+    ...broughtLines(report.moved),
+    ...stoppedLines(report),
+    ...firstStartLines(report),
+  );
   for (const edit of report.stack_edits) {
     lines.push(m.came_edited({ path: edit.path }));
   }

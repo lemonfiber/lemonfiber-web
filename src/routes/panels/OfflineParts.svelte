@@ -34,6 +34,13 @@
     {#each rowsOf(parts, (part) => part.plugin) as { key, row: part } (key)}
       <li>
         <p class="prose"><Said text={part.line} /></p>
+        {#if part.more.length > 0}
+          <ul class="lines">
+            {#each part.more as line, at (at)}
+              <li><Said text={line} /></li>
+            {/each}
+          </ul>
+        {/if}
         {#if part.taking.length > 0 || part.besides.length > 0}
           <ul class="pairs">
             {#each rowsOf(part.taking, (taking) => taking.approval) as { key, row: taking } (key)}

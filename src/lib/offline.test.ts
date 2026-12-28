@@ -10,6 +10,7 @@ import {
   unansweredStart,
 } from "./offline";
 import { offeredStop } from "./restarting";
+import { stepLine } from "./updated";
 import * as m from "../paraglide/messages.js";
 import type { Lifecycle } from "./came";
 import type { PluginTaking } from "./plugged";
@@ -87,6 +88,7 @@ describe("the parts of this build on offer", () => {
       {
         plugin: "plex",
         line: m.offline_install({ plugin: "plex" }),
+        more: [],
         taking: [rendering],
         besides: ["token@plex"],
       },
@@ -96,12 +98,14 @@ describe("the parts of this build on offer", () => {
           plugin: "emby",
           why: "its manifest is not there",
         }),
+        more: [],
         taking: [],
         besides: [],
       },
       {
         plugin: "jellyfin",
         line: m.offline_install({ plugin: "jellyfin" }),
+        more: [],
         taking: [],
         besides: [],
       },
@@ -123,12 +127,48 @@ describe("the parts of this build on offer", () => {
       {
         plugin: "plex",
         line: m.offline_move({ plugin: "plex", service: "plex" }),
+        more: [],
         taking: [rendering],
         besides: [],
       },
       {
         plugin: "sonarr",
         line: m.offline_move({ plugin: "sonarr", service: "sonarr" }),
+        more: [],
+        taking: [],
+        besides: [],
+      },
+    ]);
+  });
+
+  it("names an update of a plugin by the version it goes from, with what to know first", () => {
+    const change = {
+      service: "plex",
+      current: "1.40",
+      target: "1.41",
+      jump: "minor",
+      irreversible: true,
+      refused: false,
+      because: "it changes its library",
+    } as const;
+    const move = {
+      plugin: "plex",
+      service: "plex",
+      from: "0.19.2",
+      shipped_in: "0.19.2",
+      withdrawn: "its image was replaced",
+      changes: [change],
+    };
+
+    expect(movesOf([move])).toStrictEqual([
+      {
+        plugin: "plex",
+        line: m.offline_update({ plugin: "plex", from: "0.19.2" }),
+        more: [
+          m.offline_shipped({ release: "0.19.2" }),
+          m.offline_withdrawn({ plugin: "plex", why: move.withdrawn }),
+          stepLine(change),
+        ],
         taking: [],
         besides: [],
       },

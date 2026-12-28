@@ -99,15 +99,15 @@ export function standingPlan(work: readonly Work[]): Plan | undefined {
   const newest = work.find((one) => one.doing === "update");
   if (newest?.at !== "done" || newest.came.kind !== "update") return undefined;
   const { report } = newest.came;
-  if (report.confirmed || report.state !== "updates-available") {
-    return undefined;
-  }
+  const moves = report.moves ?? [];
+  const nothing = report.changes.length === 0 && moves.length === 0;
+  if (report.confirmed || nothing) return undefined;
   return {
     id: newest.id,
     steps: report.changes,
     offer: report.offer,
     service: newest.given.service,
-    parts: movesOf(report.moves ?? []),
+    parts: movesOf(moves),
   };
 }
 

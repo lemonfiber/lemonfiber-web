@@ -101,24 +101,26 @@
       <section class="plan" aria-labelledby={planId}>
         <h3 id={planId}>{titleOfPlan(plan)}</h3>
         <p class="prose"><Said text={m.update_plan_prose()} /></p>
-        <ul class="steps">
-          {#each rowsOf(plan.steps, (step) => step.service) as { key, row: step } (key)}
-            <li>
-              <Said text={stepLine(step)} />
-              {#if movesApart(plan)}
-                <Action
-                  acts="update"
-                  label={m.action_update_one({ service: step.service })}
-                  off={updater.busy}
-                  onclick={() => {
-                    updater.onask({ doing: "update", service: step.service });
-                    landing();
-                  }}
-                />
-              {/if}
-            </li>
-          {/each}
-        </ul>
+        {#if plan.steps.length > 0}
+          <ul class="steps">
+            {#each rowsOf(plan.steps, (step) => step.service) as { key, row: step } (key)}
+              <li>
+                <Said text={stepLine(step)} />
+                {#if movesApart(plan)}
+                  <Action
+                    acts="update"
+                    label={m.action_update_one({ service: step.service })}
+                    off={updater.busy}
+                    onclick={() => {
+                      updater.onask({ doing: "update", service: step.service });
+                      landing();
+                    }}
+                  />
+                {/if}
+              </li>
+            {/each}
+          </ul>
+        {/if}
         {#if plan.parts.length > 0}
           <OfflineParts
             parts={plan.parts}

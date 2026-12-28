@@ -756,5 +756,18 @@
   "plugin_waiting_handed": "It waits for {carried}, for its {service} that fills {capability}; the credentials panel grants it.",
   "credential_waiting_handed": "Waited for by the plugin {plugin}, for its {service} that fills {capability}, and not granted yet.",
   "credential_waiting_stray_handed": "The plugin {plugin} waits for {carried}, for its {service} that fills {capability}, and it is not granted yet.",
-  "credential_grant_seed_yours": "The next seed hands it to the plugin's service that fills {capability}."
+  "credential_grant_seed_yours": "The next seed hands it to the plugin's service that fills {capability}.",
+  "bring_would_move": "{plugin} would take the place of the stack's own {service}, for good.",
+  "bring_would_update": "{plugin} would go from {from} to this build's version, for good.",
+  "bring_would_stay": "{plugin} would stay as it is.",
+  "bring_moved": "{plugin} now runs in the place of the stack's own {service}.",
+  "bring_updated": "{plugin} went from {from} to this build's version.",
+  "bring_not_moved": "{plugin} did not take the place of {service}, which runs as before.",
+  "bring_not_updated": "{plugin} stayed at {from}.",
+  "bring_behind": "Behind this build, until the stack is updated: {names}.",
+  "bring_left_over": "The container of {service} is left alone, though the stack no longer has that service. This removes it: {command}",
+  "bring_cut_off": "The network {service} runs on is taken away, since the stack needs its addresses.",
+  "bring_outside_fence": "Running without the fence they belong behind until each is started again: {names}.",
+  "bring_left_stopped": "Stopped again, since they did not run before: {names}.",
+  "bring_stayed_down": "{service} is still stopped: {because}"
 }

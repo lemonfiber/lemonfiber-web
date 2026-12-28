@@ -136,6 +136,20 @@ describe("the plan standing on the screen", () => {
     ).toBeUndefined();
   });
 
+  it("stands where every image is current and a part is behind this build", () => {
+    const behind = {
+      ...plan,
+      state: "current" as const,
+      changes: [],
+      moves: [{ plugin: "plex", service: "plex", from: "1.2.0" }],
+    };
+    const standing = standingPlan([
+      answered("9", { kind: "update", report: behind }),
+    ]);
+    expect(standing?.steps).toStrictEqual([]);
+    expect(standing?.parts.map((part) => part.plugin)).toStrictEqual(["plex"]);
+  });
+
   it("is nothing while the newest is under way, or came to no plan", () => {
     const going: Work = {
       id: "10",
