@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { enveloped, replying } from "../api/bodies";
 import { kitsChannels, kitsGuide, kitsNews } from "../api/channels";
 import { kitsDoor } from "../api/hearings";
+import { actedAt } from "../lib/able";
 import { nameOfRoom } from "../lib/rooms";
 import { kitsNothingPartWay, kitsShelf, yours } from "./mine";
 import { signedIn, type Said } from "./Member.testing";
@@ -21,10 +22,14 @@ type Replied = Exclude<Said, "nothing">;
 
 const ok = (body: string): Replied => ({ status: 200, body });
 
-/** Kit's reads answered, with `channels` listed and the guide answered with `guide`. */
+/**
+ * Kit's reads answered, with `channels` listed, the guide answered with `guide`
+ * and what the session may use with `able`.
+ */
 function answering(
   channels: ByKind["channels"]["data"] = kitsChannels,
   guide: Replied = ok(enveloped("guide", kitsGuide)),
+  able: Replied = { status: 403, body: "" },
 ): { sending: Sending; sent: Sent[] } {
   const sent: Sent[] = [];
   const sending: Sending = vi.fn(
@@ -51,6 +56,8 @@ function answering(
             return ok(enveloped("channels", channels));
           case "/api/guide":
             return guide;
+          case "/api/capabilities":
+            return able;
           case "/api/actions/tune":
             return ok(enveloped("tuned", kitsNews));
           default:
@@ -131,6 +138,36 @@ describe("a member's live TV", () => {
       expect(tunings(sent)[0]).toMatchObject({ id: "c1" });
     });
     expect(String(tunings(sent)[0]?.["device"])).toMatch(/^[0-9a-f]{32}$/);
+  });
+
+  it("offers no channel to watch where no browser plays anything here, in the guide neither", async () => {
+    const { sending, sent } = answering(
+      undefined,
+      undefined,
+      ok(
+        enveloped("capabilities", {
+          scope: "member",
+          capabilities: { [actedAt("play")]: "unconfigured" },
+        }),
+      ),
+    );
+    signedIn(sending);
+
+    expect(await screen.findByText(m.member_browser_unset())).toBeVisible();
+    const list = await screen.findByRole("list", {
+      name: m.member_live_title(),
+    });
+    expect(list).toHaveTextContent(m.member_live_now({ title: "Morning" }));
+    await userEvent.click(
+      screen.getByRole("button", { name: m.member_live_guide() }),
+    );
+    await screen.findByRole("dialog", { name: m.member_guide_title() });
+    expect(
+      screen.queryByRole("button", {
+        name: m.member_live_watch({ name: "News" }),
+      }),
+    ).toBeNull();
+    expect(tunings(sent)).toEqual([]);
   });
 
   it("puts the guide away by its close button", async () => {
