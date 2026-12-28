@@ -97,7 +97,7 @@
         off
       />
     {:else}
-      {@const quota = typed.quota}
+      {const quota = $derived(typed.quota)}
       <Action
         acts="household-allow"
         label={m.action_limits_keep()}

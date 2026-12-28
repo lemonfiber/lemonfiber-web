@@ -43,9 +43,10 @@
 -->
 <Panel title={m.panel_news()} {freshness} reads="news" answer={news} flush>
   {#if news.ok}
-    {@const told = freshNews(news.value, noticed)}
-    {@const anything =
-      told.problems.length + told.requests.length + told.updates.length > 0}
+    {const told = $derived(freshNews(news.value, noticed))}
+    {const anything = $derived(
+      told.problems.length + told.requests.length + told.updates.length > 0,
+    )}
     <div class="scope">
       {#each news.value.unread as kind (kind)}
         <p><Said text={(unreadSaid[kind] ?? m.said_unrecognised)()} /></p>

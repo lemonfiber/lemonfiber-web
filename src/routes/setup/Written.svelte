@@ -82,7 +82,7 @@
 
   <div class="records" role="status" aria-label={m.wizard_written_asked()}>
     {#each desk.work as one (one.id)}
-      {@const said = readingOf(one)}
+      {const said = $derived(readingOf(one))}
       <Item
         state={said.state}
         eyebrow={said.eyebrow}

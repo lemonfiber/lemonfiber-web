@@ -368,7 +368,7 @@
     {#if typed === undefined}
       <Action label={forward} weight="firm" off />
     {:else}
-      {@const answer = typed}
+      {const answer = $derived(typed)}
       <Action
         label={forward}
         weight="firm"

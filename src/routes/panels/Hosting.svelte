@@ -91,7 +91,7 @@
   {#if report !== undefined}
     <ul class="commands" aria-label={m.hosting_said()}>
       {#each report.commands as command (command.name)}
-        {@const act = actOf(command)}
+        {const act = $derived(actOf(command))}
         <li>
           <h3>{command.name}</h3>
           <ul class="lines">
@@ -133,15 +133,14 @@
   {/if}
 
   <div
-    class="asked"
-    class:parted
+    class={["asked", { parted }]}
     role="status"
     aria-label={m.hosting_asked()}
     tabindex="-1"
     bind:this={asked}
   >
     {#if hoster.asked !== undefined && question !== undefined}
-      {@const asking = hoster.asked}
+      {const asking = $derived(hoster.asked)}
       {#snippet answering()}
         <Action
           acts={asking.doing}
@@ -170,7 +169,7 @@
     {/if}
 
     {#each hoster.work as one (one.id)}
-      {@const said = readingOf(one)}
+      {const said = $derived(readingOf(one))}
       {#snippet dropping()}
         <Action
           label={m.action_hide_record()}

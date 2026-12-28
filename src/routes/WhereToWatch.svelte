@@ -29,7 +29,7 @@
   {#if door === undefined}
     <Skeleton width="14rem" label={m.waiting_answer()} />
   {:else if door.at === "answered"}
-    {@const nowhere = nowhereOf(door.value)}
+    {const nowhere = $derived(nowhereOf(door.value))}
     {#if nowhere !== undefined}
       <p class="line"><span class="word">{nowhere}</span></p>
     {/if}

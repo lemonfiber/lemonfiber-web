@@ -59,7 +59,7 @@
   {:else}
     <ul class="moving">
       {#each moving as transfer (transfer.name)}
-        {@const speed = figureOf(transfer.speed, rate)}
+        {const speed = $derived(figureOf(transfer.speed, rate))}
         <li>
           <p class="what">{transfer.name}</p>
           <Meter

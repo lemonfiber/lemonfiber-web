@@ -26,7 +26,7 @@
     {#if told.downloads.length > 0}
       <ul class="downloads">
         {#each told.downloads as download, at (at)}
-          {@const line = unfinishedLine(download)}
+          {const line = $derived(unfinishedLine(download))}
           <li>
             <span class="line"><Said text={line} /></span>
             <Meter

@@ -62,7 +62,7 @@
     <Skeleton width="16rem" label={m.waiting_answer()} />
   {:else if guide.at === "answered" && guide.value.channels.length > 0}
     {#each guide.value.channels as channel (channel.id)}
-      {@const slots = slotsOf(channel, now)}
+      {const slots = $derived(slotsOf(channel, now))}
       <section class="channel" aria-labelledby={`${uid}-${channel.id}`}>
         <div class="head">
           <h3 id={`${uid}-${channel.id}`}>
@@ -81,7 +81,7 @@
         {#if slots.length > 0}
           <ol class="slots">
             {#each slots as slot, at (at)}
-              <li class="slot" class:gap={slot.at === "gap"}>
+              <li class={["slot", { gap: slot.at === "gap" }]}>
                 <span class="when">
                   <span class="word">
                     {m.member_guide_when({

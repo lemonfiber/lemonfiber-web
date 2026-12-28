@@ -72,8 +72,7 @@
 </section>
 
 <div
-  class="asked"
-  class:parted
+  class={["asked", { parted }]}
   role="status"
   aria-label={m.plug_asked()}
   tabindex="-1"
@@ -95,7 +94,7 @@
   {/if}
 
   {#each plugger.work as one (one.id)}
-    {@const said = readingOf(one)}
+    {const said = $derived(readingOf(one))}
     {#snippet dropping()}
       <Action
         label={m.action_hide_record()}

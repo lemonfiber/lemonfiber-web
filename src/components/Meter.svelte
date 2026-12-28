@@ -39,7 +39,7 @@
   aria-valuenow={percent}
   aria-valuetext={said}
 >
-  <span class="fill" class:dim={!current} style:width></span>
+  <span class={["fill", { dim: !current }]} style:width></span>
 </div>
 
 <style>

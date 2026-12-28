@@ -90,13 +90,13 @@
 -->
 <Panel title={m.panel_told()} {freshness} flush={listed}>
   {#if missing}
-    <div class="missing" class:flush={listed}>
+    <div class={["missing", { flush: listed }]}>
       <Note prose={m.told_missing()} />
     </div>
   {/if}
   {#if said !== undefined && listed}
     {#each short.of(said) as one, at (at)}
-      <article class="told" class:alarm={one.tone === "alarm"}>
+      <article class={["told", { alarm: one.tone === "alarm" }]}>
         <Port tone={one.tone} />
         <div class="what">
           <p class="marks">

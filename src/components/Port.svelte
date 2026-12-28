@@ -24,11 +24,7 @@
   survives greyscale. The tile replaces a coloured bar down the left edge,
   which says severity in colour and nothing else.
 -->
-<span
-  class="port"
-  class:watch={tone === "watch"}
-  class:alarm={tone === "alarm"}
->
+<span class={["port", { watch: tone === "watch", alarm: tone === "alarm" }]}>
   <ToneMark {tone} {label} />
 </span>
 
