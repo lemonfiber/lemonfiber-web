@@ -55,7 +55,8 @@ output to a `built-<tag>` tag, with a `.gitattributes` of `* -text` so that ever
 checkout writes each file exactly as built. The `lemonfiber` repository pins one
 of those tags as a submodule at `assets/web` and embeds it in the binary. The build
 declares the API version it speaks in `app.json`, and the binary refuses to
-compile against an app that speaks a version it does not serve.
+compile against an app that speaks a version it does not serve. Beside it stands
+`contract`, the digest of the web API contract its client was generated from.
 
 ## The two views
 

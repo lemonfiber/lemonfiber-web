@@ -23,4 +23,4 @@ const DECLARED = join(
 
 const text = declared();
 await writeFile(DECLARED, text);
-console.log(`declared api_version ${String(JSON.parse(text).api_version)}`);
+console.log(`declared ${JSON.stringify(JSON.parse(text))}`);
