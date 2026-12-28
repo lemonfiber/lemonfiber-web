@@ -369,6 +369,7 @@
   "plugin_substituted_said": "Chosen substitutes",
   "plugin_version": "Version {version} is installed.",
   "plugin_from": "It came from {from}.",
+  "plugin_from_unrecorded": "Where it came from is not recorded, so it cannot be updated from this page.",
   "plugin_revision": "It was installed at commit {revision}.",
   "plugin_signed": "It was signed by {signed}.",
   "plugin_installed_at": "It went on {when}.",

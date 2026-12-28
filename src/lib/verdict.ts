@@ -270,13 +270,12 @@ export function accountOf(verdict: Verdict): Account {
  * marks any row says once what an unmarked one is.
  *
  * Not being able to say is never read as this build's own. A reason the stack
- * could not establish it is said with it, and a lemonfiber older or newer than
- * this contract — one that sends no origin, or one this build has no word for —
- * is marked as nobody being able to say, since a confident attribution that is
- * wrong is worse than an admitted gap.
+ * could not establish it is said with it, and an origin this build has no word
+ * for is marked as nobody being able to say, since a confident attribution that
+ * is wrong is worse than an admitted gap.
  */
-export function markOfOrigin(origin: Origin | undefined): string | undefined {
-  switch (origin?.origin) {
+export function markOfOrigin(origin: Origin): string | undefined {
+  switch (origin.origin) {
     case "bundled":
       return undefined;
     case "operator":
@@ -292,7 +291,6 @@ export function markOfOrigin(origin: Origin | undefined): string | undefined {
         ? m.finding_from_unrecognised()
         : m.finding_from_unknown({ why });
     }
-    case undefined:
     default:
       return m.finding_from_unrecognised();
   }

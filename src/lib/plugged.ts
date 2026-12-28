@@ -347,9 +347,9 @@ export function describedLines(
   if (said(declared.upstream)) {
     lines.push(m.plug_upstream({ upstream: declared.upstream }));
   }
-  if (declared.reviewed !== undefined) {
-    lines.push(declared.reviewed ? m.plug_reviewed() : m.plug_reviewed_not());
-  }
+  lines.push(
+    declared.reviewed === true ? m.plug_reviewed() : m.plug_reviewed_not(),
+  );
   const claims = declared.claims ?? [];
   if (claims.length > 0) lines.push(m.plug_claims({ claims: listed(claims) }));
   return lines;
