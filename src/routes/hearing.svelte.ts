@@ -10,7 +10,7 @@
  * turned away is passed on wherever the member has gone.
  */
 import type { Reaching } from "../api/asking";
-import { keyFor, toldHere } from "../api/devicewaking";
+import { KEY, keyFor, toldHere } from "../api/devicewaking";
 import {
   channelsOf,
   chose,
@@ -23,6 +23,7 @@ import {
   type Answer,
   type Heard,
 } from "../api/member";
+import { standingAt, type Able } from "../lib/able";
 import { browserKeeping, type Keeping } from "../lib/keeping";
 import { choicesOf, pickedOf, type Kinds } from "../lib/kinds";
 import { listedOf, type Channels, type Guide } from "../lib/live";
@@ -102,8 +103,12 @@ export class Hearing {
     this.#keeping = keeping;
   }
 
-  /** Arrive somewhere: drop what the last room read, and read what this one draws. */
-  arrive(to: Whereabouts): void {
+  /**
+   * Arrive somewhere: drop what the last room read, and read what this one
+   * draws. This device is offered where `able`, what the session can use, says
+   * a browser may be woken, and nothing is asked for it otherwise.
+   */
+  arrive(to: Whereabouts, able: Promise<Able | undefined>): void {
     this.#arrival += 1;
     this.kinds = undefined;
     this.door = undefined;
@@ -143,13 +148,23 @@ export class Hearing {
           this.telling = answer;
         },
       );
-      if (reaching.subscribing !== undefined)
-        void this.#take(keyFor(reaching), (answer) => {
-          if (answer.at !== "answered") return;
-          this.#key = answer.value.public_key;
-          this.device = { at: "offered" };
-        });
+      if (reaching.subscribing !== undefined) void this.#offer(reaching, able);
     }
+  }
+
+  /** Offer this device where the session may subscribe a browser. */
+  async #offer(
+    reaching: Reaching,
+    able: Promise<Able | undefined>,
+  ): Promise<void> {
+    const arrival = this.#arrival;
+    if (standingAt(await able, KEY) !== "available") return;
+    if (arrival !== this.#arrival) return;
+    await this.#take(keyFor(reaching), (answer) => {
+      if (answer.at !== "answered") return;
+      this.#key = answer.value.public_key;
+      this.device = { at: "offered" };
+    });
   }
 
   /** Be told on this device, as its offer asks. */

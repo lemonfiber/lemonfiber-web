@@ -13,7 +13,7 @@
  * in the household's words alone.
  */
 import { ableToApprove, approved, APPROVING } from "../api/approving";
-import { offered, type Able } from "../lib/able";
+import { actedAt, drawn, offered, standingAt, type Able } from "../lib/able";
 import { approvalSaid } from "../lib/approving";
 import { stalledOf, type MemberAct } from "../lib/stalled";
 import type { Obstacle } from "../lib/obstacle";
@@ -23,6 +23,14 @@ export class Approving {
   able = $state<Able | undefined>(undefined);
 
   readonly offered = $derived(offered(this.able, APPROVING));
+
+  /** Whether playing may be offered: not where this stack is not set up for it. */
+  readonly plays = $derived(drawn(this.able, "play"));
+
+  /** Whether this stack is not set up for playing in a browser, as it said. */
+  readonly unset = $derived(
+    standingAt(this.able, actedAt("play")) === "unconfigured",
+  );
 
   readonly #asker: () => Asker;
   readonly #turned: (said: string | undefined) => void;
@@ -36,12 +44,14 @@ export class Approving {
   stalled = (act: MemberAct): Obstacle | undefined => stalledOf(this.able, act);
 
   /**
-   * Read what this session can use, which says whether a device may be let in
-   * and which of the member's acts is not working right now.
+   * Read what this session can use, which says whether a device may be let in,
+   * whether a browser plays here and which of the member's acts is not working
+   * right now, and answer with it as the last read that came back said it.
    */
-  async read(): Promise<void> {
+  async read(): Promise<Able | undefined> {
     const read = await ableToApprove(this.#asker().reaching);
     if (read.at === "answered") this.able = read.value;
+    return this.able;
   }
 
   /**

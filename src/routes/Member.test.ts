@@ -575,26 +575,29 @@ describe("an address that is not theirs", () => {
     globalThis.history.replaceState(undefined, "", "/logs");
   });
 
-  // The page does not decide it is not theirs: it asks, and lemonfiber refuses.
-  it("asks lemonfiber the read the address is drawn from, and shows its refusal in its words", async () => {
+  it("asks nothing the console draws there, and says it is not theirs", async () => {
     const sending = answering(answers());
     const { onrefused } = signedIn(sending);
 
-    expect(await screen.findByText(notYours)).toBeInTheDocument();
-    expect(screen.getByText(m.member_away_lead())).toBeInTheDocument();
-    expect(asked(sending).map((url) => url.pathname)).toContain("/api/logs");
+    expect(await screen.findByText(m.member_away_lead())).toBeInTheDocument();
+    await waitFor(() => {
+      const paths = asked(sending).map((url) => url.pathname);
+      expect(paths).toHaveLength(2);
+      expect(paths).toContain("/api/requests");
+      expect(paths).toContain("/api/capabilities");
+    });
     expect(onrefused).not.toHaveBeenCalled();
   });
 
   it("marks none of their rooms as the one being read", async () => {
     signedIn(answering(answers()));
-    await screen.findByText(notYours);
+    await screen.findByText(m.member_away_lead());
     expect(screen.queryAllByRole("link", { current: "page" })).toHaveLength(0);
   });
 
-  // Somebody removed from the household is refused that read and their own,
-  // and it is their own that says they are signed out.
-  it("signs out somebody lemonfiber no longer admits, rather than showing the refusal", async () => {
+  // Somebody removed from the household is refused their own read, which says
+  // they are signed out wherever they stand.
+  it("signs out somebody lemonfiber no longer admits", async () => {
     const { onrefused } = signedIn(
       answering(() => ({ status: 403, body: nobody })),
     );
@@ -602,7 +605,6 @@ describe("an address that is not theirs", () => {
     await waitFor(() => {
       expect(onrefused).toHaveBeenCalledWith(nobody);
     });
-    expect(screen.queryByText(m.member_away_lead())).toBeNull();
   });
 });
 
@@ -711,21 +713,6 @@ describe("a refusal that says which it is", () => {
     );
 
     expect(await screen.findAllByText(unconfirmed)).not.toHaveLength(0);
-    expect(onrefused).not.toHaveBeenCalled();
-  });
-
-  it("shows an address that is not theirs in lemonfiber's words, and stays", async () => {
-    globalThis.history.replaceState(undefined, "", "/logs");
-    const { onrefused } = signedIn(
-      answering((url) =>
-        url.pathname === "/api/logs"
-          ? { status: 403, body: refusedAs("NOT_YOURS", notYours) }
-          : answers()(url),
-      ),
-    );
-
-    expect(await screen.findByText(notYours)).toBeInTheDocument();
-    expect(screen.getByText(m.member_away_lead())).toBeInTheDocument();
     expect(onrefused).not.toHaveBeenCalled();
   });
 

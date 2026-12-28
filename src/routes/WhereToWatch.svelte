@@ -11,9 +11,11 @@
 
   interface Props {
     door: Heard<Door> | undefined;
+    /** Whether this browser plays nothing here, since the house is not set up for it. */
+    unset?: boolean | undefined;
   }
 
-  let { door }: Props = $props();
+  let { door, unset = false }: Props = $props();
 
   const UNSTAMPED: Freshness = { kind: "never" };
 </script>
@@ -24,9 +26,13 @@
   Each place is what lemonfiber said it is to them, with its address as a link
   and as a code a phone can scan. An address that does not answer from where
   they are is left out, that it does not is said, and what lemonfiber said in
-  its place is said beside it.
+  its place is said beside it. Where this browser plays nothing, that is said
+  first, and these are the ways that do.
 -->
 <Panel stamped="quiet" title={m.member_door_title()} freshness={UNSTAMPED}>
+  {#if unset}
+    <p class="line"><span class="word">{m.member_browser_unset()}</span></p>
+  {/if}
   {#if door === undefined}
     <Skeleton width="14rem" label={m.waiting_answer()} />
   {:else if door.at === "answered"}

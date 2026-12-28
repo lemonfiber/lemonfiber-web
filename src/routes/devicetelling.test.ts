@@ -2,6 +2,8 @@ import type { Sending } from "@lemonfiber/sdk-ts";
 import { describe, expect, it, vi } from "vitest";
 import { enveloped, refusedAs, replying } from "../api/bodies";
 import { deviceName } from "../lib/devicename";
+import { KEY } from "../api/devicewaking";
+import type { Able } from "../lib/able";
 import { Hearing } from "./hearing.svelte";
 import { kitsTelling } from "../api/hearings";
 import { browserWoken, pushKey } from "../api/keylists";
@@ -77,17 +79,49 @@ function hearing(
   return { of, turned };
 }
 
+/** What the session can use, with waking a browser as `standing`, or nothing said of it. */
+const woken = (
+  standing: Able["capabilities"][string] | undefined,
+): Promise<Able | undefined> =>
+  Promise.resolve(
+    standing === undefined
+      ? undefined
+      : { scope: "member", capabilities: { [KEY]: standing } },
+  );
+
 const settle = (): Promise<void> => new Promise((done) => setTimeout(done));
 
 describe("being told on this device", () => {
   it("is offered on the list of what they asked for, where the house lets a browser be woken", async () => {
     const { of } = hearing(answering, []);
-    of.arrive({ room: "asked" });
+    of.arrive({ room: "asked" }, woken("available"));
     await settle();
     expect(of.device).toEqual({ at: "offered" });
   });
 
-  it("is not offered while browser waking is off, and the session stands", async () => {
+  it.each(["unconfigured", "unpermitted", undefined] as const)(
+    "is not offered, nor the key read, where lemonfiber said waking a browser is %s",
+    async (standing) => {
+      const sent: Sent[] = [];
+      const { of } = hearing(answering, sent);
+      of.arrive({ room: "asked" }, woken(standing));
+      await settle();
+      expect(of.device).toBeUndefined();
+      expect(sent.map((one) => one.at)).toEqual(["GET /api/notify/mine"]);
+    },
+  );
+
+  it("is not offered in a room gone to before lemonfiber said so", async () => {
+    const sent: Sent[] = [];
+    const { of } = hearing(answering, sent);
+    of.arrive({ room: "asked" }, woken("available"));
+    of.arrive({ room: "find" }, woken("available"));
+    await settle();
+    expect(of.device).toBeUndefined();
+    expect(sent.map((one) => one.at)).not.toContain(`GET ${KEY}`);
+  });
+
+  it("is not offered where the key is refused after all, and the session stands", async () => {
     const { of, turned } = hearing(
       {
         ...answering,
@@ -98,7 +132,7 @@ describe("being told on this device", () => {
       },
       [],
     );
-    of.arrive({ room: "asked" });
+    of.arrive({ room: "asked" }, woken("available"));
     await settle();
     expect(of.device).toBeUndefined();
     expect(turned).not.toHaveBeenCalled();
@@ -107,7 +141,7 @@ describe("being told on this device", () => {
   it("is not offered, nor the key read, where the browser has no push manager", async () => {
     const sent: Sent[] = [];
     const { of } = hearing(answering, sent, "absent");
-    of.arrive({ room: "asked" });
+    of.arrive({ room: "asked" }, woken("available"));
     await settle();
     expect(of.device).toBeUndefined();
     expect(sent.map((one) => one.at)).toEqual(["GET /api/notify/mine"]);
@@ -116,7 +150,7 @@ describe("being told on this device", () => {
   it("subscribes this browser and registers it as their own, under a name drawn from its address", async () => {
     const sent: Sent[] = [];
     const { of } = hearing(answering, sent);
-    of.arrive({ room: "asked" });
+    of.arrive({ room: "asked" }, woken("available"));
     await settle();
     of.onDevice();
     expect(of.device).toEqual({ at: "sending" });
@@ -150,7 +184,7 @@ describe("being told on this device", () => {
       },
       [],
     );
-    of.arrive({ room: "asked" });
+    of.arrive({ room: "asked" }, woken("available"));
     await settle();
     await of.tellDevice();
     expect(of.device).toEqual({ at: "told" });
@@ -168,7 +202,7 @@ describe("being told on this device", () => {
       },
       sent,
     );
-    of.arrive({ room: "asked" });
+    of.arrive({ room: "asked" }, woken("available"));
     await settle();
     of.onDevice();
     of.onDevice();
@@ -187,7 +221,7 @@ describe("being told on this device", () => {
       subscribe: () =>
         Promise.reject(new DOMException("no", "NotAllowedError")),
     });
-    of.arrive({ room: "asked" });
+    of.arrive({ room: "asked" }, woken("available"));
     await settle();
     await of.tellDevice();
     expect(of.device).toEqual({
@@ -201,7 +235,7 @@ describe("being told on this device", () => {
     const { of } = hearing(answering, [], {
       subscribe: () => Promise.reject(new Error("no worker")),
     });
-    of.arrive({ room: "asked" });
+    of.arrive({ room: "asked" }, woken("available"));
     await settle();
     await of.tellDevice();
     expect(of.device).toEqual({
@@ -221,7 +255,7 @@ describe("being told on this device", () => {
       },
       [],
     );
-    of.arrive({ room: "asked" });
+    of.arrive({ room: "asked" }, woken("available"));
     await settle();
     await of.tellDevice();
     expect(turned).toHaveBeenCalled();
@@ -233,10 +267,10 @@ describe("being told on this device", () => {
     const { of } = hearing(answering, sent);
     await of.tellDevice();
     expect(sent).toEqual([]);
-    of.arrive({ room: "asked" });
+    of.arrive({ room: "asked" }, woken("available"));
     await settle();
     const asking = of.tellDevice();
-    of.arrive({ room: "held" });
+    of.arrive({ room: "held" }, woken("available"));
     await asking;
     expect(of.device).toBeUndefined();
   });

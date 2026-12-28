@@ -12,9 +12,6 @@ import { NONE_CALLED } from "../lib/whose";
 import { whenOf } from "../lib/instant";
 import * as m from "../paraglide/messages.js";
 
-/** What lemonfiber says to a member at a door that is not theirs. */
-const notYours = "This is not something this account may ask for.";
-
 /**
  * A stack answering a member's own reads, and the credentials and the plugins
  * too, so nothing about a grant is held back by a refusal of those reads.
@@ -30,7 +27,7 @@ function answering(): Sending {
   return vi.fn((url: string) => {
     const body = bodies[new URL(url).pathname];
     return Promise.resolve(
-      body === undefined ? replying(403, notYours) : replying(200, body),
+      body === undefined ? replying(403, "") : replying(200, body),
     );
   });
 }
@@ -63,7 +60,7 @@ describe("a plugin's grants, where a member is shown", () => {
   it.each([
     ["/", "Andor"],
     ["/held", "Arrival"],
-    ["/settings", notYours],
+    ["/settings", m.member_away_lead()],
   ])(
     "are neither drawn nor offered for revoking at %s",
     async (path, drawn) => {
