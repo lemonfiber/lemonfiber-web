@@ -423,7 +423,7 @@ describe("what the plugin is", () => {
     ]);
   });
 
-  it("says a reviewed plugin was, and leaves out what it did not declare", () => {
+  it("says whether somebody reviewed it, and leaves out what it did not declare", () => {
     const declared = {
       ...bare,
       would: { ...bare.would, declared: { reviewed: true, claims: [] } },
@@ -433,9 +433,10 @@ describe("what the plugin is", () => {
       m.plug_reviewed(),
     ]);
     const silent = { ...bare, would: { ...bare.would, declared: {} } };
-    expect(describedLines(silent, NONE_CALLED)).toStrictEqual(
-      installedLines(bare.would, []),
-    );
+    expect(describedLines(silent, NONE_CALLED)).toStrictEqual([
+      ...installedLines(bare.would, []),
+      m.plug_reviewed_not(),
+    ]);
     expect(describedLines(bare, NONE_CALLED)).toStrictEqual(
       installedLines(bare.would, []),
     );

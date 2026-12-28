@@ -216,9 +216,10 @@ describe("one installed plugin", () => {
     expect(lines.join(" ")).not.toContain("USENET_PASS");
   });
 
-  it("leaves out what its record does not say, and says it runs and fills nothing", () => {
+  it("says its source is not recorded, and that it runs and fills nothing", () => {
     expect(installedLines(bare, plugins.sources ?? [])).toStrictEqual([
       m.plugin_version({ version: "0.1.0" }),
+      m.plugin_from_unrecorded(),
       m.plugin_places_nothing(),
       m.plugin_fills_nothing(),
     ]);
