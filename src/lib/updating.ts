@@ -15,14 +15,16 @@
  *
  * Either asking may name one service, which narrows the steps to that
  * service's alone; the yes then carries the name with the offer read for it.
- * What is downloading is read for the whole stack either way, since all of it
- * stops for the snapshot.
+ * What is downloading is read for the whole stack either way, since an update
+ * goes ahead over no download it was not told to interrupt.
  */
 import type { Arguments } from "../api/acting";
 import { sameDoing, type Asker, type Family, type Stopper } from "./asker";
 import { approving, movesOf, type Part } from "./offline";
 import { wholeStack } from "./inflight";
-import type { Step } from "./updated";
+import { listed } from "./listed";
+import { given } from "./readout";
+import type { Step, Updated } from "./updated";
 import { titleOfDoing } from "./titled";
 import type { Requested, Updating, Work } from "./work";
 import * as m from "../paraglide/messages.js";
@@ -92,6 +94,8 @@ export interface Plan {
   readonly service: string | undefined;
   /** Every part it would move into a plugin of this build. */
   readonly parts: readonly Part[];
+  /** What it stops and what that means meanwhile, in lines; none where it stops nothing. */
+  readonly stops: readonly string[];
 }
 
 /**
@@ -111,7 +115,25 @@ export function standingPlan(work: readonly Work[]): Plan | undefined {
     offer: report.offer,
     service: newest.given.service,
     parts: movesOf(moves),
+    stops: stoppingLines(report),
   };
+}
+
+/**
+ * Every service an update stops and starts again, whether that is for as long as
+ * its backup is made, and that nothing answers at the household's names while
+ * the one that answers there is among them.
+ */
+function stoppingLines(report: Updated): readonly string[] {
+  const { interrupts = [], backs_up: backsUp, proxy } = report;
+  if (interrupts.length === 0) return [];
+  const services = listed(interrupts);
+  return [
+    backsUp
+      ? m.update_stops_backup({ services })
+      : m.act_restarts({ services }),
+    ...(given(proxy) ? [m.update_stops_proxy({ service: proxy })] : []),
+  ];
 }
 
 /**

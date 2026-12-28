@@ -64,8 +64,9 @@
   every one is.
 
   Beside each step of the whole stack's plan, moving that service alone is
-  offered. It is read first the same way. Whatever moves, the whole stack stops
-  for its snapshot, so what is downloading is named for all of it.
+  offered. It is read first the same way. What an update stops, and why, is what
+  lemonfiber says of it, above its steps; what is downloading is named for all of
+  the stack.
 -->
 <Panel title={m.panel_updates()} {freshness} flush>
   <div class="scope">
@@ -98,6 +99,14 @@
       <section class="plan" aria-labelledby={planId}>
         <h3 id={planId}>{titleOfPlan(plan)}</h3>
         <p class="prose"><Said text={m.update_plan_prose()} /></p>
+        {#if plan.stops.length > 0}
+          <h4>{m.update_stops_heading()}</h4>
+          <ul class="steps">
+            {#each plan.stops as line, at (at)}
+              <li><Said text={line} /></li>
+            {/each}
+          </ul>
+        {/if}
         {#if plan.steps.length > 0}
           <ul class="steps">
             {#each rowsOf(plan.steps, (step) => step.service) as { key, row: step } (key)}
@@ -238,7 +247,8 @@
     overflow-wrap: anywhere;
   }
 
-  h3 {
+  h3,
+  h4 {
     margin: 0;
     font-size: var(--text-item);
     font-weight: 600;

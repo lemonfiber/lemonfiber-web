@@ -113,6 +113,10 @@ describe("the plan standing on the screen", () => {
       offer: plan.offer,
       service: undefined,
       parts: [],
+      stops: [
+        m.update_stops_backup({ services: "caddy, sonarr" }),
+        m.update_stops_proxy({ service: "caddy" }),
+      ],
     });
   });
 
@@ -170,6 +174,7 @@ describe("a plan read for a yes", () => {
     offer: plan.offer,
     service: undefined,
     parts: [],
+    stops: [],
   };
   const alone = {
     ...whole,
@@ -204,6 +209,29 @@ describe("a plan read for a yes", () => {
       interrupt: true,
       offer: plan.offer,
     });
+  });
+
+  const stopping = (changes: object): readonly string[] | undefined => {
+    const report = { ...plan, ...changes };
+    return standingPlan([answered("7", { kind: "update", report })])?.stops;
+  };
+
+  it("names what it stops for its backup, and that nothing answers at the household's names", () => {
+    expect(stopping({})).toStrictEqual([
+      m.update_stops_backup({ services: "caddy, sonarr" }),
+      m.update_stops_proxy({ service: "caddy" }),
+    ]);
+  });
+
+  it("names what it stops without a backup, and no proxy where none stops", () => {
+    expect(
+      stopping({ backs_up: false, interrupts: ["sonarr"], proxy: null }),
+    ).toStrictEqual([m.act_restarts({ services: "sonarr" })]);
+  });
+
+  it("says nothing of stopping where the stack names nothing", () => {
+    expect(stopping({ interrupts: [] })).toStrictEqual([]);
+    expect(stopping({ interrupts: undefined })).toStrictEqual([]);
   });
 
   it("is headed by the whole stack's versions, or by the service it moves", () => {

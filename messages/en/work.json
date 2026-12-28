@@ -52,6 +52,7 @@
   "offline_not_updated": "{plugin} will not be updated and stays at {from}.",
   "offline_not_moved": "{plugin} will not take the place of the stack's own {service}, which stays as it is.",
   "offline_shipped": "That copy came with lemonfiber {release}.",
+  "offline_stops": "These stop once more for it: {services}.",
   "offline_withdrawn": "That copy was withdrawn. It gets no credential until it is updated. {why}",
   "offline_heading": "What installs",
   "offline_start_eyebrow": "Before it starts",

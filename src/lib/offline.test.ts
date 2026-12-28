@@ -158,6 +158,7 @@ describe("the parts of this build on offer", () => {
       from: "0.19.2",
       shipped_in: "0.19.2",
       withdrawn: "its image was replaced",
+      interrupts: ["plex", "plex-adapter"],
       changes: [change],
     };
 
@@ -168,6 +169,7 @@ describe("the parts of this build on offer", () => {
         more: [
           m.offline_shipped({ release: "0.19.2" }),
           m.offline_withdrawn({ why: move.withdrawn }),
+          m.offline_stops({ services: "plex, plex-adapter" }),
           stepLine(change),
         ],
         taking: [],

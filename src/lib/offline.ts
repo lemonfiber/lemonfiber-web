@@ -13,6 +13,7 @@
  * it comes back with what is on offer and the offer's name, and the yes is the
  * same start carrying that name back.
  */
+import { listed } from "./listed";
 import type { Arguments } from "../api/acting";
 import type { Lifecycle } from "./came";
 import type { PluginTaking } from "./plugged";
@@ -79,7 +80,7 @@ function movingLine(move: Move): string {
 
 /** What a move or an update of a plugin asks its reader to know besides. */
 function movingLines(move: Move): readonly string[] {
-  const { shipped_in: release, withdrawn: why } = move;
+  const { shipped_in: release, withdrawn: why, interrupts = [] } = move;
   return [
     ...(release === undefined || release === null
       ? []
@@ -87,6 +88,9 @@ function movingLines(move: Move): readonly string[] {
     ...(why === undefined || why === null
       ? []
       : [m.offline_withdrawn({ why })]),
+    ...(interrupts.length === 0
+      ? []
+      : [m.offline_stops({ services: listed(interrupts) })]),
     ...(move.changes ?? []).map(stepLine),
   ];
 }

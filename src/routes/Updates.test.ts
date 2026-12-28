@@ -56,6 +56,21 @@ describe("updating the stack from the settings screen", () => {
     }
   });
 
+  it("says what stops, and for what, above the steps", () => {
+    updating({ work: [planRecord] });
+    const shown = within(asked()).getByRole("region", {
+      name: m.update_plan_title(),
+    });
+    expect(
+      within(shown).getByText(
+        m.update_stops_backup({ services: "caddy, sonarr" }),
+      ),
+    ).toBeVisible();
+    expect(
+      within(shown).getByText(m.update_stops_proxy({ service: "caddy" })),
+    ).toBeVisible();
+  });
+
   // The yes is the same request, confirmed, and it carries whether what is
   // still coming down is let finish first or interrupted.
   it("moves on a yes under what was read, letting downloads finish where asked", async () => {
