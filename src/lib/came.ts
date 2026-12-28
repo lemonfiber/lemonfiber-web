@@ -197,13 +197,7 @@ function lifecycleLines(report: Lifecycle): readonly string[] {
       }),
     );
   }
-  if (report.forwarding !== undefined && report.forwarding !== null) {
-    lines.push(report.forwarding);
-  }
-  if (report.fencing !== undefined && report.fencing !== null) {
-    lines.push(report.fencing);
-  }
-  lines.push(...(report.unfenced ?? []));
+  lines.push(...shapedLines(report));
   for (const edit of report.stack_edits) {
     lines.push(m.came_edited({ path: edit.path }));
   }
@@ -212,6 +206,19 @@ function lifecycleLines(report: Lifecycle): readonly string[] {
     m.came_command({ command: report.command.join(" ") }),
   );
   return lines;
+}
+
+/** What could not be readied for the services, or was held back, each in the stack's own words. */
+function shapedLines(report: Lifecycle): readonly string[] {
+  return [
+    report.secured,
+    report.forwarding,
+    report.fencing,
+    ...(report.unfenced ?? []),
+    ...(report.unegressed ?? []),
+    report.rendering,
+    ...(report.unrendered ?? []),
+  ].filter((line) => line !== undefined && line !== null);
 }
 
 /** What one word of how the services stand says. */

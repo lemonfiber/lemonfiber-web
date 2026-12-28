@@ -234,6 +234,26 @@ describe("what a start, stop, switch, restart or fetch came to", () => {
     );
   });
 
+  it("passes on what a service goes without or waits for, in lemonfiber's words", () => {
+    const told = {
+      secured: "gluetun was started again to take up its credential.",
+      unegressed: ["seerr is held back: no egress can be written for it."],
+      rendering: "The engine did not say which group owns the render devices.",
+      unrendered: ["jellyfin starts without the host's render devices."],
+      passing: "the pass service has no image to run",
+    };
+    expect(said(told)).toStrictEqual(
+      expect.arrayContaining([
+        told.secured,
+        ...told.unegressed,
+        told.rendering,
+        ...told.unrendered,
+        m.bring_unpassed({ why: told.passing }),
+      ]),
+    );
+    expect(said({ secured: null, rendering: null })).toHaveLength(1);
+  });
+
   it("names a stack file that was changed by hand and left as it was", () => {
     expect(
       said({ stack_edits: [{ path: "compose.yaml", diff: "" }] }),

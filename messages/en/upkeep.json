@@ -792,6 +792,7 @@
   "bring_left_over": "The stack no longer has {service}. lemonfiber leaves it as it is, because it may hold something you want to keep. This removes it: {command}",
   "bring_cut_off": "The stack needed the addresses of its network, so {service} is cut off.",
   "bring_outside_fence": "Outside their fence, so nothing keeps them from the rest of your network: {names}. Start the whole stack to put each behind its fence.",
+  "bring_unpassed": "Nothing from the media server plays in a web browser for now, because the pass service that checks who may watch is left out: {why}.",
   "bring_left_stopped": "Stopped again, because they did not run before the update: {names}. Start their form to run them.",
   "bring_stayed_down": "{service} was stopped for the snapshot and not started again: {because}"
 }

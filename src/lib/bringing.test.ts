@@ -104,7 +104,16 @@ describe("what a start names beside the services", () => {
       m.bring_outside_fence({ names: "sonarr, radarr" }),
       "Live TV stops in a browser.",
     ]);
-    expect(strayLines({ unwatched: null })).toStrictEqual([]);
+    expect(strayLines({ unwatched: null, passing: null })).toStrictEqual([]);
+  });
+
+  it("says why nothing plays in a browser, once", () => {
+    const passing = "the pass service has no image to run";
+    expect(strayLines({ passing })).toStrictEqual([
+      m.bring_unpassed({ why: passing }),
+    ]);
+    const unwatched = `Live TV stops in a browser: ${passing}.`;
+    expect(strayLines({ passing, unwatched })).toStrictEqual([unwatched]);
   });
 });
 

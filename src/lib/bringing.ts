@@ -80,9 +80,12 @@ export function behindLines(moves: Lifecycle["moves"]): readonly string[] {
   return names.length === 0 ? [] : [m.bring_behind({ names: listed(names) })];
 }
 
-/** What a start left running that the project does not stand for, and why it matters. */
+/** What a start left running that the project does not stand for, and what it left out. */
 export function strayLines(
-  report: Pick<Lifecycle, "left_over" | "outside_fence" | "unwatched">,
+  report: Pick<
+    Lifecycle,
+    "left_over" | "outside_fence" | "passing" | "unwatched"
+  >,
 ): readonly string[] {
   const lines: string[] = (report.left_over ?? []).flatMap((one) => [
     m.bring_left_over({ service: one.service, command: one.remove }),
@@ -96,6 +99,8 @@ export function strayLines(
   }
   if (report.unwatched !== undefined && report.unwatched !== null) {
     lines.push(report.unwatched);
+  } else if (report.passing !== undefined && report.passing !== null) {
+    lines.push(m.bring_unpassed({ why: report.passing }));
   }
   return lines;
 }
