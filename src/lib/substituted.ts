@@ -91,6 +91,8 @@ export function substitutedLines(
     m.fill_setting({ setting: change.setting }),
     ...endedLines(report.ended, done, called),
   );
+  const signing = report.signing_in;
+  if (signing !== undefined && signing !== null) lines.push(signing);
   if (why !== undefined && why !== null && why !== "") {
     lines.push(m.fill_why({ why }));
   }

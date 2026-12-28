@@ -129,6 +129,10 @@ export function updateLines(report: Updated): readonly string[] {
   if (report.in_flight.length > 0) {
     lines.push(m.came_update_in_flight({ names: listed(report.in_flight) }));
   }
+  const interrupted = report.interrupted ?? [];
+  if (interrupted.length > 0) {
+    lines.push(m.came_update_interrupted({ names: listed(interrupted) }));
+  }
   if (report.held !== undefined && report.held.length > 0) {
     lines.push(m.came_update_held({ names: listed(report.held) }));
   }

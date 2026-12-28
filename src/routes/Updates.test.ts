@@ -57,7 +57,7 @@ describe("updating the stack from the settings screen", () => {
   });
 
   // The yes is the same request, confirmed, and it carries whether what is
-  // still coming down is let finish first.
+  // still coming down is let finish first or interrupted.
   it("moves on a yes under what was read, letting downloads finish where asked", async () => {
     const onask = vi.fn();
     updating({ work: [planRecord], onask, inflight: () => coming });
@@ -78,6 +78,7 @@ describe("updating the stack from the settings screen", () => {
       doing: "update",
       confirm: true,
       wait: false,
+      interrupt: true,
       offer: plan.offer,
       approved: [],
     });

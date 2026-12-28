@@ -80,6 +80,8 @@ export interface Arguments {
   readonly secret?: string;
   /** Whether anything still coming down is let finish first. */
   readonly wait?: boolean;
+  /** Whether an update goes ahead over what is still downloading. */
+  readonly interrupt?: boolean;
   /** Whether a run-and-exit service is run at once, whether or not it is due. */
   readonly now?: boolean;
   /** The person acted on, by the name they sign in as. */

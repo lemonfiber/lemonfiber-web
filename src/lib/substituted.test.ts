@@ -34,6 +34,13 @@ describe("what choosing a filler would come to", () => {
     ]);
   });
 
+  it("says what the choice means for inviting and signing in, in lemonfiber's words", () => {
+    const signing = "Plex signs people in itself, so nobody can be invited.";
+    expect(
+      substitutedLines({ ...wouldFill, signing_in: signing }, NONE_CALLED),
+    ).toContain(signing);
+  });
+
   it("names a part it could not stop or start, and why", () => {
     const unran = {
       ...wouldLeave,

@@ -139,7 +139,7 @@
               weight="firm"
               off={updater.busy || !given}
               onclick={() => {
-                updater.onask(yesTo(plan, true, approved));
+                updater.onask(yesTo(plan, "finish", approved));
                 landing();
               }}
             />
@@ -151,7 +151,13 @@
               weight="firm"
               off={updater.busy || !given}
               onclick={() => {
-                updater.onask(yesTo(plan, false, approved));
+                updater.onask(
+                  yesTo(
+                    plan,
+                    told.downloads.length > 0 ? "interrupt" : "unsaid",
+                    approved,
+                  ),
+                );
                 landing();
               }}
             />

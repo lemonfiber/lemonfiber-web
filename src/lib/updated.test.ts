@@ -113,6 +113,12 @@ describe("what an update would change, or changed", () => {
     ]);
   });
 
+  it("names each download it interrupted", () => {
+    expect(
+      updateLines({ ...plan, interrupted: ["Arrival.2016.2160p"] }),
+    ).toContain(m.came_update_interrupted({ names: "Arrival.2016.2160p" }));
+  });
+
   it("has words for every standing and every ending", () => {
     const quiet: Updated = { ...plan, changes: [], in_flight: [] };
     const states = ["current", "updated", "failed", "later"] as const;

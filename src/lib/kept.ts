@@ -94,7 +94,7 @@ export function restoreLines(report: Restored): readonly string[] {
     if (done.relocated !== undefined && done.relocated !== null) {
       lines.push(m.came_restore_repointed(done.relocated));
     }
-    return lines;
+    return [...lines, ...absentLines(report)];
   }
   const lines = [
     m.came_restore_would({
@@ -108,7 +108,15 @@ export function restoreLines(report: Restored): readonly string[] {
   }
   if (would.downgrade) lines.push(m.came_restore_downgrade());
   if (would.manifest.sensitive) lines.push(m.came_sensitive());
-  return lines;
+  return [...lines, ...absentLines(report)];
+}
+
+/** That the data location the restored settings name is not on this machine, where it is not. */
+function absentLines(report: Restored): readonly string[] {
+  const at = report.data_location;
+  return at === undefined || at === null || at.there
+    ? []
+    : [m.came_restore_data_absent({ path: at.path })];
 }
 
 /** What a bundle holds, how it was made, and where it is or would go. */
@@ -137,6 +145,7 @@ export function bundleLines(report: Bundled): readonly string[] {
       m.came_bundle_revealed({ names: listed(contents.terms.revealed) }),
     );
   }
+  lines.push(contents.terms.unreplaced);
   if (contents.missing.length > 0) {
     lines.push(m.came_bundle_missing({ names: listed(contents.missing) }));
   }

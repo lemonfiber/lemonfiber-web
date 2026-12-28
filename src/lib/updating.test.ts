@@ -178,20 +178,31 @@ describe("a plan read for a yes", () => {
   };
 
   it("is agreed to under its offer, naming the service where it moves one", () => {
-    expect(yesTo(whole, true, [])).toStrictEqual({
+    expect(yesTo(whole, "finish", [])).toStrictEqual({
       doing: "update",
       confirm: true,
       wait: true,
       offer: plan.offer,
       approved: [],
     });
-    expect(yesTo(alone, false, ["render@plex"])).toStrictEqual({
+    expect(yesTo(alone, "unsaid", ["render@plex"])).toStrictEqual({
       doing: "update",
       confirm: true,
       wait: false,
       offer: plan.offer,
       approved: ["render@plex"],
       service: "sonarr",
+    });
+  });
+
+  it("says the downloads named beside it are interrupted, where that was agreed to", () => {
+    const yes = yesTo(whole, "interrupt", []);
+    expect(yes).toMatchObject({ wait: false, interrupt: true });
+    expect(updating.given(yes)).toStrictEqual({
+      confirm: true,
+      wait: false,
+      interrupt: true,
+      offer: plan.offer,
     });
   });
 

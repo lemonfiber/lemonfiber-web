@@ -6,8 +6,8 @@
  * means, under an offer naming those steps. The yes is the same request,
  * confirmed, carrying that offer back, so it takes the steps that were read or
  * is refused where they have moved since; and it carries whether what the
- * download clients are still working on is let finish first where the plan
- * names anything they are.
+ * download clients are still working on is let finish first or interrupted,
+ * where the plan names anything they are.
  *
  * A plan that moves a part into a plugin of this build names each such move,
  * and the yes carries every approval those moves list, given apart from the
@@ -46,6 +46,8 @@ export type Update =
       readonly service?: string;
       readonly confirm: true;
       readonly wait: boolean;
+      /** Whether what was named as still downloading is interrupted. */
+      readonly interrupt?: true;
       /** The offer the steps agreed to were read under, as it named itself. */
       readonly offer: string;
       /** Every approval the moves list, given apart from the offer. */
@@ -57,7 +59,13 @@ export function givenForUpdate(update: Update): Arguments {
   const named = update.service === undefined ? {} : { service: update.service };
   return "confirm" in update
     ? approving(
-        { ...named, confirm: true, wait: update.wait, offer: update.offer },
+        {
+          ...named,
+          confirm: true,
+          wait: update.wait,
+          ...(update.interrupt === true ? { interrupt: true } : {}),
+          offer: update.offer,
+        },
         update.approved,
       )
     : named;
@@ -107,18 +115,26 @@ export function standingPlan(work: readonly Work[]): Plan | undefined {
 }
 
 /**
- * The yes to a plan, letting what is downloading finish first or not, with
- * every approval given apart from its offer.
+ * What the yes says of the downloads named beside it: they finish first, they
+ * are interrupted, or none was named, so nothing is said of any.
+ */
+export type Underway = "finish" | "interrupt" | "unsaid";
+
+/**
+ * The yes to a plan, with what becomes of the downloads named beside it and
+ * every approval given apart from its offer. Where none was named, lemonfiber
+ * refuses the update if something is downloading after all, and names it.
  */
 export function yesTo(
   plan: Plan,
-  wait: boolean,
+  underway: Underway,
   approved: readonly string[],
 ): Update {
   const agreed = {
     doing: "update",
     confirm: true,
-    wait,
+    wait: underway === "finish",
+    ...(underway === "interrupt" ? { interrupt: true as const } : {}),
     offer: plan.offer,
     approved,
   } as const;
