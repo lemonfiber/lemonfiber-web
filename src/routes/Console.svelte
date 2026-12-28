@@ -284,13 +284,13 @@
   /**
    * What a record that came to an end changes on the screen.
    *
-   * A run of the checks is the reading the checks screen draws, so one that
-   * came back replaces it. Anything else that changed a screen's reading has
-   * that screen read again. Applying a cleanup plan that ended without being
-   * applied has the disk screen read again, so the plan as it now stands is the
-   * one shown.
+   * What its job last said is put away. A run of the checks is the reading the
+   * checks screen draws, so one that came back replaces it. Anything else that
+   * changed a screen's reading has that screen read again, and so has the disk
+   * screen after a cleanup plan that ended without being applied.
    */
-  function settled(record: Work): void {
+  function settled(record: Work, job?: string): void {
+    if (record.at !== "adrift") stream.over(job);
     if (unapplied(record)) void askFor("storage");
     if (record.at !== "done") return;
     if (record.came.kind === "doctor") {

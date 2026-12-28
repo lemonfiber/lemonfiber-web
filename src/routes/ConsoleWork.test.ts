@@ -352,6 +352,33 @@ describe("what a wait says while it is still waiting", () => {
     expect(screen.queryByText(m.waiting_still())).toBeNull();
   });
 
+  it("is gone once that work has ended, whatever it came to", async () => {
+    console_({
+      sending: acting(accepted, undefined, [going, rendered]),
+      fetching: saying([framed("start", line, job)]),
+      pausing: atOnce,
+    });
+    await screen.findByText(line);
+    await press(wordOfDoing("up", false));
+
+    expect(await screen.findByText(m.eyebrow_finished())).toBeInTheDocument();
+    expect(screen.queryByText(line)).toBeNull();
+    expect(screen.queryByText(m.waiting_still())).toBeNull();
+  });
+
+  it("stays while this page has only lost track of that work", async () => {
+    const sending: Sending = (url, init) =>
+      url.includes("/api/jobs/")
+        ? Promise.reject(new Error("no route"))
+        : acting(accepted)(url, init);
+    console_({ sending, fetching: saying([framed("start", line, job)]) });
+    await screen.findByText(line);
+    await press(wordOfDoing("up", false));
+
+    expect(await screen.findByText(m.eyebrow_lost_track())).toBeInTheDocument();
+    expect(screen.getByText(line)).toBeInTheDocument();
+  });
+
   it("keeps only the newest of them", async () => {
     const older = "Still starting: sonarr, radarr — 5 seconds so far, of 180.";
     console_({
