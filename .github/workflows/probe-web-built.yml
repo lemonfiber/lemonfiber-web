@@ -1,0 +1,74 @@
+name: probe-web-built
+
+on:
+  push:
+    branches: [probe/web-today]
+
+permissions:
+  contents: read
+
+jobs:
+  built:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci --ignore-scripts
+
+      # The client arrives as a commit rather than as a published build, and it
+      # ships its build rather than its sources — so it builds when it is
+      # installed, and the hardened install above stops it. This runs that one
+      # build, by the commit the manifest pins, and no other package's.
+      - name: Build the client this surface is drawn through
+        run: npm run client
+
+      - name: Build, and say which wire version it speaks
+        run: |
+          npm run build
+          node scripts/declare.mjs
+
+      - name: Publish the tree at its own tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          RELEASE: v0.0.0-probe
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+
+          find dist -type f -printf "%s %p\n" | sort -k2; du -sb dist
+          if [ ! -s dist/app.json ]; then
+            echo "::error::the build declared no wire version, so nothing is publishable"
+            exit 1
+          fi
+
+          work="$(mktemp -d)"
+          cp -R dist/. "$work/"
+          cd "$work"
+          # The tree is embedded byte for byte, and Git for Windows rewrites a text
+          # file's line endings on checkout unless told otherwise.
+          printf '* -text\n' > .gitattributes
+
+          git init --quiet --initial-branch=built
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          # No parent: the tree is the whole of what this commit says, and its
+          # history is the source repository's, which is where history belongs.
+          git commit --quiet -m "The app as built at ${RELEASE}, from ${SHA}."
+
+          git push --force --quiet \
+            "https://x-access-token:${GH_TOKEN}@github.com/${REPOSITORY}.git" \
+            "HEAD:refs/heads/probe/web-built"
+
+          echo "::notice title=Published::built-${RELEASE} carries the app as built at ${RELEASE}."
