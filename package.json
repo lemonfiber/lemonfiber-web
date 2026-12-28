@@ -36,7 +36,7 @@
   },
   "dependencies": {
     "@lemonfiber/brand": "github:lemonfiber/brand#09457ab5db4cdb37bb09b09bb47623c911a0d53e",
-    "@lemonfiber/sdk-ts": "github:lemonfiber/sdk-ts#85a9b4552d41d63a4be0ea53a3356fb2de212407",
+    "@lemonfiber/sdk-ts": "github:lemonfiber/sdk-ts#ac3a0dcb45dae9be71df93f8f35db5b726e3f0b8",
     "hls.js": "1.7.5",
     "qrcode-generator": "2.0.4"
   },
