@@ -1,9 +1,10 @@
 import { render, screen } from "@testing-library/svelte";
-import { createRawSnippet } from "svelte";
+import { createRawSnippet, flushSync } from "svelte";
 import { describe, expect, it } from "vitest";
 import Item from "./Item.svelte";
 import { drawn } from "../lib/qr";
 import { everyState, toneFor, wordFor } from "../lib/state";
+import * as m from "../paraglide/messages.js";
 
 const actions = createRawSnippet(() => ({
   render: () => `<button type="button">Fix it for me</button>`,
@@ -67,6 +68,29 @@ describe("Item", () => {
     expect(
       screen.getByText("Two downloads are still coming down."),
     ).toBeInTheDocument();
+  });
+
+  it("says what it leaves behind it, and draws no list of that where it is not told", () => {
+    const lines = { named: "What it came to", said: ["Stopped: lidarr."] };
+    const { rerender } = render(Item, { ...stuck, lines });
+    expect(screen.queryByRole("list", { name: m.left_heading() })).toBeNull();
+    void rerender({
+      ...stuck,
+      lines: {
+        ...lines,
+        left: [
+          {
+            said: "A scheduled run of recyclarr is still going.",
+            act: "This command ends it sooner.",
+            command: "docker stop recyclarr-run",
+          },
+        ],
+      },
+    });
+    flushSync();
+    expect(
+      screen.getByRole("list", { name: m.left_heading() }),
+    ).toHaveTextContent("docker stop recyclarr-run");
   });
 
   it("lists what more there is to say, one fact a line, under its name", () => {

@@ -17,6 +17,7 @@
   "boot_earlier_unsaid": "An earlier start",
   "boot_checked": "Checked on {when}.",
   "boot_passed": "The stack came back, tunnel and forwarded port included.",
+  "boot_passed_unsettled": "The stack came back. Not everything that follows a start came through.",
   "boot_failed": "The stack, or its tunnel, did not come back.",
   "boot_waiting": "The rest came back, and one part waits for its install from this build.",
   "boot_outcome_other": "lemonfiber said something this console does not know how to show.",

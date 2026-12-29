@@ -11,7 +11,11 @@ describe("starting with the machine", () => {
       m.boot_started({ when: whenOf(1_791_400_000) }),
     ]);
     expect(told.entries).toStrictEqual([
-      { head: m.boot_after_latest(), lines: verificationLines(passed) },
+      {
+        head: m.boot_after_latest(),
+        lines: verificationLines(passed),
+        left: [],
+      },
     ]);
   });
 
@@ -40,6 +44,31 @@ describe("starting with the machine", () => {
 });
 
 describe("one check after a start", () => {
+  it("says each step after it that did not come through, and that the stack came back", () => {
+    const check: Verification = {
+      ...passed,
+      unsettled: [
+        {
+          step: "The proxy's routes",
+          why: "the proxy did not answer",
+          remedy: { action: "Start the stack", detail: "lemonfiber up" },
+        },
+      ],
+    };
+    expect(verificationLines(check)).toContain(m.boot_passed_unsettled());
+    expect(verificationLines(check)).not.toContain(m.boot_passed());
+    expect(bootReadout({ verified: check }).entries[0]?.left).toStrictEqual([
+      {
+        said: m.left_step({
+          step: "The proxy's routes",
+          why: "the proxy did not answer",
+        }),
+        act: "Start the stack",
+        command: "lemonfiber up",
+      },
+    ]);
+  });
+
   it("says what came back, the port, and what was said", () => {
     expect(verificationLines(passed)).toStrictEqual([
       m.boot_checked({ when: whenOf(passed.at) }),

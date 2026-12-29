@@ -1,10 +1,12 @@
 <script lang="ts">
   import Said from "./Said.svelte";
   import type { Snippet } from "svelte";
+  import Behind from "./Behind.svelte";
   import Code from "./Code.svelte";
   import Port from "./Port.svelte";
   import StateMark from "./StateMark.svelte";
   import WayOut from "./WayOut.svelte";
+  import type { Left } from "../lib/aftermath";
   import type { Coded } from "../lib/qr";
   import { sentenceOf, type Told } from "../lib/refused";
   import { toneFor, type State } from "../lib/state";
@@ -19,11 +21,16 @@
     /** The rest of it: what it means, or the refusal with its way out. */
     prose: Told;
     /**
-     * What it came to, one fact a line, and the name the list is read out
-     * under. Omitted where there is nothing more to say.
+     * What it came to, one fact a line, the name the list is read out under,
+     * and what it leaves behind it. Omitted where there is nothing more to say.
      */
     lines?:
-      { readonly named: string; readonly said: readonly string[] } | undefined;
+      | {
+          readonly named: string;
+          readonly said: readonly string[];
+          readonly left?: readonly Left[] | undefined;
+        }
+      | undefined;
     /**
      * What it came to that is handed to somebody, each drawn as a code under
      * the lines that carry its text. Omitted where there is nothing to hand.
@@ -69,6 +76,9 @@
           <li><Said text={line} /></li>
         {/each}
       </ul>
+      {#if lines.left !== undefined}
+        <Behind left={lines.left} />
+      {/if}
     {/if}
     {#if codes !== undefined && codes.length > 0}
       <ul class="codes">

@@ -8,6 +8,7 @@
 import { getContext, setContext } from "svelte";
 import { SvelteMap } from "svelte/reactivity";
 import type { Called } from "../lib/whose";
+import { leftBy, type Left } from "../lib/aftermath";
 import { linesOf } from "../lib/came";
 import type { Work } from "../lib/work";
 import * as m from "../paraglide/messages.js";
@@ -30,10 +31,11 @@ export function tellingHere(): Telling {
   return getContext<Telling | undefined>(TELLING) ?? (() => []);
 }
 
-/** The lines a record is drawn with, and the name they are read out under. */
+/** The lines a record is drawn with, the name they are read out under, and what it leaves. */
 interface Beside {
   readonly named: string;
   readonly said: readonly string[];
+  readonly left?: readonly Left[] | undefined;
 }
 
 /**
@@ -46,7 +48,11 @@ export function besideOf(
   called?: Called,
 ): Beside | undefined {
   if (work.at === "done") {
-    return { named: m.came_heading(), said: linesOf(work.came, called) };
+    return {
+      named: m.came_heading(),
+      said: linesOf(work.came, called),
+      left: leftBy(work.came),
+    };
   }
   const said = work.at === "under-way" ? telling(work.job) : [];
   return said.length === 0 ? undefined : { named: m.telling_heading(), said };
