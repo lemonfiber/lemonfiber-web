@@ -287,5 +287,14 @@
   "member_device_told": "This device is told too.",
   "member_device_declined": "Notifications are turned off for this page, so this device is not told.",
   "member_device_unanswered": "This device could not be set up to be told just now.",
-  "woke_said": "There is news from home."
+  "woke_said": "There is news from home.",
+  "restored_clause": "{clause}.",
+  "restored_stuck_title": "Not kept out",
+  "restored_stuck_prose": "They had left the household before the restore. The media server stays stopped, so that they cannot sign in.",
+  "restored_back_title": "Coming back",
+  "restored_back_prose": "Nobody could tell lemonfiber who left since the backup was made, so everybody it brings back is named here. Nobody can sign in until the stack is started. Before that, you can keep somebody out.",
+  "restored_administers": "Administers the media server",
+  "restored_asked": "Your choice",
+  "restored_let_in_title": "Let {name} back in?",
+  "restored_keep_out_title": "Keep {name} out?"
 }

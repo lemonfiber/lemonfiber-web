@@ -1,5 +1,6 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
+  "panel_restored": "After the restore",
   "panel_disk": "Disk",
   "panel_indexers": "Where things are found",
   "panel_fill_rate": "How fast the disk is filling",
