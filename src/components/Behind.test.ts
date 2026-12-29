@@ -42,7 +42,7 @@ describe("Behind", () => {
     for (const [at, command] of commands.entries()) {
       expect(
         screen.getByRole("figure", {
-          name: m.left_command({ at: at + 1, count: 2 }),
+          name: m.left_command({ at: at + 1 }),
         }),
       ).toHaveTextContent(command);
     }

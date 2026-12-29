@@ -7,6 +7,7 @@ import {
   automated,
   blind,
   booted,
+  passed,
   gathered,
   healing,
   notified,
@@ -128,6 +129,32 @@ describe("the machine's health, on the checks screen", () => {
     for (const line of healingReadout(healing).lines) {
       expect(within(region(m.panel_queue())).getByText(line)).toBeVisible();
     }
+  });
+
+  it("says beside the check after a start each step that did not come through, with its command", () => {
+    const step = "The proxy's routes";
+    const why = "the proxy did not answer";
+    const verified = {
+      ...passed,
+      unsettled: [
+        {
+          step,
+          why,
+          remedy: { action: "Start the stack", detail: "lemonfiber up" },
+        },
+      ],
+    };
+    render(Checks, {
+      diagnosis: undefined,
+      freshness: answered,
+      boot: { ok: true, value: { ...booted, verified } },
+    });
+    const panel = within(region(m.panel_boot()));
+    expect(panel.getByText(m.boot_passed_unsettled())).toBeVisible();
+    expect(panel.getByText(m.left_step({ step, why }))).toBeVisible();
+    expect(
+      panel.getByRole("figure", { name: "Start the stack" }),
+    ).toHaveTextContent("lemonfiber up");
   });
 
   it("says a watcher that does not answer is no all-clear, and why a reading could not be read", () => {

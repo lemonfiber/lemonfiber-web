@@ -28,7 +28,7 @@
           <Command
             label={one.commands.length === 1
               ? one.act
-              : m.left_command({ at: place + 1, count: one.commands.length })}
+              : m.left_command({ at: place + 1 })}
             text={command}
           />
         {/each}

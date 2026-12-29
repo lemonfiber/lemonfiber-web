@@ -256,7 +256,7 @@
   "left_heading": "What is left",
   "left_step": "{step}: {why}",
   "left_going": "A scheduled run of {service} is still going.",
-  "left_command": "Command {at} of {count}",
+  "left_command": "Command {at}",
   "left_going_ends": "It ends by itself. This command ends it sooner.",
   "came_backup_pruned": "Older backups removed to keep within the number kept: {names}",
   "came_backup_slow": "It moved {moved}, more than the {budget} a backup is meant to stay within, so the next one may take a while.",
