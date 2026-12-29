@@ -68,7 +68,7 @@
   let library = $state<Library>("container");
   let others = $state(false);
   let appetite = $state<Appetite>("problems-only");
-  let autostart = $state(true);
+  let autostart = $state(false);
 
   /**
    * The answer as the form stands, or nothing while any part of it is
@@ -361,6 +361,7 @@
         autostart = !autostart;
       }}
     />
+    <p class="caution"><Said text={m.wizard_autostart_off()} /></p>
   {/if}
 
   <div class="acts">

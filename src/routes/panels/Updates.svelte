@@ -19,6 +19,7 @@
     type Updater,
   } from "../../lib/updating";
   import { readingOf } from "../../lib/work";
+  import Marked from "./Marked.svelte";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
   import { besideOf, tellingHere } from "../telling";
@@ -107,6 +108,7 @@
           {#each rowsOf(plan.steps, (step) => step.service) as { key, row: step } (key)}
             <li>
               <Said text={stepLine(step)} />
+              <Marked service={step.service} name={step.service} />
               {#if movesApart(plan)}
                 <Action
                   acts="update"

@@ -36,6 +36,8 @@
   import type { Enterer } from "../lib/entering";
   import type { Moment, Stack } from "../lib/wire";
   import type { Controls } from "../lib/work";
+  import { holdEnterer } from "./enterers";
+  import { holdMarks } from "./marking";
   import * as m from "../paraglide/messages.js";
 
   interface Props {
@@ -108,6 +110,9 @@
     enterer,
     onretry,
   }: Props = $props();
+
+  holdMarks(() => programs);
+  holdEnterer(() => enterer);
 
   const said = $derived(saidOfFlow(flow));
   const graded = $derived(moment === undefined ? read : live);

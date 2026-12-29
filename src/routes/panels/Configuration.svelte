@@ -18,6 +18,7 @@
   } from "../../lib/configured";
   import { standingChange, type Configurer } from "../../lib/configuring";
   import type { Freshness } from "../../lib/freshness";
+  import { saidOfKey, type Values } from "../../lib/values";
   import { interruptedBy, wholeStack } from "../../lib/inflight";
   import { shortened } from "../../lib/machine";
   import { readingOf, titleOfDoing } from "../../lib/work";
@@ -30,6 +31,8 @@
   interface Props {
     /** Every setting, or why they could not be read. */
     settings: Reading<Configured> | undefined;
+    /** What the settings read says each one is for, or why it could not be read. */
+    values?: Reading<Values> | undefined;
     /** When this panel's source last answered. */
     freshness: Freshness;
     /**
@@ -39,7 +42,7 @@
     configurer?: Configurer | undefined;
   }
 
-  let { settings, freshness, configurer }: Props = $props();
+  let { settings, values, freshness, configurer }: Props = $props();
 
   /** What each job says while it runs. */
   const telling = tellingHere();
@@ -111,10 +114,19 @@
   {#if configured !== undefined}
     <ul class="settings" aria-label={m.config_settings()}>
       {#each rowsOf(short.of(configured.settings), (setting) => setting.key) as { key, row: setting } (key)}
+        {const description = $derived(
+          saidOfKey(
+            values?.ok === true ? values.value : undefined,
+            setting.key,
+          ),
+        )}
         <li class="setting">
           <div class="row">
             <div class="words">
               <p class="key">{setting.key}</p>
+              {#if description !== undefined}
+                <p class="prose">{description}</p>
+              {/if}
               <p class="prose">{setting.value}</p>
               <p class="note">{originWords(setting.origin)}</p>
             </div>

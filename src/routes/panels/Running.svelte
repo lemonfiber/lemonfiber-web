@@ -35,6 +35,7 @@
     type Controls,
     type Work,
   } from "../../lib/work";
+  import Wanting from "./Wanting.svelte";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
 
@@ -295,6 +296,9 @@
             }}
           />
         {/snippet}
+        {#snippet wanting()}
+          <Wanting work={one} />
+        {/snippet}
         <Item
           state={read.state}
           eyebrow={read.eyebrow}
@@ -303,6 +307,7 @@
             : titleOfDoing(one.doing, one.scoped)}
           prose={read.prose}
           lines={besideOf(one, telling)}
+          more={wanting}
           actions={dropping}
         />
       {:else}

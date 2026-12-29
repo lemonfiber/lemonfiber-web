@@ -18,6 +18,7 @@
  * words around them live in `messages/`.
  */
 import type { ByKind } from "@lemonfiber/sdk-ts";
+import { descriptionOf } from "./described";
 import { listed } from "./listed";
 import { unvettedLines } from "./unvetted";
 import { stillHeldLines } from "./waiting";
@@ -48,6 +49,20 @@ type Entered = NonNullable<Values["entered"]>;
 /** Whether lemonfiber said something here. */
 function said(text: string | null | undefined): text is string {
   return text !== undefined && text !== null && text !== "";
+}
+
+/**
+ * What the setting the settings file holds under `key` is for, where the read
+ * lists it, by its own name or by the key it is held under, and says.
+ */
+export function saidOfKey(
+  read: Values | undefined,
+  key: string,
+): string | undefined {
+  const listing = read?.settings.find(
+    (one) => one.name === key || one.environment === key,
+  );
+  return listing === undefined ? undefined : descriptionOf(listing);
 }
 
 /** Whose a setting or a secret is. */

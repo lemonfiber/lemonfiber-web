@@ -420,19 +420,28 @@ describe("walking the steps", () => {
     ]);
   });
 
-  it("sends whether the stack starts on boot", async () => {
-    const { sent } = walked({
-      "/api/setup": on("autostart"),
-      "/api/setup/answer": reviewing,
-    });
-    await screen.findByRole("heading", { name: titleOfStep("autostart") });
-    await press(m.wizard_autostart_on());
-    await press(m.action_wizard_continue());
-    await screen.findByRole("heading", { name: titleOfStep("review") });
-    expect(sentTo(sent, "/api/setup/answer")).toStrictEqual([
-      '{"autostart":false}',
-    ]);
-  });
+  it.each([
+    [0, false],
+    [1, true],
+  ])(
+    "asks whether the stack starts on boot with no taken, says what no means, and after %i presses sends %s",
+    async (presses, said) => {
+      const { sent } = walked({
+        "/api/setup": on("autostart"),
+        "/api/setup/answer": reviewing,
+      });
+      await screen.findByRole("heading", { name: titleOfStep("autostart") });
+      expect(screen.getByText(m.wizard_autostart_off())).toBeVisible();
+      for (let at = 0; at < presses; at += 1) {
+        await press(m.wizard_autostart_on());
+      }
+      await press(m.action_wizard_continue());
+      await screen.findByRole("heading", { name: titleOfStep("review") });
+      expect(sentTo(sent, "/api/setup/answer")).toStrictEqual([
+        JSON.stringify({ autostart: said }),
+      ]);
+    },
+  );
 
   it("offers no form for a question asked in a word this page has no word for, and sends nothing for it", async () => {
     const asked = "drawing" as Unlisted;
