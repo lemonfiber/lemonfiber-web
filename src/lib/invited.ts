@@ -2,28 +2,25 @@
  * What offering somebody an account came to, and the household as an act on
  * it left it, in lines a record can carry.
  *
- * An invitation answers with the name they sign in as, the one address to send
- * them, the link the companion app opens it at or why there is none, the
- * address that turns it down, how long the offer stands, and what it wrote on
- * the account, including
- * whether the request service could be held to the same limit yet; unclaimed
- * offers withdrawn and reset accounts switched off on the way past are named
- * rather than done quietly. Saying what somebody may ask for, and letting a
+ * An invitation answers with the name they sign in as, how long the offer
+ * stands and what it wrote on the account, including whether the request
+ * service could be held to the same limit yet; unclaimed offers withdrawn and
+ * reset accounts switched off on the way past are named rather than done
+ * quietly. What there is to pass on is told in `./passing`. A new way in also
+ * says where the person was signed out, and where not. Saying what somebody may ask for, and letting a
  * request through or turning it down, answer with the household as it now
  * stands. A record of each of those acts is headed here too.
  *
  * What lemonfiber writes into a report, such as an address, a caution or what a
  * limit is and is not, is its own and is passed through unchanged. The words
- * around them live in `messages/`. Each address and link is also offered as a
- * code drawn from exactly the text lemonfiber gave.
+ * around them live in `messages/`.
  */
 import type { ByKind } from "@lemonfiber/sdk-ts";
 import { saidOfPolicy, wordOfUnrated } from "./household";
+import { stamped } from "./instant";
 import { listed } from "./listed";
 import { obstacleLines } from "./obstacle";
-import type { Coded } from "./qr";
 import type { Tending } from "./requested";
-import { said } from "./said";
 import * as m from "../paraglide/messages.js";
 
 /** An account offered to somebody, or what offering one would make. */
@@ -68,25 +65,43 @@ function linkedWords(linked: Linked): string | undefined {
   }
 }
 
+/** What an offer or a new way in made, or would make, in one line. */
+function leadWords({ name, rehearsed, standing }: Invited): string {
+  if (!rehearsed) return standingWords(name, standing);
+  return standing === "reset"
+    ? m.came_reissue_would({ name })
+    : m.came_invite_would({ name });
+}
+
+/** One place a new way in signs somebody out of, or does not. */
+type SignedOut = Invited["signed_out"][number];
+
+/** How soon a place is read: where they are still signed in, then what is not known. */
+function readingPlace({ how }: SignedOut): number {
+  if (how === "still-signed-in") return 0;
+  return how === "signed-out" ? 2 : 1;
+}
+
+/** Where a new way in signed somebody out and where not, in the stack's words. */
+function signedOutLines(report: Invited): readonly string[] {
+  return report.signed_out
+    .toSorted((one, other) => readingPlace(one) - readingPlace(other))
+    .map((place) => place.said);
+}
+
+/** Whether a new way in may have left somebody signed in at one place or more. */
+export function maybeSignedIn(report: Invited): boolean {
+  return (
+    !report.rehearsed &&
+    report.signed_out.some((place) => place.how !== "signed-out")
+  );
+}
+
 /** What offering somebody an account came to, line by line. */
 export function invitationLines(report: Invited): readonly string[] {
-  const lines = report.rehearsed
-    ? [m.came_invite_would({ name: report.name })]
-    : [standingWords(report.name, report.standing)];
-  lines.push(
-    m.came_invite_address({
-      address: report.address,
-      hours: String(report.hours),
-    }),
-  );
-  if (said(report.caution)) lines.push(report.caution);
-  if (said(report.join)) {
-    lines.push(m.came_invite_join({ join: report.join }));
-  } else if (said(report.unjoinable)) {
-    lines.push(report.unjoinable);
-  }
-  if (said(report.decline)) {
-    lines.push(m.came_invite_decline({ decline: report.decline }));
+  const lines = [leadWords(report), ...signedOutLines(report)];
+  if (!stamped(report.link_until)) {
+    lines.push(m.came_invite_hours({ hours: String(report.hours) }));
   }
   const { applied } = report;
   if (applied !== undefined && applied !== null) {
@@ -107,23 +122,6 @@ export function invitationLines(report: Invited): readonly string[] {
     lines.push(m.came_invite_suspended({ names: listed(report.suspended) }));
   }
   return lines;
-}
-
-/** What an invitation hands to somebody, each as the code that carries it. */
-export function invitationCodes(report: Invited): readonly Coded[] {
-  const codes: Coded[] = [
-    { text: report.address, label: m.came_invite_address_said() },
-  ];
-  if (said(report.join)) {
-    codes.push({ text: report.join, label: m.came_invite_join_said() });
-  }
-  if (said(report.decline)) {
-    codes.push({
-      text: report.decline,
-      label: m.came_invite_decline_said(),
-    });
-  }
-  return codes;
 }
 
 /** The household as an act on it left it, line by line. */

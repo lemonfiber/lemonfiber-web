@@ -2,28 +2,26 @@ import { describe, expect, it } from "vitest";
 import { linesOf } from "./came";
 import {
   householdLines,
-  invitationCodes,
   invitationLines,
+  maybeSignedIn,
   type Housed,
   type Invited,
 } from "./invited";
 import { saidOfPolicy } from "./household";
 import { requestsUnreachable } from "../api/obstacles";
 import {
-  claimAt,
-  declineAt,
   filtering,
   joinable,
-  joinAt,
-  noJoin,
   offered,
   reissued,
-  unjoinable,
+  reissuedPlainly,
   wouldOffer,
+  wouldReissue,
 } from "../api/invitations";
+import { readingOf, recordOf } from "./work";
 import * as m from "../paraglide/messages.js";
 
-const address = m.came_invite_address({ address: claimAt, hours: "72" });
+const standing = m.came_invite_hours({ hours: "72" });
 
 /** A house that waits on the operator for everything, as a ruling left it. */
 const household: Housed = {
@@ -49,7 +47,7 @@ describe("what offering an account came to", () => {
   it("says what it would make, where to send them, and on what terms", () => {
     expect(invitationLines(wouldOffer)).toStrictEqual([
       m.came_invite_would({ name: "Sam" }),
-      address,
+      standing,
       m.came_invite_limit({ limit: "12 and under" }),
       m.unrated_held_back(),
       filtering,
@@ -60,7 +58,7 @@ describe("what offering an account came to", () => {
   it("says the account was made once it was", () => {
     expect(invitationLines(offered)).toStrictEqual([
       m.came_invite_made({ name: "Sam" }),
-      address,
+      standing,
       m.came_invite_limit({ limit: "12 and under" }),
       m.unrated_held_back(),
       filtering,
@@ -70,7 +68,7 @@ describe("what offering an account came to", () => {
   it("says a password was taken off, and where a new one is set", () => {
     expect(invitationLines(reissued)).toStrictEqual([
       m.came_invite_reset({ name: "Kit" }),
-      address,
+      standing,
     ]);
   });
 
@@ -95,33 +93,13 @@ describe("what offering an account came to", () => {
     } as unknown as Invited;
     expect(invitationLines(later)).toStrictEqual([
       m.came_invite_other({ name: "Kit" }),
-      address,
+      standing,
       m.came_invite_link_other(),
     ]);
   });
 
-  it("says the link the companion app opens it at, and where it is turned down", () => {
-    expect(invitationLines(joinable).slice(0, 4)).toStrictEqual([
-      m.came_invite_made({ name: "Sam" }),
-      address,
-      m.came_invite_join({ join: joinAt }),
-      m.came_invite_decline({ decline: declineAt }),
-    ]);
-  });
-
-  it("says why there is no join link, in lemonfiber's words", () => {
-    expect(invitationLines(unjoinable).slice(0, 4)).toStrictEqual([
-      m.came_invite_made({ name: "Sam" }),
-      address,
-      noJoin,
-      m.came_invite_decline({ decline: declineAt }),
-    ]);
-  });
-
-  it("passes lemonfiber's caution on as it is", () => {
-    const caution =
-      "The media server is older than the one this was tested on.";
-    expect(invitationLines({ ...reissued, caution })).toContain(caution);
+  it("leaves how long the offer stands to its link, where there is one", () => {
+    expect(invitationLines(joinable)).not.toContain(standing);
   });
 
   it("says the request service could not be told about them yet", () => {
@@ -143,7 +121,7 @@ describe("what offering an account came to", () => {
     };
     expect(invitationLines(unlimited)).toStrictEqual([
       m.came_invite_made({ name: "Sam" }),
-      address,
+      standing,
       m.unrated_let_through(),
       filtering,
       m.came_invite_unheld(),
@@ -158,26 +136,57 @@ describe("what offering an account came to", () => {
     };
     expect(invitationLines(tidied)).toStrictEqual([
       m.came_invite_reset({ name: "Kit" }),
-      address,
+      standing,
       m.came_invite_withdrawn({ names: "Rory, Lou" }),
       m.came_invite_suspended({ names: "Max" }),
     ]);
   });
 });
 
-describe("what an invitation hands to somebody", () => {
-  it("is the sign-in address, the join link and the decline address, as lemonfiber gave them", () => {
-    expect(invitationCodes(joinable)).toStrictEqual([
-      { text: claimAt, label: m.came_invite_address_said() },
-      { text: joinAt, label: m.came_invite_join_said() },
-      { text: declineAt, label: m.came_invite_decline_said() },
+describe("what a new way in came to", () => {
+  it("says what one after a lost device would come to, place by place", () => {
+    expect(invitationLines(wouldReissue).slice(0, 3)).toStrictEqual([
+      m.came_reissue_would({ name: "Kit" }),
+      "Every device is signed out of the media server.",
+      "Everybody signs in again where the household asks for titles.",
+    ]);
+    expect(maybeSignedIn(wouldReissue)).toBe(false);
+  });
+
+  it("says first where somebody is still signed in, then what is not known", () => {
+    expect(invitationLines(reissuedPlainly)).toStrictEqual([
+      m.came_invite_reset({ name: "Kit" }),
+      "They are still signed in where the household asks for titles.",
+      "Whether lemonfiber signed them out could not be told.",
+      "Every device is signed out of the media server.",
     ]);
   });
 
-  it("is the sign-in address alone where lemonfiber gave nothing else", () => {
-    expect(invitationCodes(offered)).toStrictEqual([
-      { text: claimAt, label: m.came_invite_address_said() },
-    ]);
+  it("never reads as signed out everywhere where one place says otherwise", () => {
+    expect(maybeSignedIn(reissuedPlainly)).toBe(true);
+    const [out] = reissuedPlainly.signed_out;
+    expect(
+      maybeSignedIn({
+        ...reissuedPlainly,
+        signed_out: out === undefined ? [] : [out],
+      }),
+    ).toBe(false);
+    const read = (report: Invited) =>
+      readingOf(
+        recordOf(
+          "1",
+          "reissue",
+          false,
+          { name: "Kit" },
+          { at: "settled", came: { kind: "invitation", report } },
+        ),
+      );
+    expect(read(reissuedPlainly)).toStrictEqual({
+      state: "part",
+      eyebrow: m.eyebrow_signed_in(),
+      prose: m.work_signed_in({ name: "Kit" }),
+    });
+    expect(read(reissued).state).toBe("known");
   });
 });
 

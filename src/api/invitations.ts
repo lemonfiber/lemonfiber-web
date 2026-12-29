@@ -36,8 +36,10 @@ export const wouldOffer: Invited = {
   linked: "not-tried",
   name: "Sam",
   rehearsed: true,
+  signed_out: [],
   standing: "made",
   suspended: [],
+  with_code: false,
   withdrawn: [],
 };
 
@@ -60,12 +62,15 @@ export const reissued: Invited = {
 export const joinAt =
   "lemonfiber://join?address=https%3A%2F%2Flemonfiber.local%3A8443&fingerprint=00&stack=c1d2e3f4a5b6&name=Sam&expires=1790000000&claim=9c1e";
 
-/** The one address Sam's offer is turned down at. */
-export const declineAt = [
+/** Until when Sam's personal link is good. */
+export const linkUntil = 1_798_572_800;
+
+/** The page where Sam chooses a password or declines. */
+export const linkAt = [
   "http:",
   "",
   "lemonfiber.local:5056",
-  "decline",
+  "invitation",
   "4b2d",
 ].join("/");
 
@@ -73,17 +78,74 @@ export const declineAt = [
 export const noJoin =
   "There is no join link, because the web interface has not been served encrypted on your network.";
 
-/** The account made, with the link the app opens it at and where it is turned down. */
+/** The account made, with the link the app opens it at and the one a browser does. */
 export const joinable: Invited = {
   ...offered,
-  decline: declineAt,
+  encrypted: true,
+  link: linkAt,
+  link_until: linkUntil,
   join: joinAt,
 };
 
 /** The account made with no join link, and why. */
 export const unjoinable: Invited = {
   ...offered,
-  decline: declineAt,
+  encrypted: false,
+  link: linkAt,
+  link_until: linkUntil,
   join: null,
   unjoinable: noJoin,
+};
+
+/** The one-time code Sam types on a television. */
+export const typedCode = "bcdfghjkmn";
+
+/** The account made, with a one-time code beside its links. */
+export const withCode: Invited = {
+  ...joinable,
+  code: typedCode,
+  with_code: true,
+};
+
+/** Kit's new way in after a lost device, read with nothing changed. */
+export const wouldReissue: Invited = {
+  ...reissued,
+  rehearsed: true,
+  signed_out: [
+    {
+      how: "signed-out",
+      place: "media-server",
+      said: "Every device is signed out of the media server.",
+    },
+    {
+      how: "signed-out",
+      place: "request-service",
+      said: "Everybody signs in again where the household asks for titles.",
+    },
+  ],
+};
+
+/** Kit's new way in, given without saying that a device is lost. */
+export const reissuedPlainly: Invited = {
+  ...reissued,
+  link: linkAt,
+  link_until: linkUntil,
+  encrypted: false,
+  signed_out: [
+    {
+      how: "signed-out",
+      place: "media-server",
+      said: "Every device is signed out of the media server.",
+    },
+    {
+      how: "not-known",
+      place: "lemonfiber",
+      said: "Whether lemonfiber signed them out could not be told.",
+    },
+    {
+      how: "still-signed-in",
+      place: "request-service",
+      said: "They are still signed in where the household asks for titles.",
+    },
+  ],
 };

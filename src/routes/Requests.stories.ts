@@ -6,7 +6,9 @@ import {
   letThrough,
   madeOffer,
   madeRemoval,
+  codedOffer,
   readOffer,
+  readRenewal,
   readRemoval,
   signedInKit,
   tender,
@@ -135,11 +137,16 @@ export const WhatRunningItCameTo: Story = {
 };
 
 /**
- * Taking a password off has nothing to read first, so what it does is asked
- * before anything is sent.
+ * What a new way in after a lost device would sign Kit out of, read before the
+ * yes with nothing changed.
  */
-export const BeforeANewPassword: Story = {
-  args: { tender: { ...tender, asked: { doing: "reissue", name: "Kit" } } },
+export const ANewWayInRead: Story = {
+  args: { tender: { ...tender, work: [readRenewal] } },
+};
+
+/** An account made, with each link and code there is to pass on. */
+export const WhatThereIsToPassOn: Story = {
+  args: { tender: { ...tender, work: [codedOffer] } },
 };
 
 /**

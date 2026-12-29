@@ -2,6 +2,7 @@
   import Action from "../../components/Action.svelte";
   import Field from "../../components/Field.svelte";
   import GetsIn from "./GetsIn.svelte";
+  import Renewing from "./Renewing.svelte";
   import Limiting from "./Limiting.svelte";
   import Watchable from "./Watchable.svelte";
   import Handing from "./Handing.svelte";
@@ -9,7 +10,12 @@
   import { A_SECOND } from "../../lib/instant";
   import { getsIn } from "../../lib/wayin";
   import { nameOfRequest } from "../../lib/standing";
-  import { standingHandoff, type Limits, type Tender } from "../../lib/tending";
+  import {
+    standingHandoff,
+    type Limits,
+    type Renewal,
+    type Tender,
+  } from "../../lib/tending";
   import type { Member } from "../../lib/wire";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
@@ -31,13 +37,18 @@
   /** Their limits, as what is open for them. */
   const LIMITS = Symbol("limits");
 
-  /** What is open for them: their limits, or one request being turned down. */
-  let open = $state<typeof LIMITS | string | undefined>(undefined);
+  /** A new way in for them, as what is open for them. */
+  const RENEWAL = Symbol("renewal");
+
+  /** What is open for them: their limits, a new way in, or one request being turned down. */
+  let open = $state<typeof LIMITS | typeof RENEWAL | string | undefined>(
+    undefined,
+  );
 
   /** Why a request is being turned down, as typed. */
   let reason = $state("");
 
-  const silent = $derived(tender.busy || tender.asked !== undefined);
+  const silent = $derived(tender.busy);
   const handoff = $derived(standingHandoff(tender.work, member.name));
 
   const way = $derived(getsIn(member, Date.now() / A_SECOND));
@@ -55,7 +66,7 @@
 
 <!--
   How one person gets in, and what can be done for them: let each request waiting on the operator
-  through, or turn it down with a reason; let them set a new password; say
+  through, or turn it down with a reason; give them a new way in; say
   what they may ask for; hand them a device, with a code for each app and the
   steps to sign in; read what taking them out would cost; and see what they
   can watch.
@@ -70,7 +81,7 @@
     label={m.action_reissue({ name: member.name })}
     off={silent}
     onclick={() => {
-      tender.onask({ doing: "reissue", name: member.name });
+      open = RENEWAL;
     }}
   />
 {/snippet}
@@ -179,6 +190,20 @@
       }}
     />
   </div>
+
+  {#if open === RENEWAL}
+    <Renewing
+      name={member.name}
+      {silent}
+      onrenew={(renewal: Renewal) => {
+        tender.onask({ doing: "reissue", ...renewal });
+        open = undefined;
+      }}
+      onleave={() => {
+        open = undefined;
+      }}
+    />
+  {/if}
 
   {#if handoff !== undefined}
     <Handing {handoff} {silent} onagain={handOver} />

@@ -88,7 +88,6 @@ export type { Undone } from "./undone";
 export type { Offered, Repaired } from "./repaired";
 import {
   householdLines,
-  invitationCodes,
   invitationLines,
   type Housed,
   type Invited,
@@ -388,12 +387,11 @@ export function linesOf(
 }
 
 /**
- * What a record of finished work hands to somebody, each as the code that
- * carries it: an invitation's addresses and link, and the address a hand-off
- * points at. Anything else hands nothing over.
+ * What a record of finished work hands to somebody, as the code that carries
+ * it: the address a hand-off points at. What an invitation gives to pass on is
+ * told in `./passing`. Anything else hands nothing over.
  */
 export function codesOf(came: Came): readonly Coded[] {
-  if (came.kind === "invitation") return invitationCodes(came.report);
   if (came.kind === "handoff") return handoffCodes(came.report);
   return [];
 }

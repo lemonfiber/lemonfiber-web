@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { placeChangedBy, placeReadAgain } from "./rereading";
+import { placeChangedBy, placeReadAgain, placeToRead } from "./rereading";
+import type { Work } from "./work";
 import { enteredKey } from "../api/entered";
 import { forgotten, guardKept, hosted, removed } from "../api/removals";
 import { reclaimedRoom } from "../api/spaces";
@@ -94,5 +95,36 @@ describe("which screen is read again once a piece of work ended", () => {
     expect(
       placeReadAgain({ kind: "settings", report: madeClear }, "overview"),
     ).toBe("settings");
+  });
+});
+
+describe("which screen a piece of work that ended is read again for", () => {
+  const refused = (doing: Work["doing"]): Work => ({
+    id: "1",
+    doing,
+    scoped: false,
+    given: {},
+    at: "declined",
+    said: "Not now.",
+  });
+
+  it("is the one its answer changed", () => {
+    const came = { kind: "stored", report: forgotten } as const;
+    const done: Work = {
+      id: "2",
+      doing: "forget",
+      scoped: false,
+      given: {},
+      at: "done",
+      job: undefined,
+      came,
+    };
+    expect(placeToRead(done, "overview")).toBe("storage");
+  });
+
+  it("is the disk or the household where a refusal may have left it changed, and none otherwise", () => {
+    expect(placeToRead(refused("cleanup-apply"), "overview")).toBe("storage");
+    expect(placeToRead(refused("reissue"), "overview")).toBe("requests");
+    expect(placeToRead(refused("invite"), "overview")).toBeUndefined();
   });
 });

@@ -48,8 +48,7 @@
   import { agreedStop, type Offered } from "../lib/restarting";
   import { agreedStart, type Unanswered } from "../lib/offline";
   import { stoppingForms } from "../lib/inflight";
-  import { placeReadAgain } from "../lib/rereading";
-  import { unapplied } from "../lib/cleaning";
+  import { placeToRead } from "../lib/rereading";
   import { ours, pathOf, placeAt, type Place } from "../lib/places";
   import { consoleMenu } from "../lib/route";
   import type { Diagnosis, Forms, Household, Logged, Stack } from "../lib/wire";
@@ -286,18 +285,16 @@
    *
    * What its job last said is put away. A run of the checks is the reading the
    * checks screen draws, so one that came back replaces it. Anything else that
-   * changed a screen's reading has that screen read again, and so has the disk
-   * screen after a cleanup plan that ended without being applied.
+   * changed a screen's reading has that screen read again, and so has one
+   * whose reading work that ended without an answer may have changed.
    */
   function settled(record: Work, job?: string): void {
     if (record.at !== "adrift") stream.over(job);
-    if (unapplied(record)) void askFor("storage");
-    if (record.at !== "done") return;
-    if (record.came.kind === "doctor") {
+    if (record.at === "done" && record.came.kind === "doctor") {
       diagnosis = noted("checks", { ok: true, value: record.came.report });
       return;
     }
-    const changed = placeReadAgain(record.came, place);
+    const changed = placeToRead(record, place);
     if (changed !== undefined) void askFor(changed);
   }
 
