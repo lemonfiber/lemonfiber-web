@@ -17,6 +17,7 @@
   } from "../../lib/upkeep";
   import { servicesOf, type Stack } from "../../lib/wire";
   import { readingOf } from "../../lib/work";
+  import Marked from "./Marked.svelte";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
   import { refusedBy } from "../../lib/refused";
@@ -148,7 +149,10 @@
     <ul class="archives" aria-label={m.backups_services()}>
       {#each rowsOf(each, (service) => service.id) as { key, row: service } (key)}
         <li class="archive">
-          <p class="name">{service.name}</p>
+          <div>
+            <p class="name">{service.name}</p>
+            <Marked service={service.id} name={service.name} />
+          </div>
           <Action
             acts="backup"
             label={m.action_backup_one({ name: service.name })}

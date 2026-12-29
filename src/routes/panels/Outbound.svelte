@@ -15,6 +15,7 @@
     type Leaving,
   } from "../../lib/leaving";
   import { SHORT_DETAILED, Shortening } from "../../lib/shortening.svelte";
+  import Marked from "./Marked.svelte";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
   import { refusedBy } from "../../lib/refused";
@@ -115,6 +116,7 @@
         {#each shortTheirs.of(leaving.theirs) as one, at (at)}
           <li>
             <h4>{one.service}</h4>
+            <Marked service={one.service} name={one.service} />
             <ul class="lines">
               {#each theirsLines(one) as line, said (said)}
                 <li><Said text={line} /></li>

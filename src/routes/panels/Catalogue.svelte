@@ -13,6 +13,7 @@
   } from "../../lib/catalogue";
   import type { Freshness } from "../../lib/freshness";
   import { SHORT_DETAILED, Shortening } from "../../lib/shortening.svelte";
+  import Marked from "./Marked.svelte";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
   import { refusedBy } from "../../lib/refused";
@@ -78,6 +79,7 @@
       {#each rowsOf(short.of(held.services), (service) => service.id) as { key, row: service } (key)}
         <li>
           <h3>{service.name}</h3>
+          <Marked service={service.id} name={service.name} />
           <ul class="lines">
             {#each serviceLines(service, origins) as line, at (at)}
               <li><Said text={line} /></li>

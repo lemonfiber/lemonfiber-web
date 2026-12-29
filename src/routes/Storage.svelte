@@ -20,6 +20,7 @@
   import type { Letter } from "../lib/seeding";
   import type { Keeper } from "../lib/upkeep";
   import type { Diagnosis, Disk, Stack } from "../lib/wire";
+  import { holdMarks } from "./marking";
   import * as m from "../paraglide/messages.js";
 
   interface Props {
@@ -101,6 +102,8 @@
     cleaning,
     copying,
   }: Props = $props();
+
+  holdMarks(() => keeping?.services);
 </script>
 
 <!--

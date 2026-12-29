@@ -13,6 +13,7 @@
   } from "../../lib/scheduled";
   import { standingRun, type Runner } from "../../lib/scheduling";
   import { readingOf, titleOfDoing } from "../../lib/work";
+  import Marked from "./Marked.svelte";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
   import { besideOf, tellingHere } from "../telling";
@@ -65,8 +66,11 @@
           ? undefined
           : { named: m.scheduled_lines(), said: lines },
     })}
+    {#snippet marked()}
+      <Marked service={one.id} name={one.name} />
+    {/snippet}
     {#if runner === undefined}
-      <Item {...item} />
+      <Item {...item} more={marked} />
     {:else}
       {#snippet running()}
         <Action
@@ -79,7 +83,7 @@
           }}
         />
       {/snippet}
-      <Item {...item} actions={running} />
+      <Item {...item} more={marked} actions={running} />
     {/if}
   {/each}
 

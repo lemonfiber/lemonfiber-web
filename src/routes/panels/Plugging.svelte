@@ -6,6 +6,7 @@
   import { standingPlug, type Plug, type Plugger } from "../../lib/plugging";
   import { readingOf, titleOfDoing } from "../../lib/work";
   import PlugOffer from "./PlugOffer.svelte";
+  import Wanting from "./Wanting.svelte";
   import { besideOf, tellingHere } from "../telling";
   import type { Called } from "../../lib/whose";
   import * as m from "../../paraglide/messages.js";
@@ -107,12 +108,16 @@
         }}
       />
     {/snippet}
+    {#snippet wanting()}
+      <Wanting work={one} />
+    {/snippet}
     <Item
       state={said.state}
       eyebrow={said.eyebrow}
       title={titleOfDoing(one.doing, one.scoped)}
       prose={said.prose}
       lines={besideOf(one, telling, called)}
+      more={wanting}
       actions={dropping}
     />
   {/each}

@@ -61,6 +61,9 @@
   import type { PluginCatalogue } from "../lib/catalogued";
   import type { Vocabulary } from "../lib/glossary";
   import type { Definer } from "./defining.svelte";
+  import { holdEnterer } from "./enterers";
+  import { holdMarks } from "./marking";
+  import type { Stack as Services } from "../lib/wire";
   import * as m from "../paraglide/messages.js";
 
   interface Props {
@@ -82,6 +85,8 @@
     standing?: Reading<Standing> | undefined;
     /** What each service is for, or why it could not be read. */
     catalogue?: Reading<Held> | undefined;
+    /** How each service stands, or why it could not be read. */
+    services?: Reading<Services> | undefined;
     /** Where each service comes from, or why it could not be read. */
     provenance?: Reading<Provenance> | undefined;
     /** What the operator is told about, or why it could not be read. */
@@ -153,6 +158,7 @@
     versions,
     standing,
     catalogue,
+    services,
     provenance,
     alerts,
     notify,
@@ -179,6 +185,9 @@
     updater,
     pairer,
   }: Props = $props();
+
+  holdMarks(() => services);
+  holdEnterer(() => enterer);
 
   const delivered = $derived(toldBy(notify, notifiedReadout));
   const serving = $derived(toldBy(served, servedReadout));
@@ -224,7 +233,7 @@
 
   <Subtitles {subtitles} {freshness} {subtitler} />
 
-  <Configuration {settings} {freshness} {configurer} />
+  <Configuration {settings} {values} {freshness} {configurer} />
   <Values {values} {freshness} {valuer} {enterer} />
 
   {#if line !== undefined || sharer !== undefined}

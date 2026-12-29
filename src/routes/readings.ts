@@ -95,6 +95,8 @@ export interface SettingsRead {
   readonly standing: Reading<Standing>;
   /** What each service is for, and what the stack has dropped. */
   readonly catalogue: Reading<Catalogue>;
+  /** How each service stands, with each mark on one. */
+  readonly services: Reading<Services>;
   /** Where each service comes from. */
   readonly provenance: Reading<Provenance>;
   /** What the operator is told about. */
@@ -245,6 +247,7 @@ export async function readSettings(
     asked(reaching, "stack", "stack"),
     asked(reaching, "settled", "settled"),
     asked(reaching, "plugins/catalogue", "plugin-catalogue"),
+    asked(reaching, "services", "status"),
   ]);
   const [
     quality,
@@ -266,6 +269,7 @@ export async function readSettings(
     stack,
     settled,
     offering,
+    services,
   ] = read;
   return {
     read: {
@@ -288,6 +292,7 @@ export async function readSettings(
       stack,
       settled,
       offering,
+      services,
     },
     refused: turnedAway(...read),
   };
