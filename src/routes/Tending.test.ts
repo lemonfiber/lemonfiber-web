@@ -407,7 +407,7 @@ describe("what waits on the operator, for each person", () => {
     vi.useRealTimers();
 
     const way = within(
-      screen.getByRole("group", { name: m.wayin_title({ name: "Kit" }) }),
+      screen.getByRole("group", { name: m.getsin_title({ name: "Kit" }) }),
     );
     expect(way.getByText(said)).toBeVisible();
     await userEvent.click(

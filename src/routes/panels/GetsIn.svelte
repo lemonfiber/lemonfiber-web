@@ -22,7 +22,7 @@
   lock on the account beneath. A new way in stands beside a one-time code, a link
   that ran out and an account with no password.
 -->
-<div class="way" role="group" aria-label={m.wayin_title({ name })}>
+<div class="way" role="group" aria-label={m.getsin_title({ name })}>
   <p class="lead">
     <StateMark state={way.state} />
     <span class="word"><Said text={way.lead} /></span>

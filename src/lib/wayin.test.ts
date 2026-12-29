@@ -35,10 +35,10 @@ describe("how one person gets in", () => {
   it("is said in the stack's words, with when and where they chose their password", () => {
     const said = "With a password of their own.";
     for (const [by, word] of [
-      ["page", m.wayin_chosen_page],
-      ["app", m.wayin_chosen_app],
-      ["media-server", m.wayin_chosen_media],
-      ["elsewhere", m.wayin_chosen_other],
+      ["page", m.getsin_chosen_page],
+      ["app", m.getsin_chosen_app],
+      ["media-server", m.getsin_chosen_media],
+      ["elsewhere", m.getsin_chosen_other],
     ] as const) {
       const chosen = { at: before, by } as Member["chosen"];
       expect(
@@ -67,8 +67,8 @@ describe("how one person gets in", () => {
       state: "known",
       lead: "Invited, and nobody got in yet.",
       lines: [
-        m.wayin_invited({ when: whenOf(before) }),
-        m.wayin_link_until({ when: whenOf(after) }),
+        m.getsin_invited({ when: whenOf(before) }),
+        m.getsin_link_until({ when: whenOf(after) }),
       ],
       renews: false,
     });
@@ -78,7 +78,7 @@ describe("how one person gets in", () => {
     const way = getsIn(kit({ way_in: "invited", link_until: before }), now);
     expect(way.state).toBe("part");
     expect(way.lines).toStrictEqual([
-      m.wayin_link_ran_out({ when: whenOf(before) }),
+      m.getsin_link_ran_out({ when: whenOf(before) }),
     ]);
     expect(way.renews).toBe(true);
   });
@@ -95,8 +95,8 @@ describe("how one person gets in", () => {
     );
     expect(way.state).toBe("part");
     expect(way.lines).toStrictEqual([
-      m.wayin_link_until({ when: whenOf(after) }),
-      m.wayin_code_used({ when: whenOf(before) }),
+      m.getsin_link_until({ when: whenOf(after) }),
+      m.getsin_code_used({ when: whenOf(before) }),
     ]);
     expect(way.renews).toBe(true);
   });
@@ -128,15 +128,18 @@ describe("how one person gets in", () => {
       state: "part",
       lines: [
         lock.said,
-        m.wayin_locked_at({ when: whenOf(before) }),
-        m.wayin_locked_until({ when: whenOf(after) }),
+        m.getsin_locked_at({ when: whenOf(before) }),
+        m.getsin_locked_until({ when: whenOf(after) }),
       ],
     });
     for (const standing of ["left-off", "not-told"] as const) {
       expect(
         getsIn(kit({ way_in: "password", locked: { ...lock, standing } }), now)
           .lines,
-      ).toStrictEqual([lock.said, m.wayin_locked_at({ when: whenOf(before) })]);
+      ).toStrictEqual([
+        lock.said,
+        m.getsin_locked_at({ when: whenOf(before) }),
+      ]);
     }
   });
 
@@ -145,7 +148,7 @@ describe("how one person gets in", () => {
       const member = kit({ way_in: way_in as Member["way_in"] });
       expect(getsIn(member, now)).toStrictEqual({
         state: "unknown",
-        lead: m.wayin_unknown(),
+        lead: m.getsin_unknown(),
         lines: [],
         renews: false,
       });

@@ -40,22 +40,22 @@ function chosenLine({ at, by }: Chosen): string {
   const when = whenOf(at);
   switch (by) {
     case "page":
-      return m.wayin_chosen_page({ when });
+      return m.getsin_chosen_page({ when });
     case "app":
-      return m.wayin_chosen_app({ when });
+      return m.getsin_chosen_app({ when });
     case "media-server":
-      return m.wayin_chosen_media({ when });
+      return m.getsin_chosen_media({ when });
     default:
-      return m.wayin_chosen_other({ when });
+      return m.getsin_chosen_other({ when });
   }
 }
 
 /** The lock on their account: the stack's sentence, when it began and when it ends. */
 function lockLines(locked: Locked): readonly string[] {
   const { at, until, standing, said: lead } = locked;
-  const began = m.wayin_locked_at({ when: whenOf(at) });
+  const began = m.getsin_locked_at({ when: whenOf(at) });
   return standing === "held"
-    ? [lead, began, m.wayin_locked_until({ when: whenOf(until) })]
+    ? [lead, began, m.getsin_locked_until({ when: whenOf(until) })]
     : [lead, began];
 }
 
@@ -63,8 +63,8 @@ function lockLines(locked: Locked): readonly string[] {
 function linkLine(until: Instant, now: Instant): string {
   const when = whenOf(until);
   return until > now
-    ? m.wayin_link_until({ when })
-    : m.wayin_link_ran_out({ when });
+    ? m.getsin_link_until({ when })
+    : m.getsin_link_ran_out({ when });
 }
 
 /** Each moment a person's way in names, in the order they came to pass. */
@@ -72,9 +72,9 @@ function momentLines(member: Member, now: Instant): readonly string[] {
   const { invited_at: invited, link_until: until, code_used: used } = member;
   const { chosen } = member;
   return [
-    ...(stamped(invited) ? [m.wayin_invited({ when: whenOf(invited) })] : []),
+    ...(stamped(invited) ? [m.getsin_invited({ when: whenOf(invited) })] : []),
     ...(stamped(until) ? [linkLine(until, now)] : []),
-    ...(stamped(used) ? [m.wayin_code_used({ when: whenOf(used) })] : []),
+    ...(stamped(used) ? [m.getsin_code_used({ when: whenOf(used) })] : []),
     ...(given(chosen) ? [chosenLine(chosen)] : []),
   ];
 }
@@ -104,7 +104,7 @@ export function getsIn(member: Member, now: Instant): GetsIn {
   const { way_in: way, way_said: lead, locked } = member;
   return {
     state: stateOf(member, now),
-    lead: said(lead) ? lead : m.wayin_unknown(),
+    lead: said(lead) ? lead : m.getsin_unknown(),
     lines: [
       ...momentLines(member, now),
       ...(given(locked) ? lockLines(locked) : []),
