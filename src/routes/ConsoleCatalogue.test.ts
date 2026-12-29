@@ -3,6 +3,8 @@ import type { Fetching } from "@lemonfiber/sdk-ts";
 import { describe, expect, it, vi } from "vitest";
 import Console from "./Console.svelte";
 import { enveloped, fresh, here, key, stack, times } from "./served";
+import { stack as standing } from "./fixture";
+import { stoppedAgain } from "../api/marks";
 import { catalogue, provenance } from "../api/catalogues";
 import { originLines } from "../lib/catalogue";
 import * as m from "../paraglide/messages.js";
@@ -12,6 +14,9 @@ const catalogued = "/api/catalogue";
 
 /** Where it reads where each service comes from. */
 const origins = "/api/provenance";
+
+/** Where it reads how each service stands. */
+const services = "/api/services";
 
 /** The first line of where the first service comes from. */
 const [pinned] = provenance.services;
@@ -38,6 +43,13 @@ describe("what the stack holds, from the settings screen", () => {
             status: 200,
             body: enveloped("provenance", provenance),
           },
+          [services]: {
+            status: 200,
+            body: enveloped("status", {
+              ...standing,
+              marked: [{ ...stoppedAgain, service: "jellyfin" }],
+            }),
+          },
         },
       },
       sent,
@@ -52,6 +64,10 @@ describe("what the stack holds, from the settings screen", () => {
       name: m.panel_catalogue(),
     });
     expect(await within(panel).findByText(first)).toBeVisible();
+    expect(
+      await within(panel).findByText(m.marked_tag_stopped()),
+    ).toBeVisible();
+    expect(times(sent, services)).toBe(1);
     expect(times(sent, catalogued)).toBe(1);
     expect(times(sent, origins)).toBe(1);
   });

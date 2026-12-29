@@ -74,6 +74,7 @@
   "wizard_autostart_title": "Starting up",
   "wizard_autostart_prose": "Whether the stack starts when this machine does.",
   "wizard_autostart_on": "Start on boot",
+  "wizard_autostart_off": "If not: Docker usually brings the services back where it starts by itself. But nothing tells you then that your data drive is missing or that a service stayed away, and a new port from your tunnel service is not passed on. On a Mac or Windows, turn on \"Start Docker Desktop when you sign in\" in Docker Desktop, whatever you choose here: without it nothing comes back.",
   "wizard_review_title": "Review",
   "wizard_review_prose": "Everything below is what lemonfiber will write. Nothing is written until you say yes.",
   "wizard_plan_said": "To be written",

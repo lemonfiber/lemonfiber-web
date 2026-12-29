@@ -10,6 +10,7 @@ import {
   stagedChange,
 } from "./configured";
 import { inForce } from "./tuned";
+import { countries, domain, values, vpnType } from "../api/values";
 import { coming, expanse, unreachable } from "../api/inflights";
 import type { Configured } from "../lib/configured";
 import type { Configurer } from "../lib/configuring";
@@ -53,6 +54,53 @@ describe("every setting", () => {
     expect(
       within(list).getByText(m.config_origin_bundled()),
     ).toBeInTheDocument();
+  });
+
+  it("says beside each what the settings read says it is for, by its name or the key it is held under, as text alone", () => {
+    const held = { origin: { origin: "operator" }, secret: false } as const;
+    const said = "Where <b>it</b> answers, as www.example.com says.";
+    render(Settings, {
+      quality: undefined,
+      freshness: answered,
+      settings: {
+        ok: true,
+        value: {
+          ...everySetting,
+          settings: [
+            { ...held, key: vpnType.name, value: "wireguard" },
+            { ...held, key: "HOUSE_DOMAIN", value: "media.example.org" },
+            { ...held, key: countries.name, value: "Belgium" },
+            { ...held, key: "port_forwarding", value: "on" },
+          ],
+        },
+      },
+      values: {
+        ok: true,
+        value: {
+          ...values,
+          settings: [
+            vpnType,
+            { ...domain, environment: "HOUSE_DOMAIN", description: said },
+            countries,
+          ],
+        },
+      },
+    });
+    const [tunnel, house, exits, forwarding] = within(
+      within(panel()).getByRole("list", { name: m.config_settings() }),
+    ).getAllByRole("listitem");
+    expect(
+      within(tunnel ?? panel()).getByText(vpnType.description ?? ""),
+    ).toBeVisible();
+    expect(within(house ?? panel()).getByText(said)).toBeVisible();
+    expect(house?.querySelector("b, a")).toBeNull();
+    for (const [row, value] of [
+      [exits, "Belgium"],
+      [forwarding, "on"],
+    ] as const) {
+      expect(row?.querySelectorAll("p")).toHaveLength(3);
+      expect(row).toHaveTextContent(value);
+    }
   });
 
   it("draws the settings alone where nothing answers", () => {

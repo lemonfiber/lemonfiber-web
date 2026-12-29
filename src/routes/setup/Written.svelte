@@ -12,7 +12,10 @@
     type Unanswered,
   } from "../../lib/offline";
   import { readingOf, titleOfDoing } from "../../lib/work";
-  import { Desk } from "../desk.svelte";
+  import { Asked, Desk } from "../desk.svelte";
+  import { holdEnterer } from "../enterers";
+  import Wanting from "../panels/Wanting.svelte";
+  import { entering } from "../../lib/entering";
   import { Listening } from "../listening.svelte";
   import { besideOf } from "../telling";
   import * as m from "../../paraglide/messages.js";
@@ -45,6 +48,10 @@
     here: () => here,
     settled: () => undefined,
   });
+
+  /** Entering a secret a start left a service waiting for. */
+  const enter = new Asked(desk, entering);
+  holdEnterer(() => enter.asker);
 
   /** What the stack says while it starts and connects. */
   const stream = new Listening(() => reaching);
@@ -115,12 +122,16 @@
       {const said = $derived(readingOf(one))}
       {const unanswered = $derived(unansweredStart(one))}
       {#if unanswered === undefined}
+        {#snippet wanting()}
+          <Wanting work={one} />
+        {/snippet}
         <Item
           state={said.state}
           eyebrow={said.eyebrow}
           title={titleOfDoing(one.doing, one.scoped)}
           prose={said.prose}
           lines={besideOf(one, stream.telling)}
+          more={wanting}
         />
       {:else}
         <StartOffer
