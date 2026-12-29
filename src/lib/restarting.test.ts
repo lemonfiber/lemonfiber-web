@@ -84,6 +84,7 @@ describe("a restart standing for a yes", () => {
       scoped: true,
       forms: [chosenForm],
       stops: ["gluetun", "sonarr"],
+      restarts: [],
       offer: "restart:gluetun,sonarr",
       parts: [],
     });
@@ -139,6 +140,7 @@ describe("a switch standing for a yes", () => {
       scoped: true,
       forms: [chosenForm],
       stops: ["qbittorrent"],
+      restarts: [],
       offer: undefined,
       parts: [],
     });

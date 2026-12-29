@@ -21,6 +21,7 @@ import { listed } from "./listed";
 import type { Moving } from "./requested";
 import { carryingLines } from "./survey";
 import { said } from "./said";
+import { unkeptByAdopting, unkeptLines } from "./unkept";
 import * as m from "../paraglide/messages.js";
 
 /** What adopting came to. */
@@ -64,17 +65,28 @@ export function stanceLine(
 
 /** What adopting came to, line by line. */
 export function adoptedLines(report: Adopted): readonly string[] {
-  const lines = [stanceLine(report.stance, report.refusal)];
+  const unkept = unkeptByAdopting(report);
+  const lines = [
+    unkept === undefined
+      ? stanceLine(report.stance, report.refusal)
+      : m.move_applied_unkept(),
+  ];
   if (said(report.project)) {
-    lines.push(m.move_adopt_project({ project: report.project }));
+    const { project } = report;
+    lines.push(
+      report.stance === "applied"
+        ? m.move_adopted_project({ project })
+        : m.move_adopt_project({ project }),
+    );
   }
-  if (report.back_up.length > 0) {
+  if (report.back_up.length > 0 && report.stance !== "applied") {
     lines.push(m.move_back_up({ paths: listed(report.back_up) }));
   }
   for (const one of report.upgrades) lines.push(...carryingLines(one));
   if (said(report.backed_up)) {
     lines.push(m.move_backed_up({ path: report.backed_up }));
   }
+  lines.push(...unkeptLines(unkept));
   return lines;
 }
 

@@ -13,10 +13,12 @@
  * it comes back with what is on offer and the offer's name, and the yes is the
  * same start carrying that name back.
  */
+import { listed } from "./listed";
 import type { Arguments } from "../api/acting";
 import type { Lifecycle } from "./came";
 import type { PluginTaking } from "./plugged";
-import type { Updated } from "./updated";
+import { updates } from "./bringing";
+import { stepLine, type Updated } from "./updated";
 import type { Work } from "./work";
 import * as m from "../paraglide/messages.js";
 
@@ -32,6 +34,8 @@ export interface Part {
   readonly plugin: string;
   /** What installing it comes to, or why its install could not be read. */
   readonly line: string;
+  /** What else there is to read before agreeing to it. */
+  readonly more: readonly string[];
   /** Every service it has take a privileged shape, with what the shape gives. */
   readonly taking: readonly PluginTaking[];
   /** Every approval it lists that no shape above names. */
@@ -58,19 +62,47 @@ export function installsOf(installs: readonly Install[]): readonly Part[] {
         install.why === undefined || install.why === null
           ? m.offline_install({ plugin: install.plugin })
           : m.offline_unread({ plugin: install.plugin, why: install.why }),
+      more: [],
       taking,
       besides: besidesTaking(install.approvals ?? [], taking),
     };
   });
 }
 
-/** Each move in place an update offers, as a part on offer. */
+/** What becomes of one part: where a step of it is refused, lemonfiber takes none. */
+function movingLine(move: Move): string {
+  const refused = (move.changes ?? []).some((change) => change.refused);
+  if (updates(move)) {
+    return refused ? m.offline_not_updated(move) : m.offline_update(move);
+  }
+  return refused ? m.offline_not_moved(move) : m.offline_move(move);
+}
+
+/** What a move or an update of a plugin asks its reader to know besides. */
+function movingLines(move: Move): readonly string[] {
+  const { shipped_in: release, withdrawn: why, interrupts = [] } = move;
+  return [
+    ...(release === undefined || release === null
+      ? []
+      : [m.offline_shipped({ release })]),
+    ...(why === undefined || why === null
+      ? []
+      : [m.offline_withdrawn({ why })]),
+    ...(interrupts.length === 0
+      ? []
+      : [m.offline_stops({ services: listed(interrupts) })]),
+    ...(move.changes ?? []).map(stepLine),
+  ];
+}
+
+/** Each move in place and each update of a plugin an update offers, as a part on offer. */
 export function movesOf(moves: readonly Move[]): readonly Part[] {
   return moves.map((move) => {
     const taking = move.taking ?? [];
     return {
       plugin: move.plugin,
-      line: m.offline_move({ plugin: move.plugin, service: move.service }),
+      line: movingLine(move),
+      more: movingLines(move),
       taking,
       besides: besidesTaking(move.approvals ?? [], taking),
     };
@@ -124,6 +156,8 @@ export interface Unanswered {
   readonly offer: string;
   /** Every part on offer. */
   readonly parts: readonly Part[];
+  /** Every running service installing them stops and starts again. */
+  readonly restarts: readonly string[];
 }
 
 /**
@@ -147,6 +181,7 @@ export function unansweredStart(work: Work): Unanswered | undefined {
     given: work.given,
     offer,
     parts: installsOf(installs),
+    restarts: report.restarts,
   };
 }
 

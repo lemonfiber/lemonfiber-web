@@ -14,7 +14,11 @@
  */
 import type { ByKind } from "@lemonfiber/sdk-ts";
 import { bytes } from "./figures";
+import { given } from "./readout";
 import { listed } from "./listed";
+import { wakesLines } from "./rhythm";
+import { onlyLines, stayingLines, type Backups } from "./staying";
+import { unkeptByRemoving, unkeptLines } from "./unkept";
 import * as m from "../paraglide/messages.js";
 
 /** Everything lemonfiber keeps on this machine, or what forgetting it did. */
@@ -72,6 +76,21 @@ function itemLines(item: Item): readonly string[] {
   return item.secret ? [going, m.remove_item_secret({ name })] : [going];
 }
 
+/** What a removal took, or that there was nothing to take. */
+function goneLine(gone: readonly string[]): string {
+  return gone.length === 0
+    ? m.remove_nothing_gone()
+    : m.remove_gone({ names: listed(gone) });
+}
+
+/** The backups a removal leaves: as it answered once it ran, or as it read them. */
+function backupsLeft(report: Uninstalled): Backups | null | undefined {
+  const { manifest, removal } = report;
+  return removal.state === "complete" || removal.state === "partial"
+    ? removal.backups
+    : manifest.backups;
+}
+
 /** What became of a removal on this run, line by line. */
 function removalLines(removal: Uninstalled["removal"]): readonly string[] {
   switch (removal.state) {
@@ -81,12 +100,12 @@ function removalLines(removal: Uninstalled["removal"]): readonly string[] {
       return [m.remove_confirmed()];
     case "complete":
       return [
-        m.remove_gone({ names: listed(removal.gone) }),
+        goneLine(removal.gone),
         ...removal.credentials.map((one) => m.remove_credential({ what: one })),
       ];
     case "partial":
       return [
-        m.remove_gone({ names: listed(removal.gone) }),
+        goneLine(removal.gone),
         ...removal.credentials.map((one) => m.remove_credential({ what: one })),
         ...removal.left.map((one) =>
           m.remove_left({ name: one.name, why: one.why, by_hand: one.by_hand }),
@@ -102,6 +121,9 @@ export function uninstallLines(report: Uninstalled): readonly string[] {
   const { manifest } = report;
   const lines: string[] = [
     ...removalLines(report.removal),
+    ...unkeptLines(unkeptByRemoving(report)),
+    ...onlyLines(manifest.backups),
+    ...stayingLines(backupsLeft(report)),
     manifest.removes,
     manifest.keeps,
     m.remove_size({ size: bytes(manifest.bytes) }),
@@ -160,9 +182,39 @@ function forgottenLines(removal: Stored["removal"]): readonly string[] {
   }
 }
 
+/**
+ * What stands between a listing and its yes: which services still run, or that
+ * nothing could say, and that forgetting makes no backup.
+ */
+export function forgetWarnings(report: Stored): readonly string[] {
+  const { running } = report;
+  if (running === undefined || running === null) {
+    return [m.forget_running_unknown(), report.backup];
+  }
+  return running.length === 0
+    ? [report.backup]
+    : [m.forget_running({ names: listed(running) }), report.backup];
+}
+
+/**
+ * Each job this machine keeps running for lemonfiber, which forgetting takes off
+ * it, but for one of another installation; or that they could not be read.
+ */
+function jobLines(jobs: Stored["jobs"]): readonly string[] {
+  if (!given(jobs)) return [m.forget_jobs_unknown()];
+  return jobs.map(({ name, what, kept }) =>
+    given(kept)
+      ? m.forget_job_kept({ name, what, why: kept })
+      : m.forget_job({ name, what }),
+  );
+}
+
 /** Everything lemonfiber keeps, or what forgetting it did, line by line. */
 export function storedLines(report: Stored): readonly string[] {
   const lines: string[] = [...forgottenLines(report.removal)];
+  if (report.removal.state !== "done") {
+    lines.push(...onlyLines(report.only_backups));
+  }
   lines.push(
     ...report.roots.map((one) => m.forget_root({ what: one.what, at: one.at })),
     ...report.kept.map((one) =>
@@ -170,6 +222,10 @@ export function storedLines(report: Stored): readonly string[] {
         ? m.forget_kept_secret({ what: one.what, at: one.at, why: one.why })
         : m.forget_kept({ what: one.what, at: one.at, why: one.why }),
     ),
+    ...report.services.map((one) =>
+      m.forget_service({ service: one.service, at: listed(one.at) }),
+    ),
+    ...jobLines(report.jobs),
     ...report.beside.map((one) =>
       m.forget_beside({ what: one.what, why: one.why }),
     ),
@@ -205,8 +261,9 @@ export function wordOfHosting(standing: Standing): string {
 
 /**
  * What one long-running command does, how it runs and where it stands, line
- * by line: what it does while it runs, the command it runs, and where its
- * definition, its output and anything missing are.
+ * by line: what it does while it runs, whether it still wakes on time, the
+ * command it runs, the forms it guards, and where its definition, its output
+ * and anything missing are.
  */
 export function commandLines(command: Command): readonly string[] {
   const lines = [
@@ -215,9 +272,13 @@ export function commandLines(command: Command): readonly string[] {
       name: command.name,
       standing: wordOfHosting(command.standing),
     }),
+    ...(given(command.wakes) ? wakesLines(command.wakes) : []),
     m.hosting_typed({ command: command.command }),
   ];
-  const { runs, definition, output, missing } = command;
+  const { runs, definition, output, missing, forms } = command;
+  if (given(forms) && forms.length > 0) {
+    lines.push(m.hosting_guards({ forms: listed(forms) }));
+  }
   if (runs !== undefined && runs !== null) lines.push(m.hosting_runs({ runs }));
   if (definition !== undefined && definition !== null) {
     lines.push(m.hosting_service_file({ at: definition }));
@@ -229,6 +290,18 @@ export function commandLines(command: Command): readonly string[] {
     lines.push(m.hosting_missing({ program: missing }));
   }
   return lines;
+}
+
+/** What the guard guards after a run, beside what it guarded before where that moved. */
+function guardedLines(
+  changed: NonNullable<Hosted["changed"]>,
+): readonly string[] {
+  const forms = listed(changed.forms ?? []);
+  const before = listed(changed.forms_before ?? []);
+  if (forms === "") return [];
+  return before === "" || before === forms
+    ? [m.hosting_guards({ forms })]
+    : [m.hosting_guards_moved({ before, forms })];
 }
 
 /** What a hosting run changed, or where every command stands, line by line. */
@@ -245,7 +318,7 @@ export function hostingLines(report: Hosted): readonly string[] {
     if (changed.installed && !changed.started) {
       lines.push(m.hosting_not_started({ name: changed.name }));
     }
-    lines.push(...changed.touched);
+    lines.push(...guardedLines(changed), ...changed.touched);
   }
   lines.push(
     ...report.commands.map((one) =>

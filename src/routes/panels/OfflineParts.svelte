@@ -5,17 +5,20 @@
   import { takingLines } from "../../lib/plugged";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
+  import { listed } from "../../lib/listed";
 
   interface Props {
     /** Every part of this build on offer. */
     parts: readonly Part[];
+    /** Every running service installing them stops and starts again. */
+    restarts?: readonly string[];
     /** Every approval given so far, as the parts write it. */
     approved: readonly string[];
     /** Turn one approval on, or off where it is on. */
     onflip: (approval: string) => void;
   }
 
-  let { parts, approved, onflip }: Props = $props();
+  let { parts, restarts = [], approved, onflip }: Props = $props();
 
   const asked = $derived(approvalsOf(parts));
 </script>
@@ -25,7 +28,8 @@
   with every privileged shape a service of it would take: what the shape gives,
   and a switch of its own that approves it, off until turned on. Agreeing to
   the offer is never agreeing to a shape. An approval a part lists that no
-  shape names has a switch of its own too. Under them, how many of the
+  shape names has a switch of its own too. Under them, which running services
+  installing them stops and starts again, where any is, and how many of the
   approvals asked for are given.
 -->
 <div class="parts">
@@ -34,6 +38,13 @@
     {#each rowsOf(parts, (part) => part.plugin) as { key, row: part } (key)}
       <li>
         <p class="prose"><Said text={part.line} /></p>
+        {#if part.more.length > 0}
+          <ul class="lines">
+            {#each part.more as line, at (at)}
+              <li><Said text={line} /></li>
+            {/each}
+          </ul>
+        {/if}
         {#if part.taking.length > 0 || part.besides.length > 0}
           <ul class="pairs">
             {#each rowsOf(part.taking, (taking) => taking.approval) as { key, row: taking } (key)}
@@ -71,6 +82,11 @@
       </li>
     {/each}
   </ul>
+  {#if restarts.length > 0}
+    <p class="prose">
+      <Said text={m.act_restarts({ services: listed(restarts) })} />
+    </p>
+  {/if}
   {#if asked.length > 0}
     <p class="prose">
       {m.offline_given({

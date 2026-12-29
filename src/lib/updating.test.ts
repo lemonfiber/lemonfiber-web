@@ -5,13 +5,12 @@ import {
   isUpdating,
   movesApart,
   standingPlan,
-  stoppingOfUpdate,
   titleOfPlan,
   titleOfUpdate,
   updating,
   yesTo,
 } from "./updating";
-import { stoppingServices, wholeStack } from "./inflight";
+import { wholeStack } from "./inflight";
 import type { Work } from "./work";
 import { moved, plan } from "../api/lines";
 import * as m from "../paraglide/messages.js";
@@ -86,11 +85,11 @@ describe("what the updates panel asks for", () => {
     });
   });
 
-  it("reads what is downloading for what it would stop, before the yes alone", () => {
+  it("reads what is downloading in the whole stack, one service's update included, before the yes alone", () => {
     expect(updating.stops?.({ doing: "update" })).toStrictEqual(wholeStack);
     expect(
       updating.stops?.({ doing: "update", service: "sonarr" }),
-    ).toStrictEqual(stoppingServices(["sonarr"]));
+    ).toStrictEqual(wholeStack);
     expect(
       updating.stops?.({
         doing: "update",
@@ -101,7 +100,6 @@ describe("what the updates panel asks for", () => {
         approved: [],
       }),
     ).toBeUndefined();
-    expect(stoppingOfUpdate(undefined)).toStrictEqual(wholeStack);
   });
 });
 
@@ -115,6 +113,10 @@ describe("the plan standing on the screen", () => {
       offer: plan.offer,
       service: undefined,
       parts: [],
+      stops: [
+        m.update_stops_backup({ services: "caddy, sonarr" }),
+        m.update_stops_proxy({ service: "caddy" }),
+      ],
     });
   });
 
@@ -134,6 +136,20 @@ describe("the plan standing on the screen", () => {
     expect(
       standingPlan([answered("9", { kind: "update", report: current })]),
     ).toBeUndefined();
+  });
+
+  it("stands where every image is current and a part is behind this build", () => {
+    const behind = {
+      ...plan,
+      state: "current" as const,
+      changes: [],
+      moves: [{ plugin: "plex", service: "plex", from: "1.2.0" }],
+    };
+    const standing = standingPlan([
+      answered("9", { kind: "update", report: behind }),
+    ]);
+    expect(standing?.steps).toStrictEqual([]);
+    expect(standing?.parts.map((part) => part.plugin)).toStrictEqual(["plex"]);
   });
 
   it("is nothing while the newest is under way, or came to no plan", () => {
@@ -158,6 +174,7 @@ describe("a plan read for a yes", () => {
     offer: plan.offer,
     service: undefined,
     parts: [],
+    stops: [],
   };
   const alone = {
     ...whole,
@@ -166,14 +183,14 @@ describe("a plan read for a yes", () => {
   };
 
   it("is agreed to under its offer, naming the service where it moves one", () => {
-    expect(yesTo(whole, true, [])).toStrictEqual({
+    expect(yesTo(whole, "finish", [])).toStrictEqual({
       doing: "update",
       confirm: true,
       wait: true,
       offer: plan.offer,
       approved: [],
     });
-    expect(yesTo(alone, false, ["render@plex"])).toStrictEqual({
+    expect(yesTo(alone, "unsaid", ["render@plex"])).toStrictEqual({
       doing: "update",
       confirm: true,
       wait: false,
@@ -181,6 +198,40 @@ describe("a plan read for a yes", () => {
       approved: ["render@plex"],
       service: "sonarr",
     });
+  });
+
+  it("says the downloads named beside it are interrupted, where that was agreed to", () => {
+    const yes = yesTo(whole, "interrupt", []);
+    expect(yes).toMatchObject({ wait: false, interrupt: true });
+    expect(updating.given(yes)).toStrictEqual({
+      confirm: true,
+      wait: false,
+      interrupt: true,
+      offer: plan.offer,
+    });
+  });
+
+  const stopping = (changes: object): readonly string[] | undefined => {
+    const report = { ...plan, ...changes };
+    return standingPlan([answered("7", { kind: "update", report })])?.stops;
+  };
+
+  it("names what it stops for its backup, and that nothing answers at the household's names", () => {
+    expect(stopping({})).toStrictEqual([
+      m.update_stops_backup({ services: "caddy, sonarr" }),
+      m.update_stops_proxy({ service: "caddy" }),
+    ]);
+  });
+
+  it("names what it stops without a backup, and no proxy where none stops", () => {
+    expect(
+      stopping({ backs_up: false, interrupts: ["sonarr"], proxy: null }),
+    ).toStrictEqual([m.update_stops_moving({ services: "sonarr" })]);
+  });
+
+  it("says nothing of stopping where the stack names nothing", () => {
+    expect(stopping({ interrupts: [] })).toStrictEqual([]);
+    expect(stopping({ interrupts: undefined })).toStrictEqual([]);
   });
 
   it("is headed by the whole stack's versions, or by the service it moves", () => {

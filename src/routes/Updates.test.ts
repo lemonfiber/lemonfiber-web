@@ -7,7 +7,7 @@ import { rendering } from "./installs";
 import type { Freshness } from "../lib/freshness";
 import { stepLine } from "../lib/updated";
 import type { Updater } from "../lib/updating";
-import { stoppingServices, type Stopping } from "../lib/inflight";
+import { wholeStack, type Stopping } from "../lib/inflight";
 import { coming, expanse, nothingComing } from "../api/inflights";
 import * as m from "../paraglide/messages.js";
 
@@ -56,8 +56,45 @@ describe("updating the stack from the settings screen", () => {
     }
   });
 
+  it("says what stops, and for what, above the steps", () => {
+    updating({ work: [planRecord] });
+    const shown = within(asked()).getByRole("region", {
+      name: m.update_plan_title(),
+    });
+    expect(
+      within(shown).getByText(
+        m.update_stops_backup({ services: "caddy, sonarr" }),
+      ),
+    ).toBeVisible();
+    expect(
+      within(shown).getByText(m.update_stops_proxy({ service: "caddy" })),
+    ).toBeVisible();
+  });
+
   // The yes is the same request, confirmed, and it carries whether what is
-  // still coming down is let finish first.
+  // still coming down is let finish first or interrupted.
+  it("says nothing of stopping where the stack names nothing it stops", () => {
+    updating({
+      work: [
+        {
+          ...planRecord,
+          at: "done",
+          job: undefined,
+          came: {
+            kind: "update",
+            report: { ...plan, interrupts: [], proxy: null },
+          },
+        },
+      ],
+    });
+    expect(
+      screen.queryByRole("heading", { name: m.update_stops_heading() }),
+    ).toBeNull();
+    expect(
+      screen.getByRole("button", { name: m.action_update_yes() }),
+    ).toBeVisible();
+  });
+
   it("moves on a yes under what was read, letting downloads finish where asked", async () => {
     const onask = vi.fn();
     updating({ work: [planRecord], onask, inflight: () => coming });
@@ -78,6 +115,7 @@ describe("updating the stack from the settings screen", () => {
       doing: "update",
       confirm: true,
       wait: false,
+      interrupt: true,
       offer: plan.offer,
       approved: [],
     });
@@ -136,7 +174,7 @@ describe("updating the stack from the settings screen", () => {
     expect(asked()).toHaveFocus();
   });
 
-  it("reads one service's plan for what stopping it alone interrupts, and moves it on a yes naming it", async () => {
+  it("reads one service's plan for what the whole stack stopping interrupts, says it stops, and moves it on a yes naming it", async () => {
     const onask = vi.fn();
     const one = plan.changes.slice(0, 1);
     const service = one[0]?.service ?? "";
@@ -163,7 +201,8 @@ describe("updating the stack from the settings screen", () => {
     const shown = within(asked()).getByRole("region", {
       name: m.update_one_title({ service }),
     });
-    expect(read).toContainEqual(stoppingServices([service]));
+    expect(read).toContainEqual(wholeStack);
+    expect(within(shown).getByText(m.update_plan_prose())).toBeVisible();
     expect(
       within(shown).queryByRole("button", {
         name: m.action_update_one({ service }),
@@ -224,6 +263,34 @@ describe("a plan that moves a part into a plugin of this build", () => {
       },
     },
   };
+
+  it("says beside a move what else it asks its reader to know, and lists no step where there is none", () => {
+    updating({
+      work: [
+        {
+          ...moving,
+          at: "done",
+          job: "5c63",
+          came: {
+            kind: "update",
+            report: {
+              ...plan,
+              changes: [],
+              moves: [
+                { plugin: "plex", service: "plex", shipped_in: "0.20.0" },
+              ],
+            },
+          },
+        },
+      ],
+    });
+    expect(
+      screen.getByText(m.offline_shipped({ release: "0.20.0" })),
+    ).toBeVisible();
+    for (const step of plan.changes) {
+      expect(screen.queryByText(stepLine(step))).toBeNull();
+    }
+  });
 
   it("names each move, and its yes waits for every approval and carries them", async () => {
     const onask = vi.fn();

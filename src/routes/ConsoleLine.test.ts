@@ -177,7 +177,7 @@ describe("updating, from the settings screen", () => {
     ).toBeNull();
   });
 
-  it("moves one service alone, read first for what stopping it interrupts", async () => {
+  it("moves one service alone, read first for what the whole stack stopping interrupts", async () => {
     const sent = fresh();
     const [first] = plan.changes;
     const service = first?.service ?? "";
@@ -243,10 +243,9 @@ describe("updating, from the settings screen", () => {
         }),
       },
     ]);
-    expect(
-      inflight.some((url) =>
-        new URL(url).searchParams.getAll("services").includes(service),
-      ),
-    ).toBe(true);
+    expect(inflight).not.toHaveLength(0);
+    for (const url of inflight) {
+      expect([...new URL(url).searchParams]).toStrictEqual([]);
+    }
   });
 });
