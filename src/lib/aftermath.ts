@@ -35,22 +35,14 @@ export interface Left {
 
 /** Each step after what `came` names that did not come through. */
 export function unsettledAfter(came: Came): readonly Unsettled[] {
-  switch (came.kind) {
-    case "lifecycle":
-    case "plugins":
-    case "reset":
-    case "settings":
-    case "update":
-    case "substitution":
-      return came.report.unsettled ?? [];
-    default:
-      return [];
-  }
+  return "report" in came && "unsettled" in came.report
+    ? (came.report.unsettled ?? [])
+    : [];
 }
 
 /** Each scheduled run that goes on after what `came` names. */
 function goingAfter(came: Came): readonly StillGoing[] {
-  return came.kind === "lifecycle" || came.kind === "uninstall"
+  return "report" in came && "still_going" in came.report
     ? (came.report.still_going ?? [])
     : [];
 }

@@ -28,6 +28,7 @@ const plain: Lifecycle = {
     services: ["gluetun"],
   },
   rehearsed: false,
+  restarts: [],
   services: [],
   stack_edits: [],
 };
