@@ -21,6 +21,7 @@ export const kept: Archives = {
 
 /** A backup of the whole stack, written, with an older one pruned. */
 export const backed: Backed = {
+  missing: [],
   path: `/home/ada/.local/share/lemonfiber/backups/${archive}`,
   pace: { brisk: true, budget: 2_000_000_000, moved: 48_000_000 },
   pruned: ["lemonfiber-whole_stack-20260801T161500Z.tar.gz"],

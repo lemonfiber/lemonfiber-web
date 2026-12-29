@@ -374,6 +374,7 @@ export const ran: Lifecycle = {
     services: ["gluetun", "sonarr"],
   },
   rehearsed: false,
+  restarts: [],
   services: [
     {
       criticality: "critical",

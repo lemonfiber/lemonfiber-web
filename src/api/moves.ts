@@ -15,6 +15,7 @@ export const wouldAdopt: Adopted = {
   rehearsed: false,
   project: "media",
   back_up: ["/srv/sonarr", "/srv/radarr"],
+  not_backed_up: [],
   upgrades: [olderSonarr],
 };
 
@@ -31,6 +32,7 @@ export const adoptRefused: Adopted = {
   rehearsed: false,
   refusal: "Two projects could be adopted; name one.",
   back_up: [],
+  not_backed_up: [],
   upgrades: [],
 };
 

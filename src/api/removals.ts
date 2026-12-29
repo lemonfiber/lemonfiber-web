@@ -18,6 +18,7 @@ export const guard: Command = {
   command: "lemonfiber watch",
   guarantees: "stops the stack if the data location disappears",
   standing: "not-hosted",
+  takes_forms: true,
 };
 
 /** The clock that closes requests nobody ruled on, kept running. */
@@ -27,6 +28,7 @@ export const clock: Command = {
   guarantees:
     "closes requests nobody has ruled on, and tells whoever asked why",
   standing: "hosted",
+  takes_forms: false,
   definition: "/Users/ada/Library/LaunchAgents/lemonfiber.expiring.plist",
   runs: "/usr/local/bin/lemonfiber household expiring",
   output: "/Users/ada/.local/state/lemonfiber/expiring.log",
@@ -38,6 +40,7 @@ export const boot: Command = {
   command: "lemonfiber up --at-boot",
   guarantees: "brings the stack back after this machine restarts",
   standing: "orphaned",
+  takes_forms: false,
   missing: "/usr/local/bin/lemonfiber",
 };
 
@@ -60,6 +63,7 @@ export const unhosted: Hosted = {
       command: "lemonfiber watch",
       guarantees: "stops the stack if the data location disappears",
       standing: "unsupported",
+      takes_forms: true,
     },
   ],
 };
@@ -92,6 +96,8 @@ export const clockTaken: Hosted = {
 /** Everything lemonfiber keeps, listed with nothing removed. */
 export const stored: Stored = {
   rehearsed: false,
+  backup: "Removing this makes no backup first.",
+  services: [],
   roots: [
     {
       at: "/Users/ada/.config/lemonfiber",
@@ -219,6 +225,7 @@ export const removed: Uninstalled = {
     state: "complete",
     gone: ["jellyfin", "lscr.io/linuxserver/sonarr:4"],
     credentials: ["The service keys"],
+    not_backed_up: false,
   },
 };
 
@@ -229,6 +236,7 @@ export const partlyRemoved: Uninstalled = {
     state: "partial",
     gone: ["jellyfin"],
     credentials: ["The service keys"],
+    not_backed_up: false,
     left: [
       {
         name: "lscr.io/linuxserver/sonarr:4",

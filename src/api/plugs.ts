@@ -66,6 +66,7 @@ export const signIn: PluginRecipe = {
 /** What installing the fetcher would write, reach and prove, with nothing done. */
 export const wouldInstall: PluginInstall = {
   asks: [],
+  restarts: [],
   granting: [],
   sharing: [],
   waiting: [],
