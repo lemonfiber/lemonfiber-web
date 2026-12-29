@@ -63,6 +63,7 @@
   import type { Definer } from "./defining.svelte";
   import { holdEnterer } from "./enterers";
   import { holdMarks } from "./marking";
+  import { refusedBy } from "../lib/refused";
   import type { Stack as Services } from "../lib/wire";
   import * as m from "../paraglide/messages.js";
 
@@ -195,6 +196,9 @@
   const setUp = $derived(toldBy(settled, settledReadout));
   const waiting = $derived(waitingIn(credentials));
   const called = $derived(calledBy(credentials));
+  const unmarked = $derived(
+    services?.ok === false ? refusedBy(services.problem) : undefined,
+  );
   const exposed = $derived(
     served?.ok === true && readableOnThePath(served.value),
   );
@@ -220,6 +224,8 @@
   The line is drawn where it was read or can be declared.
   Where the console is served to the network without encryption, an alarm
   stands at the top on every visit until it is served encrypted.
+  Where how the services stand could not be read, that is said once at the top,
+  since a service listed without a mark then says nothing of how it stands.
 -->
 <Board>
   {#if exposed}
@@ -228,6 +234,9 @@
       lead={m.served_alarm_lead()}
       prose={m.served_alarm_prose()}
     />
+  {/if}
+  {#if unmarked !== undefined}
+    <Banner tone="watch" lead={m.marked_unread()} prose={unmarked} />
   {/if}
   <Quality {quality} {freshness} {tuner} />
 
