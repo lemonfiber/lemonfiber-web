@@ -12,6 +12,7 @@ import type { Wizard } from "../lib/wizard";
 export const setUp: Wizard = {
   asks: false,
   at: "review",
+  background: [],
   guard: [],
   house: { zone: "Europe/Amsterdam", locale: "en-US" },
   offered: false,
@@ -39,6 +40,7 @@ export const fresh: Wizard = {
     "household",
     "notifications",
     "autostart",
+    "watch",
   ],
 };
 

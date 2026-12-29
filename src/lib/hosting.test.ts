@@ -21,6 +21,7 @@ const standing = (where: Command["standing"], name = "expiring"): Command => ({
   guarantees: "closes requests nobody has ruled on",
   standing: where,
   takes_forms: name === "watch",
+  follows: false,
 });
 
 const guard = standing("not-hosted", "watch");
@@ -67,7 +68,16 @@ describe("what the hosting panel asks for", () => {
       hosting.question({ ...again, command: standing("stopped", "watch") })
         ?.prose,
     ).toBe(
-      m.confirm_host_prose({
+      m.confirm_host_prose_follows({
+        guarantees: stopped.guarantees,
+        command: stopped.command,
+      }),
+    );
+    expect(
+      hosting.question({ ...again, command: { ...stopped, follows: true } })
+        ?.prose,
+    ).toBe(
+      m.confirm_host_prose_follows({
         guarantees: stopped.guarantees,
         command: stopped.command,
       }),

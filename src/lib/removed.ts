@@ -259,6 +259,17 @@ export function wordOfHosting(standing: Standing): string {
   }
 }
 
+/** Which forms the guard guards, and whether it follows the ones last started. */
+function guardingLines({ forms, follows }: Command): readonly string[] {
+  const guarded = listed(forms ?? []);
+  if (!follows) {
+    return guarded === "" ? [] : [m.hosting_guards({ forms: guarded })];
+  }
+  return guarded === ""
+    ? [m.hosting_follows()]
+    : [m.hosting_follows_now({ forms: guarded })];
+}
+
 /**
  * What one long-running command does, how it runs and where it stands, line
  * by line: what it does while it runs, whether it still wakes on time, the
@@ -275,10 +286,8 @@ export function commandLines(command: Command): readonly string[] {
     ...(given(command.wakes) ? wakesLines(command.wakes) : []),
     m.hosting_typed({ command: command.command }),
   ];
-  const { runs, definition, output, missing, forms } = command;
-  if (given(forms) && forms.length > 0) {
-    lines.push(m.hosting_guards({ forms: listed(forms) }));
-  }
+  const { runs, definition, output, missing } = command;
+  lines.push(...guardingLines(command));
   if (runs !== undefined && runs !== null) lines.push(m.hosting_runs({ runs }));
   if (definition !== undefined && definition !== null) {
     lines.push(m.hosting_service_file({ at: definition }));

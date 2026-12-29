@@ -20,6 +20,7 @@ import {
   clock,
   clockTaken,
   forgotten,
+  guard,
   guardKept,
   hosted,
   partlyRemoved,
@@ -244,6 +245,12 @@ describe("what this machine keeps running", () => {
       wakes,
     });
     expect(lines).toContain(m.hosting_guards({ forms: "tv, films" }));
+    expect(commandLines({ ...guard, follows: true, forms: ["tv"] })).toContain(
+      m.hosting_follows_now({ forms: "tv" }),
+    );
+    expect(commandLines({ ...guard, follows: true })).toContain(
+      m.hosting_follows(),
+    );
     expect(lines).toStrictEqual(expect.arrayContaining([...wakesLines(wakes)]));
   });
 

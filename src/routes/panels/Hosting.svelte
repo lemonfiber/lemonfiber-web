@@ -10,6 +10,7 @@
   import {
     actOf,
     guardsForms,
+    heldTo,
     questionOfHost,
     startsAgain,
     type Command,
@@ -46,9 +47,9 @@
     asked.focus();
   }
 
-  /** Whether a command is the guard, and there are no forms for it to guard. */
-  function unguarded(command: Command): boolean {
-    return guardsForms(command) && chosen.length === 0;
+  /** Whether a command is the guard, and would follow the forms last started. */
+  function following(command: Command): boolean {
+    return guardsForms(command) && heldTo(command, chosen).length === 0;
   }
 
   const report = $derived(hosted?.ok === true ? hosted.value : undefined);
@@ -69,8 +70,8 @@
   The reading is what is read before either: what each command does while it
   runs, the command itself, and where it stands. Both change the machine and
   nothing comes back to read first, so each is asked about before it is sent.
-  The guard is started against the forms chosen on this screen, and waits for
-  a choice. One that is installed and stopped can be started again as it was.
+  The guard is started against the forms chosen on this screen, or follows the
+  forms last started where none is. One that is installed and stopped can be started again as it was.
 -->
 <Panel
   title={m.panel_hosting()}
@@ -105,14 +106,10 @@
               <li><Said text={line} /></li>
             {/each}
           </ul>
-          {#if act === "hosting-install" && unguarded(command)}
-            <p class="hint"><Said text={m.hosting_choose_forms()} /></p>
-            <Action
-              acts={act}
-              label={m.action_host({ name: command.name })}
-              off
-            />
-          {:else if act === "hosting-install"}
+          {#if act === "hosting-install"}
+            {#if following(command)}
+              <p class="hint"><Said text={m.hosting_no_forms()} /></p>
+            {/if}
             <Action
               acts={act}
               label={m.action_host({ name: command.name })}

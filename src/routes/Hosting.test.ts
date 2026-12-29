@@ -119,12 +119,18 @@ describe("keeping one running, or taking it back", () => {
     expect(asked()).toHaveFocus();
   });
 
-  it("waits for forms to guard before keeping the guard running", () => {
-    hosting({}, { ok: true, value: hosted }, []);
-    expect(within(panel()).getByText(m.hosting_choose_forms())).toBeVisible();
-    expect(
-      screen.getByRole("button", { name: m.action_host({ name: "watch" }) }),
-    ).toHaveAttribute("aria-disabled", "true");
+  it("keeps the guard running over the forms last started where none is chosen, and says so", async () => {
+    const onask = vi.fn();
+    hosting({ onask }, { ok: true, value: hosted }, []);
+    expect(within(panel()).getByText(m.hosting_no_forms())).toBeVisible();
+
+    await press(m.action_host({ name: "watch" }));
+
+    expect(onask).toHaveBeenCalledWith({
+      doing: "hosting-install",
+      command: guard,
+      forms: [],
+    });
   });
 
   it("takes back one that is kept, or one whose program is gone", async () => {

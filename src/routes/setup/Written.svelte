@@ -15,6 +15,8 @@
   import { Asked, Desk } from "../desk.svelte";
   import { holdEnterer } from "../enterers";
   import Wanting from "../panels/Wanting.svelte";
+  import Backgrounds from "./Backgrounds.svelte";
+  import type { Background } from "../../lib/background";
   import { entering } from "../../lib/entering";
   import { Listening } from "../listening.svelte";
   import { besideOf } from "../telling";
@@ -22,6 +24,8 @@
   import { rowsOf } from "../../lib/rows";
 
   interface Props {
+    /** What setup handed to this machine to run in the background. */
+    background: readonly Background[];
     /** What reaching this run takes. */
     reaching: Reaching;
     /** What a refusal asks for. */
@@ -32,7 +36,7 @@
     onopen: () => void;
   }
 
-  let { reaching, onrefused, pausing, onopen }: Props = $props();
+  let { background, reaching, onrefused, pausing, onopen }: Props = $props();
 
   const titleId = $props.id();
 
@@ -91,12 +95,14 @@
   A pass that left a connection to be made is not called finished: it names each
   one, and connecting stays one press away. What the stack says while either runs
   stands beside its record.
+  What setup handed to this machine to run in the background stands above both.
   The console is one press away throughout, and leaving early lands
   on the overview, where the same two controls are.
 -->
 <section class="written" aria-labelledby={titleId}>
   <h2 id={titleId}>{m.wizard_written_title()}</h2>
   <p class="prose"><Said text={m.wizard_written_prose()} /></p>
+  <Backgrounds {background} />
   <div class="acts">
     <Action
       label={m.action_wizard_start()}

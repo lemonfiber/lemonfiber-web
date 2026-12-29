@@ -64,6 +64,9 @@
   <main class="setup">
     {@render heading()}
     <Written
+      background={setting.read?.ok === true
+        ? setting.read.value.background
+        : []}
       {reaching}
       {onrefused}
       {pausing}

@@ -11,9 +11,9 @@
  * machine, so each is asked about before it is sent.
  *
  * The guard on the data location is the one that is started against forms,
- * and it is given the forms chosen on the overview. lemonfiber refuses to
- * install it over none, except one it guarded forms with before, which goes on
- * guarding those.
+ * and it is given the forms chosen on the overview. Given
+ * none, one that was installed over forms goes on guarding those, and any other
+ * follows the forms last started.
  */
 import type { Arguments } from "../api/acting";
 import type { Asker, Family } from "./asker";
@@ -94,12 +94,31 @@ export function givenForHost(host: Host): Arguments {
   return host.forms.length === 0 ? kept : { ...kept, forms: [...host.forms] };
 }
 
+/** The forms the guard is held to when it is installed with `chosen`: none where it follows the ones last started. */
+export function heldTo(
+  { forms, follows }: Command,
+  chosen: readonly string[],
+): readonly string[] {
+  if (chosen.length > 0) return chosen;
+  return follows ? [] : (forms ?? []);
+}
+
+/** What keeping a command running comes to, with the forms it guards where it guards any. */
+function proseOfInstall(command: Command, chosen: readonly string[]): string {
+  const said = { guarantees: command.guarantees, command: command.command };
+  if (!guardsForms(command)) return m.confirm_host_prose(said);
+  const forms = listed(heldTo(command, chosen));
+  return forms === ""
+    ? m.confirm_host_prose_follows(said)
+    : m.confirm_host_prose_forms({ ...said, forms });
+}
+
 /**
  * What has to be agreed before an asking is sent: the command, what it does
  * while it runs, and, for the guard, the forms it guards.
  */
 export function questionOfHost(host: Host): Question {
-  const { name, guarantees, command } = host.command;
+  const { name, guarantees } = host.command;
   if (host.doing === "hosting-remove") {
     return {
       eyebrow: m.confirm_mend_eyebrow(),
@@ -108,16 +127,10 @@ export function questionOfHost(host: Host): Question {
       yes: m.action_unhost_yes(),
     };
   }
-  const forms = listed(
-    host.forms.length === 0 ? (host.command.forms ?? []) : host.forms,
-  );
   return {
     eyebrow: m.confirm_mend_eyebrow(),
     title: m.confirm_host_title({ name }),
-    prose:
-      guardsForms(host.command) && forms !== ""
-        ? m.confirm_host_prose_forms({ guarantees, command, forms })
-        : m.confirm_host_prose({ guarantees, command }),
+    prose: proseOfInstall(host.command, host.forms),
     yes: m.action_host_yes(),
   };
 }

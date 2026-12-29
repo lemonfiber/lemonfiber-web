@@ -20,6 +20,7 @@ export const guard: Command = {
   guarantees: "stops the stack if the data location disappears",
   standing: "not-hosted",
   takes_forms: true,
+  follows: false,
 };
 
 /** The clock that closes requests nobody ruled on, kept running. */
@@ -30,6 +31,7 @@ export const clock: Command = {
     "closes requests nobody has ruled on, and tells whoever asked why",
   standing: "hosted",
   takes_forms: false,
+  follows: false,
   definition: "/Users/ada/Library/LaunchAgents/lemonfiber.expiring.plist",
   runs: "/usr/local/bin/lemonfiber household expiring",
   output: "/Users/ada/.local/state/lemonfiber/expiring.log",
@@ -42,6 +44,7 @@ export const boot: Command = {
   guarantees: "brings the stack back after this machine restarts",
   standing: "orphaned",
   takes_forms: false,
+  follows: false,
   missing: "/usr/local/bin/lemonfiber",
 };
 
@@ -65,6 +68,7 @@ export const unhosted: Hosted = {
       guarantees: "stops the stack if the data location disappears",
       standing: "unsupported",
       takes_forms: true,
+      follows: false,
     },
   ],
 };

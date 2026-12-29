@@ -484,6 +484,7 @@
   "action_unhost": "Stop keeping {name}",
   "confirm_host_title": "Keep {name} running on this machine?",
   "confirm_host_prose": "What it does while it runs: {guarantees}. It is handed to this machine's service manager as {command} and started, and it keeps running when no terminal is open.",
+  "confirm_host_prose_follows": "What it does while it runs: {guarantees}. It guards the forms last started. It is handed to this machine's service manager as {command} and started, and it keeps running when no terminal is open.",
   "confirm_host_prose_forms": "What it does while it runs: {guarantees}. It guards {forms}. It is handed to this machine's service manager as {command} and started, and it keeps running when no terminal is open.",
   "action_host_yes": "Yes, keep it running",
   "confirm_unhost_title": "Stop keeping {name} running?",

@@ -8,6 +8,7 @@ const meta = {
   title: "Surfaces/Written",
   component: Written,
   args: {
+    background: [],
     reaching: {
       at: "",
       token: "",

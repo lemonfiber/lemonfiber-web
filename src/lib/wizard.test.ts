@@ -68,6 +68,7 @@ describe("what each step says", () => {
       "household",
       "notifications",
       "autostart",
+      "watch",
       "review",
     ]);
   });

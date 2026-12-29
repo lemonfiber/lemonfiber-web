@@ -69,6 +69,7 @@
   let others = $state(false);
   let appetite = $state<Appetite>("problems-only");
   let autostart = $state(false);
+  let watch = $state(false);
 
   /**
    * The answer as the form stands, or nothing while any part of it is
@@ -110,6 +111,8 @@
         return { notifications: appetite };
       case "autostart":
         return { autostart };
+      case "watch":
+        return { watch };
       default:
         return undefined;
     }
@@ -362,6 +365,16 @@
       }}
     />
     <p class="caution"><Said text={m.wizard_autostart_off()} /></p>
+  {:else if step === "watch"}
+    <Choice
+      words={m.wizard_watch_on()}
+      on={watch}
+      onclick={() => {
+        watch = !watch;
+      }}
+    />
+    <p class="caution"><Said text={m.wizard_watch_off()} /></p>
+    <p class="caution"><Said text={m.wizard_watch_first_minutes()} /></p>
   {/if}
 
   <div class="acts">

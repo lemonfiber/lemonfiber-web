@@ -67,6 +67,7 @@ const STEPS: Readonly<Record<WizardStep, true>> = {
   household: true,
   notifications: true,
   autostart: true,
+  watch: true,
   review: true,
 };
 
@@ -134,6 +135,7 @@ const ANSWERABLE: Readonly<Record<Exclude<Asking, Unlisted>, true>> = {
   household: true,
   notifications: true,
   autostart: true,
+  watch: true,
 };
 
 /**
@@ -185,6 +187,8 @@ export function titleOfStep(step: WizardStep): string {
       return m.wizard_notifications_title();
     case "autostart":
       return m.wizard_autostart_title();
+    case "watch":
+      return m.wizard_watch_title();
     case "review":
       return m.wizard_review_title();
     default:
@@ -223,6 +227,8 @@ export function proseOfStep(step: WizardStep): string {
       return m.wizard_notifications_prose();
     case "autostart":
       return m.wizard_autostart_prose();
+    case "watch":
+      return m.wizard_watch_prose();
     case "review":
       return m.wizard_review_prose();
     default:
