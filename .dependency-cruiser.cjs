@@ -45,6 +45,19 @@ module.exports = {
       },
     },
     {
+      name: "what-a-restore-leaves-stays-with-the-operator",
+      severity: "error",
+      comment:
+        "What a restore leaves to be done, with its commands and the keys that " +
+        "work again, is the operator's alone. Nothing a household member is " +
+        "shown may reach what reads or draws it.",
+      from: { path: "^src/routes/Member\\.svelte$" },
+      to: {
+        reachable: true,
+        path: "^src/(components/Behind\\.svelte|lib/(afterrestore|aftermath)\\.ts)$",
+      },
+    },
+    {
       name: "a-running-copy-stays-with-the-operator",
       severity: "error",
       comment:

@@ -10,6 +10,7 @@
  * unchanged.
  */
 import type { ByKind } from "@lemonfiber/sdk-ts";
+import { leftByRestore } from "./afterrestore";
 import type { Came } from "./came";
 import { given } from "./readout";
 import * as m from "../paraglide/messages.js";
@@ -61,9 +62,17 @@ export function leftBySteps(steps: readonly Unsettled[]): readonly Left[] {
   }));
 }
 
+/** What a restore leaves behind it, where `came` names one that went through. */
+function leftBehindRestore(came: Came): readonly Left[] {
+  return came.kind === "restore" && given(came.report.done)
+    ? leftByRestore(came.report.done)
+    : [];
+}
+
 /** Everything what `came` names leaves behind it. */
 export function leftBy(came: Came): readonly Left[] {
   return [
+    ...leftBehindRestore(came),
     ...leftBySteps(unsettledAfter(came)),
     ...goingAfter(came).map(({ service, stop }) => ({
       said: m.left_going({ service }),

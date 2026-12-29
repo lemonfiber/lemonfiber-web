@@ -33,9 +33,11 @@ import type { Ending, Redeemed } from "../api/redeeming";
 import type { Came } from "./came";
 import { unconnected } from "./connected";
 import { listed } from "./listed";
+import { given } from "./readout";
 import type { Told } from "./refused";
 import type { State } from "./state";
 import { unsettledAfter } from "./aftermath";
+import { leavesWork } from "./afterrestore";
 import { unkeptBy, unkeptLines } from "./unkept";
 import type { Freshness } from "./freshness";
 import type { Forms, Preview } from "./wire";
@@ -413,6 +415,17 @@ export function readingOf(work: Work): Read {
           state: "part",
           eyebrow: unkept.made ? m.eyebrow_unkept() : m.eyebrow_unkept_none(),
           prose: unkeptLines(unkept).join(" "),
+        };
+      }
+      if (
+        work.came.kind === "restore" &&
+        given(work.came.report.done) &&
+        leavesWork(work.came.report.done)
+      ) {
+        return {
+          state: "part",
+          eyebrow: m.eyebrow_restore_left(),
+          prose: m.work_restore_left(),
         };
       }
       if (unsettledAfter(work.came).length > 0) {
