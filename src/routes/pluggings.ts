@@ -5,6 +5,7 @@
  * this. The reports inside each record are the ones a suite stands in for a
  * running lemonfiber, in `../api/plugs`.
  */
+import { quietStack } from "../api/inflights";
 import {
   endedCarried,
   installOffer,
@@ -194,6 +195,7 @@ export const plugger: Plugger = {
   work: [],
   asked: undefined,
   busy: false,
+  inflight: quietStack,
   onask: nothing,
   onleave: nothing,
   ondrop: nothing,

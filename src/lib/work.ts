@@ -35,6 +35,7 @@ import { unconnected } from "./connected";
 import { listed } from "./listed";
 import type { Told } from "./refused";
 import type { State } from "./state";
+import { unkeptBy, unkeptLines } from "./unkept";
 import type { Freshness } from "./freshness";
 import type { Forms, Preview } from "./wire";
 import * as m from "../paraglide/messages.js";
@@ -403,6 +404,14 @@ export function readingOf(work: Work): Read {
           state: "part",
           eyebrow: m.eyebrow_unconnected(),
           prose: m.work_left_unconnected({ connections: listed(left) }),
+        };
+      }
+      const unkept = unkeptBy(work.came);
+      if (unkept !== undefined) {
+        return {
+          state: "part",
+          eyebrow: unkept.made ? m.eyebrow_unkept() : m.eyebrow_unkept_none(),
+          prose: unkeptLines(unkept).join(" "),
         };
       }
       return {

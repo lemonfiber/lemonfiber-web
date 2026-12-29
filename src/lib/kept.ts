@@ -15,6 +15,7 @@ import type { ByKind } from "@lemonfiber/sdk-ts";
 import { bytes } from "./figures";
 import { whenOf } from "./instant";
 import { listed } from "./listed";
+import { unkeptByBackup, unkeptLines } from "./unkept";
 import * as m from "../paraglide/messages.js";
 
 /** The backups this machine keeps, by the names they were written under. */
@@ -57,6 +58,12 @@ export function backupLines(report: Backed): readonly string[] {
     m.came_backup_path({ path: report.path, scope: scopeWords(report.scope) }),
   );
   if (report.sensitive) lines.push(m.came_sensitive());
+  const unkept = unkeptByBackup(report);
+  if (unkept !== undefined && report.rehearsed) {
+    lines.push(m.unkept_would({ parts: listed(unkept.parts) }));
+  } else {
+    lines.push(...unkeptLines(unkept));
+  }
   if (report.pruned.length > 0) {
     lines.push(m.came_backup_pruned({ names: listed(report.pruned) }));
   }
@@ -87,7 +94,7 @@ export function restoreLines(report: Restored): readonly string[] {
     if (done.relocated !== undefined && done.relocated !== null) {
       lines.push(m.came_restore_repointed(done.relocated));
     }
-    return lines;
+    return [...lines, ...absentLines(report)];
   }
   const lines = [
     m.came_restore_would({
@@ -101,7 +108,15 @@ export function restoreLines(report: Restored): readonly string[] {
   }
   if (would.downgrade) lines.push(m.came_restore_downgrade());
   if (would.manifest.sensitive) lines.push(m.came_sensitive());
-  return lines;
+  return [...lines, ...absentLines(report)];
+}
+
+/** That the data location the restored settings name is not on this machine, where it is not. */
+function absentLines(report: Restored): readonly string[] {
+  const at = report.data_location;
+  return at === undefined || at === null || at.there
+    ? []
+    : [m.came_restore_data_absent({ path: at.path })];
 }
 
 /** What a bundle holds, how it was made, and where it is or would go. */

@@ -8,6 +8,7 @@ import { startCame } from "./installs";
 import Wanting from "./panels/Wanting.svelte";
 import Settings from "./Settings.svelte";
 import { enveloped, sentTo, walked } from "./setup/Setup.testing";
+import { quietStack } from "../api/inflights";
 import { enteredKey, tunnelKeyName } from "../api/entered";
 import { plugins } from "../api/installs";
 import { installed, wouldInstallWaiting } from "../api/plugs";
@@ -80,6 +81,7 @@ describe("a secret a service waits for, where a record names it", () => {
       plugger: {
         work: [made],
         busy: false,
+        inflight: quietStack,
         asked: undefined,
         onask: vi.fn(),
         onleave: vi.fn(),

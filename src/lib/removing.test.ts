@@ -9,7 +9,9 @@ import {
   standingRemoval,
   tierChosen,
 } from "./removing";
+import type { Stored } from "./removed";
 import type { Work } from "./work";
+import * as m from "../paraglide/messages.js";
 import {
   forgotten,
   partlyRemoved,
@@ -82,7 +84,31 @@ describe("the listing standing for a yes", () => {
       standingForget([
         answered("1", "forget", { kind: "stored", report: stored }),
       ]),
-    ).toStrictEqual({ id: "1" });
+    ).toStrictEqual({ id: "1", warnings: [stored.backup], ready: true });
+  });
+
+  it("holds the yes back while a service runs, naming each, and not where nothing could say", () => {
+    const listed = (report: Stored) =>
+      standingForget([answered("1", "forget", { kind: "stored", report })]);
+    expect(
+      listed({ ...stored, running: ["sonarr", "jellyfin"] }),
+    ).toStrictEqual({
+      id: "1",
+      warnings: [
+        m.forget_running({ names: "sonarr, jellyfin" }),
+        stored.backup,
+      ],
+      ready: false,
+    });
+    const { running, ...unsaid } = stored;
+    expect(running).toStrictEqual([]);
+    for (const report of [unsaid, { ...unsaid, running: null }]) {
+      expect(listed(report)).toStrictEqual({
+        id: "1",
+        warnings: [m.forget_running_unknown(), stored.backup],
+        ready: true,
+      });
+    }
   });
 
   it("is gone once forgotten, or where something else came back", () => {

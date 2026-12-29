@@ -432,6 +432,7 @@ export const restartOffered: Work = {
       action: "restart",
       plan: { ...ran.plan, forms: [chosenForm] },
       rehearsed: true,
+      restarts: [],
       services: [],
       offer: "restart:gluetun,sonarr",
     },

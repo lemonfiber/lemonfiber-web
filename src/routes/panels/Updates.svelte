@@ -6,13 +6,12 @@
   import Unfinished from "./Unfinished.svelte";
   import OfflineParts from "./OfflineParts.svelte";
   import { everyGiven, flipped } from "../../lib/offline";
-  import { interruptedBy } from "../../lib/inflight";
+  import { interruptedBy, wholeStack } from "../../lib/inflight";
   import type { Freshness } from "../../lib/freshness";
   import { stepLine } from "../../lib/updated";
   import {
     movesApart,
     standingPlan,
-    stoppingOfUpdate,
     titleOfPlan,
     titleOfUpdate,
     yesTo,
@@ -69,8 +68,9 @@
   every one is.
 
   Beside each step of the whole stack's plan, moving that service alone is
-  offered. It is read first the same way, and what is downloading is named for
-  that service alone.
+  offered. It is read first the same way. What an update stops, and why, is what
+  lemonfiber says of it, above its steps; what is downloading is named for all of
+  the stack.
 -->
 <Panel title={m.panel_updates()} {freshness} flush>
   <div class="scope">
@@ -97,32 +97,41 @@
     bind:this={asked}
   >
     {#if plan !== undefined}
-      {const stopping = $derived(stoppingOfUpdate(plan.service))}
-      {const told = $derived(interruptedBy(updater.inflight(stopping), true))}
+      {const told = $derived(interruptedBy(updater.inflight(wholeStack), true))}
       {const approved = $derived(approvedBy[plan.id] ?? [])}
       {const given = $derived(everyGiven(plan.parts, approved))}
       <section class="plan" aria-labelledby={planId}>
         <h3 id={planId}>{titleOfPlan(plan)}</h3>
         <p class="prose"><Said text={m.update_plan_prose()} /></p>
-        <ul class="steps">
-          {#each rowsOf(plan.steps, (step) => step.service) as { key, row: step } (key)}
-            <li>
-              <Said text={stepLine(step)} />
-              <Marked service={step.service} name={step.service} />
-              {#if movesApart(plan)}
-                <Action
-                  acts="update"
-                  label={m.action_update_one({ service: step.service })}
-                  off={updater.busy}
-                  onclick={() => {
-                    updater.onask({ doing: "update", service: step.service });
-                    landing();
-                  }}
-                />
-              {/if}
-            </li>
-          {/each}
-        </ul>
+        {#if plan.stops.length > 0}
+          <h4>{m.update_stops_heading()}</h4>
+          <ul class="steps">
+            {#each plan.stops as line, at (at)}
+              <li><Said text={line} /></li>
+            {/each}
+          </ul>
+        {/if}
+        {#if plan.steps.length > 0}
+          <ul class="steps">
+            {#each rowsOf(plan.steps, (step) => step.service) as { key, row: step } (key)}
+              <li>
+                <Said text={stepLine(step)} />
+                <Marked service={step.service} name={step.service} />
+                {#if movesApart(plan)}
+                  <Action
+                    acts="update"
+                    label={m.action_update_one({ service: step.service })}
+                    off={updater.busy}
+                    onclick={() => {
+                      updater.onask({ doing: "update", service: step.service });
+                      landing();
+                    }}
+                  />
+                {/if}
+              </li>
+            {/each}
+          </ul>
+        {/if}
         {#if plan.parts.length > 0}
           <OfflineParts
             parts={plan.parts}
@@ -144,7 +153,7 @@
               weight="firm"
               off={updater.busy || !given}
               onclick={() => {
-                updater.onask(yesTo(plan, true, approved));
+                updater.onask(yesTo(plan, "finish", approved));
                 landing();
               }}
             />
@@ -156,7 +165,13 @@
               weight="firm"
               off={updater.busy || !given}
               onclick={() => {
-                updater.onask(yesTo(plan, false, approved));
+                updater.onask(
+                  yesTo(
+                    plan,
+                    told.downloads.length > 0 ? "interrupt" : "unsaid",
+                    approved,
+                  ),
+                );
                 landing();
               }}
             />
@@ -235,7 +250,8 @@
     overflow-wrap: anywhere;
   }
 
-  h3 {
+  h3,
+  h4 {
     margin: 0;
     font-size: var(--text-item);
     font-weight: 600;

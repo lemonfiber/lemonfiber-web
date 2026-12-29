@@ -116,6 +116,12 @@ describe("what a start, stop, switch, restart or fetch came to", () => {
     expect(said({ held: null })).toHaveLength(1);
   });
 
+  it("says what Compose last wrote where its command failed, and nothing where it did not", () => {
+    const wrote = "network lemonfiber_default not found";
+    expect(said({ compose_said: wrote })).toContain(wrote);
+    expect(said({ compose_said: null })).toHaveLength(1);
+  });
+
   it("names a status that is not the one everything going through gives", () => {
     expect(said({ status: 1 })).toContain(m.came_exit({ status: "1" }));
   });
@@ -226,6 +232,26 @@ describe("what a start, stop, switch, restart or fetch came to", () => {
     expect(said({ fencing, unfenced })).toStrictEqual(
       expect.arrayContaining([fencing, ...unfenced]),
     );
+  });
+
+  it("passes on what a service goes without or waits for, in lemonfiber's words", () => {
+    const told = {
+      secured: "gluetun was started again to take up its credential.",
+      unegressed: ["seerr is held back: no egress can be written for it."],
+      rendering: "The engine did not say which group owns the render devices.",
+      unrendered: ["jellyfin starts without the host's render devices."],
+      passing: "the pass service has no image to run",
+    };
+    expect(said(told)).toStrictEqual(
+      expect.arrayContaining([
+        told.secured,
+        ...told.unegressed,
+        told.rendering,
+        ...told.unrendered,
+        m.bring_unpassed({ why: told.passing }),
+      ]),
+    );
+    expect(said({ secured: null, rendering: null })).toHaveLength(1);
   });
 
   it("names a stack file that was changed by hand and left as it was", () => {

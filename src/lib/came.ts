@@ -74,6 +74,7 @@ import { resetLines, type Reset } from "./reverted";
 import { repairLines, type Repaired } from "./repaired";
 import { departureLines, type Departure } from "./departed";
 import { pluggedLines, type Plugs } from "./plugged";
+import { behindLines, ownGuardLines, strayLines } from "./bringing";
 import type { Inventory } from "./credentials";
 import { revokedLines } from "./revoked";
 import { valuedLines, type Values } from "./values";
@@ -182,6 +183,11 @@ function lifecycleLines(report: Lifecycle): readonly string[] {
   }
   lines.push(...heldLines(report.waiting ?? []), ...firstStartLines(report));
 
+  lines.push(...behindLines(report.moves), ...strayLines(report));
+  if (report.compose_said !== undefined && report.compose_said !== null) {
+    lines.push(report.compose_said);
+  }
+
   for (const conflict of report.port_conflicts ?? []) {
     lines.push(
       m.came_port_held({
@@ -191,13 +197,7 @@ function lifecycleLines(report: Lifecycle): readonly string[] {
       }),
     );
   }
-  if (report.forwarding !== undefined && report.forwarding !== null) {
-    lines.push(report.forwarding);
-  }
-  if (report.fencing !== undefined && report.fencing !== null) {
-    lines.push(report.fencing);
-  }
-  lines.push(...(report.unfenced ?? []));
+  lines.push(...shapedLines(report));
   for (const edit of report.stack_edits) {
     lines.push(m.came_edited({ path: edit.path }));
   }
@@ -206,6 +206,19 @@ function lifecycleLines(report: Lifecycle): readonly string[] {
     m.came_command({ command: report.command.join(" ") }),
   );
   return lines;
+}
+
+/** What could not be readied for the services, or was held back, each in the stack's own words. */
+function shapedLines(report: Lifecycle): readonly string[] {
+  return [
+    report.secured,
+    report.forwarding,
+    report.fencing,
+    ...(report.unfenced ?? []),
+    ...(report.unegressed ?? []),
+    report.rendering,
+    ...(report.unrendered ?? []),
+  ].filter((line) => line !== undefined && line !== null);
 }
 
 /** What one word of how the services stand says. */
@@ -311,6 +324,14 @@ export function linesOf(
   came: Came,
   called: Called = NONE_CALLED,
 ): readonly string[] {
+  const lines = actLines(came, called);
+  return "report" in came && "guards" in came.report
+    ? [...lines, ...ownGuardLines(came.report)]
+    : lines;
+}
+
+/** What one record's own act came to, line by line. */
+function actLines(came: Came, called: Called): readonly string[] {
   switch (came.kind) {
     case "lifecycle":
       return lifecycleLines(came.report);

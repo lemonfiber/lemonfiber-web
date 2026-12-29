@@ -355,11 +355,25 @@ export function describedLines(
   return lines;
 }
 
-/** What stops while it runs, in a line. */
-function interruptsLine(interrupts: readonly string[]): string {
-  return interrupts.length === 0
-    ? m.plug_interrupts_none()
-    : m.plug_interrupts({ services: listed(interrupts) });
+/**
+ * What stops while it runs, in lines: the plugin's own services, and each other
+ * running service that is stopped and started again.
+ */
+export function interruptsLines(
+  interrupts: readonly string[],
+  restarts: readonly string[],
+): readonly string[] {
+  if (interrupts.length === 0 && restarts.length === 0) {
+    return [m.plug_interrupts_none()];
+  }
+  const lines: string[] = [];
+  if (interrupts.length > 0) {
+    lines.push(m.plug_interrupts({ services: listed(interrupts) }));
+  }
+  if (restarts.length > 0) {
+    lines.push(m.act_restarts({ services: listed(restarts) }));
+  }
+  return lines;
 }
 
 /**
@@ -374,7 +388,7 @@ export function updateLines(
 ): readonly string[] {
   return [
     m.plug_update({ plugin: update.plugin, from: update.from, to: update.to }),
-    interruptsLine(update.interrupts),
+    ...interruptsLines(update.interrupts, update.install.restarts),
     ...update.reshipped.flatMap((file) => [
       m.plug_reshipped({ path: file.path }),
       m.plug_reshipped_was(),
@@ -395,7 +409,7 @@ export function removalLines(
   called: Called,
 ): readonly string[] {
   return [
-    interruptsLine(removal.interrupts),
+    ...interruptsLines(removal.interrupts, []),
     ...removal.leaves.map((one) =>
       m.plug_leaves({ capability: one.capability, plugin: one.filled_by }),
     ),

@@ -7,6 +7,7 @@ import {
   hosting,
   isHosting,
   type Command,
+  startsAgain,
   type Host,
 } from "./hosting";
 import type { Hosted } from "./removed";
@@ -45,6 +46,32 @@ describe("what the hosting panel asks for", () => {
     expect(
       givenForHost({ doing: "hosting-remove", command: clock }),
     ).toStrictEqual({ kept: "expiring" });
+  });
+
+  it("sends no forms for a guard started again, and asks in the forms it guards", () => {
+    const stopped = { ...standing("stopped", "watch"), forms: ["films"] };
+    const again: Host = {
+      doing: "hosting-install",
+      command: stopped,
+      forms: [],
+    };
+    expect(givenForHost(again)).toStrictEqual({ kept: "watch" });
+    expect(hosting.question(again)?.prose).toBe(
+      m.confirm_host_prose_forms({
+        guarantees: stopped.guarantees,
+        command: stopped.command,
+        forms: "films",
+      }),
+    );
+    expect(
+      hosting.question({ ...again, command: standing("stopped", "watch") })
+        ?.prose,
+    ).toBe(
+      m.confirm_host_prose({
+        guarantees: stopped.guarantees,
+        command: stopped.command,
+      }),
+    );
   });
 
   // Both change the machine and nothing comes back to read first, so each is
@@ -123,6 +150,14 @@ describe("what can be asked of a command where it stands", () => {
     expect(
       actOf(standing("elsewhere" as unknown as Command["standing"])),
     ).toBeUndefined();
+  });
+});
+
+describe("starting one again", () => {
+  it("is for one that is installed and stopped alone", () => {
+    expect(startsAgain(standing("stopped"))).toBe(true);
+    expect(startsAgain(standing("hosted"))).toBe(false);
+    expect(startsAgain(standing("not-hosted"))).toBe(false);
   });
 });
 
