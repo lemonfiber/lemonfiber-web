@@ -173,6 +173,55 @@ export const household: Household = {
   ],
 };
 
+/** Somebody with nothing asked for, by the way they get in. */
+const gettingIn = (name: string, way: Partial<Member>): Member => ({
+  ...kitInTheHouse,
+  name,
+  requests: [],
+  ...way,
+});
+
+/** One person for each way somebody gets in, and one whose account is locked. */
+export const everyWayIn: readonly Member[] = [
+  gettingIn("Ada", {
+    way_in: "password",
+    way_said: "With a password of their own.",
+    chosen: { at: 1_798_200_000, by: "page" },
+  }),
+  gettingIn("Bo", {
+    way_in: "invited",
+    way_said: "Invited, and nobody got in yet.",
+    invited_at: 1_798_300_000,
+    link_until: 4_102_444_800,
+  }),
+  gettingIn("Kit", {
+    way_in: "invited",
+    way_said: "Invited, and nobody got in yet.",
+    invited_at: 1_798_000_000,
+    link_until: 1_798_172_800,
+  }),
+  gettingIn("Lou", {
+    way_in: "code",
+    way_said: "With a one-time code, without a password of their own.",
+    code_used: 1_798_300_000,
+  }),
+  gettingIn("Max", {
+    way_in: "open",
+    way_said: "Without a password: anybody who knows the name gets in.",
+  }),
+  gettingIn("Nour", {
+    way_in: "password",
+    way_said: "With a password of their own.",
+    locked: {
+      at: 1_798_300_000,
+      until: 1_798_303_600,
+      said: "Locked after too many wrong passwords.",
+      standing: "held",
+    },
+  }),
+  gettingIn("Rory", { way_in: "not-known" }),
+];
+
 /**
  * The same house, as the stream carries it on the dashboard.
  *

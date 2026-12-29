@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/svelte-vite";
 import Requests from "./Requests.svelte";
-import { household, unasked, unread } from "./house";
+import { everyWayIn, household, unasked, unread } from "./house";
 import {
   handedKit,
   letThrough,
@@ -207,5 +207,13 @@ export const WhatEachCanWatch: Story = {
     tender,
     shelving: (member: string) =>
       Promise.resolve({ ok: true, value: { ...kitsShelf, member } }),
+  },
+};
+
+/** How each person gets in, each way there is, one locked out among them. */
+export const HowEachPersonGetsIn: Story = {
+  args: {
+    household: { ok: true, value: { ...household, members: [...everyWayIn] } },
+    tender,
   },
 };
