@@ -35,16 +35,20 @@ export interface Left {
 
 /** Each step after what `came` names that did not come through. */
 export function unsettledAfter(came: Came): readonly Unsettled[] {
-  return "report" in came && "unsettled" in came.report
-    ? (came.report.unsettled ?? [])
-    : [];
+  const named =
+    "report" in came && "unsettled" in came.report
+      ? came.report.unsettled
+      : undefined;
+  return named ?? [];
 }
 
 /** Each scheduled run that goes on after what `came` names. */
 function goingAfter(came: Came): readonly StillGoing[] {
-  return "report" in came && "still_going" in came.report
-    ? (came.report.still_going ?? [])
-    : [];
+  const named =
+    "report" in came && "still_going" in came.report
+      ? came.report.still_going
+      : undefined;
+  return named ?? [];
 }
 
 /** Each of `steps`, with why it did not come through and its way out. */
