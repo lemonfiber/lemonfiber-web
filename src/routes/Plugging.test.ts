@@ -104,8 +104,7 @@ describe("acting on a plugin, on the settings screen", () => {
     });
   });
 
-  it("reads an update of a plugin whose record keeps no source with none, for lemonfiber to answer", async () => {
-    const onask = vi.fn();
+  it("offers no update of one whose source is not recorded, and says why", () => {
     const sourceless: Installed = {
       plugin: subtitles.plugin,
       name: "Subtitle fetch",
@@ -116,16 +115,15 @@ describe("acting on a plugin, on the settings screen", () => {
       quality: undefined,
       freshness: answered,
       plugins: { ok: true, value: { ...plugins, installed: [sourceless] } },
-      plugger: { ...plugger, onask },
+      plugger,
     });
 
-    await press(m.action_plug_update({ name: "Subtitle fetch" }));
-
-    expect(onask).toHaveBeenCalledWith({
-      doing: "plugin-update",
-      plugin: "subtitle-fetch",
-      source: "",
-    });
+    expect(screen.getByText(m.plugin_from_unrecorded())).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", {
+        name: m.action_plug_update({ name: "Subtitle fetch" }),
+      }),
+    ).toBeNull();
   });
 
   it("draws the whole reading before its yes, and the yes names it", () => {

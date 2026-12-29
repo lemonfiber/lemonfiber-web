@@ -399,14 +399,10 @@ describe("a word this build has no entry for", () => {
     expect(screen.getByText(m.category_unrecognised())).toBeInTheDocument();
   });
 
-  // A lemonfiber older than this contract sends no origin, and a newer one can
-  // send one this build has no word for. Either is marked as nobody being able to
-  // say, and neither is read as the stack's own.
-  it.each([
-    ["sent no origin", { origin: undefined }],
-    ["sent one this page has no word for", { origin: { origin: "inherited" } }],
-  ])("marks a check whose server %s", (_, over) => {
-    checks(wider(over));
+  // A newer lemonfiber can send an origin this build has no word for. It is marked
+  // as nobody being able to say, and is not read as the stack's own.
+  it("marks a check whose origin this page has no word for", () => {
+    checks(wider({ origin: { origin: "inherited" } }));
 
     expect(screen.getByText(m.finding_from_unrecognised())).toBeInTheDocument();
     expect(screen.getByText(m.findings_marked())).toBeInTheDocument();

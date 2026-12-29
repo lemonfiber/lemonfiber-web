@@ -22,6 +22,7 @@
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
   import { refusedBy } from "../../lib/refused";
+  import { said } from "../../lib/said";
 
   interface Props {
     /** The plugins on this machine, or why they could not be read. */
@@ -100,18 +101,21 @@
             {const acting = $derived(plugger)}
             {const named = $derived(demandRecipes(plugin.recipes))}
             <div class="acts">
-              <Action
-                acts="plugin-update"
-                label={m.action_plug_update({ name: nameOf(plugin) })}
-                off={acting.busy}
-                onclick={() => {
-                  acting.onask({
-                    doing: "plugin-update",
-                    plugin: plugin.plugin,
-                    source: plugin.from ?? "",
-                  });
-                }}
-              />
+              {#if said(plugin.from)}
+                {const source = $derived(plugin.from)}
+                <Action
+                  acts="plugin-update"
+                  label={m.action_plug_update({ name: nameOf(plugin) })}
+                  off={acting.busy}
+                  onclick={() => {
+                    acting.onask({
+                      doing: "plugin-update",
+                      plugin: plugin.plugin,
+                      source,
+                    });
+                  }}
+                />
+              {/if}
               <Action
                 acts="plugin-remove"
                 label={m.action_plug_remove({ name: nameOf(plugin) })}

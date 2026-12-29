@@ -85,7 +85,7 @@ export function errands(holding: Holding): Sender {
   async function follow(id: string, job: string): Promise<void> {
     let left = UNANSWERED - 1;
     let came = await redeeming(holding.reaching(), job);
-    while (came.at === "running" || (came.at === "adrift" && left > 0)) {
+    while (came.at === "running" || (came.at === "unanswered" && left > 0)) {
       left = came.at === "running" ? UNANSWERED - 1 : left - 1;
       await holding.pausing()(BETWEEN_ASKS);
       if (!holding.here() || !kept(id)) return;

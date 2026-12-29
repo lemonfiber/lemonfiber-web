@@ -41,16 +41,14 @@ export function isRecipeDecidable(recipe: PluginRecipe): boolean {
 }
 
 /** Whether approving a credential crossing can be offered, by whose it is. */
-export function isOwnerDecidable(
-  owner: GrantOwner | undefined | null,
-): boolean {
-  return owner === undefined || owner === null || Object.hasOwn(OWNERS, owner);
+export function isOwnerDecidable(owner: GrantOwner): boolean {
+  return Object.hasOwn(OWNERS, owner);
 }
 
 /** What a reading would have agreed to, as far as it decides the yes. */
 interface Deciding {
   readonly taking: readonly PluginTaking[];
-  readonly granting: readonly { readonly owner?: GrantOwner | null }[];
+  readonly granting: readonly { readonly owner: GrantOwner }[];
   readonly would: { readonly recipes?: readonly PluginRecipe[] | null };
 }
 

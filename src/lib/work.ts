@@ -328,6 +328,7 @@ export function recordAfter(
       return { ...asked, at: "ended", job, ending: came.ending };
     case "forgotten":
       return { ...asked, at: "forgotten", job };
+    case "unanswered":
     case "adrift":
       return { ...asked, at: "adrift", job, said: came.said };
   }

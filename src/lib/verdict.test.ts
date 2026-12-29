@@ -293,7 +293,6 @@ describe("where a check came from", () => {
   // Not knowing is never read as the stack's own, whatever form it arrives in.
   it.each([
     ["a blank reason", unexplained],
-    ["no origin at all", undefined],
     ["an origin this build has no word for", unnamedOrigin],
   ])("marks a check nobody could place, given %s", (_, origin) => {
     expect(markOfOrigin(origin)).toBe(m.finding_from_unrecognised());

@@ -22,7 +22,7 @@ describe("whether an act a reading offers can be agreed to", () => {
     for (const on of ["demand", "claim", "install"] as const) {
       expect(isRecipeDecidable({ ...signIn, on })).toBe(true);
     }
-    for (const owner of ["operator", "service", undefined, null] as const) {
+    for (const owner of ["operator", "service"] as const) {
       expect(isOwnerDecidable(owner)).toBe(true);
     }
     expect(

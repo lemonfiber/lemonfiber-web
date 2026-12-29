@@ -51,7 +51,7 @@ export function sameOwner(one: Carrying, other: Carrying): boolean {
  */
 export function carried(grant: Carrying, called: Called): string {
   const { credential, of } = grant;
-  if (!isOwnerDecidable(grant.owner)) {
+  if (grant.owner !== undefined && !isOwnerDecidable(grant.owner)) {
     return m.grant_carries_unrecognised({ credential });
   }
   if (yours(grant)) {

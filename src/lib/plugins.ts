@@ -80,7 +80,7 @@ export function sourceLine(source: Source): string {
 function originLines(plugin: Installed): readonly string[] {
   const { from, revision, signed, installed_at: at } = plugin;
   const lines: string[] = [];
-  if (said(from)) lines.push(m.plugin_from({ from }));
+  lines.push(said(from) ? m.plugin_from({ from }) : m.plugin_from_unrecorded());
   if (said(revision)) lines.push(m.plugin_revision({ revision }));
   if (said(signed)) lines.push(m.plugin_signed({ signed }));
   if (stamped(at)) lines.push(m.plugin_installed_at({ when: whenOf(at) }));

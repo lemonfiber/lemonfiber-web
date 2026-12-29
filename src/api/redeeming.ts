@@ -25,8 +25,10 @@
  * coming.
  *
  * Being unable to ask is neither of those. The work may be running perfectly
- * well; it is this page that has lost the thread, and saying the work stopped
- * would be this page's guess reported as lemonfiber's word.
+ * well, and saying it stopped would be this page's guess reported as
+ * lemonfiber's word. So is a failure no word of lemonfiber's came with, such as
+ * a proxy's own page: that is silence, which asking again may mend. An answer
+ * that cannot be read is the thread lost at once.
  *
  * Work can also end before it finishes: its name released, the work let go for
  * want of anybody asking about it, or the services it followed gone quiet. That
@@ -36,7 +38,13 @@
  * putting away the record of work still running asks for. Nothing here
  * releases a name: releasing ends the work.
  */
-import { isKind, parse, refusalIn, type ByKind } from "@lemonfiber/sdk-ts";
+import {
+  isKind,
+  parse,
+  refusalIn,
+  type ByKind,
+  type Problem,
+} from "@lemonfiber/sdk-ts";
 import type { Came } from "../lib/came";
 import { refusedBy, type Told } from "../lib/refused";
 import { opened, type Reaching } from "./asking";
@@ -70,10 +78,21 @@ export type Redeemed =
   | { readonly at: "ended"; readonly ending: Ending }
   /** lemonfiber answers nothing about that name to this page. */
   | { readonly at: "forgotten" }
-  /** It could not be asked at all, for the reason given. */
+  /** Nothing of lemonfiber's answered, which asking again may mend. */
+  | { readonly at: "unanswered"; readonly said: string }
+  /** What answered says nothing of the work, however often it is asked. */
   | { readonly at: "adrift"; readonly said: string }
   /** The key this page is using is not the one this run is expecting. */
   | { readonly at: "turned-away" };
+
+/**
+ * An asking that says nothing of the work: silence where nothing of lemonfiber's
+ * answered, and the thread lost for anything asking again would not change.
+ */
+function saysNothing(problem: Problem): Redeemed {
+  const at = problem.kind === "unreachable" ? "unanswered" : "adrift";
+  return { at, said: problem.message };
+}
 
 /** Waiting, handed in so a test answers at once rather than in its own time. */
 export type Pausing = (ms: number) => Promise<void>;
@@ -98,19 +117,20 @@ export async function redeeming(
     `${JOBS}${encodeURIComponent(job)}`,
     READING,
   );
-  if (!answer.ok) return { at: "adrift", said: answer.problem.message };
+  if (!answer.ok) return saysNothing(answer.problem);
 
   const { status, said } = answer;
   if (status === NOT_HERE) return { at: "forgotten" };
   if (!succeeded(status)) {
     const problem = refusalIn(status, said);
-    return problem.kind === "refused"
-      ? { at: "turned-away" }
+    if (problem.kind === "refused") return { at: "turned-away" };
+    return problem.kind === "unreachable"
+      ? saysNothing(problem)
       : { at: "stopped", said: refusedBy(problem) };
   }
 
   const read = parse(said);
-  if (!read.ok) return { at: "adrift", said: read.problem.message };
+  if (!read.ok) return saysNothing(read.problem);
   if (status === STILL_GOING) return { at: "running" };
   return isKind(read.value, "ended")
     ? { at: "ended", ending: read.value.data.ended }
