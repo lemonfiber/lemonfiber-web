@@ -46,6 +46,24 @@ export function stoppingKey(stopping: Stopping): string {
 /** Looks up what the stack last said a stop would interrupt, while one is asked. */
 export type InFlightOf = (stopping: Stopping) => Reading<InFlight> | undefined;
 
+/**
+ * What becomes of what an act stops: it comes back by itself, it stays stopped
+ * until it is started again, or it is gone.
+ */
+export type After = "back" | "off" | "gone";
+
+/** What is said of downloads an act interrupts, by what becomes of the services holding them. */
+function interruptedWord(after: After): string {
+  switch (after) {
+    case "back":
+      return m.inflight_interrupted();
+    case "off":
+      return m.inflight_left_off();
+    case "gone":
+      return m.inflight_ended();
+  }
+}
+
 /** What a question is told about what its act would interrupt. */
 export interface Interrupted {
   /** What is said above the downloads, where anything is. */
@@ -92,10 +110,13 @@ export function unfinishedLine(download: Unfinished): string {
  *
  * `waits` is whether the act takes `wait`, so it can let the downloads finish
  * first; that is offered where any is named and where the stack could not say.
+ * `after` is what becomes of what it stops, so a download is only said to pick
+ * up again where the service holding it does.
  */
 export function interruptedBy(
   reading: Reading<InFlight> | undefined,
   waits: boolean,
+  after: After = "back",
 ): Interrupted {
   if (reading === undefined) {
     return { ...interruptsNothing, said: m.inflight_checking(), ready: false };
@@ -103,14 +124,14 @@ export function interruptedBy(
   if (!reading.ok) {
     return {
       ...interruptsNothing,
-      said: m.inflight_unknown(),
+      said: waits ? m.inflight_unknown_choose() : m.inflight_unknown(),
       finishing: waits,
     };
   }
   const { downloads } = reading.value;
   if (downloads.length === 0) return interruptsNothing;
   return {
-    said: waits ? m.inflight_choose() : m.inflight_interrupted(),
+    said: waits ? m.inflight_choose() : interruptedWord(after),
     downloads,
     ready: true,
     finishing: waits,

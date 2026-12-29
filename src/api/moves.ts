@@ -26,6 +26,19 @@ export const adopted: Adopted = {
   backed_up: "/srv/lemonfiber/adopt-media.tar",
 };
 
+/** The project adopted, with one path the backup holds nothing of. */
+export const adoptedPartly: Adopted = {
+  ...adopted,
+  not_backed_up: ["/srv/radarr"],
+};
+
+/** The project adopted where no path held a file to back up. */
+export const adoptedUnkept: Adopted = {
+  ...adopted,
+  backed_up: null,
+  not_backed_up: wouldAdopt.back_up,
+};
+
 /** Adopting refused, in lemonfiber's words. */
 export const adoptRefused: Adopted = {
   stance: "blocked",

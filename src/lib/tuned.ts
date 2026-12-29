@@ -18,6 +18,7 @@ import type { ByKind } from "@lemonfiber/sdk-ts";
 import { bytes } from "./figures";
 import { listed } from "./listed";
 import type { Tuning } from "./requested";
+import { verbatim } from "./terms";
 import * as m from "../paraglide/messages.js";
 
 /** The choice in force, or what putting it back came to. */
@@ -154,7 +155,7 @@ function appliedLines(applied: CuratorSync["applied"]): readonly string[] {
     case "unchanged":
       return [m.came_sync_unchanged()];
     case "kept":
-      return [m.came_sync_kept({ path: applied.path })];
+      return [m.came_sync_kept({ path: verbatim(applied.path) })];
     case "refused":
       return [m.came_sync_refused({ why: applied.why })];
     case "rehearsed":
@@ -195,7 +196,7 @@ export function qualityLines(report: Tuned): readonly string[] {
   const { overwritten } = report;
   if (overwritten !== undefined && overwritten !== null) {
     lines.push(
-      m.came_quality_overwritten({ path: overwritten.path }),
+      m.came_quality_overwritten({ path: verbatim(overwritten.path) }),
       overwritten.diff,
     );
   }

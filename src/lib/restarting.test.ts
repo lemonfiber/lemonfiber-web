@@ -84,6 +84,7 @@ describe("a restart standing for a yes", () => {
       scoped: true,
       forms: [chosenForm],
       stops: ["gluetun", "sonarr"],
+      restarts: [],
       offer: "restart:gluetun,sonarr",
       parts: [],
     });
@@ -139,6 +140,7 @@ describe("a switch standing for a yes", () => {
       scoped: true,
       forms: [chosenForm],
       stops: ["qbittorrent"],
+      restarts: [],
       offer: undefined,
       parts: [],
     });
@@ -167,6 +169,14 @@ describe("what a restart or a switch asks", () => {
     expect(offered && stopQuestion({ ...offered, stops: [] }).prose).toBe(
       m.confirm_switch_nothing(),
     );
+  });
+
+  it("never says nothing would stop where its installs stop a service and start it again", () => {
+    const offered = offeredStop(switchOffered);
+    expect(
+      offered &&
+        stopQuestion({ ...offered, stops: [], restarts: ["traefik"] }).prose,
+    ).toBe(m.confirm_switch_restarts());
   });
 
   it("offers a restart's yes only where something would restart", () => {

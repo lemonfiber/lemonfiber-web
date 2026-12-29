@@ -10,6 +10,7 @@ import type { ByKind } from "@lemonfiber/sdk-ts";
 import { dayOf } from "./instant";
 import { listed } from "./listed";
 import { given, type Command, type Entry, type Readout } from "./readout";
+import { verbatim } from "./terms";
 import * as m from "../paraglide/messages.js";
 
 /** How the console itself is served. */
@@ -110,17 +111,32 @@ export function quoted(word: string): string {
   return `'${word.replaceAll("'", INNER_QUOTE)}'`;
 }
 
+/** What stands beside a line of these words where only a POSIX shell reads it as they are. */
+export function posixNote(words: readonly string[]): readonly string[] {
+  return words.some((word) => quoted(word) !== word) ? [m.posix_line()] : [];
+}
+
 /** How the stack runs without lemonfiber, told. */
 export function stackReadout(stack: Stack): Readout {
   const commands: Command[] = [
-    { label: m.stack_up(), text: stack.plain_up.map(quoted).join(" ") },
-    { label: m.stack_quiet(), text: stack.non_interactive.form },
+    {
+      label: m.stack_up(),
+      text: stack.plain_up.map(quoted).join(" "),
+      runs: "stack",
+      notes: posixNote(stack.plain_up),
+    },
+    {
+      label: m.stack_quiet(),
+      text: stack.non_interactive.form,
+      runs: "own",
+      notes: [],
+    },
   ];
   return {
     lines: [
       sourceLine(stack.source),
-      m.stack_project({ path: stack.project }),
-      m.stack_env({ path: stack.env }),
+      m.stack_project({ path: verbatim(stack.project) }),
+      m.stack_env({ path: verbatim(stack.env) }),
     ],
     entries: stack.exceptions.map((exception) => ({
       head: exception.part,
@@ -134,7 +150,7 @@ export function stackReadout(stack: Stack): Readout {
 function sourceLine(source: Stack["source"]): string {
   if (source === "bundled") return m.stack_bundled();
   if (typeof source === "string") return m.said_unrecognised();
-  return m.stack_own({ path: source.own });
+  return m.stack_own({ path: verbatim(source.own) });
 }
 
 /** Where the user the services run as came from, in a line. */
@@ -171,7 +187,7 @@ export function settledReadout(settled: Settled): Readout {
   return {
     lines: [
       given(settled.data_root)
-        ? m.settled_root({ path: settled.data_root })
+        ? m.settled_root({ path: verbatim(settled.data_root) })
         : m.settled_no_root(),
       settled.protocols.usenet ? m.settled_usenet() : m.settled_no_usenet(),
       settled.protocols.torrent ? m.settled_torrent() : m.settled_no_torrent(),

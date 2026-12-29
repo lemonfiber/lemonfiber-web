@@ -1,8 +1,9 @@
-import { render, screen, within } from "@testing-library/svelte";
+import { cleanup, render, screen, within } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import type { Reading } from "@lemonfiber/sdk-ts";
 import { describe, expect, it, vi } from "vitest";
 import Settings from "./Settings.svelte";
+import { heldBack } from "../api/qualities";
 import {
   costed,
   inForce,
@@ -17,6 +18,7 @@ import {
 import type { Freshness } from "../lib/freshness";
 import type { Tuned } from "../lib/tuned";
 import type { Tuner } from "../lib/tuning";
+import type { Work } from "../lib/work";
 import * as m from "../paraglide/messages.js";
 
 const answered: Freshness = { kind: "answered", secondsAgo: 6 };
@@ -294,5 +296,57 @@ describe("choosing a quality", () => {
     );
     await press(m.action_leave_as_is());
     expect(ondrop).toHaveBeenCalledWith(readHeld.id);
+  });
+
+  /** A choice asked for without reading it first, which the stack held. */
+  const heldAsked: Work = {
+    id: "33",
+    doing: "quality-set",
+    scoped: false,
+    given: { preset: "maximum", media_type: "movies", confirm: false },
+    at: "done",
+    job: undefined,
+    came: { kind: "quality", report: { ...heldBack, rehearsed: false } },
+  };
+
+  it("gives the yes in the panel the waiting record names, below what the choice comes to", () => {
+    tuning({ work: [readHeld] });
+    expect(within(panel()).getByText(m.work_held())).toBeVisible();
+    expect(m.work_held()).toContain(
+      within(panel()).getByRole("heading", { level: 2 }).textContent,
+    );
+    const yes = within(asked()).getByRole("button", {
+      name: m.action_quality_anyway(),
+    });
+    const comes = within(asked()).getByText(m.quality_choice_held());
+    expect(comes.compareDocumentPosition(yes)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
+  it("gives no yes for a choice held unread, and lets it be chosen again there", () => {
+    tuning({ work: [heldAsked] });
+    expect(within(panel()).getByText(m.work_held())).toBeVisible();
+    expect(
+      within(panel()).queryByRole("button", {
+        name: m.action_quality_anyway(),
+      }),
+    ).toBeNull();
+    expect(
+      within(panel()).getByRole("button", { name: m.action_quality_choose() }),
+    ).toBeVisible();
+  });
+
+  it("leaves nothing waiting for a yes once the yes is given", async () => {
+    let work: readonly Work[] = [readHeld, heldAsked];
+    const ondrop = (id: string) => {
+      work = work.filter((one) => one.id !== id);
+    };
+    tuning({ work, ondrop });
+    expect(screen.getAllByText(m.eyebrow_held())).toHaveLength(2);
+    await press(m.action_quality_anyway());
+    cleanup();
+    tuning({ work });
+    expect(screen.queryByText(m.eyebrow_held())).toBeNull();
   });
 });

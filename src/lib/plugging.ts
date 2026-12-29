@@ -13,7 +13,7 @@
  * plugin's record keeps.
  */
 import type { Arguments } from "../api/acting";
-import { sameDoing, type Asker, type Family } from "./asker";
+import { sameDoing, type Asker, type Family, type Stopper } from "./asker";
 import type { Came } from "./came";
 import { isReading, type PluginDemand, type PluginReproof } from "./proving";
 import type {
@@ -318,7 +318,7 @@ export function installOf(offered: Offered): PluginInstall | undefined {
  * Everything the plugins panel is given to act with, and what pressing its
  * controls asks for.
  */
-export type Plugger = Asker<Plug>;
+export type Plugger = Asker<Plug> & Stopper;
 
 /**
  * Each credential a reading would grant that is not among `approved`, as its

@@ -25,6 +25,7 @@ export const TwoWaysOut: Story = {
           detail: "lemonfiber config set DATA_ROOT /Volumes/Media",
         },
       ],
+      own: true,
     },
   },
 };

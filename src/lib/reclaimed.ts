@@ -15,6 +15,7 @@
  */
 import { bytes } from "./figures";
 import type { Reckoned } from "./letting";
+import { verbatim } from "./terms";
 import * as m from "../paraglide/messages.js";
 
 /** One part of the disk that could be got back. */
@@ -104,7 +105,7 @@ export function reclaimedLines(report: Reckoned): readonly string[] {
     ...(reclaimed.rehearsed ? [m.came_rehearsed()] : []),
     m.came_reclaim_taken({ size: bytes(reclaimed.bytes) }),
     ...reclaimed.left.map((left) =>
-      m.came_reclaim_left({ at: left.at, why: left.why }),
+      m.came_reclaim_left({ at: verbatim(left.at), why: left.why }),
     ),
   ];
 }

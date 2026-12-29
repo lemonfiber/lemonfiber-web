@@ -26,6 +26,7 @@ const ran: Lifecycle = {
   restarts: [],
   services: [],
   stack_edits: [],
+  status: 0,
 };
 
 /** Work that came to `came`. */

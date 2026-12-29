@@ -18,6 +18,7 @@ import {
   updateReadGrantingAgain,
 } from "./pluggings";
 import { plugins, subtitles } from "../api/installs";
+import { coming, expanse } from "../api/inflights";
 import type { Freshness } from "../lib/freshness";
 import type { Plugger } from "../lib/plugging";
 import type { Installed } from "../lib/plugins";
@@ -31,6 +32,7 @@ import {
   guarding,
   readInstall,
   wouldInstall,
+  wouldRemove,
 } from "../api/plugs";
 import { endedLines } from "../lib/ended";
 import * as m from "../paraglide/messages.js";
@@ -542,5 +544,71 @@ describe("acting on a plugin, on the settings screen", () => {
       within(asked()).getByText(m.doing_plug_install_title()),
     ).toBeVisible();
     expect(within(asked()).queryByText(m.came_heading())).toBeNull();
+  });
+});
+
+describe("what is still downloading in what a plugin's act stops", () => {
+  const removing: Plugger["work"][number] =
+    removeRead.at === "done" && removeRead.came.kind === "plugins"
+      ? {
+          ...removeRead,
+          came: {
+            kind: "plugins",
+            report: {
+              ...removeRead.came.report,
+              removal: { ...wouldRemove, interrupts: ["subfetch"] },
+            },
+          },
+        }
+      : removeRead;
+  const yesToRemoving = m.action_plug_remove_yes({
+    offer: "plugin-remove:7e01",
+  });
+
+  it("is named before the yes to an update, which its services come back from", () => {
+    const inflight = vi.fn(() => coming);
+    drawn({ ...plugger, work: [updateRead], inflight });
+
+    expect(inflight).toHaveBeenCalledWith({
+      forms: [],
+      services: ["subfetch"],
+    });
+    expect(
+      within(asked()).getByRole("progressbar", { name: expanse.name }),
+    ).toBeVisible();
+    expect(within(asked()).getByText(m.inflight_interrupted())).toBeVisible();
+  });
+
+  it("is named before the yes to a removal, and never said to pick up again", () => {
+    const inflight = vi.fn(() => coming);
+    drawn({ ...plugger, work: [removing], inflight });
+
+    expect(inflight).toHaveBeenCalledWith({
+      forms: [],
+      services: ["subfetch"],
+    });
+    expect(
+      within(asked()).getByRole("progressbar", { name: expanse.name }),
+    ).toBeVisible();
+    expect(within(asked()).getByText(m.inflight_ended())).toBeVisible();
+    expect(within(asked()).queryByText(m.inflight_interrupted())).toBeNull();
+    expect(
+      within(asked()).getByText(
+        m.plug_interrupts_ended({ services: "subfetch" }),
+      ),
+    ).toBeVisible();
+  });
+
+  it("holds the yes back until it has been checked", async () => {
+    const onask = vi.fn();
+    drawn({ ...plugger, work: [removing], onask, inflight: () => undefined });
+
+    expect(within(asked()).getByText(m.inflight_checking())).toBeVisible();
+    expect(screen.getByRole("button", { name: yesToRemoving })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    await press(yesToRemoving);
+    expect(onask).not.toHaveBeenCalled();
   });
 });

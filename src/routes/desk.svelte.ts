@@ -16,8 +16,8 @@
 import type { Arguments } from "../api/acting";
 import { forgetting } from "../api/redeeming";
 import type { Asker, Asking, Family, Stopper } from "../lib/asker";
+import { stopsOf } from "../lib/cutoff";
 import { stoppingServices } from "../lib/inflight";
-import { offeredStop } from "../lib/restarting";
 import { runningUnder, type Work } from "../lib/work";
 import { errands, type Holding, type Sender } from "./errands";
 import { Interrupting } from "./interrupting.svelte";
@@ -51,7 +51,7 @@ export class Desk {
       ...handed,
       settled: (record, job) => {
         handed.settled(record, job);
-        const stops = offeredStop(record)?.stops ?? [];
+        const stops = stopsOf(record);
         if (stops.length > 0) {
           void this.interrupting.read(stoppingServices(stops));
         }

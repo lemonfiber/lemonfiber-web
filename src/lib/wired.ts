@@ -14,6 +14,7 @@
 import type { Wiring } from "@lemonfiber/sdk-ts/contract";
 import { listed } from "./listed";
 import { said } from "./said";
+import { verbatim } from "./terms";
 import * as m from "../paraglide/messages.js";
 
 /** How one connection turned out, as the report names it. */
@@ -105,7 +106,7 @@ function ownLine(wiring: Wiring): string | undefined {
         cure: state.cure,
       });
     case "kept":
-      return m.came_wiring_kept({ connection, path: state.path });
+      return m.came_wiring_kept({ connection, path: verbatim(state.path) });
     case "drifted":
     case "stale":
     case "wired":

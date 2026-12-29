@@ -7,9 +7,10 @@
  * the check after this one.
  */
 import type { ByKind } from "@lemonfiber/sdk-ts";
+import { leftBySteps } from "./aftermath";
 import { stamped, whenOf } from "./instant";
 import { listed } from "./listed";
-import { given, type Readout } from "./readout";
+import { given, type Entry, type Readout } from "./readout";
 import * as m from "../paraglide/messages.js";
 
 /** When this machine last started, and what the checks after it came to. */
@@ -19,10 +20,10 @@ export type Boot = ByKind["boot"]["data"];
 export type Verification = NonNullable<Boot["verified"]>;
 
 /** What a check came to, in a sentence. */
-function outcomeLine(outcome: Verification["outcome"]): string {
+function outcomeLine({ outcome, unsettled = [] }: Verification): string {
   switch (outcome) {
     case "passed":
-      return m.boot_passed();
+      return unsettled.length > 0 ? m.boot_passed_unsettled() : m.boot_passed();
     case "failed":
       return m.boot_failed();
     case "waiting-for-install":
@@ -63,7 +64,7 @@ function portLines(port: Verification["port"]): readonly string[] {
 export function verificationLines(check: Verification): readonly string[] {
   const lines = [
     m.boot_checked({ when: whenOf(check.at) }),
-    outcomeLine(check.outcome),
+    outcomeLine(check),
   ];
   const missing = check.not_back ?? [];
   if (missing.length > 0)
@@ -80,16 +81,23 @@ function againstLine(check: Verification): string {
     : m.boot_earlier_unsaid();
 }
 
+/** One check, as the entry a reading lists it as. */
+function entryOf(head: string, check: Verification): Entry {
+  return {
+    head,
+    lines: verificationLines(check),
+    left: leftBySteps(check.unsettled ?? [], check.outcome === "failed"),
+  };
+}
+
 /** The checks kept, as the entries a reading lists. */
 function checksOf(boot: Boot): Readout["entries"] {
   if (given(boot.verified)) {
-    return [
-      { head: m.boot_after_latest(), lines: verificationLines(boot.verified) },
-    ];
+    return [entryOf(m.boot_after_latest(), boot.verified)];
   }
   if (given(boot.last_verified)) {
     const check = boot.last_verified;
-    return [{ head: againstLine(check), lines: verificationLines(check) }];
+    return [entryOf(againstLine(check), check)];
   }
   return [];
 }

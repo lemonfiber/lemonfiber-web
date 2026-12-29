@@ -32,9 +32,12 @@ import type { Acted, Arguments } from "../api/acting";
 import type { Ending, Redeemed } from "../api/redeeming";
 import type { Came } from "./came";
 import { unconnected } from "./connected";
+import { shortReading } from "./shortfall";
 import { listed } from "./listed";
 import type { Told } from "./refused";
 import type { State } from "./state";
+import { unsettledAfter } from "./aftermath";
+import { unkeptBy, unkeptLines } from "./unkept";
 import type { Freshness } from "./freshness";
 import type { Forms, Preview } from "./wire";
 import * as m from "../paraglide/messages.js";
@@ -384,7 +387,8 @@ export interface Read {
  * Work the runtime holds is `part`: it is unfinished rather than untrusted, and
  * the interface reads unfinished in full ink. Work that ended before it
  * finished is `known`: how it ended is what lemonfiber said, and nothing
- * failed. A name lemonfiber no longer answers about is `unknown` rather than an
+ * failed. Work that ended and did not go through is `stopped`, whatever else it
+ * left. A name lemonfiber no longer answers about is `unknown` rather than an
  * alarm — nothing is wrong, there is only nothing left to say. A page that has lost the thread reads `quiet`, which is what the last
  * thing a source said is worth everywhere else on this screen.
  */
@@ -397,12 +401,29 @@ export function readingOf(work: Work): Read {
         prose: m.work_under_way({ job: work.job }),
       };
     case "done": {
+      const short = shortReading(work.came);
+      if (short !== undefined) return short;
       const left = unconnected(work.came);
       if (left.length > 0) {
         return {
           state: "part",
           eyebrow: m.eyebrow_unconnected(),
           prose: m.work_left_unconnected({ connections: listed(left) }),
+        };
+      }
+      const unkept = unkeptBy(work.came);
+      if (unkept !== undefined) {
+        return {
+          state: "part",
+          eyebrow: unkept.made ? m.eyebrow_unkept() : m.eyebrow_unkept_none(),
+          prose: unkeptLines(unkept).join(" "),
+        };
+      }
+      if (unsettledAfter(work.came).length > 0) {
+        return {
+          state: "part",
+          eyebrow: m.eyebrow_unsettled(),
+          prose: m.work_unsettled(),
         };
       }
       return {

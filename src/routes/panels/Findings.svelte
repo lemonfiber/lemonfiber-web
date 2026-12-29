@@ -59,6 +59,8 @@
     readonly meaning: string | undefined;
     /** What to do, most likely first. */
     readonly doings: readonly Remedy[];
+    /** Whether this build wrote what to do. */
+    readonly own: boolean;
     /** Which service it is about, where it is about one. */
     readonly about: string | undefined;
     /** The check whose finding explains this one, where another does. */
@@ -101,6 +103,7 @@
       summary: account.summary,
       meaning: account.meaning,
       doings: account.remedies,
+      own: finding.origin.origin === "bundled",
       about: service === undefined ? undefined : m.finding_about({ service }),
       caused:
         caused === undefined
@@ -191,7 +194,9 @@
           {#if one.meaning !== undefined}
             <p class="prose">{one.meaning}</p>
           {/if}
-          <WayOut told={{ said: one.title, remedies: one.doings }} />
+          <WayOut
+            told={{ said: one.title, remedies: one.doings, own: one.own }}
+          />
           {#if one.cause !== undefined}
             <p class="eyebrow">{m.finding_caused()}</p>
             <p class="prose">{one.cause}</p>

@@ -10,6 +10,7 @@
  */
 import type { ByKind } from "@lemonfiber/sdk-ts";
 import { carried, type Called } from "./whose";
+import { verbatim } from "./terms";
 import * as m from "../paraglide/messages.js";
 
 /** A removal of a plugin, which names each grant it ends. */
@@ -32,7 +33,9 @@ export function endedLines(
     const named = { plugin: grant.plugin, carried: carried(grant, called) };
     const lines = [done ? m.came_grant_ends(named) : m.grant_would_end(named)];
     if (one.held) {
-      lines.push(m.grant_held({ plugin: grant.plugin, rotate: one.rotate }));
+      lines.push(
+        m.grant_held({ plugin: grant.plugin, rotate: verbatim(one.rotate) }),
+      );
     }
     return lines;
   });

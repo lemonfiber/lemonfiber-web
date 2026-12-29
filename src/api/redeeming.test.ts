@@ -48,6 +48,7 @@ const ran: ByKind["lifecycle"]["data"] = {
   restarts: [],
   services: [],
   stack_edits: [],
+  status: 0,
   condition: "active",
 };
 
@@ -158,6 +159,7 @@ describe("where the work got to", () => {
           { action: "Start the engine", detail: "lemonfiber up" },
           { action: "Read what it says" },
         ],
+        own: true,
       },
     });
   });

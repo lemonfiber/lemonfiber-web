@@ -11,6 +11,7 @@
     actOf,
     guardsForms,
     questionOfHost,
+    startsAgain,
     type Command,
     type Hoster,
   } from "../../lib/hosting";
@@ -69,7 +70,7 @@
   runs, the command itself, and where it stands. Both change the machine and
   nothing comes back to read first, so each is asked about before it is sent.
   The guard is started against the forms chosen on this screen, and waits for
-  a choice.
+  a choice. One that is installed and stopped can be started again as it was.
 -->
 <Panel
   title={m.panel_hosting()}
@@ -122,6 +123,21 @@
               }}
             />
           {:else if act === "hosting-remove"}
+            {#if startsAgain(command)}
+              <Action
+                acts="hosting-install"
+                label={m.action_host_again({ name: command.name })}
+                off={silent}
+                onclick={() => {
+                  hoster.onask({
+                    doing: "hosting-install",
+                    command,
+                    forms: [],
+                  });
+                  landing();
+                }}
+              />
+            {/if}
             <Action
               acts={act}
               label={m.action_unhost({ name: command.name })}

@@ -260,7 +260,9 @@ describe("a change that costs something", () => {
 
   it("still offers both choices where what is downloading could not be found out", () => {
     configuring({ work: [stagedChange], inflight: () => unreachable });
-    expect(within(asked()).getByText(m.inflight_unknown())).toBeInTheDocument();
+    expect(
+      within(asked()).getByText(m.inflight_unknown_choose()),
+    ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: m.inflight_finish() }),
     ).toBeInTheDocument();

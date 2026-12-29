@@ -289,6 +289,29 @@ describe("putting a backup back", () => {
     });
   });
 
+  it("shows where an archive's data was letter for letter, in the words round its switch", () => {
+    const was = "/srv/`old`";
+    const { would } = listing;
+    const moved: Work = {
+      ...readListing,
+      at: "done",
+      job: undefined,
+      came: {
+        kind: "restore",
+        report: {
+          ...listing,
+          would: { ...would, relocation: { was, now: "/mnt/media" } },
+        },
+      },
+    };
+    keeping({ work: [moved] });
+    expect(
+      within(asked())
+        .getAllByText(was)
+        .filter((one) => one.tagName === "CODE").length,
+    ).toBeGreaterThan(1);
+  });
+
   // The one choice a listing leaves open is whether the archive is pointed at
   // this machine's data location, and the yes carries it.
   it("carries pointing the archive at this machine's data, where chosen", async () => {

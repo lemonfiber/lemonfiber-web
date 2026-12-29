@@ -135,6 +135,15 @@ describe("what putting an archive back would do, or did", () => {
     expect(restoreLines(cleared)).toStrictEqual(only);
   });
 
+  it("says the data location the restored settings name is not there, before and after", () => {
+    const path = "/Volumes/media";
+    const absent = m.came_restore_data_absent({ path });
+    const over = (there: boolean) => ({ data_location: { path, there } });
+    expect(restoreLines({ ...listing, ...over(false) })).toContain(absent);
+    expect(restoreLines({ ...restored, ...over(false) })).toContain(absent);
+    expect(restoreLines({ ...listing, ...over(true) })).not.toContain(absent);
+  });
+
   it("is what a record of one lists", () => {
     expect(linesOf({ kind: "restore", report: listing })).toStrictEqual(
       restoreLines(listing),

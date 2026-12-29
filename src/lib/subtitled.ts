@@ -15,6 +15,7 @@ import type { ByKind } from "@lemonfiber/sdk-ts";
 import { proofLines } from "./automations";
 import { whenOf } from "./instant";
 import { listed } from "./listed";
+import { verbatim } from "./terms";
 import * as m from "../paraglide/messages.js";
 
 /** The subtitle finder, and what a subtitles request did with it. */
@@ -127,7 +128,7 @@ function fetchedLines(fetched: ItemFetched): readonly string[] {
             name,
             language: one.language,
             provider: one.provider,
-            file: one.file,
+            file: verbatim(one.file),
           }),
         ),
         ...outcome.unfound.map((one) =>

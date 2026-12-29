@@ -123,10 +123,27 @@ describe("running the stack without lemonfiber", () => {
       commands: [
         {
           label: m.stack_up(),
-          text: "docker compose --project-directory /srv/lemonfiber --env-file /srv/lemonfiber/.env up -d",
+          text: "docker compose --project-name lemonfiber --project-directory /srv/lemonfiber --file /srv/lemonfiber/compose.generated.yml --file /srv/lemonfiber/compose.labels.yml --profile media --profile usenet up --detach --no-recreate",
+          runs: "stack",
+          notes: [],
         },
-        { label: m.stack_quiet(), text: "lemonfiber --yes <action>" },
+        {
+          label: m.stack_quiet(),
+          text: "lemonfiber --yes <action>",
+          runs: "own",
+          notes: [],
+        },
       ],
+    });
+  });
+
+  it("says which shell a line is for where a word of it had to be quoted", () => {
+    const spaced = { ...shipped, plain_up: ["docker", "-f", "/a b/c.yml"] };
+    expect(stackReadout(spaced).commands?.[0]).toStrictEqual({
+      label: m.stack_up(),
+      text: "docker -f '/a b/c.yml'",
+      runs: "stack",
+      notes: [m.posix_line()],
     });
   });
 

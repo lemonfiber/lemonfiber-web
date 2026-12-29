@@ -26,6 +26,7 @@ import { unvettedLines } from "./unvetted";
 import { said } from "./said";
 import { demandedLines, proofLines, reprovedLines } from "./proving";
 import { carried, yours, type Called } from "./whose";
+import { verbatim } from "./terms";
 import * as m from "../paraglide/messages.js";
 
 /** What is installed, and what one act on a plugin came to. */
@@ -95,7 +96,7 @@ function placeholderLines(change: PluginChange): readonly string[] {
   const { path } = change;
   return change.placeholders.map((one) =>
     m.plug_writes_placeholder({
-      path,
+      path: verbatim(path),
       secret: one.secret,
       form: formWords(one),
     }),
@@ -117,19 +118,19 @@ function changeLine(change: PluginChange): string {
   const { path } = change;
   switch (change.puts) {
     case "directory":
-      return m.plug_writes_directory({ path });
+      return m.plug_writes_directory({ path: verbatim(path) });
     case "document":
-      return m.plug_writes_document({ path });
+      return m.plug_writes_document({ path: verbatim(path) });
     case "key":
-      return m.plug_writes_key({ path });
+      return m.plug_writes_key({ path: verbatim(path) });
     case "secrets":
-      return m.plug_writes_secrets({ path });
+      return m.plug_writes_secrets({ path: verbatim(path) });
     case "starting":
-      return m.plug_writes_starting({ path });
+      return m.plug_writes_starting({ path: verbatim(path) });
     case "upstream":
-      return m.plug_writes_upstream({ path });
+      return m.plug_writes_upstream({ path: verbatim(path) });
     default:
-      return m.plug_writes_other({ path });
+      return m.plug_writes_other({ path: verbatim(path) });
   }
 }
 
@@ -228,7 +229,7 @@ export function verificationLines(install: PluginInstall): readonly string[] {
 
 /** One call a recipe makes, in a line. */
 function stepLine(step: PluginStep): string {
-  const call = { method: step.method, path: step.path, to: step.to };
+  const call = { method: step.method, path: verbatim(step.path), to: step.to };
   const { native } = step;
   return said(native)
     ? m.plug_step({ ...call, native })
@@ -355,11 +356,25 @@ export function describedLines(
   return lines;
 }
 
-/** What stops while it runs, in a line. */
-function interruptsLine(interrupts: readonly string[]): string {
-  return interrupts.length === 0
-    ? m.plug_interrupts_none()
-    : m.plug_interrupts({ services: listed(interrupts) });
+/**
+ * What stops while it runs, in lines: the plugin's own services, and each other
+ * running service that is stopped and started again.
+ */
+export function interruptsLines(
+  interrupts: readonly string[],
+  restarts: readonly string[],
+): readonly string[] {
+  if (interrupts.length === 0 && restarts.length === 0) {
+    return [m.plug_interrupts_none()];
+  }
+  const lines: string[] = [];
+  if (interrupts.length > 0) {
+    lines.push(m.plug_interrupts({ services: listed(interrupts) }));
+  }
+  if (restarts.length > 0) {
+    lines.push(m.act_restarts({ services: listed(restarts) }));
+  }
+  return lines;
 }
 
 /**
@@ -374,9 +389,9 @@ export function updateLines(
 ): readonly string[] {
   return [
     m.plug_update({ plugin: update.plugin, from: update.from, to: update.to }),
-    interruptsLine(update.interrupts),
+    ...interruptsLines(update.interrupts, update.install.restarts),
     ...update.reshipped.flatMap((file) => [
-      m.plug_reshipped({ path: file.path }),
+      m.plug_reshipped({ path: verbatim(file.path) }),
       m.plug_reshipped_was(),
       ...shippedLines(file.was),
       m.plug_reshipped_becomes(),
@@ -387,7 +402,7 @@ export function updateLines(
 }
 
 /**
- * What a removal would come to: what stops, every capability it leaves with
+ * What a removal would come to: what stops for good, every capability it leaves with
  * nothing filling it, and what putting its changes back would come to.
  */
 export function removalLines(
@@ -395,7 +410,9 @@ export function removalLines(
   called: Called,
 ): readonly string[] {
   return [
-    interruptsLine(removal.interrupts),
+    removal.interrupts.length === 0
+      ? m.plug_interrupts_none()
+      : m.plug_interrupts_ended({ services: listed(removal.interrupts) }),
     ...removal.leaves.map((one) =>
       m.plug_leaves({ capability: one.capability, plugin: one.filled_by }),
     ),

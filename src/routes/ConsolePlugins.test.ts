@@ -10,11 +10,13 @@ import {
   type Asked,
   type Says,
 } from "./served";
+import { twoComing } from "../api/inflights";
 import { plugins, subtitles } from "../api/installs";
 import {
   crossing,
   installOffer,
   readInstall,
+  wouldInstall,
   wouldInstallGranting,
 } from "../api/plugs";
 import { listed } from "../api/proofs";
@@ -98,6 +100,69 @@ describe("the plugins, from the settings screen", () => {
       at: "/api/actions/plugin-install",
       body: JSON.stringify({ source: "cover-art" }),
     });
+  });
+});
+
+describe("what an install stops, from the settings screen", () => {
+  it("is read before the yes, for the services its reading names", async () => {
+    const sent = fresh();
+    const asking: string[] = [];
+    globalThis.history.replaceState(undefined, "", "/settings");
+    const answering = stack(
+      {
+        acting: {
+          "plugin-install": [
+            {
+              status: 200,
+              body: enveloped("plugins", {
+                ...readInstall,
+                install: { ...wouldInstall, restarts: ["sonarr"] },
+              }),
+            },
+          ],
+        },
+        becoming: [],
+        reading: {
+          [held]: { status: 200, body: enveloped("plugins", plugins) },
+          [offering]: {
+            status: 200,
+            body: enveloped("plugin-catalogue", listed),
+          },
+          "/api/in-flight": {
+            status: 200,
+            body: enveloped("in-flight", twoComing),
+          },
+        },
+      },
+      sent,
+    );
+    console_({
+      sending: (url, init) => {
+        if (url.includes("/api/in-flight")) asking.push(url);
+        return answering(url, init);
+      },
+      pausing: () => Promise.resolve(),
+    });
+
+    const offered = await screen.findByRole("list", {
+      name: m.plug_catalogue_said(),
+    });
+    expect(asking).toHaveLength(0);
+    await userEvent.click(
+      within(offered).getByRole("button", {
+        name: m.action_plug_catalogue_install({ name: "Cover art" }),
+      }),
+    );
+
+    expect(
+      await screen.findByText(m.act_restarts({ services: "sonarr" })),
+    ).toBeVisible();
+    expect(
+      await screen.findByText(m.inflight_interrupted()),
+    ).toBeInTheDocument();
+    expect(
+      new URL(asking[0] ?? "").searchParams.getAll("services"),
+    ).toStrictEqual(["sonarr"]);
   });
 });
 

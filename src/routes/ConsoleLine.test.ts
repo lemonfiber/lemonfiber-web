@@ -166,7 +166,12 @@ describe("updating, from the settings screen", () => {
       { at: "/api/actions/update", body: "{}" },
       {
         at: "/api/actions/update",
-        body: JSON.stringify({ confirm: true, wait: false, offer: plan.offer }),
+        body: JSON.stringify({
+          confirm: true,
+          wait: false,
+          interrupt: true,
+          offer: plan.offer,
+        }),
       },
     ]);
     expect(
@@ -177,7 +182,7 @@ describe("updating, from the settings screen", () => {
     ).toBeNull();
   });
 
-  it("moves one service alone, read first for what stopping it interrupts", async () => {
+  it("moves one service alone, read first for what the whole stack stopping interrupts", async () => {
     const sent = fresh();
     const [first] = plan.changes;
     const service = first?.service ?? "";
@@ -239,14 +244,14 @@ describe("updating, from the settings screen", () => {
           service,
           confirm: true,
           wait: false,
+          interrupt: true,
           offer: alone.offer,
         }),
       },
     ]);
-    expect(
-      inflight.some((url) =>
-        new URL(url).searchParams.getAll("services").includes(service),
-      ),
-    ).toBe(true);
+    expect(inflight).not.toHaveLength(0);
+    for (const url of inflight) {
+      expect([...new URL(url).searchParams]).toStrictEqual([]);
+    }
   });
 });

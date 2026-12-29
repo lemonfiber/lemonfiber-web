@@ -12,6 +12,7 @@
   import {
     MUSIC,
     standingChoice,
+    waitingOn,
     standingCost,
     standingReapply,
     standingSync,
@@ -289,6 +290,9 @@
                   preset: choice.preset,
                   media_type: choice.media_type,
                   confirm: choice.held,
+                });
+                waitingOn(work, choice).forEach((id) => {
+                  tuner.ondrop(id);
                 });
                 landing();
               }}

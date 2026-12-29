@@ -12,9 +12,11 @@
  * unchanged. The words around it live in `messages/`.
  */
 import type { ByKind } from "@lemonfiber/sdk-ts";
+import { broughtLines, stoppedLines } from "./bringing";
 import { listed } from "./listed";
 import { unvettedLines } from "./unvetted";
 import { firstStartLines } from "./claimed";
+import { verbatim } from "./terms";
 import * as m from "../paraglide/messages.js";
 
 /** Where the stack stands against its pins, and what moving would come to. */
@@ -108,9 +110,16 @@ function reversalWords(applied: Applied): string {
   }
 }
 
+/** The one word an update comes to, where a part behind this build is not called current. */
+function standingWord(report: Updated): string {
+  return report.state === "current" && (report.moves ?? []).length > 0
+    ? m.came_update_parts()
+    : wordOfState(report.state);
+}
+
 /** What an update would change, or what it changed, line by line. */
 export function updateLines(report: Updated): readonly string[] {
-  const lines: string[] = [wordOfState(report.state)];
+  const lines: string[] = [standingWord(report)];
   if (!report.confirmed) lines.push(...report.changes.map(stepLine));
   for (const applied of report.applied) {
     lines.push(endingWords(applied), reversalWords(applied));
@@ -121,12 +130,20 @@ export function updateLines(report: Updated): readonly string[] {
   if (report.in_flight.length > 0) {
     lines.push(m.came_update_in_flight({ names: listed(report.in_flight) }));
   }
+  const interrupted = report.interrupted ?? [];
+  if (interrupted.length > 0) {
+    lines.push(m.came_update_interrupted({ names: listed(interrupted) }));
+  }
   if (report.held !== undefined && report.held.length > 0) {
     lines.push(m.came_update_held({ names: listed(report.held) }));
   }
-  lines.push(...firstStartLines(report));
+  lines.push(
+    ...broughtLines(report.moved),
+    ...stoppedLines(report),
+    ...firstStartLines(report),
+  );
   for (const edit of report.stack_edits) {
-    lines.push(m.came_edited({ path: edit.path }));
+    lines.push(m.came_edited({ path: verbatim(edit.path) }));
   }
   for (const said of [report.backup, report.halted]) {
     if (said !== undefined && said !== null) lines.push(said);

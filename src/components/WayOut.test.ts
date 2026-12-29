@@ -19,6 +19,7 @@ const told = {
     },
     { action: "Look at what is stored", detail: null },
   ],
+  own: true,
 };
 
 const ways = () =>
@@ -101,4 +102,38 @@ describe("WayOut", () => {
     });
     expect(screen.getByRole("button", { name: "Seeding" })).toBeVisible();
   });
+
+  /** How a detail is drawn, where `own` says who wrote it. */
+  const drawnAs = (detail: string, own?: boolean) => {
+    const said = "No.";
+    const remedies = [{ action: "Do it", detail }];
+    render(WayOut, {
+      told: own === undefined ? { said, remedies } : { said, remedies, own },
+    });
+    return screen.getByText(detail, { normalizer: (one) => one });
+  };
+
+  it.each([
+    ["lemonfiber seed", true],
+    ["lemonfiber seed; other", false],
+    ["lemonfiber seed\rother", false],
+    ["/Volumes/Media", false],
+    ["docker compose restart", false],
+  ])(
+    "offers %j, which lemonfiber wrote, to be copied: %s",
+    (detail, offered) => {
+      const drawn = drawnAs(detail, true);
+      expect(drawn.classList.contains("copy")).toBe(offered);
+      expect(drawn.tagName === "CODE").toBe(offered);
+    },
+  );
+
+  it.each([false, undefined])(
+    "offers no command to be copied where lemonfiber is not known to have written it: %s",
+    (own) => {
+      const drawn = drawnAs("lemonfiber forget --confirm", own);
+      expect(drawn.tagName).toBe("SPAN");
+      expect(drawn).not.toHaveClass("copy");
+    },
+  );
 });

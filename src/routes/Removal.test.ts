@@ -16,6 +16,7 @@ import { labelOfTier, storedLines, uninstallLines } from "../lib/removed";
 import type { Remover } from "../lib/removing";
 import type { Work } from "../lib/work";
 import { coming, expanse } from "../api/inflights";
+import { stored } from "../api/removals";
 import * as m from "../paraglide/messages.js";
 
 const answered: Freshness = { kind: "answered", secondsAgo: 8 };
@@ -110,8 +111,35 @@ describe("forgetting, under the listing", () => {
       }
     }
 
+    expect(shown.getByText(stored.backup)).toBeVisible();
+
     await press(m.action_forget_yes());
     expect(onask).toHaveBeenCalledWith({ doing: "forget", confirm: true });
+  });
+
+  it("offers no yes while a service runs, and says which", () => {
+    const report = { ...stored, running: ["sonarr"] };
+    removing({
+      work: [
+        {
+          at: "done",
+          id: "1",
+          doing: "forget",
+          scoped: false,
+          given: {},
+          job: undefined,
+          came: { kind: "stored", report },
+        },
+      ],
+    });
+
+    const shown = within(asked());
+    expect(
+      shown.getByText(m.forget_running({ names: "sonarr" })),
+    ).toBeVisible();
+    expect(
+      shown.queryByRole("button", { name: m.action_forget_yes() }),
+    ).toBeNull();
   });
 
   it("puts the listing away when it is left as it is", async () => {

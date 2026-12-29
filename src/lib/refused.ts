@@ -19,6 +19,8 @@ export interface Refused {
   readonly detail?: string | undefined;
   /** Everything that can be done about it, most likely first. */
   readonly remedies: readonly Remedy[];
+  /** Whether lemonfiber itself wrote every way out, and no plugin any. */
+  readonly own?: boolean;
 }
 
 /** What went wrong: one sentence, or a refusal with its way out. */
@@ -30,7 +32,13 @@ export function refusedBy(problem: Problem): Told {
   if (meaning === undefined && detail === undefined && remedies === undefined) {
     return message;
   }
-  return { said: message, meaning, detail, remedies: remedies ?? [] };
+  return {
+    said: message,
+    meaning,
+    detail,
+    remedies: remedies ?? [],
+    own: true,
+  };
 }
 
 /** The one sentence of it. */

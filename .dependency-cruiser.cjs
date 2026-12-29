@@ -99,6 +99,19 @@ module.exports = {
       },
     },
     {
+      name: "what-an-act-leaves-stays-with-the-operator",
+      severity: "error",
+      comment:
+        "What an act left behind it, and the command that ends it, are the " +
+        "operator's alone. Nothing a household member is shown may reach " +
+        "what reads or draws it.",
+      from: { path: "^src/routes/Member\\.svelte$" },
+      to: {
+        reachable: true,
+        path: "^src/(components/Behind\\.svelte|lib/aftermath\\.ts)$",
+      },
+    },
+    {
       name: "one-way-to-a-stream",
       severity: "error",
       comment:

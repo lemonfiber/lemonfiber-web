@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { finderOf, piecesOf } from "./terms";
+import { finderOf, piecesOf, verbatim } from "./terms";
 import { hardlink, seed, vocabulary } from "../api/vocabularies";
 
 const finder = finderOf(vocabulary);
@@ -87,6 +87,25 @@ describe("code, and names that are not words", () => {
       { text: "run " },
       { text: "up", code: true },
     ]);
+  });
+
+  it("hands back a text that holds backticks letter for letter where it was set apart", () => {
+    for (const text of [
+      "a`b`c",
+      "`up`",
+      "x``y",
+      "`",
+      " `a` ",
+      " a`b ",
+      "  `",
+    ]) {
+      expect(piecesOf(`Run ${verbatim(text)}.`, finder)).toStrictEqual([
+        { text: "Run " },
+        { text, code: true },
+        { text: "." },
+      ]);
+    }
+    expect(verbatim("lemonfiber up")).toBe("lemonfiber up");
   });
 
   it("finds no term inside a setting's name, a path or an address", () => {
