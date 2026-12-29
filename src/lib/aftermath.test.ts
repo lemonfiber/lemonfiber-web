@@ -98,7 +98,7 @@ describe("a step after an act that did not come through", () => {
             why: "the proxy did not answer",
           }),
           act: "Start the stack, which tries it again",
-          command: "lemonfiber up",
+          commands: ["lemonfiber up"],
         },
         {
           said: m.left_step({
@@ -106,7 +106,7 @@ describe("a step after an act that did not come through", () => {
             why: "it refused the key",
           }),
           act: "Give the watcher a key it takes",
-          command: undefined,
+          commands: [],
         },
       ]);
     },
@@ -148,7 +148,7 @@ describe("a scheduled run that goes on after a stop", () => {
       {
         said: m.left_going({ service: "recyclarr" }),
         act: m.left_going_ends(),
-        command: "docker stop recyclarr-run",
+        commands: ["docker stop recyclarr-run"],
       },
     ]);
   });

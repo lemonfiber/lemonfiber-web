@@ -64,7 +64,7 @@ describe("one check after a start", () => {
           why: "the proxy did not answer",
         }),
         act: "Start the stack",
-        command: "lemonfiber up",
+        commands: ["lemonfiber up"],
       },
     ]);
   });

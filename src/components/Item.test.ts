@@ -82,7 +82,7 @@ describe("Item", () => {
           {
             said: "A scheduled run of recyclarr is still going.",
             act: "This command ends it sooner.",
-            command: "docker stop recyclarr-run",
+            commands: ["docker stop recyclarr-run"],
           },
         ],
       },

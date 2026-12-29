@@ -7,12 +7,12 @@ const left = [
   {
     said: "The proxy's routes: the proxy did not answer",
     act: "Start the stack, which tries it again",
-    command: "lemonfiber up",
+    commands: ["lemonfiber up"],
   },
   {
     said: "The outside watcher's monitors: it refused the key",
     act: "Give the watcher a key it takes",
-    command: undefined,
+    commands: [],
   },
 ];
 
@@ -34,10 +34,24 @@ describe("Behind", () => {
     expect(screen.getAllByRole("figure")).toHaveLength(1);
   });
 
+  it("gives several commands one by one, in the order to type them", () => {
+    const commands = ["docker stop plex", "chown -R 1000 /srv/plex"];
+    render(Behind, { left: [{ said: "Plex.", act: "Type these.", commands }] });
+
+    expect(screen.getByText("Type these.")).toBeVisible();
+    for (const [at, command] of commands.entries()) {
+      expect(
+        screen.getByRole("figure", {
+          name: m.left_command({ at: at + 1, count: 2 }),
+        }),
+      ).toHaveTextContent(command);
+    }
+  });
+
   it("draws what lemonfiber sent as text, never as markup", () => {
     const sent = '<img src="x" onerror="alert(1)">';
     const { container } = render(Behind, {
-      left: [{ said: sent, act: sent, command: sent }],
+      left: [{ said: sent, act: sent, commands: [sent] }],
     });
     expect(container.querySelector("img")).toBeNull();
     expect(screen.getAllByText(sent)).toHaveLength(3);

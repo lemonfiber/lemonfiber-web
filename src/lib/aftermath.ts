@@ -11,6 +11,7 @@
  */
 import type { ByKind } from "@lemonfiber/sdk-ts";
 import type { Came } from "./came";
+import { given } from "./readout";
 import * as m from "../paraglide/messages.js";
 
 /** A step after an act that did not come through. */
@@ -29,8 +30,8 @@ export interface Left {
   readonly said: string;
   /** What to do about it. */
   readonly act: string;
-  /** The command that does it, or where to look, word for word. */
-  readonly command: string | undefined;
+  /** Each command that does it, or where to look, word for word, in the order to type them. */
+  readonly commands: readonly string[];
 }
 
 /** Each step after what `came` names that did not come through. */
@@ -56,7 +57,7 @@ export function leftBySteps(steps: readonly Unsettled[]): readonly Left[] {
   return steps.map(({ step, why, remedy }) => ({
     said: m.left_step({ step, why }),
     act: remedy.action,
-    command: remedy.detail ?? undefined,
+    commands: given(remedy.detail) ? [remedy.detail] : [],
   }));
 }
 
@@ -67,7 +68,7 @@ export function leftBy(came: Came): readonly Left[] {
     ...goingAfter(came).map(({ service, stop }) => ({
       said: m.left_going({ service }),
       act: m.left_going_ends(),
-      command: stop,
+      commands: [stop],
     })),
   ];
 }

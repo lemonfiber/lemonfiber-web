@@ -14,18 +14,24 @@
 
 <!--
   What an act that went through leaves behind it: each thing with why, what to do
-  about it, and the command that does it, to be copied whole. Where nothing is left, nothing is drawn.
+  about it, and each command that does it, in order and to be copied whole. Where nothing is left, nothing is drawn.
 -->
 {#if left.length > 0}
   <ul class="left" aria-label={m.left_heading()}>
     {#each left as one, at (at)}
       <li>
         <p><Said text={one.said} /></p>
-        {#if one.command === undefined}
+        {#if one.commands.length !== 1}
           <p class="act"><Said text={one.act} /></p>
-        {:else}
-          <Command label={one.act} text={one.command} />
         {/if}
+        {#each one.commands as command, place (place)}
+          <Command
+            label={one.commands.length === 1
+              ? one.act
+              : m.left_command({ at: place + 1, count: one.commands.length })}
+            text={command}
+          />
+        {/each}
       </li>
     {/each}
   </ul>

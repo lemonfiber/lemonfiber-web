@@ -16,17 +16,17 @@ export const AStepAndARun: Story = {
       {
         said: "The proxy's routes: the proxy did not answer",
         act: "Start the stack, which tries it again",
-        command: "lemonfiber up",
+        commands: ["lemonfiber up"],
       },
       {
         said: "The outside watcher's monitors: it refused the key",
         act: "Give the watcher a key it takes",
-        command: undefined,
+        commands: [],
       },
       {
         said: "A scheduled run of recyclarr is still going.",
         act: "It ends by itself. This command ends it sooner.",
-        command: "docker stop recyclarr-run",
+        commands: ["docker stop recyclarr-run"],
       },
     ],
   },
