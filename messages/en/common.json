@@ -228,6 +228,7 @@
   "able_unconfigured": "A setting this machine has switched off has to be turned back on before this can be read.",
   "able_absent": "This is not served here.",
   "shell_sign_out": "Sign out",
+  "marked_unread": "How the services stand could not be read, so a service without a mark here may still have one.",
   "marked_heading": "After a proof did not hold",
   "marked_tag_stopped": "Stopped again",
   "marked_tag_running": "Left running",
