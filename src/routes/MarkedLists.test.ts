@@ -146,15 +146,28 @@ describe("a service a proof it owed did not hold for, wherever it is listed", ()
     expect(row).toHaveTextContent(m.marked_withheld_running());
   });
 
-  it("carries no mark where how the services stand could not be read", () => {
+  it("carries no mark where how the services stand could not be read, and that is said once with why", () => {
     settings({
       ok: false,
       problem: { kind: "unreachable", message: "Nothing answered." },
     });
 
+    const said = screen.getByText(m.marked_unread()).closest('[role="status"]');
+    expect(said).toBeVisible();
+    expect(said).toHaveTextContent("Nothing answered.");
+
     expect(panel(m.panel_catalogue())).not.toHaveTextContent(
       m.marked_tag_stopped(),
     );
+  });
+
+  it.each([
+    ["has not answered yet", undefined],
+    ["was read", marking("sonarr")],
+  ])("is not said to be unread where how the services stand %s", (_, read) => {
+    settings(read);
+
+    expect(screen.queryByText(m.marked_unread())).toBeNull();
   });
 
   it("carries no mark where nothing holds one", () => {
