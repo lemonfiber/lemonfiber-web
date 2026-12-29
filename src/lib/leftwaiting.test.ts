@@ -23,6 +23,7 @@ const ran: Lifecycle = {
     services: ["gluetun"],
   },
   rehearsed: false,
+  restarts: [],
   services: [],
   stack_edits: [],
 };

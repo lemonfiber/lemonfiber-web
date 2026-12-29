@@ -38,6 +38,7 @@ const report: Lifecycle = {
     services: ["plex"],
   },
   rehearsed: false,
+  restarts: [],
   services: [],
   stack_edits: [],
   offer: "up:plex",

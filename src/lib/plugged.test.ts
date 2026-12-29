@@ -54,6 +54,7 @@ const bare: PluginInstall = {
   proofs: [],
   recipes_ran: [],
   recorded: false,
+  restarts: [],
   taking: [],
   granting: [],
   sharing: [],

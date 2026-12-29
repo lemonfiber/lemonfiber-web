@@ -91,6 +91,7 @@ export const plan: Updated = {
   rehearsed: false,
   offer: "update:sonarr,radarr",
   applied: [],
+  backs_up: true,
   changelog: { releases: [], requirements: {}, state: "current" },
   changes: [
     {

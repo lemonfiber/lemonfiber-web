@@ -45,6 +45,7 @@ const ran: ByKind["lifecycle"]["data"] = {
     services: ["gluetun"],
   },
   rehearsed: false,
+  restarts: [],
   services: [],
   stack_edits: [],
   condition: "active",
