@@ -112,8 +112,8 @@ describe("declaring how the line is shared", () => {
     expect(screen.queryByRole("radiogroup")).toBeNull();
 
     await typeInto(m.line_up(), "20%");
-    await typeInto(m.line_line(), "100Mbit/20Mbit");
-    await typeInto(m.line_cap(), "500GB");
+    await typeInto(m.line_line(), "60MiB/6MiB");
+    await typeInto(m.line_cap(), "500GiB");
     await userEvent.click(
       screen.getByRole("radio", { name: m.line_exceeded_throttle() }),
     );
@@ -123,16 +123,27 @@ describe("declaring how the line is shared", () => {
       doing: "bandwidth",
       declared: {
         up: "20%",
-        line: "100Mbit/20Mbit",
-        cap: "500GB",
+        line: "60MiB/6MiB",
+        cap: "500GiB",
         exceeded: "throttle",
       },
     });
   });
 
+  // The figure each example names, as the stack reads one: a number and KiB, MiB, GiB or TiB.
+  it.each([
+    ["a share", m.line_share_hint(), ["2MiB"]],
+    ["the line", m.line_line_hint(), ["60MiB", "6MiB"]],
+    ["the cap", m.line_cap_hint(), ["500GiB"]],
+  ])("gives %s an example the stack reads", (_, hint, sizes) => {
+    sharing();
+    expect(screen.getAllByText(hint).length).toBeGreaterThan(0);
+    expect(hint.match(/\d+[A-Za-z]+/g)).toStrictEqual(sizes);
+  });
+
   it("offers every answer to what happens at the cap", async () => {
     sharing();
-    await typeInto(m.line_cap(), "500GB");
+    await typeInto(m.line_cap(), "500GiB");
     for (const label of [
       m.line_exceeded_pause(),
       m.line_exceeded_throttle(),

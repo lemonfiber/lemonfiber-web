@@ -2,25 +2,23 @@ import { describe, expect, it } from "vitest";
 import { bytes, rate, share, tally } from "./figures";
 
 describe("bytes", () => {
-  it("leaves a small count in bytes", () => {
-    expect(bytes(0)).toBe("0 B");
-    expect(bytes(512)).toBe("512 B");
-  });
-
-  it("steps up a unit once a count fills one", () => {
-    expect(bytes(1024)).toBe("1 KB");
-    expect(bytes(412_000_000_000)).toBe("384 GB");
-  });
-
-  // A fraction says something at 1.5 and nothing at 384.2.
-  it("keeps one decimal only where it carries information", () => {
-    expect(bytes(1536)).toBe("1.5 KB");
-    expect(bytes(2048)).toBe("2 KB");
-    expect(bytes(52_428_800)).toBe("50 MB");
-  });
-
-  it("stops at the largest unit it names", () => {
-    expect(bytes(Number.MAX_VALUE)).toMatch(/ PB$/);
+  // Each count beside the text the terminal writes for it.
+  it.each([
+    [0, "0 B"],
+    [512, "512 B"],
+    [1023, "1023 B"],
+    [1024, "1.0 KiB"],
+    [1536, "1.5 KiB"],
+    [3 * 1024 ** 2, "3.0 MiB"],
+    [10.5 * 1024 ** 3, "10.5 GiB"],
+    [2 * 1024 ** 4, "2.0 TiB"],
+    [2 * 1024 ** 3 - 1, "2.0 GiB"],
+    [1024 ** 3 + 550 * 1024 ** 2, "1.5 GiB"],
+    [1024 ** 2 - 1, "1024.0 KiB"],
+    [412_000_000_000, "383.7 GiB"],
+    [1024 ** 5, "1024.0 TiB"],
+  ])("writes %d as the terminal does: %s", (count, written) => {
+    expect(bytes(count)).toBe(written);
   });
 
   // Bytes free measures what is there, and less than none is not a state a
@@ -28,12 +26,16 @@ describe("bytes", () => {
   it("reads a count below nothing as nothing", () => {
     expect(bytes(-1)).toBe("0 B");
   });
+
+  it("counts whole bytes", () => {
+    expect(bytes(511.6)).toBe("512 B");
+  });
 });
 
 describe("rate", () => {
   it("writes a count of bytes a second", () => {
-    expect(rate(12_000_000)).toBe("11 MB/s");
-    expect(rate(1_572_864)).toBe("1.5 MB/s");
+    expect(rate(3 * 1024 ** 2)).toBe("3.0 MiB/s");
+    expect(rate(12_000_000)).toBe("11.4 MiB/s");
   });
 });
 

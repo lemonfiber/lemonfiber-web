@@ -4,17 +4,17 @@ import BigFigure from "./BigFigure.svelte";
 import { severityWord } from "../lib/state";
 import * as m from "../paraglide/messages.js";
 
-const disk = { state: "known", figure: "412 GB" } as const;
+const disk = { state: "known", figure: "412.0 GiB" } as const;
 
 describe("BigFigure", () => {
   it("sets the figure it was given", () => {
     render(BigFigure, disk);
-    expect(screen.getByText("412 GB")).toBeInTheDocument();
+    expect(screen.getByText("412.0 GiB")).toBeInTheDocument();
   });
 
   it("says what the figure is measured against, beside it", () => {
-    render(BigFigure, { ...disk, beside: "free of 4 TB" });
-    expect(screen.getByText("free of 4 TB")).toBeInTheDocument();
+    render(BigFigure, { ...disk, beside: "free of 4.0 TiB" });
+    expect(screen.getByText("free of 4.0 TiB")).toBeInTheDocument();
   });
 
   it("says what the figure is, above it", () => {
@@ -40,10 +40,10 @@ describe("what rides inside the figure", () => {
     const { container } = render(BigFigure, {
       state: "known",
       figure: "4.1",
-      unit: "MB/s",
+      unit: "MiB/s",
     });
     expect(screen.getByText("4.1")).toBeInTheDocument();
-    expect(container.querySelector(".unit")).toHaveTextContent("MB/s");
+    expect(container.querySelector(".unit")).toHaveTextContent("MiB/s");
   });
 
   it("sets the whole apart from the part", () => {
@@ -67,7 +67,7 @@ describe("what rides inside the figure", () => {
     const { container } = render(BigFigure, {
       state: "unknown",
       figure: "4.1",
-      unit: "MB/s",
+      unit: "MiB/s",
       outOf: "/11",
     });
     expect(screen.getByText(m.value_not_known())).toBeInTheDocument();
@@ -78,7 +78,7 @@ describe("what rides inside the figure", () => {
   it("drops the unit where there is no figure at all", () => {
     const { container } = render(BigFigure, {
       state: "known",
-      unit: "MB/s",
+      unit: "MiB/s",
       outOf: "/11",
     });
     expect(container.querySelector(".unit")).toBeNull();
@@ -90,10 +90,10 @@ describe("what rides inside the figure", () => {
     const { container } = render(BigFigure, {
       state: "quiet",
       figure: "4.1",
-      unit: "MB/s",
+      unit: "MiB/s",
     });
     expect(screen.getByText("4.1")).toBeInTheDocument();
-    expect(container.querySelector(".unit")).toHaveTextContent("MB/s");
+    expect(container.querySelector(".unit")).toHaveTextContent("MiB/s");
   });
 });
 
@@ -147,10 +147,10 @@ describe("when a source falls silent under a figure already on screen", () => {
     const { container, rerender } = render(BigFigure, {
       state: "known",
       figure: "4.1",
-      unit: "MB/s",
+      unit: "MiB/s",
       eyebrow: "Coming in now",
     });
-    expect(container.querySelector(".unit")).toHaveTextContent("MB/s");
+    expect(container.querySelector(".unit")).toHaveTextContent("MiB/s");
 
     await rerender({ state: "stopped" });
 

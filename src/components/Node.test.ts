@@ -29,9 +29,9 @@ describe("Node", () => {
   });
 
   it("gives a place on disk no mark, since it runs nothing", () => {
-    render(Node, { name: "downloads", figure: "412 GB free" });
+    render(Node, { name: "downloads", figure: "412.0 GiB free" });
     expect(screen.queryByRole("img")).toBeNull();
-    expect(screen.getByText("412 GB free")).toBeInTheDocument();
+    expect(screen.getByText("412.0 GiB free")).toBeInTheDocument();
   });
 
   it("keeps the figure a quiet program last gave", () => {

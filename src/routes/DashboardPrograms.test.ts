@@ -353,7 +353,7 @@ describe("what is coming in", () => {
     expect(
       screen.getByRole("progressbar", { name: m.meter_how_far() }),
     ).toHaveAttribute("aria-valuenow", "62");
-    expect(panel()).toHaveTextContent("11 MB/s");
+    expect(panel()).toHaveTextContent("11.4 MiB/s");
     expect(panel()).toHaveTextContent("8m");
   });
 

@@ -100,7 +100,7 @@ describe("figureOf", () => {
   it("writes a figure measured now in full", () => {
     expect(figureOf({ reading: "known", value: 1024 }, bytes)).toEqual({
       state: "known",
-      figure: "1 KB",
+      figure: "1.0 KiB",
     });
   });
 
@@ -109,7 +109,7 @@ describe("figureOf", () => {
   it("keeps the last figure a silent source gave", () => {
     expect(figureOf({ reading: "stale", value: 1024 }, bytes)).toEqual({
       state: "quiet",
-      figure: "1 KB",
+      figure: "1.0 KiB",
     });
   });
 

@@ -28,19 +28,29 @@ export const WhereYourSpaceWent: Story = {
     blocks: [
       {
         name: m.space_films(),
-        value: "2.1 TB · 58%",
+        value: "2.1 TiB · 58%",
         share: 0.58,
         ground: "biggest",
       },
-      { name: m.space_series(), value: "960 GB", share: 0.24, ground: "next" },
+      {
+        name: m.space_series(),
+        value: "960.0 GiB",
+        share: 0.24,
+        ground: "next",
+      },
       {
         name: m.space_downloads(),
-        value: "548 GB",
+        value: "548.0 GiB",
         share: 0.13,
         ground: "other",
       },
-      { name: m.space_free(), value: "412 GB", share: 0.1, ground: "free" },
-      { name: m.space_other(), value: "28 GB", share: 0.01, ground: "other" },
+      { name: m.space_free(), value: "412.0 GiB", share: 0.1, ground: "free" },
+      {
+        name: m.space_other(),
+        value: "28.0 GiB",
+        share: 0.01,
+        ground: "other",
+      },
     ],
   },
 };
@@ -54,14 +64,19 @@ export const WhereYourSpaceWent: Story = {
 export const RoomToSpare: Story = {
   args: {
     blocks: [
-      { name: m.space_free(), value: "2.6 TB", share: 0.65, ground: "free" },
+      { name: m.space_free(), value: "2.6 TiB", share: 0.65, ground: "free" },
       {
         name: m.space_films(),
-        value: "820 GB",
+        value: "820.0 GiB",
         share: 0.2,
         ground: "biggest",
       },
-      { name: m.space_series(), value: "600 GB", share: 0.15, ground: "next" },
+      {
+        name: m.space_series(),
+        value: "600.0 GiB",
+        share: 0.15,
+        ground: "next",
+      },
     ],
   },
 };

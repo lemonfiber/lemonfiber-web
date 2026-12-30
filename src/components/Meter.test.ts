@@ -23,10 +23,10 @@ describe("Meter", () => {
   });
 
   it("is read in the words it is given, in place of its percentage", () => {
-    render(Meter, { part: 0.5, label, said: "1 GB of 2 GB written" });
+    render(Meter, { part: 0.5, label, said: "1.0 GiB of 2.0 GiB written" });
     expect(screen.getByRole("progressbar", { name: label })).toHaveAttribute(
       "aria-valuetext",
-      "1 GB of 2 GB written",
+      "1.0 GiB of 2.0 GiB written",
     );
   });
 

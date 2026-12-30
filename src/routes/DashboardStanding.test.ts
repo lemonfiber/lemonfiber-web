@@ -158,7 +158,7 @@ describe("the disk", () => {
 
   it("says what is free and whether an import costs a second copy", () => {
     board({ moment, flow: "live" });
-    expect(panel()).toHaveTextContent("384 GB");
+    expect(panel()).toHaveTextContent("383.7 GiB");
     expect(panel()).toHaveTextContent(m.schematic_linked_not_copied());
     expect(panel()).toHaveTextContent(m.space_not_filling());
   });
@@ -181,7 +181,7 @@ describe("the disk", () => {
       flow: "live",
     });
     const config = within(panel()).getByText(m.space_config_label());
-    expect(config.nextElementSibling).toHaveTextContent("2 KB");
+    expect(config.nextElementSibling).toHaveTextContent("2.0 KiB");
   });
 
   it("says it cannot say where the settings volume alone could not be read", () => {
@@ -201,7 +201,7 @@ describe("the disk", () => {
     });
     const config = within(panel()).getByText(m.space_config_label());
     expect(config.nextElementSibling).toHaveTextContent(m.value_cannot_say());
-    expect(panel()).toHaveTextContent("4 KB");
+    expect(panel()).toHaveTextContent("4.0 KiB");
   });
 
   it("says when it runs out at the rate it is filling", () => {
@@ -255,7 +255,7 @@ describe("the disk", () => {
       }),
       flow: "live",
     });
-    expect(panel()).toHaveTextContent("1 KB");
+    expect(panel()).toHaveTextContent("1.0 KiB");
     expect(panel()).toHaveTextContent(m.value_last_known());
   });
 
@@ -264,7 +264,7 @@ describe("the disk", () => {
   it("says why it could not be filled, and shows no figures", () => {
     board({ moment: changed({ storage: unavailable }), flow: "live" });
     expect(panel()).toHaveTextContent(unavailable.data.reason);
-    expect(panel()).not.toHaveTextContent("384 GB");
+    expect(panel()).not.toHaveTextContent("383.7 GiB");
     expect(
       screen.getByRole("region", { name: m.panel_attention() }),
     ).toBeInTheDocument();

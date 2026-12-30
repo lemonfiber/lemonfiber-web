@@ -8,7 +8,7 @@ import * as m from "../paraglide/messages.js";
 
 const body = createRawSnippet(() => ({
   render: () =>
-    `<p style="margin:0;color:var(--muted)">${m.panel_disk_body({ free: "412 GB", total: "4 TB" })}</p>`,
+    `<p style="margin:0;color:var(--muted)">${m.panel_disk_body({ free: "412.0 GiB", total: "4.0 TiB" })}</p>`,
 }));
 
 const nothingYet = showing({

@@ -23,8 +23,8 @@ export const FreeSpace: Story = {
   args: {
     state: "known",
     eyebrow: m.eyebrow_free_space(),
-    figure: "412 GB",
-    beside: m.figure_free_of({ total: "4 TB" }),
+    figure: "412.0 GiB",
+    beside: m.figure_free_of({ total: "4.0 TiB" }),
   },
 };
 
@@ -50,7 +50,7 @@ export const ComingInNow: Story = {
     state: "known",
     eyebrow: m.eyebrow_coming_in(),
     figure: "4.1",
-    unit: "MB/s",
+    unit: "MiB/s",
     caption: m.figure_one_running(),
   },
 };
@@ -78,7 +78,7 @@ export const NeverMeasured: Story = {
   args: {
     state: "unknown",
     eyebrow: m.eyebrow_coming_in(),
-    unit: "MB/s",
+    unit: "MiB/s",
     caption: m.figure_one_running(),
   },
 };

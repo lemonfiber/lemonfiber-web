@@ -23,7 +23,7 @@ const insideTheTunnel: readonly Part[] = [
     box: {
       column: true,
       holds: [
-        { node: { name: "qbittorrent", state: "known", figure: "4.1 MB/s" } },
+        { node: { name: "qbittorrent", state: "known", figure: "4.1 MiB/s" } },
         { node: { name: "sabnzbd", state: "quiet", figure: "0 B/s" } },
       ],
     },
@@ -35,7 +35,7 @@ const onTheDisk: readonly Part[] = [
   {
     node: {
       name: m.schematic_downloads(),
-      figure: m.schematic_free({ size: "412 GB" }),
+      figure: m.schematic_free({ size: "412.0 GiB" }),
     },
   },
   { wire: { label: m.schematic_linked_into() } },
