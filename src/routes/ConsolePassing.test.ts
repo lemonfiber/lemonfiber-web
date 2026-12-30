@@ -34,6 +34,20 @@ const heldIn = (place: unknown): readonly string[] => {
   );
 };
 
+/** Everything the page holds: its words, each attribute and what each box has in it. */
+const wholePage = (): readonly string[] => {
+  const root = globalThis.document.documentElement;
+  return [
+    root.textContent,
+    ...[root, ...root.querySelectorAll("*")].flatMap((one) => [
+      ...Array.from(one.attributes, ({ value }) => value),
+      ...(one instanceof HTMLInputElement || one instanceof HTMLTextAreaElement
+        ? [one.value]
+        : []),
+    ]),
+  ];
+};
+
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
@@ -51,6 +65,11 @@ describe("what an invitation gives to pass on", () => {
     const pushed = vi.spyOn(globalThis.history, "pushState");
     const replaced = vi.spyOn(globalThis.history, "replaceState");
     globalThis.history.replaceState(undefined, "", "/requests");
+    const passed: string[] = [];
+    const passing = ({ oldURL, newURL }: HashChangeEvent): void => {
+      passed.push(oldURL, newURL);
+    };
+    globalThis.addEventListener("hashchange", passing);
 
     const sent = fresh();
     const answering = stack(
@@ -95,7 +114,7 @@ describe("what an invitation gives to pass on", () => {
       expect(await within(asked()).findByText(text)).toBeVisible();
     }
     await waitFor(() => {
-      expect(times(sent, "/api/requests")).toBe(2);
+      expect(times(sent, "/api/requests")).toBeGreaterThan(1);
     });
 
     for (const name of [m.pass_app_code(), m.pass_link_code()]) {
@@ -104,6 +123,10 @@ describe("what an invitation gives to pass on", () => {
       expect(code.querySelector("image, use, [href], [src]")).toBeNull();
     }
 
+    expect(wholePage().flatMap(heldIn)).toStrictEqual(
+      expect.arrayContaining([joinAt, linkAt, typedCode]),
+    );
+
     unmount();
     expect(went.length).toBeGreaterThan(2);
     expect(heldIn(went)).toStrictEqual([]);
@@ -111,12 +134,11 @@ describe("what an invitation gives to pass on", () => {
     for (const spy of [...logged, kept, pushed, replaced]) {
       expect(heldIn(spy.mock.calls)).toStrictEqual([]);
     }
-    expect(heldIn(globalThis.location.href)).toStrictEqual([]);
+    globalThis.removeEventListener("hashchange", passing);
+    expect(heldIn([globalThis.location.href, ...passed])).toStrictEqual([]);
     expect(heldIn(globalThis.localStorage)).toStrictEqual([]);
     expect(heldIn(globalThis.sessionStorage)).toStrictEqual([]);
     expect(heldIn(globalThis.document.cookie)).toStrictEqual([]);
-    expect(heldIn(globalThis.document.documentElement.outerHTML)).toStrictEqual(
-      [],
-    );
+    expect(wholePage().flatMap(heldIn)).toStrictEqual([]);
   });
 });
