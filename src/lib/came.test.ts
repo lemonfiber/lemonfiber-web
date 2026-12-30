@@ -3,7 +3,6 @@ import { ranLines } from "./ran";
 import { wentNow } from "../api/runs";
 import { fetchedAll } from "../api/subtitles";
 import { subtitlesLines } from "./subtitled";
-import { invitationCodes } from "./invited";
 import { joinable } from "../api/invitations";
 import {
   adoptedLines,
@@ -837,10 +836,8 @@ describe("what acting on a setup already here came to", () => {
 });
 
 describe("what a record of finished work hands to somebody", () => {
-  it("is what an invitation and a hand-off hand over, and nothing else", () => {
-    expect(codesOf({ kind: "invitation", report: joinable })).toStrictEqual(
-      invitationCodes(joinable),
-    );
+  it("is what a hand-off hands over, and nothing else", () => {
+    expect(codesOf({ kind: "invitation", report: joinable })).toStrictEqual([]);
     expect(codesOf({ kind: "handoff", report: readyForSam })).toStrictEqual(
       handoffCodes(readyForSam),
     );
