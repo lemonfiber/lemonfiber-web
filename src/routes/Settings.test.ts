@@ -201,7 +201,11 @@ describe("fetching the library again", () => {
     ).toBeInTheDocument();
     expect(
       within(asked()).getByText(
-        m.came_upgrade_cost({ kind: "tv", preset: "balanced", size: "1.5 TB" }),
+        m.came_upgrade_cost({
+          kind: "tv",
+          preset: "balanced",
+          size: "1.5 TiB",
+        }),
       ),
     ).toBeInTheDocument();
 

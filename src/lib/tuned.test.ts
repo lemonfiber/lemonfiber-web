@@ -72,7 +72,7 @@ describe("what putting the recorded quality back came to", () => {
 describe("what fetching the library again costs, or started", () => {
   it("states what each kind of media would be fetched at, and that nothing was", () => {
     expect(upgradeLines(costed)).toStrictEqual([
-      m.came_upgrade_cost({ kind: "tv", preset: "balanced", size: "1.5 TB" }),
+      m.came_upgrade_cost({ kind: "tv", preset: "balanced", size: "1.5 TiB" }),
       m.came_upgrade_cost_unknown({
         kind: "movies",
         preset: "maximum",

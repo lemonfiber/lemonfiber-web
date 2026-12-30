@@ -54,7 +54,7 @@ export const EverythingMoving: Story = {
           },
           {
             kind: "drawn",
-            draw: showing({ state: "known", figure: "4.1 MB/s" }),
+            draw: showing({ state: "known", figure: "4.1 MiB/s" }),
           },
           {
             kind: "drawn",
@@ -134,7 +134,7 @@ export const DownloadingNow: Story = {
           { kind: "drawn", draw: measuring({ part: 0.64, label: howFar }) },
           {
             kind: "drawn",
-            draw: showing({ state: "known", figure: "4.1 MB/s" }),
+            draw: showing({ state: "known", figure: "4.1 MiB/s" }),
           },
           {
             kind: "drawn",

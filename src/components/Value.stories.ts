@@ -17,7 +17,7 @@ type Story = StoryObj<typeof meta>;
 
 /** Measured now. The figure is what is true, so it gets full ink. */
 export const Measured: Story = {
-  args: { state: "known", figure: "4.1 MB/s" },
+  args: { state: "known", figure: "4.1 MiB/s" },
 };
 
 /**

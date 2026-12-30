@@ -32,7 +32,7 @@ const rows: readonly Row[] = [
         text: "Nobody has watched it in a year",
         emphasis: "quiet",
       },
-      { kind: "words", text: "318 GB" },
+      { kind: "words", text: "318.0 GiB" },
       { kind: "drawn", draw: review },
     ],
   },
@@ -46,7 +46,7 @@ const rows: readonly Row[] = [
         text: "You have it twice, in two qualities",
         emphasis: "quiet",
       },
-      { kind: "words", text: "94 GB" },
+      { kind: "words", text: "94.0 GiB" },
       { kind: "drawn", draw: review },
     ],
   },
@@ -116,7 +116,7 @@ describe("DataTable", () => {
     expect(cellsOf(container, 0)).toEqual([
       "The Grand Tour — all 5 series",
       "Nobody has watched it in a year",
-      "318 GB",
+      "318.0 GiB",
       "Review",
     ]);
   });
@@ -159,7 +159,7 @@ describe("a table the design gives no headings", () => {
               caption: "from a torrent",
               below: true,
             },
-            { kind: "words", text: "4.1 MB/s" },
+            { kind: "words", text: "4.1 MiB/s" },
           ],
         },
       ],
@@ -369,7 +369,7 @@ describe("a row whose source has stopped answering", () => {
 describe("when the rows change under a table already on screen", () => {
   it("follows the figures and the trust behind them together", async () => {
     const { container, rerender } = render(DataTable, table);
-    expect(cellsOf(container, 0)[2]).toBe("318 GB");
+    expect(cellsOf(container, 0)[2]).toBe("318.0 GiB");
     expect(screen.queryByText("isn't answering — this row only")).toBeNull();
 
     await rerender({
@@ -381,6 +381,6 @@ describe("when the rows change under a table already on screen", () => {
     expect(
       screen.getByText("isn't answering — this row only"),
     ).toBeInTheDocument();
-    expect(screen.queryByText("318 GB")).toBeNull();
+    expect(screen.queryByText("318.0 GiB")).toBeNull();
   });
 });

@@ -24,7 +24,7 @@
 
   Every row says what the setting does, not only what it is called. "Stop
   everyone when the disk is nearly full" is a title an operator can still be
-  wrong about; the line under it is where the 200 GB lives.
+  wrong about; the line under it is where the 200 GiB lives.
 
   The heading is an h4 — a row sits inside a subview, whose title is the h3.
 -->

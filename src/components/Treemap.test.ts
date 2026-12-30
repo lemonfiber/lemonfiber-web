@@ -6,11 +6,11 @@ import { everyGround, type Block } from "../lib/ground";
 const label = "Where your space went";
 
 const space: readonly Block[] = [
-  { name: "Downloads", value: "548 GB", share: 0.13, ground: "other" },
-  { name: "Films", value: "2.1 TB · 58%", share: 0.58, ground: "biggest" },
-  { name: "Other", value: "28 GB", share: 0.01, ground: "other" },
-  { name: "Series", value: "960 GB", share: 0.24, ground: "next" },
-  { name: "Free", value: "412 GB", share: 0.1, ground: "free" },
+  { name: "Downloads", value: "548.0 GiB", share: 0.13, ground: "other" },
+  { name: "Films", value: "2.1 TiB · 58%", share: 0.58, ground: "biggest" },
+  { name: "Other", value: "28.0 GiB", share: 0.01, ground: "other" },
+  { name: "Series", value: "960.0 GiB", share: 0.24, ground: "next" },
+  { name: "Free", value: "412.0 GiB", share: 0.1, ground: "free" },
 ];
 
 const namesIn = (container: Element): (string | null)[] =>
@@ -68,14 +68,14 @@ describe("the ground a block takes", () => {
   it.each(everyGround)("sets a %s block on its own ground", (ground) => {
     const { container } = render(Treemap, {
       label,
-      blocks: [{ name: "Films", value: "2.1 TB", share: 0.58, ground }],
+      blocks: [{ name: "Films", value: "2.1 TiB", share: 0.58, ground }],
     });
     expect(container.querySelector(`.tm.${ground}`)).not.toBeNull();
   });
 
   it("keeps the space nothing is using on the page's own ground", () => {
     const { container } = render(Treemap, { label, blocks: space });
-    expect(container.querySelector(".tm.free")).toHaveTextContent("412 GB");
+    expect(container.querySelector(".tm.free")).toHaveTextContent("412.0 GiB");
   });
 });
 

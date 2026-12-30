@@ -48,8 +48,8 @@ describe("a declaration as typed", () => {
 
   it("carries what happens at the cap only with a cap", () => {
     expect(
-      declarationTyped({ ...nothing, cap: "500GB" }, "throttle"),
-    ).toStrictEqual({ cap: "500GB", exceeded: "throttle" });
+      declarationTyped({ ...nothing, cap: "500GiB" }, "throttle"),
+    ).toStrictEqual({ cap: "500GiB", exceeded: "throttle" });
   });
 
   it("chooses what happens at the cap from what was picked", () => {
@@ -68,9 +68,9 @@ describe("what each asking sends", () => {
     expect(
       givenForDeclare({
         doing: "bandwidth",
-        declared: { down: "50%", cap: "500GB", exceeded: "pause" },
+        declared: { down: "50%", cap: "500GiB", exceeded: "pause" },
       }),
-    ).toStrictEqual({ down: "50%", cap: "500GB", exceeded: "pause" });
+    ).toStrictEqual({ down: "50%", cap: "500GiB", exceeded: "pause" });
   });
 
   it("sends how long to lift the limits for", () => {

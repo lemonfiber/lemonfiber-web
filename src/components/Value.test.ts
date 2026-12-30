@@ -16,8 +16,8 @@ const refusal = {
 
 describe("Value", () => {
   it("shows a measured figure as it reads", () => {
-    render(Value, { state: "known", figure: "4.1 MB/s" });
-    expect(screen.getByText("4.1 MB/s")).toBeInTheDocument();
+    render(Value, { state: "known", figure: "4.1 MiB/s" });
+    expect(screen.getByText("4.1 MiB/s")).toBeInTheDocument();
   });
 
   it("shows an unfinished figure as it reads, because it is measured now", () => {
@@ -36,7 +36,7 @@ describe("Value", () => {
   });
 
   it("does not mark a measured figure as the last one", () => {
-    render(Value, { state: "known", figure: "4.1 MB/s" });
+    render(Value, { state: "known", figure: "4.1 MiB/s" });
     expect(screen.queryByText(m.value_last_known())).toBeNull();
   });
 });
@@ -90,7 +90,7 @@ describe("how a figure is set", () => {
   it.each(everyState.filter((s) => showingFor(s) !== "words"))(
     "sets a measured %s figure in the figure face",
     (state) => {
-      const { container } = render(Value, { state, figure: "412 GB" });
+      const { container } = render(Value, { state, figure: "412.0 GiB" });
       expect(container.querySelector(".figure")).not.toBeNull();
       expect(container.querySelector("em")).toBeNull();
     },
@@ -99,12 +99,12 @@ describe("how a figure is set", () => {
 
 describe("when a source falls quiet under a figure already on screen", () => {
   it("dims the figure and marks it, without being remounted", async () => {
-    const { rerender } = render(Value, { state: "known", figure: "4.1 MB/s" });
+    const { rerender } = render(Value, { state: "known", figure: "4.1 MiB/s" });
     expect(screen.queryByText(m.value_last_known())).toBeNull();
 
     await rerender({ state: "quiet" });
 
-    expect(screen.getByText("4.1 MB/s")).toBeInTheDocument();
+    expect(screen.getByText("4.1 MiB/s")).toBeInTheDocument();
     expect(screen.getByText(m.value_last_known())).toBeInTheDocument();
   });
 

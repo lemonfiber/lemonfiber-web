@@ -8,44 +8,35 @@
  * No words: a unit is a symbol rather than a sentence, and a figure is data.
  */
 
-/** The units a count of bytes is written in, smallest first. */
-const UNITS = ["B", "KB", "MB", "GB", "TB", "PB"] as const;
+/** The units a count of bytes is written in, largest first, with the bytes in one. */
+const UNITS = [
+  ["TiB", 1024 ** 4],
+  ["GiB", 1024 ** 3],
+  ["MiB", 1024 ** 2],
+  ["KiB", 1024],
+] as const;
 
-/** How many of one unit make the next. */
-const STEP = 1024;
-
-/** Above this a fraction says nothing the whole number does not. */
-const FRACTIONS_BELOW = 10;
+/** The parts of a unit a figure is written to. */
+const TENTHS = 10;
 
 /** What a percentage is out of. */
 const WHOLE = 100;
 
 /**
- * A size, with one decimal only where it still carries information.
- */
-function digits(size: number): string {
-  return size < FRACTIONS_BELOW && !Number.isInteger(size)
-    ? size.toFixed(1)
-    : String(Math.round(size));
-}
-
-/**
- * How many bytes, in the largest unit that leaves a figure worth reading.
+ * How many bytes, in the largest unit there is one whole of, to the nearest
+ * tenth: the figure and the unit the terminal writes for the same count.
  *
  * A negative count is a count of nothing: bytes free is a measure of what is
  * there, and less than none of it is not a state a disk can be in.
  */
 export function bytes(count: number): string {
-  let size = Math.max(0, count);
-  let unit: string = UNITS[0];
-
-  for (const named of UNITS) {
-    unit = named;
-    if (size < STEP) break;
-    size /= STEP;
-  }
-
-  return `${digits(size)} ${unit}`;
+  const held = Math.max(0, Math.round(count));
+  const found = UNITS.find(([, one]) => held >= one);
+  if (found === undefined) return `${String(held)} B`;
+  const [unit, one] = found;
+  const tenths = Math.floor(((held % one) * TENTHS + one / 2) / one);
+  const all = Math.floor(held / one) * TENTHS + tenths;
+  return `${(all / TENTHS).toFixed(1)} ${unit}`;
 }
 
 /**

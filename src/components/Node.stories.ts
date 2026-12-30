@@ -37,7 +37,7 @@ export const AProgramGoneQuiet: Story = {
 export const APlaceOnDisk: Story = {
   args: {
     name: m.schematic_downloads(),
-    figure: m.schematic_free({ size: "412 GB" }),
+    figure: m.schematic_free({ size: "412.0 GiB" }),
   },
 };
 
