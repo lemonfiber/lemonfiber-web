@@ -158,6 +158,7 @@ export function bundleLines(report: Bundled): readonly string[] {
       m.came_bundle_revealed({ names: listed(contents.terms.revealed) }),
     );
   }
+  lines.push(contents.terms.unreplaced);
   if (contents.missing.length > 0) {
     lines.push(m.came_bundle_missing({ names: listed(contents.missing) }));
   }

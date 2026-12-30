@@ -20,7 +20,7 @@
     type Remedy,
     type Stack,
   } from "../../lib/wire";
-  import { refusedBy, remediesOf } from "../../lib/refused";
+  import { refusedBy } from "../../lib/refused";
   import * as m from "../../paraglide/messages.js";
 
   interface Props {
@@ -77,7 +77,7 @@
       tone: toneOfSeverity(one.severity),
       summary: one.summary,
       meaning: one.meaning,
-      remedies: remediesOf(one.remedies),
+      remedies: one.remedies,
       downstream: one.downstream,
     };
   }

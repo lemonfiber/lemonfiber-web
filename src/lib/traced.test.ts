@@ -9,6 +9,7 @@ import {
 } from "./traced";
 import { guarded, stoppedWalk, traced, unmatched, walked } from "../api/found";
 import { whenOf } from "./instant";
+import { verbatim } from "./terms";
 import * as m from "../paraglide/messages.js";
 
 describe("where one item is", () => {
@@ -178,6 +179,7 @@ describe("how a guard over the data location ended", () => {
     expect(guardLines(guarded)).toStrictEqual([
       guarded.reason,
       m.guard_stopped({ names: "media" }),
+      m.guard_services({ names: "sonarr" }),
     ]);
   });
 
@@ -185,9 +187,29 @@ describe("how a guard over the data location ended", () => {
     expect(guardLines({ ...guarded, stopped: false })).toContain(
       m.guard_not_stopped({ names: "media" }),
     );
-    expect(guardLines({ ...guarded, forms: [] })).toStrictEqual([
+    expect(guardLines({ ...guarded, forms: [], services: [] })).toStrictEqual([
       guarded.reason,
     ]);
+  });
+
+  it("says each service it could not stop, and each it does not guard with what stops it", () => {
+    const lines = guardLines({
+      ...guarded,
+      unstopped: [{ service: "radarr", because: "Docker did not answer." }],
+      outside: [{ service: "plex", command: ["docker", "stop", "my plex"] }],
+    });
+    expect(lines).toContain(
+      m.came_unstopped({
+        service: "radarr",
+        because: "Docker did not answer.",
+      }),
+    );
+    expect(lines).toContain(
+      m.guard_outside({
+        service: "plex",
+        command: verbatim("docker stop 'my plex'"),
+      }),
+    );
   });
 
   it("is what a record of a guard carries", () => {

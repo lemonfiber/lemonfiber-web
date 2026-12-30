@@ -14,7 +14,10 @@
  */
 import type { ByKind } from "@lemonfiber/sdk-ts";
 import { stamped, whenOf } from "./instant";
+import { unstoppedLines } from "./claimed";
 import { listed } from "./listed";
+import { quoted } from "./machine";
+import { verbatim } from "./terms";
 import * as m from "../paraglide/messages.js";
 
 /** Where one item is in the pipeline. */
@@ -198,5 +201,17 @@ export function guardLines(report: Guarded): readonly string[] {
         : m.guard_not_stopped({ names }),
     );
   }
-  return lines;
+  if (report.services.length > 0) {
+    lines.push(m.guard_services({ names: listed(report.services) }));
+  }
+  return [
+    ...lines,
+    ...unstoppedLines(report.unstopped),
+    ...report.outside.map(({ service, command }) =>
+      m.guard_outside({
+        service,
+        command: verbatim(command.map(quoted).join(" ")),
+      }),
+    ),
+  ];
 }

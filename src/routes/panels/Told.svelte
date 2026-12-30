@@ -1,6 +1,5 @@
 <script lang="ts">
   import WayOut from "../../components/WayOut.svelte";
-  import { remediesOf } from "../../lib/refused";
   import ShowAll from "../../components/ShowAll.svelte";
   import Panel from "../../components/Panel.svelte";
   import Note from "../../components/Note.svelte";
@@ -55,7 +54,7 @@
       tone: toneOfAlert(alert),
       summary: alert.summary,
       meaning: alert.meaning,
-      remedies: remediesOf(alert.remedies),
+      remedies: alert.remedies,
       grouped: alert.affected.length > 1 ? alert.affected : [],
     };
   }

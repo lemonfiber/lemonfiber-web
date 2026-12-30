@@ -513,6 +513,8 @@
   "walk_next_apps": "Next, watch it on another device.",
   "walk_next_other": "Next, something this page has no words for.",
   "guard_stopped": "The guard stopped these: {names}",
+  "guard_services": "The services it stopped: {names}",
+  "guard_outside": "{service} is not guarded and still uses the data location that went, so what it writes lands where the drive was. This stops it: {command}",
   "guard_not_stopped": "The guard could not stop these: {names}",
   "walk_prose": "Walk one thing through, from searching for it to having it ready to watch, and see each step it took. Name nothing, and lemonfiber picks something likely to work.",
   "walk_item": "What to add",

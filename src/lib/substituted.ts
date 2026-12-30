@@ -16,6 +16,7 @@
 import type { ByKind } from "@lemonfiber/sdk-ts";
 import { endedLines } from "./ended";
 import { listed } from "./listed";
+import { said } from "./said";
 import { unvettedLines } from "./unvetted";
 import type { Called } from "./whose";
 import * as m from "../paraglide/messages.js";
@@ -91,6 +92,8 @@ export function substitutedLines(
     m.fill_setting({ setting: change.setting }),
     ...endedLines(report.ended, done, called),
   );
+  const signing = report.signing_in;
+  if (said(signing)) lines.push(signing);
   if (why !== undefined && why !== null && why !== "") {
     lines.push(m.fill_why({ why }));
   }
