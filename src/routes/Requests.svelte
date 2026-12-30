@@ -147,7 +147,12 @@
 -->
 <Board>
   {#if tender !== undefined}
-    <Tending {tender} policy={report?.policy} {freshness} />
+    <Tending
+      {tender}
+      policy={report?.policy}
+      itself={report?.signs_in_itself}
+      {freshness}
+    />
   {/if}
 
   {#if members !== undefined && nothing === undefined}

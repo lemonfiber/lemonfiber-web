@@ -30,6 +30,7 @@ type Bare = Exclude<
   | "refused"
   | "unmatched"
   | "not-granted"
+  | "left-off"
   | "restarted"
   | "kept"
 >;
@@ -105,6 +106,8 @@ function ownLine(wiring: Wiring): string | undefined {
         credential: state.credential,
         cure: state.cure,
       });
+    case "left-off":
+      return m.came_wiring_left_off({ connection, reason: state.reason });
     case "kept":
       return m.came_wiring_kept({ connection, path: verbatim(state.path) });
     case "drifted":

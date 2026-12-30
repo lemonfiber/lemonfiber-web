@@ -36,8 +36,10 @@ export const wouldOffer: Invited = {
   linked: "not-tried",
   name: "Sam",
   rehearsed: true,
+  signed_out: [],
   standing: "made",
   suspended: [],
+  with_code: false,
   withdrawn: [],
 };
 

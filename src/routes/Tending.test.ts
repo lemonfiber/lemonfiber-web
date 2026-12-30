@@ -62,6 +62,41 @@ describe("running the household", () => {
     ).toBeNull();
   });
 
+  it("offers no invitation where the media server signs people in itself, and says where", () => {
+    const itself = {
+      said: "Plex signs people in with an account made there.",
+      address: claimAt,
+    };
+    render(Requests, {
+      household: { ok: true, value: { ...household, signs_in_itself: itself } },
+      freshness: answered,
+      tender,
+    });
+
+    expect(within(panel()).getByText(itself.said)).toBeVisible();
+    expect(
+      within(panel()).getByRole("link", { name: m.tending_itself_open() }),
+    ).toHaveAttribute("href", itself.address);
+    expect(
+      within(panel()).getByRole("img", { name: m.tending_itself_code() }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole("button", { name: m.action_invite_open() }),
+    ).toBeNull();
+    expect(button(m.action_limits_house())).toBeVisible();
+  });
+
+  it("gives no address where this machine has none people could arrive at", () => {
+    const itself = { said: "Plex signs people in itself.", address: null };
+    render(Requests, {
+      household: { ok: true, value: { ...household, signs_in_itself: itself } },
+      freshness: answered,
+      tender,
+    });
+    expect(within(panel()).getByText(itself.said)).toBeVisible();
+    expect(within(panel()).queryByRole("link")).toBeNull();
+  });
+
   it("stands first on the requests screen", () => {
     tending();
     expect(screen.getAllByRole("region").at(0)).toBe(panel());

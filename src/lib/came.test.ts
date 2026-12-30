@@ -389,6 +389,13 @@ describe("what wiring the programs to each other came to", () => {
       }),
     ],
     [
+      { state: "left-off", reason: "Somebody switched it off there" },
+      m.came_wiring_left_off({
+        connection: "SABnzbd into Sonarr",
+        reason: "Somebody switched it off there",
+      }),
+    ],
+    [
       { state: "restarted", service: "sonarr" },
       m.came_wiring_restarted({
         connection: "SABnzbd into Sonarr",

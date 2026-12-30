@@ -17,10 +17,13 @@
     type Limits,
     type Tender,
   } from "../../lib/tending";
+  import type { Housed } from "../../lib/invited";
+  import Code from "../../components/Code.svelte";
   import type { Policy } from "../../lib/wire";
   import { readingOf, titleOfDoing } from "../../lib/work";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
+  import { given } from "../../lib/readout";
   import { besideOf, tellingHere } from "../telling";
 
   interface Props {
@@ -28,11 +31,13 @@
     tender: Tender;
     /** What happens to what the house asks for, where it could be read. */
     policy: Policy | null | undefined;
+    /** Where people make their account, while nobody can be invited. */
+    itself: Housed["signs_in_itself"];
     /** When this panel's source last answered. */
     freshness: Freshness;
   }
 
-  let { tender, policy, freshness }: Props = $props();
+  let { tender, policy, itself, freshness }: Props = $props();
 
   /** What each job says while it runs. */
   const telling = tellingHere();
@@ -85,6 +90,10 @@
   same offer, confirmed, on the terms that were read. An age limit is a number;
   where one is given, whether what nothing has rated is held back goes with it.
 
+  Where the media server signs its own people in, nobody can be invited. What
+  lemonfiber says of that stands in place of the offer, with the address people
+  make their account at and its code.
+
   Saying what the house may ask for is made at once, and is answered with the
   household as it now stands.
 
@@ -99,17 +108,30 @@
 <Panel title={m.panel_tending()} {freshness} flush>
   <div class="scope">
     <p><Said text={m.tending_prose()} /></p>
+    {#if given(itself)}
+      <p><span class="word">{itself.said}</span></p>
+      {#if given(itself.address)}
+        <p>
+          <a class="open" href={itself.address}>{m.tending_itself_open()}</a>
+        </p>
+        <div class="code">
+          <Code text={itself.address} label={m.tending_itself_code()} />
+        </div>
+      {/if}
+    {/if}
   </div>
 
   <div class="controls" role="group" aria-label={m.tending_controls()}>
-    <Action
-      acts="invite"
-      label={m.action_invite_open()}
-      off={silent}
-      onclick={() => {
-        open = "invite";
-      }}
-    />
+    {#if !given(itself)}
+      <Action
+        acts="invite"
+        label={m.action_invite_open()}
+        off={silent}
+        onclick={() => {
+          open = "invite";
+        }}
+      />
+    {/if}
     <Action
       acts="household-allow"
       label={m.action_limits_house()}
@@ -323,6 +345,16 @@
 </Panel>
 
 <style>
+  .open {
+    color: var(--text);
+    font-weight: 600;
+    text-decoration: underline;
+  }
+
+  .code {
+    width: 9rem;
+  }
+
   .scope {
     padding: var(--sp-4) var(--panel-pad) 0;
   }

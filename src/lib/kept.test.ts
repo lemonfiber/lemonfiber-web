@@ -162,6 +162,7 @@ describe("what a support bundle holds", () => {
     }),
     m.came_bundle_window({ window: contents.terms.window }),
     m.came_bundle_filenames_replaced(),
+    contents.terms.unreplaced,
   ];
 
   it("says where it would go and what could not be gathered", () => {
@@ -203,6 +204,7 @@ describe("what a support bundle holds", () => {
       made[1],
       m.came_bundle_filenames_shown(),
       m.came_bundle_revealed({ names: "VPN_USER" }),
+      contents.terms.unreplaced,
     ];
     expect(nowhere).toStrictEqual(lines);
     expect(cleared).toStrictEqual(lines);
