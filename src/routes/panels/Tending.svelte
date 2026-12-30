@@ -5,8 +5,10 @@
   import Item from "../../components/Item.svelte";
   import Panel from "../../components/Panel.svelte";
   import Switch from "../../components/Switch.svelte";
+  import Passing from "./Passing.svelte";
   import Limiting from "./Limiting.svelte";
   import { codesOf } from "../../lib/came";
+  import { passedOn } from "../../lib/passing";
   import type { Freshness } from "../../lib/freshness";
   import {
     offerTyped,
@@ -101,9 +103,9 @@
   reading removes nobody, its lines under its record say what would go, and
   the yes here carries the name that reading gave itself.
 
-  What a record hands to somebody, an invitation's addresses and link or the
-  address a hand-off points at, is drawn as a code under the lines that carry
-  its text, from exactly what lemonfiber gave.
+  What an invitation or a new way in gives to pass on stands under its record,
+  each link and address with the code that carries it. The address a hand-off
+  points at is drawn as a code under the line that carries its text.
 -->
 <Panel title={m.panel_tending()} {freshness} flush>
   <div class="scope">
@@ -331,6 +333,11 @@
           }}
         />
       {/snippet}
+      {#snippet passing()}
+        {#if one.at === "done" && one.came.kind === "invitation"}
+          <Passing passed={passedOn(one.came.report)} />
+        {/if}
+      {/snippet}
       <Item
         state={said.state}
         eyebrow={said.eyebrow}
@@ -338,6 +345,7 @@
         prose={said.prose}
         lines={besideOf(one, telling)}
         codes={one.at === "done" ? codesOf(one.came) : undefined}
+        more={passing}
         actions={dropping}
       />
     {/each}

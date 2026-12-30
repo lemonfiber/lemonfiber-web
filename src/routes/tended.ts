@@ -6,7 +6,14 @@
  * running lemonfiber, in `../api/invitations`, `../api/handoffs`,
  * `../api/departures` and `./house`.
  */
-import { joinable, offered, wouldOffer } from "../api/invitations";
+import {
+  declinable,
+  joinable,
+  offered,
+  unjoinable,
+  withCode,
+  wouldOffer,
+} from "../api/invitations";
 import { connectedSam, readyForSam } from "../api/handoffs";
 import { removedKit, wouldRemove } from "../api/departures";
 import { household } from "./house";
@@ -35,12 +42,33 @@ export const madeOffer: Work = {
   came: { kind: "invitation", report: offered },
 };
 
-/** A record of the offer made, with its join link and decline address. */
+/** A record of the offer made, with its links. */
 export const joinableOffer: Work = {
   ...readOffer,
   id: "57",
   given: { ...readOffer.given, confirm: true },
   came: { kind: "invitation", report: joinable },
+};
+
+/** A record of the offer made with a one-time code beside its links. */
+export const codedOffer: Work = {
+  ...joinableOffer,
+  id: "61",
+  came: { kind: "invitation", report: withCode },
+};
+
+/** A record of the offer made where the app has no link to open. */
+export const appLessOffer: Work = {
+  ...joinableOffer,
+  id: "62",
+  came: { kind: "invitation", report: unjoinable },
+};
+
+/** A record of the offer made where there is no personal link. */
+export const declinableOffer: Work = {
+  ...joinableOffer,
+  id: "63",
+  came: { kind: "invitation", report: declinable },
 };
 
 /** A record of one request let through, and the household it left. */

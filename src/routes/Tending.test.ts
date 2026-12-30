@@ -4,13 +4,23 @@ import { describe, expect, it, vi } from "vitest";
 import Requests from "./Requests.svelte";
 import { household } from "./house";
 import {
+  appLessOffer,
+  codedOffer,
+  declinableOffer,
   handedKit,
   joinableOffer,
   madeOffer,
   readOffer,
   tender,
 } from "./tended";
-import { claimAt, declineAt, joinAt } from "../api/invitations";
+import {
+  claimAt,
+  declineAt,
+  joinAt,
+  linkAt,
+  noJoin,
+  typedCode,
+} from "../api/invitations";
 import { servedAt as handedAt } from "../api/handoffs";
 import { drawn } from "../lib/qr";
 import type { Freshness } from "../lib/freshness";
@@ -242,24 +252,65 @@ describe("offering somebody an account", () => {
     expect(asked()).toHaveFocus();
   });
 
-  it("draws the sign-in address, join link and decline address as codes beside their lines", () => {
+  it("gives each link and address to pass on whole, with the code that carries it", () => {
     tending({ work: [joinableOffer] });
 
-    for (const [text, label] of [
-      [claimAt, m.came_invite_address_said()],
-      [joinAt, m.came_invite_join_said()],
-      [declineAt, m.came_invite_decline_said()],
+    for (const [text, head, scanned] of [
+      [joinAt, m.pass_app(), m.pass_app_code()],
+      [linkAt, m.pass_link(), m.pass_link_code()],
+      [claimAt, m.pass_address(), m.pass_address_code()],
     ] as const) {
+      const passed = within(
+        within(asked()).getByRole("region", { name: head }),
+      );
+      expect(passed.getByText(text)).toBeVisible();
       expect(
-        within(asked()).getByRole("img", { name: label }).querySelector("path"),
+        passed.getByRole("img", { name: scanned }).querySelector("path"),
       ).toHaveAttribute("d", drawn(text).path);
     }
     expect(
-      within(asked()).getByText(m.came_invite_join({ join: joinAt })),
-    ).toBeVisible();
+      within(asked()).queryByRole("region", { name: m.pass_decline() }),
+    ).toBeNull();
     expect(
-      within(asked()).getByText(m.came_invite_decline({ decline: declineAt })),
-    ).toBeVisible();
+      within(asked()).queryByRole("region", { name: m.pass_code() }),
+    ).toBeNull();
+  });
+
+  it("shows a one-time code as letters, and never as a code to scan", () => {
+    tending({ work: [codedOffer] });
+    const code = within(
+      within(asked()).getByRole("region", { name: m.pass_code() }),
+    );
+    expect(code.getByText(typedCode)).toBeVisible();
+    expect(code.queryByRole("img")).toBeNull();
+  });
+
+  it("says after the way in that the decline address only declines, and is not to be sent as the way in", () => {
+    tending({ work: [declinableOffer] });
+    const address = within(asked()).getByRole("region", {
+      name: m.pass_address(),
+    });
+    const decline = within(asked()).getByRole("region", {
+      name: m.pass_decline(),
+    });
+    expect(within(address).getByText(claimAt)).toBeVisible();
+    expect(address).toHaveTextContent("They sign in here as Sam.");
+    expect(within(decline).getByText(declineAt)).toBeVisible();
+    expect(decline).toHaveTextContent(
+      "This only declines the invitation. It is not the way in: do not send it as that.",
+    );
+    expect(address.compareDocumentPosition(decline)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
+  it("gives the reason alone where there is no app link", () => {
+    tending({ work: [appLessOffer] });
+    const app = within(
+      within(asked()).getByRole("region", { name: m.pass_app() }),
+    );
+    expect(app.getByText(noJoin)).toBeVisible();
+    expect(app.queryByRole("img")).toBeNull();
   });
 
   it("draws the address a hand-off points at as a code on its record", () => {

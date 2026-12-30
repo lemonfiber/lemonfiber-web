@@ -4,6 +4,9 @@ import { household, unasked, unread } from "./house";
 import {
   handedKit,
   letThrough,
+  appLessOffer,
+  codedOffer,
+  declinableOffer,
   madeOffer,
   madeRemoval,
   readOffer,
@@ -127,6 +130,21 @@ export const RunningTheHousehold: Story = {
  */
 export const AnOfferRead: Story = {
   args: { tender: { ...tender, work: [readOffer] } },
+};
+
+/** An account made, with each link and code there is to pass on. */
+export const WhatThereIsToPassOn: Story = {
+  args: { tender: { ...tender, work: [codedOffer] } },
+};
+
+/** An account made where the app has no link, and the page is not encrypted. */
+export const NoLinkForTheApp: Story = {
+  args: { tender: { ...tender, work: [appLessOffer] } },
+};
+
+/** An account made with no personal link, so declining has an address of its own. */
+export const NoPersonalLink: Story = {
+  args: { tender: { ...tender, work: [declinableOffer] } },
 };
 
 /** What offering an account and letting a request through came to. */
