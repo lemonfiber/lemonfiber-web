@@ -15,7 +15,7 @@ import type { Arguments } from "../api/acting";
 import { sameDoing, type Asker, type Family, type Stopper } from "./asker";
 import { wholeStack } from "./inflight";
 import type { Came } from "./came";
-import { everyTier, type Tier } from "./removed";
+import { everyTier, forgetWarnings, type Tier } from "./removed";
 import type { Removing, Requested, Work } from "./work";
 
 /** Every request the removal panel makes. */
@@ -91,15 +91,28 @@ export interface Listed {
   readonly id: string;
 }
 
+/** A forget's listing standing for a yes. */
+export interface Forgetting extends Listed {
+  /** What to read before the yes, in the order it is said. */
+  readonly warnings: readonly string[];
+  /** Whether the yes is offered: not while lemonfiber names a running service. */
+  readonly ready: boolean;
+}
+
 /**
  * The listing of what forgetting would remove, where one stands: the newest
  * forget asked for, answered with nothing removed for want of a yes.
  */
-export function standingForget(work: readonly Work[]): Listed | undefined {
+export function standingForget(work: readonly Work[]): Forgetting | undefined {
   const newest = work.find((one) => one.doing === "forget");
   if (newest?.at !== "done" || newest.came.kind !== "stored") return undefined;
   if (newest.came.report.removal.state !== "unconfirmed") return undefined;
-  return { id: newest.id };
+  const { report } = newest.came;
+  return {
+    id: newest.id,
+    warnings: forgetWarnings(report),
+    ready: (report.running ?? []).length === 0,
+  };
 }
 
 /** A removal's listing standing for a yes. */

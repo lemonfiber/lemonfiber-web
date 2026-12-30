@@ -502,6 +502,14 @@ describe("what an update or a removal would come to", () => {
     ]);
   });
 
+  it("says that what a removal stops does not come back", () => {
+    const lines = removalLines(
+      { ...wouldRemove, interrupts: ["subfetch"] },
+      NONE_CALLED,
+    );
+    expect(lines[0]).toBe(m.plug_interrupts_ended({ services: "subfetch" }));
+  });
+
   it("says what a removal stops and leaves with nothing filling it", () => {
     expect(removalLines(wouldRemove, NONE_CALLED)).toStrictEqual([
       m.plug_interrupts_none(),

@@ -74,6 +74,7 @@ import { resetLines, type Reset } from "./reverted";
 import { repairLines, type Repaired } from "./repaired";
 import { departureLines, type Departure } from "./departed";
 import { pluggedLines, type Plugs } from "./plugged";
+import { behindLines, ownGuardLines, strayLines } from "./bringing";
 import type { Inventory } from "./credentials";
 import { revokedLines } from "./revoked";
 import { valuedLines, type Values } from "./values";
@@ -95,7 +96,11 @@ import {
 } from "./invited";
 import type { Coded } from "./qr";
 import { gradingOf } from "./verdict";
+import { isFailedRun } from "./failed";
 import { listed } from "./listed";
+import { posixNote, quoted } from "./machine";
+import { verbatim } from "./terms";
+import { given } from "./readout";
 import * as m from "../paraglide/messages.js";
 
 /** What a start, stop, switch, restart or fetch came to. */
@@ -158,17 +163,16 @@ function lifecycleLines(report: Lifecycle): readonly string[] {
   if (report.held !== undefined && report.held !== null) {
     lines.push(report.held);
   }
-  if (
-    report.status !== undefined &&
-    report.status !== null &&
-    report.status !== 0
-  ) {
+  const failed = isFailedRun(report);
+  if (given(report.status) && report.status !== 0) {
     lines.push(m.came_exit({ status: String(report.status) }));
+  } else if (failed) {
+    lines.push(m.came_cut_off());
   }
   if (report.condition !== undefined && report.condition !== null) {
     lines.push(conditionWord(report.condition));
   }
-  lines.push(...switchedLines(report.switched));
+  lines.push(...switchedLines(report, failed));
 
   const down = report.services
     .filter((one) => !UP.has(one.state) && !STILL_STARTING.has(one.state))
@@ -180,7 +184,15 @@ function lifecycleLines(report: Lifecycle): readonly string[] {
   if (starting.length > 0) {
     lines.push(m.came_still_starting({ names: listed(starting) }));
   }
-  lines.push(...heldLines(report.waiting ?? []), ...firstStartLines(report));
+  lines.push(
+    ...heldLines(report.waiting ?? []),
+    ...firstStartLines(report),
+    ...behindLines(report.moves),
+    ...strayLines(report),
+  );
+  if (report.compose_said !== undefined && report.compose_said !== null) {
+    lines.push(verbatim(report.compose_said));
+  }
 
   for (const conflict of report.port_conflicts ?? []) {
     lines.push(
@@ -191,21 +203,25 @@ function lifecycleLines(report: Lifecycle): readonly string[] {
       }),
     );
   }
-  if (report.forwarding !== undefined && report.forwarding !== null) {
-    lines.push(report.forwarding);
-  }
-  if (report.fencing !== undefined && report.fencing !== null) {
-    lines.push(report.fencing);
-  }
-  lines.push(...(report.unfenced ?? []));
+  lines.push(...shapedLines(report));
   for (const edit of report.stack_edits) {
-    lines.push(m.came_edited({ path: edit.path }));
+    lines.push(m.came_edited({ path: verbatim(edit.path) }));
   }
-  lines.push(
-    ...unvettedLines(report.unvetted),
-    m.came_command({ command: report.command.join(" ") }),
-  );
+  lines.push(...unvettedLines(report.unvetted), ...ranLinesOf(report));
   return lines;
+}
+
+/** What could not be readied for the services, or was held back, each in the stack's own words. */
+function shapedLines(report: Lifecycle): readonly string[] {
+  return [
+    report.secured,
+    report.forwarding,
+    report.fencing,
+    ...(report.unfenced ?? []),
+    ...(report.unegressed ?? []),
+    report.rendering,
+    ...(report.unrendered ?? []),
+  ].filter((line) => line !== undefined && line !== null);
 }
 
 /** What one word of how the services stand says. */
@@ -224,15 +240,72 @@ function conditionWord(condition: NonNullable<Lifecycle["condition"]>): string {
   }
 }
 
-/** What narrowing to the forms chosen started, stopped and left alone. */
-function switchedLines(switched: Lifecycle["switched"]): readonly string[] {
-  if (switched === undefined || switched === null) return [];
+/** One command, each word quoted where a shell would split or read it, so a copy of it runs the same. */
+function typed(command: readonly string[]): string {
+  return verbatim(command.map(quoted).join(" "));
+}
+
+/**
+ * Each command an act ran or would run, in the order they go: a switch that
+ * stops anything has one that stops it before the one that starts the rest.
+ */
+function ranLinesOf(report: Lifecycle): readonly string[] {
+  if (report.command.length === 0) return [];
+  const command = typed(report.command);
+  const stopping = report.switched?.stop_command ?? [];
+  const ran = report.rehearsed
+    ? m.came_command_would({ command })
+    : m.came_command({ command });
+  return [
+    ...(stopping.length > 0
+      ? [
+          m.came_command_stops({ command: typed(stopping) }),
+          m.came_command_starts({ command }),
+        ]
+      : [ran]),
+    ...posixNote([...stopping, ...report.command]),
+  ];
+}
+
+/** What narrowing to the forms chosen moved. */
+type Switched = NonNullable<Lifecycle["switched"]>;
+
+/**
+ * Whether a switch that failed had got past stopping what it left out: it had
+ * nothing to stop, or the report tells of its start.
+ */
+function hasStopped(report: Lifecycle, { stopped }: Switched): boolean {
+  return (
+    stopped.length === 0 ||
+    firstStartLines(report).length > 0 ||
+    (report.outside_fence ?? []).length > 0
+  );
+}
+
+/**
+ * What narrowing to the forms chosen started, stopped and left alone. A switch
+ * stops first and starts only once that went through, so one that failed says
+ * which of the two did, or that lemonfiber did not say.
+ */
+function switchedLines(report: Lifecycle, failed: boolean): readonly string[] {
+  const switched = report.switched ?? undefined;
+  if (switched === undefined) return [];
+  const stopped = !failed || hasStopped(report, switched);
   const lines: string[] = [];
+  if (failed) {
+    lines.push(stopped ? m.came_switch_unstarted() : m.came_switch_unsaid());
+  }
   if (switched.started.length > 0) {
-    lines.push(m.came_started({ names: listed(switched.started) }));
+    const names = listed(switched.started);
+    lines.push(
+      failed ? m.came_was_to_start({ names }) : m.came_started({ names }),
+    );
   }
   if (switched.stopped.length > 0) {
-    lines.push(m.came_stopped({ names: listed(switched.stopped) }));
+    const names = listed(switched.stopped);
+    lines.push(
+      stopped ? m.came_stopped({ names }) : m.came_was_to_stop({ names }),
+    );
   }
   if (switched.kept.length > 0) {
     lines.push(m.came_kept({ names: listed(switched.kept) }));
@@ -311,13 +384,23 @@ export function linesOf(
   came: Came,
   called: Called = NONE_CALLED,
 ): readonly string[] {
+  const lines = actLines(came, called);
+  return "report" in came && "guards" in came.report
+    ? [...lines, ...ownGuardLines(came.report)]
+    : lines;
+}
+
+/** What one record's own act came to, line by line. */
+function actLines(came: Came, called: Called): readonly string[] {
   switch (came.kind) {
     case "lifecycle":
       return lifecycleLines(came.report);
     case "seed":
       return seedLines(came.report);
     case "doctor":
-      return [gradingOf(came.report.overall).lead, m.came_checks_shown()];
+      return came.report.overall === "healthy"
+        ? [gradingOf(came.report.overall).lead, m.came_checks_shown()]
+        : [m.came_checks_shown()];
     case "repair":
     case "undo":
     case "reset":

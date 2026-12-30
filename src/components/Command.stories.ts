@@ -14,6 +14,7 @@ type Story = StoryObj<typeof meta>;
 export const StartWithoutLemonfiber: Story = {
   args: {
     label: m.stack_up(),
-    text: "docker compose --project-directory /srv/lemonfiber --env-file /srv/lemonfiber/.env --profile media --profile usenet up -d",
+    text: "docker compose --project-name lemonfiber --project-directory /srv/lemonfiber --file /srv/lemonfiber/compose.generated.yml --file /srv/lemonfiber/compose.labels.yml --profile media --profile usenet up --detach --no-recreate",
+    runs: "stack",
   },
 };

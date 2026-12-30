@@ -25,6 +25,7 @@
 import { calledIn, type Inventory } from "./credentials";
 import { listed } from "./listed";
 import { carried, yours, type Called } from "./whose";
+import { verbatim } from "./terms";
 import * as m from "../paraglide/messages.js";
 
 /** What ending one grant would come to, or came to. */
@@ -56,7 +57,9 @@ function afterLines(revoked: Revoked, called: Called): readonly string[] {
       : m.credential_revoke_stays(said),
   ];
   if (revoked.held) {
-    lines.push(m.grant_held({ plugin: grant.plugin, rotate: revoked.rotate }));
+    lines.push(
+      m.grant_held({ plugin: grant.plugin, rotate: verbatim(revoked.rotate) }),
+    );
   }
   return lines;
 }

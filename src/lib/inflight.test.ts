@@ -29,12 +29,15 @@ describe("what a stop would interrupt", () => {
       problem: { kind: "unreachable" as const, message: "No." },
     };
     expect(interruptedBy(refused, true)).toStrictEqual({
-      said: m.inflight_unknown(),
+      said: m.inflight_unknown_choose(),
       downloads: [],
       ready: true,
       finishing: true,
     });
-    expect(interruptedBy(refused, false).finishing).toBe(false);
+    expect(interruptedBy(refused, false)).toMatchObject({
+      said: m.inflight_unknown(),
+      finishing: false,
+    });
   });
 
   it("adds nothing where the stack names nothing", () => {

@@ -18,6 +18,7 @@
  */
 import type { ByKind } from "@lemonfiber/sdk-ts";
 import { listed } from "./listed";
+import { verbatim } from "./terms";
 import * as m from "../paraglide/messages.js";
 
 /** What is already on this machine. */
@@ -66,8 +67,12 @@ export function occupantLines(occupant: Occupant): readonly string[] {
   return [
     runs,
     publishes,
-    placeLine(occupant.config, (path) => m.survey_config_at({ path })),
-    placeLine(occupant.library, (path) => m.survey_library_at({ path })),
+    placeLine(occupant.config, (path) =>
+      m.survey_config_at({ path: verbatim(path) }),
+    ),
+    placeLine(occupant.library, (path) =>
+      m.survey_library_at({ path: verbatim(path) }),
+    ),
     taken,
   ];
 }

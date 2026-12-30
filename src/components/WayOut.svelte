@@ -1,5 +1,6 @@
 <script lang="ts">
   import { linesHere } from "./lines";
+  import { isCopyable } from "../lib/copyable";
   import { explainedBy, type Told } from "../lib/refused";
   import { piecesOf } from "../lib/terms";
   import * as m from "../paraglide/messages.js";
@@ -21,9 +22,10 @@
   gave them. The first is what to do; each one after it is another way.
 
   Where to look, or the command to run, is drawn word for word on a line of its
-  own. One press selects the whole of it, so it is copied whole without a
-  script, which a console served without encryption could not use. Where nothing
-  was explained, nothing is drawn.
+  own. A command lemonfiber itself wrote is offered to be copied: one press
+  selects the whole of it, without a script, which a console served without
+  encryption could not use. Any other line, and every line a plugin may have
+  written, is drawn as text. Where nothing was explained, nothing is drawn.
 
   All of it is text lemonfiber sent, and is drawn as text.
 -->
@@ -54,7 +56,11 @@
           </span>
           <span class="act">{@render line(remedy.action)}</span>
           {#if remedy.detail !== undefined && remedy.detail !== null}
-            <code class="copy">{remedy.detail}</code>
+            {#if explained.own === true && isCopyable(remedy.detail)}
+              <code class="copy">{remedy.detail}</code>
+            {:else}
+              <span class="place">{remedy.detail}</span>
+            {/if}
           {/if}
         </li>
       {/each}
@@ -93,16 +99,20 @@
     font-weight: 600;
   }
 
+  .place,
   .copy {
     display: block;
     width: fit-content;
     max-width: 100%;
     margin: var(--sp-1) 0 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .copy {
     padding: var(--sp-1) var(--sp-2);
     font-family: var(--mono);
     font-size: var(--text-note);
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
     user-select: all;
     background: var(--paper);
     border: 1px solid var(--line);

@@ -6,6 +6,8 @@
  * each shape is turned into this one and a single panel draws them all.
  */
 import type { Reading } from "@lemonfiber/sdk-ts";
+import type { Left } from "./aftermath";
+import type { Runs } from "./copyable";
 import type { Sought } from "./finding";
 import { AN_HOUR, A_MINUTE } from "./instant";
 import * as m from "../paraglide/messages.js";
@@ -40,6 +42,8 @@ export interface Entry {
   readonly head: string;
   /** What is said of it, in order. */
   readonly lines: readonly string[];
+  /** What it leaves to be done, where it leaves anything. */
+  readonly left?: readonly Left[] | undefined;
   /** Where it can be followed to, where it can. */
   readonly follow?: Following | undefined;
   /** Where it is drawn in this console, where it is. */
@@ -54,6 +58,10 @@ export interface Command {
   readonly label: string;
   /** The command, word for word. */
   readonly text: string;
+  /** What it has to run to be offered as a copy. */
+  readonly runs: Runs;
+  /** What there is to know before running it, a line each. */
+  readonly notes: readonly string[];
 }
 
 /** A reading, told. */

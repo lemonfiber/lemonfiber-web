@@ -109,9 +109,7 @@ describe("what a stop, a restart or a switch would interrupt", () => {
     expect(
       await screen.findByText(m.confirm_switch_title()),
     ).toBeInTheDocument();
-    expect(
-      await screen.findByText(m.inflight_interrupted()),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(m.inflight_left_off())).toBeInTheDocument();
     expect(
       new URL(asked[0] ?? "").searchParams.getAll("services"),
     ).toStrictEqual(["qbittorrent"]);

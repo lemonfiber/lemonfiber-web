@@ -12,7 +12,8 @@
  *
  * The guard on the data location is the one that is started against forms,
  * and it is given the forms chosen on the overview. lemonfiber refuses to
- * install it over none.
+ * install it over none, except one it guarded forms with before, which goes on
+ * guarding those.
  */
 import type { Arguments } from "../api/acting";
 import type { Asker, Family } from "./asker";
@@ -20,6 +21,7 @@ import type { Came } from "./came";
 import type { Hosted } from "./removed";
 import type { Hosting, Question, Requested } from "./work";
 import { listed } from "./listed";
+import { verbatim } from "./terms";
 import * as m from "../paraglide/messages.js";
 
 /** Every request the hosting panel makes. */
@@ -37,12 +39,18 @@ export function isHosting(doing: Requested): doing is Hosting {
 /** One long-running command, as the reading lists it. */
 export type Command = Hosted["commands"][number];
 
-/** lemonfiber's name for the one command that is started against forms. */
-export const GUARD = "watch";
-
 /** Whether a command is started against the forms it is given. */
 export function guardsForms(command: Command): boolean {
-  return command.name === GUARD;
+  return command.takes_forms;
+}
+
+/**
+ * Whether a command is installed and no longer runs, so it can be started
+ * again. Installed again with no form named, a guard goes on guarding the
+ * forms it guarded.
+ */
+export function startsAgain(command: Command): boolean {
+  return command.standing === "stopped";
 }
 
 /**
@@ -84,7 +92,7 @@ export function givenForHost(host: Host): Arguments {
   if (host.doing === "hosting-remove" || !guardsForms(host.command)) {
     return kept;
   }
-  return { ...kept, forms: [...host.forms] };
+  return host.forms.length === 0 ? kept : { ...kept, forms: [...host.forms] };
 }
 
 /**
@@ -101,16 +109,20 @@ export function questionOfHost(host: Host): Question {
       yes: m.action_unhost_yes(),
     };
   }
+  const forms = listed(
+    host.forms.length === 0 ? (host.command.forms ?? []) : host.forms,
+  );
   return {
     eyebrow: m.confirm_mend_eyebrow(),
     title: m.confirm_host_title({ name }),
-    prose: guardsForms(host.command)
-      ? m.confirm_host_prose_forms({
-          guarantees,
-          command,
-          forms: listed(host.forms),
-        })
-      : m.confirm_host_prose({ guarantees, command }),
+    prose:
+      guardsForms(host.command) && forms !== ""
+        ? m.confirm_host_prose_forms({
+            guarantees,
+            command: verbatim(command),
+            forms,
+          })
+        : m.confirm_host_prose({ guarantees, command: verbatim(command) }),
     yes: m.action_host_yes(),
   };
 }

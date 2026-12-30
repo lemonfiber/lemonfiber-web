@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { wakesLines } from "./rhythm";
 import {
   commandLines,
   everyTier,
@@ -158,6 +159,14 @@ describe("what lemonfiber keeps", () => {
         at: "/Users/ada/.local/state/lemonfiber/history.jsonl",
         why: "It is what putting a change back reads.",
       }),
+      m.forget_service({
+        service: "sonarr",
+        at: "/Users/ada/.config/lemonfiber/services/sonarr",
+      }),
+      m.forget_job({
+        name: "app.lemonfiber.expiring",
+        what: "It ends the access that has run out.",
+      }),
       m.forget_beside({
         what: "The media library",
         why: "It is yours, and a removal of its own takes it.",
@@ -173,6 +182,20 @@ describe("what lemonfiber keeps", () => {
         why: "Permission denied.",
       }),
     ]);
+  });
+
+  it("says which job stays because it is another installation's, and where they could not be read", () => {
+    const job = {
+      name: "app.lemonfiber.watch",
+      what: "It watches the data location.",
+      kept: "It runs /opt/lemonfiber, another installation.",
+    };
+    expect(storedLines({ ...stored, jobs: [job] })).toContain(
+      m.forget_job_kept({ name: job.name, what: job.what, why: job.kept }),
+    );
+    expect(storedLines({ ...stored, jobs: null })).toContain(
+      m.forget_jobs_unknown(),
+    );
   });
 
   it("says nothing about removing where nobody asked, and says so of what it has no words for", () => {
@@ -205,6 +228,46 @@ describe("what this machine keeps running", () => {
         at: "/Users/ada/.local/state/lemonfiber/expiring.log",
       }),
     ]);
+  });
+
+  it("says which forms the guard guards, and how it has been waking", () => {
+    const wakes: NonNullable<Hosted["commands"][number]["wakes"]> = {
+      every_s: 60,
+      grace_s: 600,
+      state: "late",
+    };
+    const lines = commandLines({
+      ...clock,
+      name: "watch",
+      takes_forms: true,
+      forms: ["tv", "films"],
+      wakes,
+    });
+    expect(lines).toContain(m.hosting_guards({ forms: "tv, films" }));
+    expect(lines).toStrictEqual(expect.arrayContaining([...wakesLines(wakes)]));
+  });
+
+  it("says what the guard guards after a run, and what it guarded before where that moved", () => {
+    const run = (changed: object): Hosted => ({
+      ...guardKept,
+      changed: {
+        name: "watch",
+        installed: true,
+        rehearsed: false,
+        started: true,
+        touched: [],
+        ...changed,
+      },
+    });
+    expect(hostingLines(run({ forms: ["tv"] }))[1]).toBe(
+      m.hosting_guards({ forms: "tv" }),
+    );
+    expect(hostingLines(run({ forms: ["tv"], forms_before: ["tv"] }))[1]).toBe(
+      m.hosting_guards({ forms: "tv" }),
+    );
+    expect(
+      hostingLines(run({ forms: ["tv"], forms_before: ["films"] }))[1],
+    ).toBe(m.hosting_guards_moved({ before: "films", forms: "tv" }));
   });
 
   it("names the program a definition points at that is gone", () => {
@@ -269,6 +332,39 @@ describe("what this machine keeps running", () => {
       m.came_rehearsed(),
       m.hosting_installed({ name: "watch" }),
       m.hosting_not_started({ name: "watch" }),
+    ]);
+  });
+});
+
+describe("a removal that did not take everything", () => {
+  it("never says there was nothing to remove, whether or not something went", () => {
+    const partial = (gone: string[]) =>
+      uninstallLines({
+        ...surveyed,
+        removal: {
+          state: "partial",
+          gone,
+          credentials: [],
+          left: [
+            { name: "sonarr", why: "it is in use", by_hand: "rm -r sonarr" },
+          ],
+          not_backed_up: false,
+          backups: null,
+        },
+      });
+    const still = m.remove_left({
+      name: "sonarr",
+      why: "it is in use",
+      by_hand: "rm -r sonarr",
+    });
+    expect(partial([]).slice(0, 2)).toStrictEqual([
+      m.remove_none_went(),
+      still,
+    ]);
+    expect(partial([])).not.toContain(m.remove_nothing_gone());
+    expect(partial(["radarr"]).slice(0, 2)).toStrictEqual([
+      m.remove_gone({ names: "radarr" }),
+      still,
     ]);
   });
 });

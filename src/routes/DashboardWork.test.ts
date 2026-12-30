@@ -16,7 +16,13 @@ import {
   wouldNot,
 } from "./fixture";
 import { coming, expanse } from "../api/inflights";
-import { everyDoing, questionOf, titleOfDoing, wordOfDoing } from "../lib/work";
+import {
+  everyDoing,
+  questionOf,
+  titleOfDoing,
+  wordOfDoing,
+  type Work,
+} from "../lib/work";
 import * as m from "../paraglide/messages.js";
 import { board } from "./Dashboard.testing";
 import { startCame, startUnanswered, unansweredReport } from "./installs";
@@ -508,6 +514,72 @@ describe("a start that offers parts of this build", () => {
       expect.objectContaining({ id: "12", offer: "up:plex" }),
       ["render@plex", "token@plex"],
     );
+  });
+
+  it("names what its installs restart and what is downloading there, before the yes", () => {
+    const restarting = startCame({ ...unansweredReport, restarts: ["sonarr"] });
+    const inflight = vi.fn(() => coming);
+    board({ controls: { ...controls, work: [restarting], inflight } });
+
+    expect(
+      screen.getByText(m.act_restarts({ services: "sonarr" })),
+    ).toBeInTheDocument();
+    expect(inflight).toHaveBeenCalledWith({ forms: [], services: ["sonarr"] });
+    expect(
+      screen.getByRole("progressbar", { name: expanse.name }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: m.inflight_finish() }),
+    ).toBeNull();
+    expect(
+      screen.getByRole("button", { name: m.action_install_start() }),
+    ).toBeInTheDocument();
+  });
+
+  it("names what a switch that installs parts stops, restarts and interrupts, before the yes", () => {
+    const switching: Work = {
+      ...restartOffered,
+      id: "8",
+      doing: "switch",
+      at: "done",
+      job: undefined,
+      came: {
+        kind: "lifecycle",
+        report: {
+          ...unansweredReport,
+          action: "switch",
+          rehearsed: true,
+          restarts: ["sonarr"],
+          switched: { kept: [], started: ["plex"], stopped: ["qbittorrent"] },
+        },
+      },
+    };
+    const inflight = vi.fn(() => coming);
+    board({ controls: { ...controls, work: [switching], inflight } });
+
+    expect(
+      screen.getByText(m.act_restarts({ services: "sonarr" })),
+    ).toBeInTheDocument();
+    expect(inflight).toHaveBeenCalledWith({
+      forms: [],
+      services: ["qbittorrent", "sonarr"],
+    });
+  });
+
+  it("holds its yes back while what is downloading is still being asked", () => {
+    const restarting = startCame({ ...unansweredReport, restarts: ["sonarr"] });
+    board({
+      controls: {
+        ...controls,
+        work: [restarting],
+        inflight: () => undefined,
+      },
+    });
+
+    expect(screen.getByText(m.inflight_checking())).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: m.action_install_start() }),
+    ).toBeNull();
   });
 
   it("asks nothing apart from the offer where no part takes a shape", async () => {

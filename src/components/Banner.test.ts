@@ -21,6 +21,7 @@ const refusal = {
     { action: "Connect the drive" },
     { action: "Name the location again", detail: "lemonfiber settings" },
   ],
+  own: true,
 };
 
 describe("Banner", () => {

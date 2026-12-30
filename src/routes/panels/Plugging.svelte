@@ -87,6 +87,7 @@
       <PlugOffer
         {offered}
         {called}
+        inflight={plugger.inflight}
         busy={plugger.busy}
         onyes={ask}
         onleave={() => {

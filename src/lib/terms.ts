@@ -72,8 +72,36 @@ export function finderOf(vocabulary: Vocabulary): Finder {
   return { pattern, filed };
 }
 
-/** Code between backticks. */
-const CODE = /`[^`]+`/gu;
+/** Code between runs of as many backticks, which a run of another length inside does not close. */
+const CODE = /(?<!`)(`+)(?!`).+?(?<!`)\1(?!`)/gsu;
+
+/** Whether a text begins and ends in a space. */
+function spaced(text: string): boolean {
+  return text.startsWith(" ") && text.endsWith(" ");
+}
+
+/**
+ * A command or a path as it stands in a line, letter for letter: one holding a
+ * backtick is set between longer runs of them, so none of its own is read as
+ * the end of code. One that begins or ends in one, or that begins and ends in
+ * a space, is set off by a space of its own.
+ */
+export function verbatim(text: string): string {
+  const longest = Math.max(
+    0,
+    ...[...text.matchAll(/`+/gu)].map(([run]) => run.length),
+  );
+  if (longest === 0) return text;
+  const fence = "`".repeat(longest + 1);
+  const edge =
+    text.startsWith("`") || text.endsWith("`") || spaced(text) ? " " : "";
+  return [fence, edge, text, edge, fence].join("");
+}
+
+/** The code a run held, without the space that set it off from its fence at either end. */
+function unset(code: string): string {
+  return spaced(code) && code.trim() !== "" ? code.slice(1, -1) : code;
+}
 
 /** A run of text with no space in it. */
 const RUN = /\S+/gu;
@@ -89,10 +117,14 @@ function codeOf(text: string): readonly Piece[] {
   const pieces: Piece[] = [];
   let from = 0;
   for (const found of text.matchAll(CODE)) {
+    const [whole, fence = ""] = found;
     if (found.index > from)
       pieces.push({ text: text.slice(from, found.index) });
-    pieces.push({ text: found[0].slice(1, -1), code: true });
-    from = found.index + found[0].length;
+    pieces.push({
+      text: unset(whole.slice(fence.length, -fence.length)),
+      code: true,
+    });
+    from = found.index + whole.length;
   }
   if (from < text.length || pieces.length === 0) {
     pieces.push({ text: text.slice(from) });

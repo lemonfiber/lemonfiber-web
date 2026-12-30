@@ -399,6 +399,33 @@ describe("a word this build has no entry for", () => {
     expect(screen.getByText(m.category_unrecognised())).toBeInTheDocument();
   });
 
+  it.each([
+    [{ origin: "bundled" }, "CODE"],
+    [{ origin: "plugin", named: "their-torrents" }, "SPAN"],
+    [{ origin: "overridden", named: "their-torrents", replaced: null }, "SPAN"],
+    [{ origin: "orphaned", named: "their-torrents" }, "SPAN"],
+    [{ origin: "operator" }, "SPAN"],
+    [{ origin: "unknown", why: "" }, "SPAN"],
+    [{ origin: "inherited" }, "SPAN"],
+  ])("draws a command to run from %j as %s", (origin, tag) => {
+    const detail = "lemonfiber forget --confirm";
+    checks(
+      wider({
+        origin,
+        verdict: {
+          outcome: "warn",
+          code: "storage.headroom",
+          severity: "warning",
+          state: "actionable",
+          summary: "It is not answering.",
+          meaning: "Nothing is fetched.",
+          remedies: [{ action: "Do it", detail }],
+        },
+      }),
+    );
+    expect(screen.getByText(detail).tagName).toBe(tag);
+  });
+
   // A newer lemonfiber can send an origin this build has no word for. It is marked
   // as nobody being able to say, and is not read as the stack's own.
   it("marks a check whose origin this page has no word for", () => {

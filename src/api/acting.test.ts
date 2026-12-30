@@ -173,6 +173,7 @@ describe("when lemonfiber will not do it", () => {
           { action: "Start the engine", detail: "lemonfiber up" },
           { action: "Read what it says" },
         ],
+        own: true,
       },
     });
   });

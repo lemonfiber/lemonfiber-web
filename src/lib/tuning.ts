@@ -30,6 +30,7 @@
 import type { Arguments } from "../api/acting";
 import { sameDoing, type Asker, type Family } from "./asker";
 import type { Came } from "./came";
+import { isHeldChoice } from "./failed";
 import type { Musical, Tuned, Upgraded } from "./tuned";
 import type { Requested, Tuning, Work } from "./work";
 
@@ -180,6 +181,26 @@ export function standingChoice(work: readonly Work[]): Weighed | undefined {
     media_type: read.given.media_type,
     held: read.report.disposition === "held",
   };
+}
+
+/**
+ * Each record that waits for the yes to `choice`: the one it was read on, and
+ * each other one the stack held for the same kind of media.
+ */
+export function waitingOn(
+  work: readonly Work[],
+  choice: Weighed,
+): readonly string[] {
+  return work
+    .filter(
+      (one) =>
+        one.id === choice.id ||
+        (one.doing === "quality-set" &&
+          one.given.media_type === choice.media_type &&
+          one.at === "done" &&
+          isHeldChoice(one.came)),
+    )
+    .map((one) => one.id);
 }
 
 /**

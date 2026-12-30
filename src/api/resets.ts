@@ -11,6 +11,17 @@ import type { Reset } from "../lib/reverted";
 /** The name the reading of a full reset goes by. */
 export const resetOffer = "reset:5e1a";
 
+/** The two guards a reset would move onto their plugins, one of which it cannot. */
+const guards: NonNullable<Reset["guards"]> = [
+  { plugin: "lf-guard-tls", service: "guard", taken: false },
+  {
+    plugin: "lf-guard-dns",
+    service: "resolver",
+    taken: false,
+    why: "The plugin is not installed.",
+  },
+];
+
 /** What a full reset would revert, with nothing reverted. */
 export const wouldReset: Reset = {
   confirmed: false,
@@ -24,16 +35,15 @@ export const wouldReset: Reset = {
     { path: "sonarr/config.xml", diff: "" },
   ],
   reverted_connections: ["sonarr → prowlarr"],
-  guards: [
-    { plugin: "lf-guard-tls", service: "guard", taken: true },
-    {
-      plugin: "lf-guard-dns",
-      service: "resolver",
-      taken: false,
-      why: "The plugin is not installed.",
-    },
-  ],
+  guards,
 };
 
 /** Everything reverted under that reading. */
-export const wasReset: Reset = { ...wouldReset, confirmed: true };
+export const wasReset: Reset = {
+  ...wouldReset,
+  confirmed: true,
+  guards: guards.map((guard) => ({
+    ...guard,
+    taken: guard.why === undefined,
+  })),
+};

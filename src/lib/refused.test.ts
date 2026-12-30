@@ -33,6 +33,7 @@ describe("what a refusal says", () => {
       meaning: "Nothing was started.",
       detail: "ENOENT",
       remedies,
+      own: true,
     });
   });
 
@@ -40,7 +41,12 @@ describe("what a refusal says", () => {
     for (const one of [{ meaning: "Nothing changed." }, { detail: "EACCES" }]) {
       const told = refusedBy({ kind: "failed", message: "No.", ...one });
 
-      expect(explainedBy(told)).toEqual({ said: "No.", ...one, remedies: [] });
+      expect(explainedBy(told)).toEqual({
+        said: "No.",
+        ...one,
+        remedies: [],
+        own: true,
+      });
     }
   });
 });

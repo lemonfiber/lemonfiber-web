@@ -16,6 +16,7 @@
 import type { ByKind } from "@lemonfiber/sdk-ts";
 import { listed } from "./listed";
 import { given } from "./readout";
+import { verbatim } from "./terms";
 import * as m from "../paraglide/messages.js";
 
 /** Every setting asked about, or what changing one came to. */
@@ -101,7 +102,7 @@ function findingLines(findings: Findings): readonly string[] {
     );
   }
   for (const library of findings.library) {
-    const said = { service: library.service, path: library.path };
+    const said = { service: library.service, path: verbatim(library.path) };
     lines.push(
       library.carried
         ? m.came_config_library_carried(said)

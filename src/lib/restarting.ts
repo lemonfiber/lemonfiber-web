@@ -28,6 +28,8 @@ export interface Offered {
   readonly forms: readonly string[];
   /** Every service it would restart or stop, in the order the stack gives them. */
   readonly stops: readonly string[];
+  /** Every running service installing its parts stops and starts again. */
+  readonly restarts: readonly string[];
   /** The name the offer gave itself, which the yes carries, where it gave one. */
   readonly offer: string | undefined;
   /** Every part of this build it would install, none for a restart. */
@@ -50,7 +52,12 @@ export function offeredStop(work: Work): Offered | undefined {
   const { report } = work.came;
   if (!report.rehearsed) return undefined;
   const offer = report.offer ?? undefined;
-  const shared = { id: work.id, scoped: work.scoped, forms: report.plan.forms };
+  const shared = {
+    id: work.id,
+    scoped: work.scoped,
+    forms: report.plan.forms,
+    restarts: report.restarts,
+  };
   if (work.doing === "switch") {
     const switched = report.switched ?? undefined;
     if (switched === undefined) return undefined;
@@ -95,6 +102,14 @@ export interface StopQuestion {
   readonly yes: string | undefined;
 }
 
+/** What a rehearsed switch says it does: what it stops, or else what it stops and starts again. */
+function switchProse(offered: Offered): string {
+  if (offered.stops.length > 0) return m.confirm_switch_prose();
+  return offered.restarts.length > 0
+    ? m.confirm_switch_restarts()
+    : m.confirm_switch_nothing();
+}
+
 /** What a rehearsed restart or switch asks before its yes. */
 export function stopQuestion(offered: Offered): StopQuestion {
   const stops = offered.stops.length > 0;
@@ -102,7 +117,7 @@ export function stopQuestion(offered: Offered): StopQuestion {
     return {
       eyebrow: m.confirm_switch_eyebrow(),
       title: m.confirm_switch_title(),
-      prose: stops ? m.confirm_switch_prose() : m.confirm_switch_nothing(),
+      prose: switchProse(offered),
       heading: m.confirm_switch_heading(),
       yes: m.action_switch_these(),
     };

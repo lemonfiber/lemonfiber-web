@@ -88,10 +88,12 @@ export const resumed: Paused = {
 
 /** A steps plan: two services behind their pins, one of them a one-way step. */
 export const plan: Updated = {
+  backs_up: true,
+  interrupts: ["caddy", "sonarr"],
+  proxy: "caddy",
   rehearsed: false,
   offer: "update:sonarr,radarr",
   applied: [],
-  backs_up: true,
   changelog: { releases: [], requirements: {}, state: "current" },
   changes: [
     {

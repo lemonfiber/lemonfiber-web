@@ -13,6 +13,7 @@
 import type { ByKind } from "@lemonfiber/sdk-ts";
 import { bytes, tally } from "./figures";
 import { whenOf } from "./instant";
+import { verbatim } from "./terms";
 import * as m from "../paraglide/messages.js";
 
 /** Where cleanup stands, as `GET /api/cleanup` and each request answer it. */
@@ -123,7 +124,7 @@ function episodesOf(candidate: Candidate): string | undefined {
 export function candidateLine(candidate: Candidate): string {
   const episodes = episodesOf(candidate);
   const said = {
-    path: candidate.file.path,
+    path: verbatim(candidate.file.path),
     size: bytes(candidate.file.size),
     rule: wordOfRule(candidate.rule),
     played: whenOf(candidate.evidence.last_played),
@@ -147,16 +148,16 @@ export function planLine(plan: Plan): string {
 export function removedLine(file: Removed): string {
   switch (file.came_to) {
     case "removed":
-      return m.cleanup_file_removed({ path: file.path });
+      return m.cleanup_file_removed({ path: verbatim(file.path) });
     case "already-gone":
-      return m.cleanup_file_gone({ path: file.path });
+      return m.cleanup_file_gone({ path: verbatim(file.path) });
     case "kept":
       return m.cleanup_file_kept({
-        path: file.path,
+        path: verbatim(file.path),
         why: file.why ?? m.cleanup_file_kept_unsaid(),
       });
     default:
-      return m.cleanup_file_unrecognised({ path: file.path });
+      return m.cleanup_file_unrecognised({ path: verbatim(file.path) });
   }
 }
 

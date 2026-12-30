@@ -15,6 +15,8 @@ import type { ByKind } from "@lemonfiber/sdk-ts";
 import { bytes } from "./figures";
 import { whenOf } from "./instant";
 import { listed } from "./listed";
+import { unkeptByBackup, unkeptLines } from "./unkept";
+import { verbatim } from "./terms";
 import * as m from "../paraglide/messages.js";
 
 /** The backups this machine keeps, by the names they were written under. */
@@ -31,6 +33,11 @@ export type Bundled = ByKind["bundle"]["data"];
 
 /** An archive taken against another data location than this machine's. */
 export type Relocation = NonNullable<Restored["would"]["relocation"]>;
+
+/** Where an archive's data was and is, each as it stands in a sentence. */
+function relocatedWords({ was, now }: Relocation): Relocation {
+  return { was: verbatim(was), now: verbatim(now) };
+}
 
 /** How much of the stack an archive covers. */
 type Scope = Backed["scope"];
@@ -54,9 +61,22 @@ export function backupLines(report: Backed): readonly string[] {
   const lines: string[] = [];
   if (report.rehearsed) lines.push(m.came_rehearsed());
   lines.push(
-    m.came_backup_path({ path: report.path, scope: scopeWords(report.scope) }),
+    m.came_backup_path({
+      path: verbatim(report.path),
+      scope: scopeWords(report.scope),
+    }),
   );
   if (report.sensitive) lines.push(m.came_sensitive());
+  const unkept = unkeptByBackup(report);
+  if (unkept !== undefined && report.rehearsed) {
+    lines.push(
+      m.unkept_would({
+        parts: listed(unkept.parts.map((one) => verbatim(one))),
+      }),
+    );
+  } else {
+    lines.push(...unkeptLines(unkept));
+  }
   if (report.pruned.length > 0) {
     lines.push(m.came_backup_pruned({ names: listed(report.pruned) }));
   }
@@ -85,9 +105,9 @@ export function restoreLines(report: Restored): readonly string[] {
       }),
     ];
     if (done.relocated !== undefined && done.relocated !== null) {
-      lines.push(m.came_restore_repointed(done.relocated));
+      lines.push(m.came_restore_repointed(relocatedWords(done.relocated)));
     }
-    return lines;
+    return [...lines, ...absentLines(report)];
   }
   const lines = [
     m.came_restore_would({
@@ -97,11 +117,19 @@ export function restoreLines(report: Restored): readonly string[] {
     }),
   ];
   if (would.relocation !== undefined && would.relocation !== null) {
-    lines.push(m.came_restore_relocation(would.relocation));
+    lines.push(m.came_restore_relocation(relocatedWords(would.relocation)));
   }
   if (would.downgrade) lines.push(m.came_restore_downgrade());
   if (would.manifest.sensitive) lines.push(m.came_sensitive());
-  return lines;
+  return [...lines, ...absentLines(report)];
+}
+
+/** That the data location the restored settings name is not on this machine, where it is not. */
+function absentLines(report: Restored): readonly string[] {
+  const at = report.data_location;
+  return at === undefined || at === null || at.there
+    ? []
+    : [m.came_restore_data_absent({ path: verbatim(at.path) })];
 }
 
 /** What a bundle holds, how it was made, and where it is or would go. */
@@ -110,9 +138,9 @@ export function bundleLines(report: Bundled): readonly string[] {
   const size = bytes(report.bytes);
   const lines: string[] = [];
   if (report.path !== undefined && report.path !== null) {
-    lines.push(m.came_bundle_written({ path: report.path, size }));
+    lines.push(m.came_bundle_written({ path: verbatim(report.path), size }));
   } else if (report.would_go !== undefined && report.would_go !== null) {
-    lines.push(m.came_bundle_would({ path: report.would_go, size }));
+    lines.push(m.came_bundle_would({ path: verbatim(report.would_go), size }));
   }
   lines.push(
     m.came_bundle_taken({

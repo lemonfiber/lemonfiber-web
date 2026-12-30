@@ -18,6 +18,7 @@
   import { servicesOf, type Stack } from "../../lib/wire";
   import { readingOf } from "../../lib/work";
   import Marked from "./Marked.svelte";
+  import { verbatim } from "../../lib/terms";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
   import { refusedBy } from "../../lib/refused";
@@ -224,10 +225,12 @@
         {#if standing.relocation !== undefined}
           <div class="choice">
             <p class="prose">
-              {m.backups_repoint({
-                now: standing.relocation.now,
-                was: standing.relocation.was,
-              })}
+              <Said
+                text={m.backups_repoint({
+                  now: verbatim(standing.relocation.now),
+                  was: verbatim(standing.relocation.was),
+                })}
+              />
             </p>
             <Switch
               on={repoint}

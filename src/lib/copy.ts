@@ -14,6 +14,7 @@
  */
 import type { ByKind } from "@lemonfiber/sdk-ts";
 import { listed } from "./listed";
+import { verbatim } from "./terms";
 import * as m from "../paraglide/messages.js";
 
 /** The versions in play. */
@@ -93,9 +94,10 @@ export function installedLine(installed: Standing["installed"]): string {
 export function standingLines(standing: Standing): readonly string[] {
   const lines = [standingLine(standing), installedLine(standing.installed)];
   const { at, command, instead } = standing;
-  if (at !== undefined && at !== null) lines.push(m.copy_at({ at }));
+  if (at !== undefined && at !== null)
+    lines.push(m.copy_at({ at: verbatim(at) }));
   if (command !== undefined && command !== null) {
-    lines.push(m.copy_command({ command }));
+    lines.push(m.copy_command({ command: verbatim(command) }));
   }
   if (instead !== undefined && instead !== null) lines.push(instead);
   lines.push(standing.carries, standing.afterwards);
