@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Loss from "./Loss.svelte";
+  import { lossBefore } from "../../lib/losing";
   import Said from "../../components/Said.svelte";
   import Action from "../../components/Action.svelte";
   import Item from "../../components/Item.svelte";
@@ -144,6 +146,7 @@
             }}
           />
         {/if}
+        <Loss text={lossBefore(updater.work, plan.id)} />
         <Unfinished {told} />
         <div class="acts">
           {#if told.finishing}

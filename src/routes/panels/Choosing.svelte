@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Loss from "./Loss.svelte";
+  import { lossBefore } from "../../lib/losing";
   import Said from "../../components/Said.svelte";
   import Action from "../../components/Action.svelte";
   import Field from "../../components/Field.svelte";
@@ -125,6 +127,7 @@
       <section class="plan" aria-labelledby={offerId}>
         <h3 id={offerId}>{m.fill_plan_title({ service: offer.service })}</h3>
         <p class="prose"><Said text={m.fill_plan_prose()} /></p>
+        <Loss text={lossBefore(filler.work, offer.id)} />
         <div class="acts">
           <Action
             acts="wiring-fill"

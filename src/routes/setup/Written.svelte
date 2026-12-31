@@ -13,6 +13,7 @@
   } from "../../lib/offline";
   import { readingOf, titleOfDoing } from "../../lib/work";
   import { Abling } from "../abling.svelte";
+  import { lossBefore } from "../../lib/losing";
   import { actedAt, standingAt } from "../../lib/able";
   import { Asked, Desk } from "../desk.svelte";
   import { holdEnterer } from "../enterers";
@@ -161,6 +162,7 @@
         <StartOffer
           {unanswered}
           inflight={desk.interrupting.of}
+          loss={lossBefore(desk.work, one.id)}
           busy={desk.busy}
           onstart={agree}
           onleave={() => {

@@ -7,6 +7,7 @@
   import { readingOf, titleOfDoing } from "../../lib/work";
   import PlugOffer from "./PlugOffer.svelte";
   import Leads from "./Leads.svelte";
+  import { lossBefore } from "../../lib/losing";
   import Wanting from "./Wanting.svelte";
   import { leadsAfter } from "../../lib/leads";
   import { chooserHere } from "../choosers";
@@ -92,6 +93,7 @@
         {offered}
         {called}
         inflight={plugger.inflight}
+        loss={lossBefore(plugger.work, offered.id)}
         busy={plugger.busy}
         onyes={ask}
         onleave={() => {

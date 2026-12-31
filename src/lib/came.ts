@@ -97,6 +97,7 @@ import type { Coded } from "./qr";
 import { gradingOf } from "./verdict";
 import { isFailedRun } from "./failed";
 import { againLines } from "./again";
+import { lossLines } from "./losing";
 import { listed } from "./listed";
 import { posixNote, quoted } from "./machine";
 import { verbatim } from "./terms";
@@ -386,7 +387,7 @@ export function linesOf(
   came: Came,
   called: Called = NONE_CALLED,
 ): readonly string[] {
-  const lines = actLines(came, called);
+  const lines = [...actLines(came, called), ...lossLines(came)];
   return "report" in came && "guards" in came.report
     ? [...lines, ...ownGuardLines(came.report)]
     : lines;
