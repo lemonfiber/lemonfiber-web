@@ -112,6 +112,9 @@
     padding: 0.3125rem var(--sp-2);
     color: var(--muted);
     font-size: var(--text-note);
+    /* An option is as wide as its longest word at least: the panel it stands in
+       breaks a long name anywhere, and an option would be cut inside a word. */
+    overflow-wrap: break-word;
   }
 
   .seg button[aria-checked="true"] {
