@@ -9,11 +9,16 @@
     label?: string | undefined;
     /** Stacks the parts rather than running them across. */
     column?: boolean | undefined;
+    /**
+     * Carries what does not fit beside the rest onto a row under it: for
+     * nodes no connector joins, which a row of their own says nothing about.
+     */
+    wraps?: boolean | undefined;
     /** The nodes, and the connectors between them. */
     children: Snippet;
   }
 
-  let { label, column = false, children }: Props = $props();
+  let { label, column = false, wraps = false, children }: Props = $props();
 
   const tagId = $props.id();
   const named = $derived(label === undefined ? undefined : tagId);
@@ -35,7 +40,7 @@
 -->
 <div class="frame">
   <section
-    class={["encl", { bare: label === undefined, column }]}
+    class={["encl", { bare: label === undefined, column, wraps }]}
     aria-labelledby={named}
   >
     {#if label !== undefined}
@@ -100,6 +105,10 @@
     border: 0;
     border-radius: 0;
     background: none;
+  }
+
+  .wraps {
+    flex-wrap: wrap;
   }
 
   .column {

@@ -6,6 +6,7 @@
   import type { Reading } from "@lemonfiber/sdk-ts";
   import type { Freshness } from "../lib/freshness";
   import type { Logged } from "../lib/wire";
+  import { plain } from "../lib/plain";
   import { refusedBy } from "../lib/refused";
   import * as m from "../paraglide/messages.js";
 
@@ -41,6 +42,9 @@
   A line wraps and is never cut. A run with nothing to break on — a path, a URL,
   a hash — is broken at the edge rather than taken sideways off the screen.
 
+  The colours a service gives its own lines are instructions to a terminal, so
+  they are taken out here rather than drawn as the characters they are made of.
+
   Two things the terminal viewer draws are not drawn here. It reads the severity
   a line declares about itself and colours by it; the answer this screen is drawn
   from carries the line and not that reading, so nothing here is coloured — a
@@ -59,7 +63,7 @@
         {#each lines as line, at (at)}
           <li class="line">
             <span class="who">{line.service}</span>
-            <span class="words">{line.line}</span>
+            <span class="words">{plain(line.line)}</span>
           </li>
         {/each}
       </ul>

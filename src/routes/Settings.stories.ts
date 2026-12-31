@@ -3,6 +3,7 @@ import {
   servedPlain,
   settledDone,
   shipped,
+  shippedAtHome,
 } from "../api/machines";
 import type { Meta, StoryObj } from "@storybook/svelte-vite";
 import Settings from "./Settings.svelte";
@@ -443,6 +444,11 @@ export const HowThisMachineStands: Story = {
     stack: { ok: true, value: shipped },
     settled: { ok: true, value: settledDone },
   },
+};
+
+/** The stack kept beneath a home folder: its paths break rather than widen the page. */
+export const StackKeptAtHome: Story = {
+  args: { stack: { ok: true, value: shippedAtHome } },
 };
 
 /** A console served to the network without encryption: the alarm stands at the top. */

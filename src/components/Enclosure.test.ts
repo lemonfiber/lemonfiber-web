@@ -47,6 +47,14 @@ describe("Enclosure", () => {
     expect(container.querySelector(".encl.bare")).toBeNull();
   });
 
+  it("carries what does not fit onto a row of its own only where asked", () => {
+    const { container, unmount } = render(Enclosure, { children: parts });
+    expect(container.querySelector(".encl.wraps")).toBeNull();
+    unmount();
+    const wrapping = render(Enclosure, { wraps: true, children: parts });
+    expect(wrapping.container.querySelector(".encl.wraps")).not.toBeNull();
+  });
+
   it("runs its parts across unless told to stack them", () => {
     const { container } = render(Enclosure, {
       label: "One disk",

@@ -44,7 +44,7 @@
   {:else if queued.length === 0}
     <Value state="unknown" absent={m.waiting_nothing()} />
   {:else}
-    <Enclosure label={m.head_waiting()}>
+    <Enclosure label={m.head_waiting()} wraps>
       {#each rowsOf(queued, (one) => one.service) as { key, row: one } (key)}
         <Node name={one.service} figure={tally(one.depth)} />
       {/each}

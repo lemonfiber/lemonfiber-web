@@ -135,7 +135,9 @@
 <style>
   .scope {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--sp-2);
+    overflow-wrap: anywhere;
     padding: var(--sp-4) var(--panel-pad) var(--sp-3);
   }
 
