@@ -511,6 +511,7 @@
   "doing_unhost_title": "Taking one command off this machine",
   "action_forget_list": "List what's kept",
   "action_remove_list": "List what goes",
+  "action_forget_unseen": "Forget anyway",
   "action_forget_yes": "Yes, forget it",
   "action_remove_yes": "Yes, remove it",
   "doing_forget_title": "Forgetting what lemonfiber keeps",

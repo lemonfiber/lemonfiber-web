@@ -3,6 +3,7 @@
   import Action from "../../components/Action.svelte";
   import Item from "../../components/Item.svelte";
   import Panel from "../../components/Panel.svelte";
+  import WayOut from "../../components/WayOut.svelte";
   import Segmented from "../../components/Segmented.svelte";
   import Unfinished from "./Unfinished.svelte";
   import { bytes } from "../../lib/figures";
@@ -12,6 +13,7 @@
   import {
     standingForget,
     standingRemoval,
+    standingUnseen,
     tierChosen,
     type Remover,
   } from "../../lib/removing";
@@ -46,6 +48,7 @@
   }
 
   const forgetting = $derived(standingForget(remover.work));
+  const unseen = $derived(standingUnseen(remover.work));
   const survey = $derived(standingRemoval(remover.work));
   const parted = $derived(remover.work.length > 0);
 </script>
@@ -58,7 +61,9 @@
   confirmed. A removal's listing names itself, and the yes carries that name,
   so lemonfiber removes what was read or refuses. Above the yes to a forget
   stand which services still run and that it makes no backup, and while one
-  runs there is no yes. Taking the media says what
+  runs there is no yes. Where Docker does not answer, lemonfiber refuses that yes
+  and says what is lost for good; going on all the same is a question of its
+  own, whose yes names the listing that was shown. Taking the media says what
   everything going comes to over its yes. What is still downloading is
   named above the yes, with letting it finish first beside it.
 -->
@@ -130,6 +135,37 @@
             label={m.action_leave_as_is()}
             onclick={() => {
               remover.ondrop(forgetting.id);
+              landing();
+            }}
+          />
+        </div>
+      </section>
+    {/if}
+
+    {#if unseen !== undefined}
+      {const { id, refused, agreement } = $derived(unseen)}
+      <section class="plan" aria-labelledby={`${forgetId}-unseen`}>
+        <h3 id={`${forgetId}-unseen`}>{m.forget_unseen_title()}</h3>
+        <p class="prose">{refused.said}</p>
+        <WayOut told={refused} />
+        <p class="prose">
+          <Said text={m.forget_unseen_prose({ agreement })} />
+        </p>
+        <div class="acts">
+          <Action
+            acts="forget"
+            label={m.action_forget_unseen()}
+            weight="firm"
+            off={remover.busy}
+            onclick={() => {
+              remover.onask({ doing: "forget", unseen: agreement });
+              landing();
+            }}
+          />
+          <Action
+            label={m.action_leave_as_is()}
+            onclick={() => {
+              remover.ondrop(id);
               landing();
             }}
           />

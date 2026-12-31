@@ -4,7 +4,9 @@
  * Two requests, each named as the command line names it, and each asked for
  * twice. Forgetting, unconfirmed, removes nothing and answers with everything
  * lemonfiber keeps and where; the yes is the same request, confirmed, under
- * that listing. A removal is one of four, from stopping the stack to taking
+ * that listing. Where Docker does not answer, lemonfiber refuses that yes, and
+ * going on all the same is a request of its own, carrying the name the listing
+ * gave itself. A removal is one of four, from stopping the stack to taking
  * the media with it. Unconfirmed it removes nothing and answers with every line
  * it reaches, what it keeps and why, and a name for that listing; the yes is
  * the same removal, confirmed, carrying that name, so what is agreed to is
@@ -16,6 +18,8 @@ import { sameDoing, type Asker, type Family, type Stopper } from "./asker";
 import { wholeStack } from "./inflight";
 import type { Came } from "./came";
 import { everyTier, forgetWarnings, type Tier } from "./removed";
+import { explainedBy, refusedFor, type Refused } from "./refused";
+import { given } from "./readout";
 import type { Removing, Requested, Work } from "./work";
 
 /** Every request the removal panel makes. */
@@ -38,6 +42,8 @@ export type Remove =
   | { readonly doing: "forget" }
   /** All of it removed, agreed to under that listing. */
   | { readonly doing: "forget"; readonly confirm: true }
+  /** All of it removed though Docker does not answer, agreed to by the listing's name. */
+  | { readonly doing: "forget"; readonly unseen: string }
   /** What one removal would reach, with nothing removed. */
   | { readonly doing: "uninstall"; readonly tier: Tier }
   /** That removal carried out, agreed to under the listing it named. */
@@ -51,6 +57,7 @@ export type Remove =
 /** What to send for one asking. */
 export function givenForRemove(remove: Remove): Arguments {
   if (remove.doing === "forget") {
+    if ("unseen" in remove) return { unseen: remove.unseen };
     return "confirm" in remove ? { confirm: true } : {};
   }
   if (!("offer" in remove)) return { tier: remove.tier };
@@ -113,6 +120,39 @@ export function standingForget(work: readonly Work[]): Forgetting | undefined {
     warnings: forgetWarnings(report),
     ready: (report.running ?? []).length === 0,
   };
+}
+
+/** A forget refused because Docker does not answer, standing for a yes of its own. */
+export interface Unseen extends Listed {
+  /** The refusal, in lemonfiber's own words. */
+  readonly refused: Refused;
+  /** The name of the listing that was shown, which the yes carries. */
+  readonly agreement: string;
+}
+
+/**
+ * The question whether to forget though Docker does not answer, where one
+ * stands: the newest forget was refused for that, and the listing shown before
+ * it names itself. Without that name there is nothing to agree to, and what is
+ * kept has to be listed again.
+ */
+export function standingUnseen(work: readonly Work[]): Unseen | undefined {
+  const [newest, ...before] = work.filter((one) => one.doing === "forget");
+  if (newest?.at !== "declined" && newest?.at !== "stopped") return undefined;
+  const refused = explainedBy(newest.said);
+  if (refused === undefined || !refusedFor(refused, "USE_UNKNOWN")) {
+    return undefined;
+  }
+  const listing = before.find(
+    (one) => one.at === "done" && one.came.kind === "stored",
+  );
+  if (listing?.at !== "done" || listing.came.kind !== "stored") {
+    return undefined;
+  }
+  const { agreement, removal } = listing.came.report;
+  return given(agreement) && removal.state === "unconfirmed"
+    ? { id: newest.id, refused, agreement }
+    : undefined;
 }
 
 /** A removal's listing standing for a yes. */
