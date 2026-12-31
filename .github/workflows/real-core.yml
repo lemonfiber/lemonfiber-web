@@ -19,7 +19,7 @@ on:
       plant:
         description: "A fault to put in, which this run must then find."
         type: choice
-        options: ["none", "request", "text", "request,text"]
+        options: ["none", "request", "text", "overlap", "request,text,overlap"]
         default: "none"
 
 permissions:
@@ -55,6 +55,19 @@ jobs:
           repository: lemonfiber/lemonfiber
           ref: ${{ inputs.core }}
           path: .real-core/source
+          fetch-depth: 0
+          filter: blob:none
+
+      # A commit of a fork is reachable by its characters in the repository it
+      # was forked from, so having checked one out says nothing of whose it is.
+      - name: The commit is on a branch of lemonfiber's own
+        run: |
+          set -euo pipefail
+          held="$(git -C .real-core/source for-each-ref --contains HEAD --format='%(refname:short)' refs/remotes/origin)"
+          if [ -z "${held}" ]; then
+            echo "::error::No branch of lemonfiber/lemonfiber holds this commit, so it is not built."
+            exit 1
+          fi
 
       # The console is served from this repository's build, so lemonfiber is
       # built carrying none of its own.
@@ -63,18 +76,16 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable
 
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          workspaces: .real-core/source
-
       - name: Build lemonfiber
         working-directory: .real-core/source
         run: cargo build --release --locked --bin lemonfiber
 
+      # No step of this job saves a cache: it runs the commit it is given, and
+      # what it saved would be restored by the other jobs of this repository.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
-          cache: npm
+          package-manager-cache: false
 
       - run: npm ci --ignore-scripts
 

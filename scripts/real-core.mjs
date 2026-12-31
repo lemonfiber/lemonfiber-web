@@ -227,6 +227,22 @@ async function readLog(page, here, answers) {
   return wrong;
 }
 
+/** Draw each fault this run was asked to put in and a page can carry. */
+async function plant(page) {
+  await page.evaluate(
+    ({ text, overlap }) => {
+      const main = document.querySelector("main");
+      if (text) main?.append("{count}");
+      if (!overlap) return;
+      const over = document.createElement("section");
+      over.innerHTML =
+        '<button>under</button><button style="margin-left:-2rem">over</button>';
+      main?.append(over);
+    },
+    { text: planted.has("text"), overlap: planted.has("overlap") },
+  );
+}
+
 /**
  * Read one place in one rendering: its words, axe over it, and a picture. With
  * a moment given it is read as it stands then, and otherwise once every panel
@@ -247,15 +263,13 @@ async function read(page, rendering, place, moment) {
   const said = moment === undefined ? await settled(page) : [];
   if (place === "/logs") said.push(...(await readLog(page, here, answers)));
   page.off("response", keep);
-  if (planted.has("text")) {
-    await page.evaluate(() => {
-      document.querySelector("main")?.append("{count}");
-    });
-  }
-  said.push(...(await unwritten(page)));
-  said.push(...(await sideways(page)));
-  said.push(...(await page.evaluate(OVERLAPPING)));
-  if (place === "/") said.push(...(await repeated(page)));
+  await plant(page);
+  said.push(
+    ...(await unwritten(page)),
+    ...(await sideways(page)),
+    ...(await page.evaluate(OVERLAPPING)),
+    ...(place === "/" ? await repeated(page) : []),
+  );
   faults.push(...said.map((one) => `${here} ${one}`));
   const { violations } = await new AxeBuilder({ page }).withTags(AA).analyze();
   for (const { id, nodes } of violations) {
