@@ -34,6 +34,20 @@ describe("what the services said", () => {
     expect(screen.getByText("calibre-web-automated")).toBeInTheDocument();
   });
 
+  it("draws none of the colours a service wrote for a terminal", () => {
+    logs({
+      ok: true,
+      value: [
+        {
+          service: "nzbhydra2",
+          stream: "stdout",
+          line: "\u001b[32m INFO\u001b[0m ready",
+        },
+      ],
+    });
+    expect(screen.getByText("INFO ready").textContent).toBe(" INFO ready");
+  });
+
   it("keeps every word of the line beside it", () => {
     logs({ ok: true, value: scrollback });
     expect(

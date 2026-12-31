@@ -222,6 +222,28 @@ export const NothingWrong: Story = {
   },
 };
 
+/** More services with something waiting than fit beside each other. */
+export const MoreWaitingThanFits: Story = {
+  args: {
+    moment: {
+      ...moment,
+      queue: {
+        panel: "ready",
+        data: [
+          "bazarr",
+          "bindery",
+          "lidarr",
+          "prowlarr",
+          "radarr",
+          "sabnzbd",
+          "sonarr",
+          "unpackerr",
+        ].map((service, depth) => ({ service, depth, stuck: 0 })),
+      },
+    },
+  },
+};
+
 /**
  * The one costly control has been pressed and nothing has happened yet. The
  * question stands under the controls rather than in place of them, so a reader

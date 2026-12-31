@@ -76,6 +76,13 @@ export const shipped: Stack = {
   source: "bundled",
 };
 
+/** The stack lemonfiber ships, kept beneath a home folder, where a path runs long. */
+export const shippedAtHome: Stack = {
+  ...shipped,
+  env: "/home/somebody/.config/lemonfiber/settings/lemonfiber/.env",
+  project: "/home/somebody/.local/share/lemonfiber/data/lemonfiber/stack",
+};
+
 /** The operator's own stack, kept in a folder whose name has a space in it. */
 export const ownStack: Stack = {
   ...shipped,
