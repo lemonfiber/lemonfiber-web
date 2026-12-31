@@ -6,11 +6,11 @@
  * running lemonfiber, in `../api/configs`.
  */
 import { quietStack } from "../api/inflights";
-import { madeAtOnce, staged } from "../api/configs";
+import { cheapApplied, staged } from "../api/configs";
 import type { Configurer } from "../lib/configuring";
 import type { Work } from "../lib/work";
 
-export { applied, everySetting, madeAtOnce, staged } from "../api/configs";
+export { applied, everySetting, cheapApplied, staged } from "../api/configs";
 
 /** A record of a change staged for a yes, with its review. */
 export const stagedChange: Work = {
@@ -23,15 +23,15 @@ export const stagedChange: Work = {
   came: { kind: "config", report: staged },
 };
 
-/** A record of a change made at once. */
-export const changedAtOnce: Work = {
+/** A record of a cheap change, made on its yes. */
+export const changedCheaply: Work = {
   id: "42",
   doing: "config-set",
   scoped: false,
   given: { key: "port_forwarding", value: "off" },
   at: "done",
   job: undefined,
-  came: { kind: "config", report: madeAtOnce },
+  came: { kind: "config", report: cheapApplied },
 };
 
 /** What pressing anything asks for, where nothing answers it. */

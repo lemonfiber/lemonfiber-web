@@ -9,7 +9,7 @@ import {
   type Setting,
 } from "./configured";
 import { listed } from "./listed";
-import { applied, everySetting, madeAtOnce, staged } from "../api/configs";
+import { applied, everySetting, cheapApplied, staged } from "../api/configs";
 import * as m from "../paraglide/messages.js";
 
 /** A review with one field changed, on the staged change. */
@@ -75,7 +75,7 @@ describe("what changing a setting came to", () => {
     ]);
   });
 
-  it("says a change made, and one made at once", () => {
+  it("says a change made, and a cheap one", () => {
     expect(configLines(applied)[0]).toBe(
       m.came_config_applied({
         key: "data_location",
@@ -83,7 +83,7 @@ describe("what changing a setting came to", () => {
         to: "/mnt/media",
       }),
     );
-    expect(configLines(madeAtOnce)).toStrictEqual([
+    expect(configLines(cheapApplied)).toStrictEqual([
       m.came_config_applied({ key: "port_forwarding", from: "on", to: "off" }),
     ]);
   });

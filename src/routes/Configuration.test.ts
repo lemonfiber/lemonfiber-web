@@ -4,7 +4,7 @@ import type { Reading } from "@lemonfiber/sdk-ts";
 import { describe, expect, it, vi } from "vitest";
 import Settings from "./Settings.svelte";
 import {
-  changedAtOnce,
+  changedCheaply,
   configurer,
   everySetting,
   stagedChange,
@@ -302,7 +302,7 @@ describe("a change that costs something", () => {
   });
 
   it("offers no waiting where nothing is coming down", () => {
-    configuring({ work: [changedAtOnce] });
+    configuring({ work: [changedCheaply] });
     expect(
       screen.queryByRole("button", { name: m.inflight_finish() }),
     ).toBeNull();
