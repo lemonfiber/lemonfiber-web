@@ -1,0 +1,110 @@
+# The console, driven in a browser against a lemonfiber that runs a stack.
+#
+# Every other check of this repository draws from fixtures. This one builds
+# lemonfiber at the commit it is given, serves this repository's build through
+# it, sets up and starts a stack on the runner, and opens every screen. Every
+# account, key and link in it is made for the run and ends with the runner.
+#
+# Started by hand: it takes about half an hour, and what it asks is whether this
+# console and that lemonfiber fit, which no single change here answers.
+name: real-core
+
+on:
+  workflow_dispatch:
+    inputs:
+      core:
+        description: "The commit of lemonfiber/lemonfiber to build, whole."
+        type: string
+        required: true
+      plant:
+        description: "A fault to put in, which this run must then find."
+        type: choice
+        options: ["none", "request", "text", "request,text"]
+        default: "none"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.run_id }}
+
+jobs:
+  driven:
+    name: driven
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: The commit is named whole
+        env:
+          CORE: ${{ inputs.core }}
+        run: |
+          set -euo pipefail
+          if [[ ! "${CORE}" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Name the lemonfiber commit by its forty characters."
+            exit 1
+          fi
+
+      - name: lemonfiber, at that commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: lemonfiber/lemonfiber
+          ref: ${{ inputs.core }}
+          path: .real-core/source
+
+      # The console is served from this repository's build, so lemonfiber is
+      # built carrying none of its own.
+      - name: The plugins it carries, and not the console it pins
+        run: git -C .real-core/source submodule update --init --recursive assets/plugins
+
+      - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: .real-core/source
+
+      - name: Build lemonfiber
+        working-directory: .real-core/source
+        run: cargo build --release --locked --bin lemonfiber
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci --ignore-scripts
+
+      - name: Build the client this surface is drawn through
+        run: npm run client
+
+      - name: Build the console, and say which wire version it speaks
+        run: |
+          npm run messages
+          npm run build
+          node scripts/declare.mjs
+
+      - name: Install the browser
+        timeout-minutes: 5
+        run: ./node_modules/.bin/playwright install chromium
+
+      - name: Drive it
+        env:
+          REAL_CORE_PLANT: ${{ inputs.plant }}
+        run: node scripts/real-core.mjs .real-core/source/target/release/lemonfiber "${RUNNER_TEMP}/stack"
+
+      - name: What ran, where it did not hold
+        if: failure()
+        run: docker ps --all --format 'table {{.Names}}\t{{.Status}}'
+
+      - name: A picture of every screen
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screens
+          path: ${{ runner.temp }}/stack/pictures/
+          if-no-files-found: warn
+          retention-days: 7
