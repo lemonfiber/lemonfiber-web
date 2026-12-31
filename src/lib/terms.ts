@@ -8,7 +8,8 @@
  * line used and names the word the glossary files it under. A term is found
  * whole, never inside a longer word, and whatever its case; where two terms
  * could start at one place the longer is taken, so `hardlinks` is not read as
- * `hardlink` and a trailing `s`.
+ * `hardlink` and a trailing `s`. Joined to another word by a dot, as in the
+ * capability `indexer.search`, it is part of a name and is not found.
  *
  * Text between backticks is code, as lemonfiber writes a command or a setting
  * into a sentence, and is handed back marked as code whether or not terms are
@@ -66,7 +67,7 @@ export function finderOf(vocabulary: Vocabulary): Finder {
     .sort((a, b) => b.length - a.length)
     .map((spelling) => escaped(spelling));
   const pattern = new RegExp(
-    String.raw`(?<![\p{L}\p{N}])(?:${alternatives.join("|")})(?![\p{L}\p{N}])`,
+    String.raw`(?<![\p{L}\p{N}]\.?)(?:${alternatives.join("|")})(?!\.?[\p{L}\p{N}])`,
     "giu",
   );
   return { pattern, filed };

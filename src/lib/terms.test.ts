@@ -116,4 +116,14 @@ describe("code, and names that are not words", () => {
       { text: "seed", word: "seed" },
     ]);
   });
+
+  it("finds no term inside a capability, and finds one that ends a sentence", () => {
+    expect(
+      piecesOf("It fills seed.search, seed.proxy. Then seed.", finder),
+    ).toStrictEqual([
+      { text: "It fills seed.search, seed.proxy. Then " },
+      { text: "seed", word: "seed" },
+      { text: "." },
+    ]);
+  });
 });
