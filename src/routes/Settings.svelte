@@ -61,6 +61,7 @@
   import type { PluginCatalogue } from "../lib/catalogued";
   import type { Vocabulary } from "../lib/glossary";
   import type { Definer } from "./defining.svelte";
+  import { holdChooser } from "./choosers";
   import { holdEnterer } from "./enterers";
   import { holdMarks } from "./marking";
   import { refusedBy } from "../lib/refused";
@@ -190,6 +191,14 @@
   holdMarks(() => services);
   holdEnterer(() => enterer);
 
+  /** The wiring panel, once it is drawn, where a filler is chosen. */
+  let wiringPanel = $state<{ readonly land: () => void } | undefined>();
+  holdChooser(() =>
+    filler === undefined || wiringPanel === undefined
+      ? undefined
+      : { filler, land: wiringPanel.land },
+  );
+
   const delivered = $derived(toldBy(notify, notifiedReadout));
   const serving = $derived(toldBy(served, servedReadout));
   const running = $derived(toldBy(stack, stackReadout));
@@ -296,7 +305,7 @@
   {/if}
 
   <Catalogue {catalogue} {provenance} {freshness} />
-  <Wiring {wiring} {freshness} {filler} {called} />
+  <Wiring bind:this={wiringPanel} {wiring} {freshness} {filler} {called} />
   <Plugins {plugins} {freshness} {offering} {plugger} {waiting} {called} />
   <Copy {versions} {standing} {freshness} />
   {#if pairer !== undefined}

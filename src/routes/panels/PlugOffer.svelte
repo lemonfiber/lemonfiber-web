@@ -40,6 +40,8 @@
   } from "../../lib/decided";
   import { afterPlug, cutOff, stopsOfPlug } from "../../lib/cutoff";
   import type { InFlightOf } from "../../lib/inflight";
+  import Leads from "./Leads.svelte";
+  import { leadsBefore } from "../../lib/leads";
   import Unfinished from "./Unfinished.svelte";
   import type { Called } from "../../lib/whose";
   import * as m from "../../paraglide/messages.js";
@@ -220,8 +222,8 @@
   A reading, drawn whole before its yes: what stops, with what goes back for an
   update or a removal, first, then what the plugin is, everything it would write,
   everywhere it and its recipes would reach, how it is proved and checked, each
-  service it would leave held back with what it waits for, and
-  every recipe with each call it makes and each value it could carry, every
+  service it would leave held back with what it waits for, what it changes about
+  which service fills what, and every recipe with each call it makes and each value it could carry, every
   privileged shape a service of it would take, every credential that would
   cross to it, another service's with that service and the operator's own as
   theirs, and every grant the act would end. A value
@@ -248,6 +250,12 @@
       </ul>
     </div>
   {/each}
+
+  {#if install !== undefined}
+    <div class="part">
+      <Leads leads={leadsBefore(install)} installed={false} />
+    </div>
+  {/if}
 
   {#if reads}
     <PlugRecipes recipes={recipes ?? []} {approved} onflip={flip} />

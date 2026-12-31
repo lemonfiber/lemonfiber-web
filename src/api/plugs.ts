@@ -95,8 +95,15 @@ export const wouldInstall: PluginInstall = {
       capability: "subtitles",
       by: "jellyfin",
       claimants: ["bazarr", "subfetch"],
+      goes_on: false,
+      now: { service: "bazarr", called: "Bazarr" },
+      candidates: [
+        { service: "bazarr", called: "Bazarr" },
+        { service: "subfetch", called: "Subtitle Fetch" },
+      ],
     },
   ],
+  standing_by: [],
   proofs: [
     {
       proof: "answers",
@@ -284,6 +291,20 @@ export const wouldInstallWaiting: PluginInstall = {
         },
         { kind: "secret", secret: "subtitle-fetch:account-key" },
       ],
+    },
+  ],
+};
+
+/** What installing the fetcher would come to where another service goes on filling what it can. */
+export const wouldInstallStandingBy: PluginInstall = {
+  ...wouldInstall,
+  contests: [],
+  standing_by: [
+    {
+      capability: "transcripts",
+      filler: { service: "whisper", called: "Whisper" },
+      candidate: { service: "subfetch", called: "Subtitle Fetch" },
+      running: false,
     },
   ],
 };

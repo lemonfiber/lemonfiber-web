@@ -96,6 +96,20 @@ describe("the operator's own overlay, under what a run came to", () => {
 });
 
 describe("what a start, stop, switch, restart or fetch came to", () => {
+  it("passes on what a start with fewer forms no longer looks after", () => {
+    const narrowed = "lemonfiber no longer looks after the tv form.";
+    expect(
+      linesOf({ kind: "lifecycle", report: { ...plain, narrowed } }),
+    ).toContain(narrowed);
+  });
+
+  it("says which containers it created again", () => {
+    const created_again = [{ service: "jellyfin", running: false }];
+    expect(
+      linesOf({ kind: "lifecycle", report: { ...plain, created_again } }),
+    ).toContain(m.again_did({ services: "jellyfin" }));
+  });
+
   it("always says what ran, so it is never a matter of trust", () => {
     expect(said({})).toStrictEqual([
       m.came_command({ command: "docker compose up -d" }),

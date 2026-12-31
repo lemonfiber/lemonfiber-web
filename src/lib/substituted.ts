@@ -14,6 +14,7 @@
  * unchanged. The words around it live in `messages/`.
  */
 import type { ByKind } from "@lemonfiber/sdk-ts";
+import { againLines } from "./again";
 import { endedLines } from "./ended";
 import { listed } from "./listed";
 import { said } from "./said";
@@ -43,7 +44,7 @@ function leavesLines(change: Substitution, done: boolean): readonly string[] {
 
 /** The parts the choice starts again and stops, and any it could not. */
 function partsLines(report: Substituted): readonly string[] {
-  const { starts, stops } = report.substitution;
+  const { starts_called: starts, stops_called: stops } = report.substitution;
   const done = report.applied;
   const lines: string[] = [];
   if (starts.length > 0) {
@@ -58,6 +59,7 @@ function partsLines(report: Substituted): readonly string[] {
       done ? m.fill_stopped({ services }) : m.fill_stops({ services }),
     );
   }
+  lines.push(...againLines(report.created_again, !done));
   for (const one of report.unran ?? []) {
     lines.push(m.fill_unran({ service: one.service, because: one.because }));
   }
@@ -87,6 +89,11 @@ export function substitutedLines(
     lines.push(m.fill_asked_by({ services: listed(change.asked_by) }));
   }
   lines.push(
+    ...change.along.map(({ capability: also, called: by }) =>
+      done
+        ? m.fill_along_did({ capability: also, called: by })
+        : m.fill_along({ capability: also, called: by }),
+    ),
     ...leavesLines(change, done),
     ...partsLines(report),
     m.fill_setting({ setting: change.setting }),

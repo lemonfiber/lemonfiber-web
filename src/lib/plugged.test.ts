@@ -51,6 +51,7 @@ const bare: PluginInstall = {
   changes: [],
   overrides: [],
   contests: [],
+  standing_by: [],
   proofs: [],
   recipes_ran: [],
   recorded: false,
@@ -109,7 +110,7 @@ describe("what a service taking a privileged shape is given", () => {
 });
 
 describe("what an install would write", () => {
-  it("names every change where it lands, then each setting it changes and each ask it leaves contested", () => {
+  it("names every change where it lands, then each setting it changes", () => {
     expect(writesLines(wouldInstall)).toStrictEqual([
       m.plug_writes_directory({ path: "/srv/lemonfiber/plugins/subfetch" }),
       m.plug_writes_document({ path: "/srv/lemonfiber/compose/subfetch.yml" }),
@@ -117,11 +118,6 @@ describe("what an install would write", () => {
       m.plug_overrides({
         setting: "bazarr.enabled",
         why: "It fetches subtitles itself.",
-      }),
-      m.plug_contests({
-        capability: "subtitles",
-        by: "jellyfin",
-        claimants: "bazarr, subfetch",
       }),
     ]);
   });

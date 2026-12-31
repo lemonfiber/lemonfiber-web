@@ -136,8 +136,8 @@ function changeLine(change: PluginChange): string {
 
 /**
  * What an install would write, line by line: every change in the order it is
- * made, every bundled setting it changes and why, and every ask it leaves
- * contested.
+ * made, and every bundled setting it changes and why. What it changes about who
+ * fills what is told in `./leads`.
  */
 export function writesLines(install: PluginInstall): readonly string[] {
   const lines = install.changes.flatMap((change) => [
@@ -146,15 +146,6 @@ export function writesLines(install: PluginInstall): readonly string[] {
   ]);
   for (const one of install.overrides) {
     lines.push(m.plug_overrides({ setting: one.setting, why: one.why }));
-  }
-  for (const one of install.contests) {
-    lines.push(
-      m.plug_contests({
-        capability: one.capability,
-        by: one.by,
-        claimants: listed(one.claimants),
-      }),
-    );
   }
   if (lines.length === 0) lines.push(m.plug_writes_nothing());
   return lines;
