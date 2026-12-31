@@ -3,7 +3,12 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { HOUSEHOLD_WORDS } from "@lemonfiber/sdk-ts/contract";
 import Unlock from "./Unlock.svelte";
-import type { Admitting, Arrived, SigningIn } from "../api/admitting";
+import {
+  admitting,
+  type Admitting,
+  type Arrived,
+  type SigningIn,
+} from "../api/admitting";
 import { codeAsked } from "../api/signings";
 import * as m from "../paraglide/messages.js";
 
@@ -194,6 +199,43 @@ describe("handing over a password", () => {
       m.wayin_not_recognised_lead(),
     );
     expect(screen.queryByText(/Ada/)).toBeNull();
+  });
+
+  it("answers in the same words whatever the reason, and always says what to do when sure of both", async () => {
+    const reasons = [
+      "That was not the password.",
+      "This account is locked until 21:40.",
+      "This account is switched off.",
+      "There is nobody by that name.",
+    ];
+    const shown: string[] = [];
+    for (const said of reasons) {
+      const { unmount } = render(Unlock, {
+        onopen: vi.fn(),
+        onsignin: (offered: Parameters<Admitting>[0]) =>
+          admitting(
+            {
+              at: "http://127.0.0.1:7777",
+              sending: () =>
+                Promise.resolve({
+                  ok: false,
+                  status: 401,
+                  text: () => Promise.resolve(said),
+                }),
+            },
+            offered,
+          ),
+      });
+      await signIn(password, "Ada");
+      shown.push((await screen.findByRole("status")).textContent);
+      expect(screen.queryByText(said)).toBeNull();
+      unmount();
+    }
+    expect(new Set(shown).size).toBe(1);
+    expect(shown[0]).toContain(m.wayin_not_recognised_prose());
+    expect(shown[0]).toContain(
+      "If you are sure of both, wait a few minutes and try again, or ask whoever invited you.",
+    );
   });
 
   // The refusal says how long is left, so a reader waits rather than retrying

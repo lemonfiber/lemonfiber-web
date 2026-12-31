@@ -1,6 +1,7 @@
 <script lang="ts">
   import Action from "../../components/Action.svelte";
   import Item from "../../components/Item.svelte";
+  import Beyond from "./Beyond.svelte";
   import Loss from "./Loss.svelte";
   import Unfinished from "./Unfinished.svelte";
   import OfflineParts from "./OfflineParts.svelte";
@@ -16,6 +17,8 @@
     inflight: InFlightOf;
     /** What the yes would take from the outside watcher, where it takes anything. */
     loss: string | undefined;
+    /** What the yes would cost beyond the start itself, a line each. */
+    beyond: readonly string[];
     /** Whether a request is in flight, which silences the yes. */
     busy: boolean;
     /** The yes, with every approval given. */
@@ -24,7 +27,8 @@
     onleave: () => void;
   }
 
-  let { unanswered, inflight, loss, busy, onstart, onleave }: Props = $props();
+  let { unanswered, inflight, loss, beyond, busy, onstart, onleave }: Props =
+    $props();
 
   /** Every approval given so far. */
   let approved = $state<readonly string[]>([]);
@@ -47,6 +51,7 @@
       approved = flipped(approved, approval);
     }}
   />
+  <Beyond lines={beyond} />
   <Loss text={loss} />
   <Unfinished {told} />
 {/snippet}
