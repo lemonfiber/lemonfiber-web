@@ -130,8 +130,11 @@
 </div>
 
 <style>
+  /* The box takes the column it is given, and never the width the browser
+     gives an input of its own accord, which runs over whatever stands beside. */
   .field {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--sp-2);
     margin-bottom: var(--sp-5);
     width: 100%;

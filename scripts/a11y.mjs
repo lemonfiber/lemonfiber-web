@@ -5,8 +5,8 @@
  * Axe runs over each story once per rendering in `THEMES`. Three further passes
  * read one rendering each: somewhere focus cannot leave and a place it lands
  * without drawing a ring, movement a reduced-motion preference does not stop or
- * that repeats fast enough to flash, and a page that scrolls sideways at 320
- * pixels.
+ * that repeats fast enough to flash, and a page that scrolls sideways or draws
+ * one control over another at 320 pixels.
  *
  * Before any of it, every component has to be drawn by a story, or by a
  * component a story draws: a screen no story draws is one no pass reads.
@@ -21,6 +21,7 @@ import { createServer } from "node:http";
 import { dirname, extname, join, normalize, relative } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "@playwright/test";
+import { OVERLAPPING } from "./overlapping.mjs";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const BUILT = join(ROOT, "storybook-static");
@@ -564,6 +565,9 @@ async function readMotion() {
       found.push(
         `narrow   ${"scrolls sideways".padEnd(18)} ${id}\n        the page wants ${String(sideways.wants)}px in a ${String(sideways.has)}px window`,
       );
+    }
+    for (const one of await measuring.evaluate(OVERLAPPING)) {
+      found.push(`narrow   ${"overlaps".padEnd(18)} ${id}\n        ${one}`);
     }
     await measuring.setViewportSize({ width: 1200, height: 700 });
   }
