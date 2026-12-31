@@ -367,7 +367,7 @@
   "came_config_proof_other": "Proving the new credential came to something this page has no words for.",
   "came_config_read": "{count} settings read, and nothing changed.",
   "action_config_edit": "Change {key}",
-  "action_config_change": "Change it",
+  "action_config_change": "Review the change",
   "action_config_yes": "Yes, change {key}",
   "action_support_save": "Save the bundle",
   "doing_invite_title": "Offering somebody an account",

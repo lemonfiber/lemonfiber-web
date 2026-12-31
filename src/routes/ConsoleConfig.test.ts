@@ -14,7 +14,13 @@ import {
   type Asked,
   type Says,
 } from "./served";
-import { applied, everySetting, madeAtOnce, staged } from "../api/configs";
+import {
+  applied,
+  cheapStaged,
+  everySetting,
+  cheapApplied,
+  staged,
+} from "../api/configs";
 import { inForce } from "../api/qualities";
 import * as m from "../paraglide/messages.js";
 
@@ -75,14 +81,30 @@ async function change(setting: string, value: string): Promise<void> {
 }
 
 describe("changing a setting from the settings screen", () => {
-  it("makes a change that costs nothing at once, and reads the settings again", async () => {
+  it("reviews a cheap change too, writes it on the yes alone, and reads the settings again", async () => {
     const sent = fresh();
-    configuring(sent, [{ status: 200, body: enveloped("config", madeAtOnce) }]);
+    configuring(sent, [
+      { status: 200, body: enveloped("config", cheapStaged) },
+      { status: 200, body: enveloped("config", cheapApplied) },
+    ]);
 
     await change("port_forwarding", "off");
-
+    const yes = await within(asked()).findByRole("button", {
+      name: m.action_config_yes({ key: "port_forwarding" }),
+    });
     expect(bodies(sent)).toStrictEqual([
-      JSON.stringify({ key: "port_forwarding", value: "off" }),
+      JSON.stringify({ key: "port_forwarding", value: "off", dry_run: true }),
+    ]);
+    expect(times(sent, settings)).toBe(1);
+
+    await userEvent.click(yes);
+    expect(bodies(sent).slice(1)).toStrictEqual([
+      JSON.stringify({
+        key: "port_forwarding",
+        value: "off",
+        confirm: true,
+        wait: false,
+      }),
     ]);
     expect(
       await within(asked()).findByText(
@@ -117,7 +139,11 @@ describe("changing a setting from the settings screen", () => {
     );
 
     expect(bodies(sent)).toStrictEqual([
-      JSON.stringify({ key: "data_location", value: "/mnt/media" }),
+      JSON.stringify({
+        key: "data_location",
+        value: "/mnt/media",
+        dry_run: true,
+      }),
       JSON.stringify({
         key: "data_location",
         value: "/mnt/media",

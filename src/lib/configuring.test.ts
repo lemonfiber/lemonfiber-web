@@ -8,7 +8,7 @@ import {
   standingChange,
 } from "./configuring";
 import type { Work } from "./work";
-import { applied, madeAtOnce, staged } from "../api/configs";
+import { applied, cheapApplied, staged } from "../api/configs";
 
 /** A record of one change, answered with what it came to. */
 const answered = (
@@ -33,12 +33,10 @@ describe("what the settings panel asks for", () => {
     expect(isConfiguring("backup")).toBe(false);
   });
 
-  // lemonfiber decides whether a change costs something, and answers with
-  // the review where it does, so nothing is asked here first.
-  it("asks nothing first, and sends the setting and its value", () => {
+  it("asks nothing first, and sends the setting and its value as a rehearsal", () => {
     const change = { doing: "config-set", ...moving } as const;
     expect(configuring.question(change)).toBeUndefined();
-    expect(givenForChange(change)).toStrictEqual(moving);
+    expect(givenForChange(change)).toStrictEqual({ ...moving, dry_run: true });
   });
 
   it("sends the yes with whether what is coming down may finish first", () => {
@@ -69,7 +67,10 @@ describe("the change staged on the screen", () => {
   it("is gone once the change was made", () => {
     const done = answered("4", moving, { kind: "config", report: applied });
     expect(standingChange([done, read])).toBeUndefined();
-    const cheap = answered("5", moving, { kind: "config", report: madeAtOnce });
+    const cheap = answered("5", moving, {
+      kind: "config",
+      report: cheapApplied,
+    });
     expect(standingChange([cheap])).toBeUndefined();
   });
 

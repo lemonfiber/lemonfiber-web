@@ -1,11 +1,10 @@
 /**
  * Changing one setting, and how the asking reads.
  *
- * One request, named as the command line names it, asked for twice where the
- * change costs something. lemonfiber classifies every change: a cheap one is
- * made at once, and a consequential one is staged and answered with the review
- * (the value in force against the one proposed, and everything the change
- * stops, keeps, asks for or interrupts). The yes is the same change,
+ * One request, named as the command line names it, asked for twice. The first
+ * is a rehearsal, whatever the change costs, so nothing is written before its
+ * review is read: the value in force against the one proposed, and everything
+ * the change stops, keeps, asks for or interrupts. The yes is the same change,
  * confirmed, and it carries whether what is still coming down is let finish
  * first where the review says something is.
  *
@@ -30,7 +29,7 @@ export function isConfiguring(doing: Requested): doing is Configuring {
 
 /** One asking, with whatever it names. */
 export type Change =
-  /** One setting given a new value, made at once where it costs nothing. */
+  /** One setting given a new value, to be reviewed with nothing written. */
   | {
       readonly doing: "config-set";
       readonly key: string;
@@ -50,7 +49,7 @@ export function givenForChange(change: Change): Arguments {
   const { key, value } = change;
   return "confirm" in change
     ? { key, value, confirm: true, wait: change.wait }
-    : { key, value };
+    : { key, value, dry_run: true };
 }
 
 /** How the settings panel's requests are asked for. */

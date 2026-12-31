@@ -144,8 +144,8 @@ export const applied: Configured = {
   },
 };
 
-/** A cheap change, made at once. */
-export const madeAtOnce: Configured = {
+/** A cheap change, made on its yes. */
+export const cheapApplied: Configured = {
   changed: true,
   decisions: decided,
   rehearsed: false,
@@ -161,4 +161,20 @@ export const madeAtOnce: Configured = {
   settings: [],
   unmanaged: leftAlone,
   unmanaged_more: 0,
+};
+
+/** The same cheap change, reviewed with nothing written. */
+export const cheapStaged: Configured = {
+  ...cheapApplied,
+  changed: false,
+  rehearsed: true,
+  review: {
+    change: {
+      cost: "cheap",
+      from: "on",
+      key: "port_forwarding",
+      to: "off",
+    },
+    stance: "pending",
+  },
 };

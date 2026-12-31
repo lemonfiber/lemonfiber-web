@@ -13,7 +13,7 @@ import {
   type Asked,
   type Says,
 } from "./served";
-import { madeAtOnce } from "../api/configs";
+import { cheapStaged, cheapApplied } from "../api/configs";
 import { household, leaving, updates } from "../api/leavings";
 import * as m from "../paraglide/messages.js";
 
@@ -68,10 +68,11 @@ describe("what leaves this machine, from the settings screen", () => {
 });
 
 describe("switching one of lemonfiber's own requests", () => {
-  it("asks for the setting named beside it, turned the other way, and reads the settings again", async () => {
+  it("reviews its setting turned the other way, and changes it on the yes alone", async () => {
     const sent = fresh();
     const panel = await outboundPanel(sent, [
-      { status: 200, body: enveloped("config", madeAtOnce) },
+      { status: 200, body: enveloped("config", cheapStaged) },
+      { status: 200, body: enveloped("config", cheapApplied) },
     ]);
     const switches = within(panel).getAllByRole("button", {
       name: m.outbound_switch(),
@@ -83,9 +84,24 @@ describe("switching one of lemonfiber's own requests", () => {
     await userEvent.click(switches[0] ?? document.body);
     await waitFor(() => {
       expect(sent.posted.map((one) => one.body)).toStrictEqual([
-        JSON.stringify({ key: updates.switch, value: "off" }),
+        JSON.stringify({ key: updates.switch, value: "off", dry_run: true }),
       ]);
     });
+    expect(times(sent, outbound)).toBe(1);
+
+    await userEvent.click(
+      await screen.findByRole("button", {
+        name: m.action_config_yes({ key: updates.switch }),
+      }),
+    );
+    expect(sent.posted.map((one) => one.body).slice(1)).toStrictEqual([
+      JSON.stringify({
+        key: updates.switch,
+        value: "off",
+        confirm: true,
+        wait: false,
+      }),
+    ]);
     await waitFor(() => {
       expect(times(sent, outbound)).toBe(2);
     });

@@ -89,11 +89,10 @@
   Under them, each answer setup wrote without its value, with where it is
   changed, and each area the operator declared lemonfiber leaves alone.
 
-  A setting is changed by giving it a value and asking. lemonfiber decides
-  whether the change costs something: one that does not is made at once, and
-  one that does comes back as a review — the value in force against the one
-  proposed, and everything the change stops, keeps, asks for or interrupts —
-  with nothing written. The yes under the review is the same change, confirmed.
+  A setting is changed by giving it a value and asking. Every change comes back
+  as a review — the value in force against the one proposed, and everything the
+  change stops, keeps, asks for or interrupts — with nothing written. The yes
+  under the review is the same change, confirmed.
   What is still downloading is named above the yes, with letting it finish
   first beside it.
 
