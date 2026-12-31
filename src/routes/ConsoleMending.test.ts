@@ -330,6 +330,43 @@ describe("what is asked before anything changes", () => {
   });
 });
 
+describe("a run that stopped part-way", () => {
+  it("draws what each step came to beside the refusal, and which cannot be taken back", async () => {
+    const step = { recipe: "welcome", step: "send", landed: true };
+    opened(
+      stack(
+        [
+          {
+            status: 500,
+            body: JSON.stringify({
+              api_version: API_VERSION,
+              kind: "error",
+              data: {
+                code: "PLUG-1",
+                severity: "error",
+                state: "actionable",
+                summary: "The recipe stopped.",
+                meaning: "Nothing more was asked.",
+                remedies: [],
+                steps: [{ ...step, came: "unexpected" }],
+              },
+            }),
+          },
+        ],
+        fresh(),
+      ),
+    );
+    await screen.findByText(m.action_offer_repairs());
+    await press(m.action_offer_repairs());
+    const more = await screen.findByRole("list", {
+      name: m.way_out_beside(),
+    });
+    expect(more).toHaveTextContent(
+      m.step_landed({ ...step, came: m.step_unexpected() }),
+    );
+  });
+});
+
 describe("a full reset to lemonfiber's own state", () => {
   beforeEach(() => {
     globalThis.history.replaceState(undefined, "", "/checks");
