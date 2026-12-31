@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Loss from "./Loss.svelte";
+  import { lossBefore } from "../../lib/losing";
   import Action from "../../components/Action.svelte";
   import Item from "../../components/Item.svelte";
   import Panel from "../../components/Panel.svelte";
@@ -273,6 +275,7 @@
         <StartOffer
           {unanswered}
           {inflight}
+          loss={lossBefore(work, one.id)}
           {busy}
           onstart={(answered: Unanswered, given: readonly string[]) => {
             onstart(answered, given);
@@ -323,6 +326,7 @@
               }}
             />
           {/if}
+          <Loss text={lossBefore(work, one.id)} />
           <Unfinished {told} />
         {/snippet}
         {#snippet agreeing()}

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Loss from "./Loss.svelte";
+  import { lossBefore } from "../../lib/losing";
   import Said from "../../components/Said.svelte";
   import Action from "../../components/Action.svelte";
   import Item from "../../components/Item.svelte";
@@ -254,6 +256,7 @@
         <p class="prose">
           <Said text={m.mending_reset_prose({ offer: reading.offer })} />
         </p>
+        <Loss text={lossBefore(mender.work, reading.id)} />
         <div class="controls">
           <Action
             acts="reset"

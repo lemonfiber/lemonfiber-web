@@ -42,6 +42,7 @@
   import type { InFlightOf } from "../../lib/inflight";
   import Leads from "./Leads.svelte";
   import { leadsBefore } from "../../lib/leads";
+  import Loss from "./Loss.svelte";
   import Unfinished from "./Unfinished.svelte";
   import type { Called } from "../../lib/whose";
   import * as m from "../../paraglide/messages.js";
@@ -52,6 +53,8 @@
     offered: Offered;
     /** What the stack said is still downloading in what the yes would stop. */
     inflight: InFlightOf;
+    /** What the yes would take from the outside watcher, where it takes anything. */
+    loss: string | undefined;
     /** Whether asking is under way, which silences the yes. */
     busy: boolean;
     /** Agree to the reading, carrying its name and each value approved. */
@@ -62,7 +65,8 @@
     called: Called;
   }
 
-  let { offered, inflight, busy, onyes, onleave, called }: Props = $props();
+  let { offered, inflight, loss, busy, onyes, onleave, called }: Props =
+    $props();
 
   const titleId = $props.id();
 
@@ -345,6 +349,7 @@
     <p class="prose"><Said text={m.act_unrecognised()} /></p>
   {/if}
 
+  <Loss text={loss} />
   <Unfinished {told} />
 
   <div class="acts">

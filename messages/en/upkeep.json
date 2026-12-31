@@ -791,6 +791,7 @@
   "credential_waiting_handed": "Waited for by the plugin {plugin}, for its {service} that fills {capability}, and not granted yet.",
   "credential_waiting_stray_handed": "The plugin {plugin} waits for {carried}, for its {service} that fills {capability}, and it is not granted yet.",
   "credential_grant_seed_yours": "The next seed hands it to the plugin's service that fills {capability}.",
+  "loss_title": "Outside watcher",
   "again_would": "These would be created again before they start, because a network they were on is gone or made anew: {services}. What they store stays.",
   "again_did": "These were created again before they started, because a network they were on is gone or made anew: {services}. What they store stays.",
   "again_interrupted": "Still running, without a network since the service they run inside stopped, and interrupted by this: {services}. Without that network they could not be asked what they are doing, so it cannot be told whether anything is downloading there.",

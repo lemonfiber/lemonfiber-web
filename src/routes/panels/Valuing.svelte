@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Loss from "./Loss.svelte";
+  import { lossBefore } from "../../lib/losing";
   import Said from "../../components/Said.svelte";
   import Action from "../../components/Action.svelte";
   import Item from "../../components/Item.svelte";
@@ -73,6 +75,7 @@
             <li><Said text={line} /></li>
           {/each}
         </ul>
+        <Loss text={lossBefore(valuer.work, reading.id)} />
         <div class="acts">
           <Action
             label={m.action_values_yes({ offer: reading.offer })}
