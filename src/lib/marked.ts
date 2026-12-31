@@ -38,7 +38,14 @@ export function markOn(
 
 /** How a marked service stands, in a tag. */
 export function markTag(mark: Mark): string {
-  return leftRunning(mark) ? m.marked_tag_running() : m.marked_tag_stopped();
+  switch (mark.stands.is) {
+    case "running":
+      return m.marked_tag_running();
+    case "stopped":
+      return m.marked_tag_stopped();
+    default:
+      return m.marked_tag_other();
+  }
 }
 
 /**
@@ -52,12 +59,18 @@ export function markLines(
 ): readonly string[] {
   const { stands } = mark;
   const lines: string[] = [];
-  if (stands.is === "running") {
-    lines.push(m.marked_running({ service }));
-    const because = stands.because;
-    if (said(because)) lines.push(m.marked_running_because({ because }));
-  } else {
-    lines.push(m.marked_stopped({ service }));
+  switch (stands.is) {
+    case "running": {
+      lines.push(m.marked_running({ service }));
+      const because = stands.because;
+      if (said(because)) lines.push(m.marked_running_because({ because }));
+      break;
+    }
+    case "stopped":
+      lines.push(m.marked_stopped({ service }));
+      break;
+    default:
+      lines.push(m.marked_other({ service }));
   }
   const proofs = mark.proofs;
   if (proofs === undefined || proofs === null) {

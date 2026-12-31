@@ -5,14 +5,12 @@ import {
   everyCondition,
   everyLink,
   everyNeed,
-  everyServiceState,
   everyStall,
   everyStanding,
   figureOf,
   namesOf,
   reasonOf,
   servicesOf,
-  stateOfService,
   stateOfStall,
   stateOfStanding,
   toneOfStanding,
@@ -30,6 +28,7 @@ import {
   type Stack,
   type Stall,
 } from "./wire";
+import { everyServiceState, stateOfService } from "./serving";
 import * as m from "../paraglide/messages.js";
 
 /**
@@ -101,6 +100,7 @@ describe("figureOf", () => {
     expect(figureOf({ reading: "known", value: 1024 }, bytes)).toEqual({
       state: "known",
       figure: "1.0 KiB",
+      absent: m.value_cannot_say(),
     });
   });
 
@@ -110,6 +110,7 @@ describe("figureOf", () => {
     expect(figureOf({ reading: "stale", value: 1024 }, bytes)).toEqual({
       state: "quiet",
       figure: "1.0 KiB",
+      absent: m.value_cannot_say(),
     });
   });
 
@@ -119,6 +120,7 @@ describe("figureOf", () => {
     expect(figureOf({ reading: "unknown" }, bytes)).toEqual({
       state: "unknown",
       figure: undefined,
+      absent: m.value_cannot_say(),
     });
   });
 });
@@ -384,6 +386,7 @@ describe("a word this build has no entry for", () => {
     expect(figureOf(unnamedReading, bytes)).toEqual({
       state: "unknown",
       figure: undefined,
+      absent: m.said_unrecognised(),
     });
   });
 });

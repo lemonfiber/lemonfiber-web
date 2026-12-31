@@ -163,6 +163,18 @@ export type Unmanaged = Configured["unmanaged"][number];
 /** One thing an area left alone covers now. */
 type Covered = Unmanaged["covers"][number];
 
+/** What changing one setup choice costs, in a sentence. */
+function costWords(cost: Decision["cost"]): string {
+  switch (cost) {
+    case "cheap":
+      return m.decision_cheap();
+    case "consequential":
+      return m.decision_consequential();
+    default:
+      return m.decision_cost_other();
+  }
+}
+
 /**
  * What one setup choice is, without its value: what changing it affects, what
  * a change costs, whether it is set, whether its value is kept secret, and
@@ -171,7 +183,7 @@ type Covered = Unmanaged["covers"][number];
 export function decisionLines(decision: Decision, settings: string): string[] {
   const lines = [
     decision.affects,
-    decision.cost === "cheap" ? m.decision_cheap() : m.decision_consequential(),
+    costWords(decision.cost),
     decision.held ? m.decision_held() : m.decision_unset(),
   ];
   if (decision.credential) lines.push(m.decision_credential());

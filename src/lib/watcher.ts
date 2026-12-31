@@ -69,7 +69,21 @@ export function coveredWord(covered: Covered): string {
   if ("entry-point" in covered) {
     return m.watcher_entry({ name: covered["entry-point"] });
   }
-  return m.watcher_job({ name: covered.job });
+  return "job" in covered
+    ? m.watcher_job({ name: covered.job })
+    : m.word_unrecognised();
+}
+
+/** Which address a monitor watches, in a sentence. */
+function pathLine(path: NonNullable<Monitor["path"]>): string {
+  switch (path) {
+    case "household":
+      return m.watcher_path_household();
+    case "internal":
+      return m.watcher_path_internal();
+    default:
+      return m.watcher_path_other();
+  }
 }
 
 /** One monitor, as the entry a reading lists. */
@@ -94,11 +108,7 @@ export function monitorEntry(monitor: Monitor): Entry {
     );
   }
   if (given(monitor.path)) {
-    lines.push(
-      monitor.path === "household"
-        ? m.watcher_path_household()
-        : m.watcher_path_internal(),
-    );
+    lines.push(pathLine(monitor.path));
   }
   if (given(monitor.covers)) {
     lines.push(m.watcher_covers({ name: coveredWord(monitor.covers) }));

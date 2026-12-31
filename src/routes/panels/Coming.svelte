@@ -72,7 +72,7 @@
             <Value
               state={speed.state}
               figure={speed.figure}
-              absent={m.value_cannot_say()}
+              absent={speed.absent}
               unmarked
             />
             <span class="left">{left(transfer)}</span>

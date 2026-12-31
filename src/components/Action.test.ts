@@ -6,8 +6,18 @@ import { ABLE } from "./able";
 import { operatorAble, readKeyAble } from "../api/abilities.testing";
 import type { Able } from "../lib/able";
 import { everyWeight } from "../lib/weight";
+import * as m from "../paraglide/messages.js";
 
 const words = "Fix it for me";
+
+/** What the operator's key may do, with the request at `path` standing in a way no word is known for. */
+const newerAble = (path: string): Able => ({
+  ...operatorAble,
+  capabilities: {
+    ...operatorAble.capabilities,
+    [path]: "on-loan" as "available",
+  },
+});
 
 describe("Action", () => {
   it("is named by the words on it", () => {
@@ -178,6 +188,12 @@ describe("when a control's weight changes while it is on screen", () => {
       beneath(undefined);
       expect(screen.getByRole("button", { name: words })).toBeVisible();
     });
+
+    it("gives way to a sentence naming it where the stack says something of it this page has no word for", () => {
+      beneath(newerAble("/api/actions/quality-set"));
+      expect(screen.queryByRole("button", { name: words })).toBeNull();
+      expect(screen.getByText(m.act_outdated({ act: words }))).toBeVisible();
+    });
   });
 
   describe("asking for a revocation", () => {
@@ -196,6 +212,12 @@ describe("when a control's weight changes while it is on screen", () => {
     it("is not drawn where the key may not use the revocation", () => {
       beneath(readKeyAble);
       expect(screen.queryByRole("button", { name: words })).toBeNull();
+    });
+
+    it("gives way to a sentence naming it where the stack says something of it this page has no word for", () => {
+      beneath(newerAble("/api/keys/{name}"));
+      expect(screen.queryByRole("button", { name: words })).toBeNull();
+      expect(screen.getByText(m.act_outdated({ act: words }))).toBeVisible();
     });
   });
 });

@@ -28,6 +28,21 @@ export type Unfilled = Wiring["unfilled"][number];
 /** An ask for a capability, and how it was settled. */
 type Asked = Extract<Link["reaches"], { how: "asked" }>;
 
+/** Which services were chosen over which, and by whom, in a sentence. */
+function chosenLine(
+  whose: Extract<Asked["settled"], { settled: "chosen" }>["whose"],
+  chosen: { readonly services: string; readonly over: string },
+): string {
+  switch (whose) {
+    case "operator":
+      return m.wiring_chosen_by_you(chosen);
+    case "stack":
+      return m.wiring_chosen_by_stack(chosen);
+    default:
+      return m.wiring_chosen_other(chosen);
+  }
+}
+
 /** How an ask was settled, in a sentence. */
 function settledLine(asked: Asked): string {
   const { settled } = asked;
@@ -40,9 +55,10 @@ function settledLine(asked: Asked): string {
     case "contested":
       return m.wiring_contested({ claimants: listed(settled.claimants) });
     case "chosen":
-      return settled.whose === "operator"
-        ? m.wiring_chosen_by_you({ services, over: listed(settled.over) })
-        : m.wiring_chosen_by_stack({ services, over: listed(settled.over) });
+      return chosenLine(settled.whose, {
+        services,
+        over: listed(settled.over),
+      });
     case "unfilled":
       return m.wiring_unfilled();
     case "declined":
@@ -56,33 +72,46 @@ function settledLine(asked: Asked): string {
 function broughtLines(asked: Asked): readonly string[] {
   const lines: string[] = [];
   for (const [service, origin] of Object.entries(asked.origins)) {
-    if (
-      origin.origin === "plugin" ||
-      origin.origin === "overridden" ||
-      origin.origin === "orphaned"
-    ) {
-      lines.push(m.wiring_brought({ service, named: origin.named }));
+    switch (origin.origin) {
+      case "plugin":
+      case "overridden":
+      case "orphaned":
+        lines.push(m.wiring_brought({ service, named: origin.named }));
+        break;
+      case "bundled":
+      case "operator":
+      case "unknown":
+        break;
+      default:
+        lines.push(m.wiring_brought_other({ service }));
     }
   }
   return lines;
 }
 
+/** What an ask by capability comes to, line by line. */
+function askedLines(asked: Asked): readonly string[] {
+  const { settled } = asked;
+  const why = settled.settled === "chosen" ? settled.why : undefined;
+  return [
+    m.wiring_asks({ capability: asked.capability }),
+    settledLine(asked),
+    ...(why === undefined || why === null ? [] : [why]),
+    ...broughtLines(asked),
+  ];
+}
+
 /** One link, line by line. */
 export function linkLines(link: Link): readonly string[] {
   const { reaches } = link;
-  if (reaches.how === "by-name") {
-    return [m.wiring_by_name({ service: reaches.service, why: reaches.why })];
+  switch (reaches.how) {
+    case "by-name":
+      return [m.wiring_by_name({ service: reaches.service, why: reaches.why })];
+    case "asked":
+      return askedLines(reaches);
+    default:
+      return [m.said_unrecognised()];
   }
-  const lines = [
-    m.wiring_asks({ capability: reaches.capability }),
-    settledLine(reaches),
-  ];
-  if (reaches.settled.settled === "chosen") {
-    const { why } = reaches.settled;
-    if (why !== undefined && why !== null) lines.push(why);
-  }
-  lines.push(...broughtLines(reaches));
-  return lines;
 }
 
 /** An ask nothing fills, in a sentence. */

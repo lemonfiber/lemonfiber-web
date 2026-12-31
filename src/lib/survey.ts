@@ -83,7 +83,8 @@ export function occupantLines(occupant: Occupant): readonly string[] {
  */
 function placeLine(place: Place, at: (path: string) => string): string {
   if ("at" in place) return at(place.at);
-  return "unread" in place ? place.unread : place.none;
+  if ("unread" in place) return place.unread;
+  return "none" in place ? place.none : m.said_unrecognised();
 }
 
 /** What adopting one service would come to, line by line. */

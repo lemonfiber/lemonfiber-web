@@ -84,6 +84,39 @@ export function offered(able: Able | undefined, name: ActionName): boolean {
   return standingAt(able, actedAt(name)) === "available";
 }
 
+/** Every standing this console can name. */
+const STANDINGS = {
+  available: true,
+  unconfigured: true,
+  unpermitted: true,
+} as const satisfies Record<Standing, true>;
+
+/**
+ * Whether the stack said something of the request served at `path` that this
+ * console has no word for, so whether it can be asked for is not known here.
+ */
+function unnamedAt(able: Able | undefined, path: string): boolean {
+  const standing = standingAt(able, path);
+  return (
+    standing !== undefined &&
+    standing !== "absent" &&
+    !Object.hasOwn(STANDINGS, standing)
+  );
+}
+
+/** Whether how the action named stands is a word this console does not have. */
+export function unnamed(able: Able | undefined, name: ActionName): boolean {
+  return unnamedAt(able, actedAt(name));
+}
+
+/** Whether how a revocation stands is a word this console does not have. */
+export function unnamedRevocation(
+  able: Able | undefined,
+  revocation: Revocation,
+): boolean {
+  return unnamedAt(able, revokedAt(revocation));
+}
+
 /** Whether a control asking for a revocation, or a preview of it, may be drawn. */
 export function revocable(
   able: Able | undefined,

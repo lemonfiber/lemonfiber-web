@@ -11,12 +11,12 @@ import {
   titleOfPlug,
   updateLines,
   verificationLines,
-  writesLines,
   type PluginInstall,
   type PluginTaking,
   type PluginUpdate,
   type Plugs,
 } from "./plugged";
+import { writesLines } from "./placing";
 import { everyPlugging } from "./plugging";
 import { installedLines } from "./plugins";
 import { undoLines } from "./undone";

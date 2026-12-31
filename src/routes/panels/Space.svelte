@@ -79,7 +79,7 @@
     <BigFigure
       state={shown.free.state}
       figure={shown.free.figure}
-      absent={m.value_cannot_say()}
+      absent={shown.free.absent}
       eyebrow={m.eyebrow_free_space()}
       beside={shown.link}
       caption={shown.until}
@@ -90,7 +90,7 @@
         <Value
           state={shown.config.state}
           figure={shown.config.figure}
-          absent={m.value_cannot_say()}
+          absent={shown.config.absent}
         />
       </dd>
     </dl>

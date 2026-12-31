@@ -64,6 +64,20 @@ export function stanceLine(
   }
 }
 
+/** Which project adopting took over, or would, in a sentence. */
+function projectLine(stance: Adopted["stance"], project: string): string {
+  switch (stance) {
+    case "applied":
+      return m.move_adopted_project({ project });
+    case "unchanged":
+    case "pending":
+    case "blocked":
+      return m.move_adopt_project({ project });
+    default:
+      return m.move_project_other({ project });
+  }
+}
+
 /** What adopting came to, line by line. */
 export function adoptedLines(report: Adopted): readonly string[] {
   const unkept = unkeptByAdopting(report);
@@ -74,11 +88,7 @@ export function adoptedLines(report: Adopted): readonly string[] {
   ];
   if (said(report.project)) {
     const { project } = report;
-    lines.push(
-      report.stance === "applied"
-        ? m.move_adopted_project({ project })
-        : m.move_adopt_project({ project }),
-    );
+    lines.push(projectLine(report.stance, project));
   }
   if (report.back_up.length > 0 && report.stance !== "applied") {
     lines.push(

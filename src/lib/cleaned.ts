@@ -75,8 +75,9 @@ export function proofLines(proof: Cleanup["proof"]): readonly string[] {
         ...why,
       ];
     case "unknown":
-    default:
       return [m.cleanup_proof_unknown({ against: proof.against }), ...why];
+    default:
+      return [m.cleanup_proof_other({ against: proof.against }), ...why];
   }
 }
 
@@ -90,6 +91,18 @@ export function wordOfRule(rule: Candidate["rule"]): string {
   return (RULE_WORDS[rule] ?? m.word_unrecognised)();
 }
 
+/** What kind of title one is, in a word or two. */
+function kindWords(kind: Candidates["kind"]): string {
+  switch (kind) {
+    case "tv":
+      return m.cleanup_kind_series();
+    case "movies":
+      return m.cleanup_kind_film();
+    default:
+      return m.cleanup_kind_other();
+  }
+}
+
 /** One title, with how many of its files the plan names and what they hold. */
 export function titleLine(title: Candidates): string {
   const held = title.candidates.reduce(
@@ -98,7 +111,7 @@ export function titleLine(title: Candidates): string {
   );
   return m.cleanup_title({
     title: title.title,
-    kind: title.kind === "tv" ? m.cleanup_kind_series() : m.cleanup_kind_film(),
+    kind: kindWords(title.kind),
     files: tally(title.candidates.length),
     size: bytes(held),
   });

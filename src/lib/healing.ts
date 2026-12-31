@@ -131,10 +131,22 @@ export function runEntry(run: Run): Entry {
   return { head: m.queue_run({ when: whenOf(run.at) }), lines };
 }
 
+/** Whether healing acts or only looks, in a sentence. */
+function switchLine(healing: Healing["healing"]): string {
+  switch (healing) {
+    case "on":
+      return m.queue_healing_on();
+    case "off":
+      return m.queue_healing_off();
+    default:
+      return m.queue_healing_other();
+  }
+}
+
 /** The self-healing of stuck downloads, told. */
 export function healingReadout(healing: Healing): Readout {
   const lines: string[] = [
-    healing.healing === "on" ? m.queue_healing_on() : m.queue_healing_off(),
+    switchLine(healing.healing),
     m.queue_rule({
       count: healing.strikes_needed,
       grace: lasting(healing.grace_s),

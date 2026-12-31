@@ -46,6 +46,15 @@ describe("adopting", () => {
     ]);
   });
 
+  it.each(["unchanged", "pending", "blocked"] as const)(
+    "names the project as one it would take over, and not as taken, where it is %s",
+    (stance) => {
+      const lines = adoptedLines({ ...adopted, stance, project: "media" });
+      expect(lines).toContain(m.move_adopt_project({ project: "media" }));
+      expect(lines).not.toContain(m.move_adopted_project({ project: "media" }));
+    },
+  );
+
   it("names where the backup went once done, and says why where refused", () => {
     expect(adoptedLines(adopted)).toContain(
       m.move_backed_up({ path: "/srv/lemonfiber/adopt-media.tar" }),

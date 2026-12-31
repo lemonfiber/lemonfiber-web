@@ -46,6 +46,7 @@
   "decision_prose": "Each answer setup wrote, and what changing it affects. Values are not shown here.",
   "decision_cheap": "Changing it takes a restart.",
   "decision_consequential": "Changing it is reviewed first.",
+  "decision_cost_other": "What changing it takes is something this page has no word for.",
   "decision_held": "It is set.",
   "decision_unset": "It is not set.",
   "decision_credential": "Its value is kept secret.",

@@ -1,7 +1,8 @@
 <script lang="ts">
   import type { ActionName } from "@lemonfiber/sdk-ts";
   import { ableHere } from "./able";
-  import { drawn, revocable } from "../lib/able";
+  import { drawn, revocable, unnamed, unnamedRevocation } from "../lib/able";
+  import * as m from "../paraglide/messages.js";
   import type { Revocation } from "../lib/previewed";
   import type { Weight } from "../lib/weight";
 
@@ -47,6 +48,12 @@
       (revokes === undefined || revocable(able(), revokes)),
   );
 
+  /** Whether the stack says of what it asks for something this page has no word for. */
+  const outdated = $derived(
+    (acts !== undefined && unnamed(able(), acts)) ||
+      (revokes !== undefined && unnamedRevocation(able(), revokes)),
+  );
+
   function pressed(event: MouseEvent): void {
     if (off) {
       event.preventDefault();
@@ -69,8 +76,11 @@
   one that does complete the form says so, and is what makes the enter key
   finish what was typed.
 
-  A control asking for an action or a revocation the signed-in key cannot use is not drawn. A control with nothing to do for the moment submits
-  nothing either, `aria-disabled` being a word to a reader and not a brake.
+  A control asking for an action or a revocation the signed-in key cannot use is
+  not drawn. Where the stack says of it something this page has no word for, a
+  sentence stands in its place, naming it and saying the page has to be updated.
+
+  A control with nothing to do for the moment submits nothing either, `aria-disabled` being a word to a reader and not a brake.
 
   A control with nothing to do for the moment says so rather than leaving the
   page: `disabled` takes a button out of the tab order, and a reader whose focus
@@ -89,12 +99,20 @@
   >
     <span class="word">{label}</span>
   </button>
+{:else if outdated}
+  <span class="outdated">{m.act_outdated({ act: label })}</span>
 {/if}
 
 <style>
   .word {
     /* Its own element so the interpolation is this node's only content. */
     display: contents;
+  }
+
+  .outdated {
+    color: var(--muted);
+    font-size: var(--text-control);
+    overflow-wrap: anywhere;
   }
 
   /* The words wrap where they have to. A control is as wide as what it says,

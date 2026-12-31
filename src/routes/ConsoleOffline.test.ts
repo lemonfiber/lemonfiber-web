@@ -113,4 +113,35 @@ describe("a part this build installs, offered at a start or a switch", () => {
       ]);
     });
   });
+
+  it("offers no approval of a shape it has no word for, and holds back the start's yes", async () => {
+    const sent: Sent = { bodies: [], redeemed: [], named: [] };
+    const newer = {
+      status: 200,
+      body: enveloped("lifecycle", {
+        ...unanswered,
+        installing: (unanswered.installing ?? []).map((one) => ({
+          ...one,
+          taking: (one.taking ?? []).map((taking) => ({
+            ...taking,
+            shape: "raw-disk" as typeof taking.shape,
+          })),
+        })),
+      }),
+    };
+    console_({ sending: acting(accepted, sent, [newer]) });
+
+    await press(wordOfDoing("up", false));
+    expect(await screen.findByText(m.act_unrecognised())).toBeVisible();
+    expect(
+      screen.queryByRole("button", {
+        name: m.plug_approve({ approval: "render@plex" }),
+      }),
+    ).toBeNull();
+    expect(
+      screen.getByText(m.offline_given({ given: 0, asked: 1 })),
+    ).toBeVisible();
+    await press(m.action_install_start());
+    expect(sent.bodies).toHaveLength(1);
+  });
 });

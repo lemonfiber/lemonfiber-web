@@ -322,6 +322,8 @@ function seedLines(report: Seeded): readonly string[] {
   if (report.rehearsed) lines.push(m.came_rehearsed());
   if (report.assessment === "unassessable") {
     lines.push(m.came_unassessable());
+  } else if (report.assessment !== "assessed") {
+    lines.push(m.came_assessment_other());
   }
   return [
     ...lines,

@@ -2,6 +2,7 @@
   import Said from "../../components/Said.svelte";
   import Switch from "../../components/Switch.svelte";
   import { approvalsOf, type Part } from "../../lib/offline";
+  import { isTakingDecidable } from "../../lib/decided";
   import { takingLines } from "../../lib/plugged";
   import * as m from "../../paraglide/messages.js";
   import { rowsOf } from "../../lib/rows";
@@ -27,7 +28,8 @@
   Each part of this build a start, a switch or an update offers to install,
   with every privileged shape a service of it would take: what the shape gives,
   and a switch of its own that approves it, off until turned on. Agreeing to
-  the offer is never agreeing to a shape. An approval a part lists that no
+  the offer is never agreeing to a shape. A shape this page has no word for gets
+  no switch, so the offer stays without its yes. An approval a part lists that no
   shape names has a switch of its own too. Under them, which running services
   installing them stops and starts again, where any is, and how many of the
   approvals asked for are given.
@@ -54,13 +56,17 @@
                     <li><Said text={line} /></li>
                   {/each}
                 </ul>
-                <Switch
-                  on={approved.includes(taking.approval)}
-                  label={m.plug_approve({ approval: taking.approval })}
-                  onclick={() => {
-                    onflip(taking.approval);
-                  }}
-                />
+                {#if isTakingDecidable(taking)}
+                  <Switch
+                    on={approved.includes(taking.approval)}
+                    label={m.plug_approve({ approval: taking.approval })}
+                    onclick={() => {
+                      onflip(taking.approval);
+                    }}
+                  />
+                {:else}
+                  <p class="prose"><Said text={m.act_unrecognised()} /></p>
+                {/if}
               </li>
             {/each}
             {#each rowsOf(part.besides, (approval) => approval) as { key, row: approval } (key)}

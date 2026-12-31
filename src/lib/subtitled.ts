@@ -75,7 +75,9 @@ export function providerLine(state: SubtitleProvider["state"]): string {
   if ("unavailable" in state) {
     return m.subtitles_provider_unavailable({ why: state.unavailable.why });
   }
-  return m.subtitles_provider_refused({ why: state.refused.why });
+  return "refused" in state
+    ? m.subtitles_provider_refused({ why: state.refused.why })
+    : m.said_unrecognised();
 }
 
 /** One provider: where it stands, whether it is used, and what it needs. */
@@ -101,9 +103,14 @@ export function itemName(item: SubtitledItem): string {
       number: String(episode.number),
     });
   }
-  return item.which === "tv"
-    ? m.subtitles_item_series({ id })
-    : m.subtitles_item_film({ id });
+  switch (item.which) {
+    case "tv":
+      return m.subtitles_item_series({ id });
+    case "movies":
+      return m.subtitles_item_film({ id });
+    default:
+      return m.subtitles_item_other({ id });
+  }
 }
 
 /** Whether one title can be fetched alone: a whole title, not one episode. */
