@@ -308,3 +308,25 @@ describe("granting a credential that waits, from the settings screen", () => {
     expect(times(sent, credentials)).toBe(2);
   });
 });
+
+describe("a grant that stands in a way this page has no word for", () => {
+  it("is said as that, with neither granting nor ending it offered", async () => {
+    const lent = { ...komgaGrant, state: "lent" as "granted" };
+    revoking(fresh(), {}, { ...inventory, grants: [lent] });
+
+    const panel = await screen.findByRole("region", {
+      name: m.panel_credentials(),
+    });
+    expect(
+      await within(panel).findByText(/how that stands is something/),
+    ).toBeVisible();
+    expect(within(panel).getByText(m.act_unrecognised())).toBeVisible();
+    const named = { plugin: lent.plugin, credential: lent.credential };
+    for (const act of [
+      m.action_grant_give(named),
+      m.action_grant_revoke(named),
+    ]) {
+      expect(within(panel).queryByRole("button", { name: act })).toBeNull();
+    }
+  });
+});

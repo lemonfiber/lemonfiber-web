@@ -67,9 +67,14 @@ export function saidOfKey(
 
 /** Whose a setting or a secret is. */
 export function whoseWords(whose: ValueRead["whose"]): string {
-  return whose.of === "core"
-    ? m.values_whose_core()
-    : m.values_whose({ namespace: whose.namespace });
+  switch (whose.of) {
+    case "core":
+      return m.values_whose_core();
+    case "namespace":
+      return m.values_whose({ namespace: whose.namespace });
+    default:
+      return m.values_whose_other();
+  }
 }
 
 /**

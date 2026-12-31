@@ -14,7 +14,12 @@ export function flagSaid(
 ): string {
   if (came.at !== "answered")
     return saidNo(came) ?? m.member_subtitle_unasked();
-  return came.value.flagged === "looking"
-    ? m.member_subtitle_looking()
-    : m.member_subtitle_none();
+  switch (came.value.flagged) {
+    case "looking":
+      return m.member_subtitle_looking();
+    case "none-placed":
+      return m.member_subtitle_none();
+    default:
+      return m.member_subtitle_other();
+  }
 }

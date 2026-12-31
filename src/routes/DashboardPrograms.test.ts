@@ -10,7 +10,7 @@ import {
   controls,
 } from "./fixture";
 import { wordFor } from "../lib/state";
-import { everyServiceState, stateOfService } from "../lib/wire";
+import { everyServiceState, stateOfService } from "../lib/serving";
 import * as m from "../paraglide/messages.js";
 import { answered, read, board, changed } from "./Dashboard.testing";
 import { enterer, keyEntered } from "./enterings";

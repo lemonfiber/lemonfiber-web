@@ -17,7 +17,7 @@ const WRITING = "node:fs/promises";
 const planted = "src/lib/planted-by-lint-test.ts";
 
 /**
- * Every finding of the two wire rules on this code, by rule, written to a file
+ * Every finding of the wire rules on this code, by rule, written to a file
  * under `src` for as long as it is linted.
  */
 async function wireFindings(code: string): Promise<readonly string[]> {
@@ -74,6 +74,26 @@ export const wordOf = (wanted: Wanted): string => WORDS[wanted.kind];
       "wire/switch-has-default",
     ]);
   }, 120_000);
+
+  it("refuse a sentence chosen by asking about one word, and take one chosen by anything else", async () => {
+    const said = (test: string): string => `${header}
+import * as m from "../paraglide/messages.js";
+
+export const said = (wanted: Wanted, ours: "a" | "b"): string =>
+  ${test} ? m.state_known() : m.state_quiet();
+`;
+    for (const refused of [
+      'wanted.kind === "secret"',
+      '"secret" !== wanted.kind',
+    ]) {
+      expect(await wireFindings(said(refused))).toStrictEqual([
+        "wire/choice-says-both",
+      ]);
+    }
+    for (const taken of ['ours === "a"', "wanted.kind.length > 6"]) {
+      expect(await wireFindings(said(taken))).toStrictEqual([]);
+    }
+  }, 240_000);
 
   it("take a switch with a default, and a table that can miss", async () => {
     const findings = await wireFindings(`${header}

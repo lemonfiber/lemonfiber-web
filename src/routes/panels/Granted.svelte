@@ -1,6 +1,7 @@
 <script lang="ts">
   import Said from "../../components/Said.svelte";
   import Action from "../../components/Action.svelte";
+  import { isGrantDecidable } from "../../lib/decided";
   import { waits, type Granted } from "../../lib/credentials";
   import type { Revoker } from "../../lib/revoking";
   import * as m from "../../paraglide/messages.js";
@@ -22,6 +23,8 @@
   given the control that reads what ending it would do; or one a plugin waits
   for, with why its service is not handed it where it is the operator's own,
   and the control that reads what granting it would do, nothing given yet.
+  Whose it is and how it stands decide what either control does, so where one of
+  them is a word this page does not have, neither is offered and it says so.
 -->
 <li>
   <span class="told">
@@ -29,7 +32,9 @@
       <span class="line"><Said text={line} /></span>
     {/each}
   </span>
-  {#if revoker !== undefined && waits(grant)}
+  {#if revoker !== undefined && !isGrantDecidable(grant)}
+    <span class="line"><Said text={m.act_unrecognised()} /></span>
+  {:else if revoker !== undefined && waits(grant)}
     {const acting = $derived(revoker)}
     <Action
       acts="credentials-grant"

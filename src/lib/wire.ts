@@ -209,20 +209,9 @@ export type Measured = Space["free"];
 export interface Figure {
   readonly state: State;
   readonly figure: string | undefined;
+  /** What stands where there is no figure. */
+  readonly absent: string;
 }
-
-/** Every state a service can be in, in the order the contract declares them. */
-export const everyServiceState: readonly Service["state"][] = [
-  "failed",
-  "crash-looping",
-  "unhealthy",
-  "absent",
-  "stopped",
-  "starting",
-  "running",
-  "healthy",
-  "host-managed",
-];
 
 /** Every grading a stack can be given. */
 export const everyStanding: readonly Health["standing"][] = [
@@ -275,42 +264,25 @@ export const everyLink: readonly Space["hardlink"][] = [
 ];
 
 /**
- * How much a service's own state lets a figure about it be trusted.
- *
- * A service that is up but failing its own health check is showing figures that
- * were true once, which is what `quiet` means everywhere else. One the engine
- * does not run is not a thing this has ever measured.
- */
-export function stateOfService(state: Service["state"]): State {
-  switch (state) {
-    case "healthy":
-    case "running":
-      return "known";
-    case "starting":
-      return "part";
-    case "unhealthy":
-      return "quiet";
-    case "failed":
-    case "crash-looping":
-    case "stopped":
-    case "absent":
-      return "stopped";
-    case "host-managed":
-      return "unknown";
-    default:
-      return "unknown";
-  }
-}
-
-/**
  * Why a panel could not be filled, where it could not be.
  *
  * The words are the source's own. An unavailable panel says why in the terms the
  * source used, which is worth more than any reading of it and is the difference
- * between a panel that is empty and one that is empty for a reason.
+ * between a panel that is empty and one that is empty for a reason. A panel
+ * standing in a way this page has no word for says that, rather than that it is
+ * still being waited for.
  */
 export function reasonOf(held: Held | undefined): string | undefined {
-  return held?.panel === "unavailable" ? held.data.reason : undefined;
+  switch (held?.panel) {
+    case "unavailable":
+      return held.data.reason;
+    case undefined:
+    case "ready":
+    case "pending":
+      return undefined;
+    default:
+      return m.said_unrecognised();
+  }
 }
 
 /**
@@ -320,15 +292,20 @@ export function figureOf(
   reading: Measured,
   written: (value: number) => string,
 ): Figure {
+  const absent = m.value_cannot_say();
   switch (reading.reading) {
     case "known":
-      return { state: "known", figure: written(reading.value) };
+      return { state: "known", figure: written(reading.value), absent };
     case "stale":
-      return { state: "quiet", figure: written(reading.value) };
+      return { state: "quiet", figure: written(reading.value), absent };
     case "unknown":
-      return { state: "unknown", figure: undefined };
+      return { state: "unknown", figure: undefined, absent };
     default:
-      return { state: "unknown", figure: undefined };
+      return {
+        state: "unknown",
+        figure: undefined,
+        absent: m.said_unrecognised(),
+      };
   }
 }
 

@@ -16,6 +16,7 @@
  * What lemonfiber writes into the inventory is its own and is passed through
  * unchanged. The words around it live in `messages/`.
  */
+import { isGrantStanding } from "./decided";
 import type { ByKind, Reading } from "@lemonfiber/sdk-ts";
 import { stamped, whenOf } from "./instant";
 import { listed } from "./listed";
@@ -163,12 +164,25 @@ function waitingLine(grant: Granted, stray: boolean, called: Called): string {
 }
 
 /**
+ * A grant that stands in a way this console has no word for, in a line that
+ * says neither that the credential crosses nor that it waits.
+ */
+function unnamedLine(grant: Granted, called: Called): string {
+  return m.credential_grant_other({
+    plugin: grant.plugin,
+    carried: carried(grant, called),
+    capability: grant.for,
+  });
+}
+
+/**
  * One grant beside the credential it crosses, line by line: the plugin it is
  * granted to, what for, and when it was approved; or the plugin waiting for
  * it, and where it is the operator's own, why the plugin's service is not
  * handed it.
  */
 export function grantLines(grant: Granted, called: Called): readonly string[] {
+  if (!isGrantStanding(grant.state)) return [unnamedLine(grant, called)];
   if (waits(grant)) {
     return [waitingLine(grant, false, called), ...whyWithheld(grant, called)];
   }
@@ -189,6 +203,7 @@ export function strayGrantLines(
   grant: Granted,
   called: Called,
 ): readonly string[] {
+  if (!isGrantStanding(grant.state)) return [unnamedLine(grant, called)];
   if (waits(grant)) {
     return [waitingLine(grant, true, called), ...whyWithheld(grant, called)];
   }

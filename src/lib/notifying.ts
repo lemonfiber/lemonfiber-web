@@ -58,16 +58,20 @@ function kindWord(kind: Backend["kind"]): string {
 
 /** Who chose a back-end, in a sentence. */
 function chosenLine(chosen: Backend["chosen_by"]): string {
-  return typeof chosen === "string"
-    ? m.notify_chosen_operator()
-    : m.notify_chosen_member({ member: chosen.member });
+  if (chosen === "operator") return m.notify_chosen_operator();
+  return typeof chosen !== "string" && "member" in chosen
+    ? m.notify_chosen_member({ member: chosen.member })
+    : m.notify_chosen_other();
 }
 
 /** How far a back-end is proven, in a sentence. */
 function proofLine(proof: Backend["proof"]): string {
-  if (typeof proof === "string") return m.notify_unproven();
+  if (proof === "unproven") return m.notify_unproven();
+  if (typeof proof === "string") return m.notify_proof_other();
   if ("proven" in proof) return m.notify_proven({ when: whenOf(proof.proven) });
-  return m.notify_held({ why: proof.held });
+  return "held" in proof
+    ? m.notify_held({ why: proof.held })
+    : m.notify_proof_other();
 }
 
 /** One delivery, in a sentence. */
@@ -77,8 +81,9 @@ export function deliveryLine(delivery: Delivery): string {
   const { outcome } = delivery;
   if (outcome === "confirmed") return m.notify_confirmed({ when, kind });
   if (outcome === "sent") return m.notify_sent({ when, kind });
-  if (typeof outcome === "string")
+  if (typeof outcome === "string" || !("failed" in outcome)) {
     return m.notify_outcome_other({ when, kind });
+  }
   return m.notify_delivery_failed({ when, kind, said: outcome.failed });
 }
 

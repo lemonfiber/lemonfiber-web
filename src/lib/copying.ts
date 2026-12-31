@@ -33,7 +33,14 @@ export function runningOf(copying: Copying | undefined): Running | undefined {
 
 /** What is running, as the panel's heading. */
 export function titleOf(running: Running): string {
-  return running.what === "backup" ? m.copying_backup() : m.copying_restore();
+  switch (running.what) {
+    case "backup":
+      return m.copying_backup();
+    case "restore":
+      return m.copying_restore();
+    default:
+      return m.copying_other();
+  }
 }
 
 /** How much it has written of how much it will, in words. */

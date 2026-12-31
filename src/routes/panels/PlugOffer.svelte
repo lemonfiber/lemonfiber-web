@@ -11,8 +11,8 @@
     takingLines,
     updateLines,
     verificationLines,
-    writesLines,
   } from "../../lib/plugged";
+  import { writesLines } from "../../lib/placing";
   import { unvettedLines } from "../../lib/unvetted";
   import {
     inputsGiven,

@@ -206,9 +206,12 @@ export function qualityLines(report: Tuned): readonly string[] {
 /** What fetching one kind of media again would cost, or why that is not known. */
 function costWords(media: Upgrading): string {
   const { total, media_type: kind, preset } = media;
-  return "bytes" in total
-    ? m.came_upgrade_cost({ kind, preset, size: bytes(total.bytes) })
-    : m.came_upgrade_cost_unknown({ kind, preset, why: total.unknown });
+  if ("bytes" in total) {
+    return m.came_upgrade_cost({ kind, preset, size: bytes(total.bytes) });
+  }
+  return "unknown" in total
+    ? m.came_upgrade_cost_unknown({ kind, preset, why: total.unknown })
+    : m.came_upgrade_cost_other({ kind, preset });
 }
 
 /** What became of fetching one kind of media again, where it was asked. */

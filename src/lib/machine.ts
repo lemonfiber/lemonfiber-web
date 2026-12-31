@@ -150,7 +150,9 @@ export function stackReadout(stack: Stack): Readout {
 function sourceLine(source: Stack["source"]): string {
   if (source === "bundled") return m.stack_bundled();
   if (typeof source === "string") return m.said_unrecognised();
-  return m.stack_own({ path: verbatim(source.own) });
+  return "own" in source
+    ? m.stack_own({ path: verbatim(source.own) })
+    : m.said_unrecognised();
 }
 
 /** Where the user the services run as came from, in a line. */

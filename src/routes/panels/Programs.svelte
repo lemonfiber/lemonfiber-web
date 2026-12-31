@@ -13,11 +13,11 @@
   import {
     namesOf,
     servicesOf,
-    stateOfService,
     wordOfNeed,
     type Forms,
     type Stack,
   } from "../../lib/wire";
+  import { isServiceState, stateOfService } from "../../lib/serving";
   import { listed } from "../../lib/listed";
   import {
     describedWants,
@@ -191,16 +191,18 @@
           service.forms.length > 0
             ? { kind: "words", text: named(service.forms) }
             : { kind: "words", text: m.programs_no_form(), emphasis: "quiet" },
-          {
-            kind: "drawn",
-            draw: {
-              known: asKnown,
-              quiet: asQuiet,
-              unknown: asUnknown,
-              stopped: asStopped,
-              part: asPart,
-            }[stateOfService(service.state)],
-          },
+          isServiceState(service.state)
+            ? {
+                kind: "drawn",
+                draw: {
+                  known: asKnown,
+                  quiet: asQuiet,
+                  unknown: asUnknown,
+                  stopped: asStopped,
+                  part: asPart,
+                }[stateOfService(service.state)],
+              }
+            : { kind: "words", text: m.said_unrecognised() },
         ],
       }))}
     />

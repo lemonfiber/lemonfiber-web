@@ -19,6 +19,9 @@ type Reversal = Undone["reversed"][number]["action"];
 /** Giving a grant back to a plugin, or ending one it was given. */
 type Regrant = Extract<Reversal, { does: "regrant" }>;
 
+/** A change put back whose words do not turn on what else is said of it. */
+type Plain = Exclude<Reversal, { does: "regrant" | "unask" | "run" }>;
+
 /**
  * What giving a grant back or ending one did, in a few words naming whose
  * credential it carries, the operator's own by what `called` names it.
@@ -33,9 +36,9 @@ function regrantWords(action: Regrant, called: Called): string {
     : m.came_undo_regrant_end(named);
 }
 
-/** What putting one change back did, in a few words. */
-function reversalWords(action: Reversal, called: Called): string {
-  switch (action.does) {
+/** What putting one change back did, where it is said the same whatever it was. */
+function plainWords(does: Plain["does"]): string {
+  switch (does) {
     case "remove":
       return m.came_undo_remove();
     case "restore":
@@ -64,8 +67,6 @@ function reversalWords(action: Reversal, called: Called): string {
       return m.came_undo_rehold();
     case "resettle":
       return m.came_undo_resettle();
-    case "regrant":
-      return regrantWords(action, called);
     case "move-back":
       return m.came_undo_move_back();
     case "keep-copy":
@@ -91,19 +92,24 @@ function reversalWords(action: Reversal, called: Called): string {
     case "unmoved":
       return m.came_undo_unmoved();
     case "regrab":
+      return m.came_undo_regrab();
     case "leave-cleaned":
-      return action.does === "regrab"
-        ? m.came_undo_regrab()
-        : m.came_undo_leave_cleaned();
-    case "unask":
-      return action.whole
-        ? m.came_undo_unask_whole()
-        : m.came_undo_unask_kept();
-    case "run":
-      return action.running ? m.came_undo_run_start() : m.came_undo_run_stop();
+      return m.came_undo_leave_cleaned();
     default:
       return m.came_undo_other();
   }
+}
+
+/** What putting one change back did, in a few words. */
+function reversalWords(action: Reversal, called: Called): string {
+  if (action.does === "regrant") return regrantWords(action, called);
+  if (action.does === "unask") {
+    return action.whole ? m.came_undo_unask_whole() : m.came_undo_unask_kept();
+  }
+  if (action.does === "run") {
+    return action.running ? m.came_undo_run_start() : m.came_undo_run_stop();
+  }
+  return plainWords(action.does);
 }
 
 /** What putting a run of changes back came to, line by line. */

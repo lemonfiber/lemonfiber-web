@@ -360,3 +360,74 @@ export default {
     };
   },
 };
+
+/** Whether a node is one of the console's own messages, said. */
+const isSaid = (node) =>
+  node.type === "CallExpression" &&
+  node.callee.type === "MemberExpression" &&
+  node.callee.object.type === "Identifier" &&
+  node.callee.object.name === "m";
+
+/** The word an equality asks about, where it is held against another word. */
+function askedAbout(test) {
+  if (
+    test.type !== "BinaryExpression" ||
+    (test.operator !== "===" && test.operator !== "!==")
+  ) {
+    return undefined;
+  }
+  const isWord = (node) =>
+    node.type === "Literal" &&
+    typeof node.value === "string" &&
+    node.value !== "";
+  if (isWord(test.right)) {
+    return test.left;
+  }
+  return isWord(test.left) ? test.right : undefined;
+}
+
+/**
+ * A choice between two sentences by one word the stack sends says the second of
+ * every word it does not ask about.
+ *
+ * `word === "a" ? m.a() : m.b()` reads as naming both words of a set of two, and
+ * says `b` of one a newer stack adds. A switch with a default says of that one
+ * that the page has no word for it.
+ */
+export const choiceSaysBoth = {
+  meta: {
+    type: "problem",
+    docs: {
+      description:
+        "A sentence is not chosen by asking about one word the stack sends.",
+    },
+    messages: {
+      twoWay:
+        "This says its second sentence of every word but one, and a newer stack can send a word that is neither. Use a switch with a default that says this page has no word for it.",
+    },
+    schema: [],
+  },
+  create(context) {
+    const typed = checkerOf(context);
+    if (typed === undefined) {
+      return {};
+    }
+    const { services, checker } = typed;
+    return {
+      ConditionalExpression(node) {
+        const asked = askedAbout(node.test);
+        if (
+          asked === undefined ||
+          !isSaid(node.consequent) ||
+          !isSaid(node.alternate)
+        ) {
+          return;
+        }
+        const word = services.esTreeNodeToTSNodeMap.get(asked);
+        if (isAWordOfTheContract(checker, word, DEPTH)) {
+          context.report({ node, messageId: "twoWay" });
+        }
+      },
+    };
+  },
+};

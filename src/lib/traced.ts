@@ -111,6 +111,7 @@ export function traceLines(report: Traced): readonly string[] {
     lines.push(report.stall);
   }
   if (report.confidence === "uncertain") lines.push(m.trace_uncertain());
+  else if (report.confidence !== "certain") lines.push(m.trace_sure_other());
   const { coverage } = report;
   if (coverage !== undefined && coverage !== null) {
     lines.push(

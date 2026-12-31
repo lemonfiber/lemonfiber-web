@@ -22,7 +22,8 @@ import { coming, expanse } from "../api/inflights";
 import type { Freshness } from "../lib/freshness";
 import type { Plugger } from "../lib/plugging";
 import type { Installed } from "../lib/plugins";
-import { grantingLine, takingLines, writesLines } from "../lib/plugged";
+import { grantingLine, takingLines } from "../lib/plugged";
+import { writesLines } from "../lib/placing";
 import {
   crossing,
   endedCarried,
