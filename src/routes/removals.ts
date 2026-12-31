@@ -6,7 +6,15 @@
  * running lemonfiber, in `../api/removals`.
  */
 import { quietStack } from "../api/inflights";
-import { guardKept, removed, stored, surveyed } from "../api/removals";
+import {
+  guardKept,
+  removed,
+  stored,
+  storedUnseen,
+  surveyed,
+  useUnknown,
+} from "../api/removals";
+import { refusedBy } from "../lib/refused";
 import type { Hoster } from "../lib/hosting";
 import type { Remover } from "../lib/removing";
 import type { Work } from "../lib/work";
@@ -47,6 +55,23 @@ export const storedRecord: Work = {
   at: "done",
   job: undefined,
   came: { kind: "stored", report: stored },
+};
+
+/** A record of what lemonfiber keeps, listed while Docker does not answer. */
+export const unseenRecord: Work = {
+  ...storedRecord,
+  id: "89",
+  came: { kind: "stored", report: storedUnseen },
+};
+
+/** A record of a yes to that listing, refused because Docker does not answer. */
+export const refusedUnseen: Work = {
+  id: "90",
+  doing: "forget",
+  scoped: false,
+  given: { confirm: true },
+  at: "declined",
+  said: refusedBy(useUnknown),
 };
 
 /** A record of what removing the services would reach, not yet agreed to. */

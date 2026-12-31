@@ -3,12 +3,14 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import Storage from "./Storage.svelte";
 import {
+  refusedUnseen,
   remover,
   removedRecord,
   settledSurvey,
   storedRecord,
   surveyed,
   surveyRecord,
+  unseenRecord,
 } from "./removals";
 import { bytes } from "../lib/figures";
 import type { Freshness } from "../lib/freshness";
@@ -16,7 +18,7 @@ import { labelOfTier, storedLines, uninstallLines } from "../lib/removed";
 import type { Remover } from "../lib/removing";
 import type { Work } from "../lib/work";
 import { coming, expanse } from "../api/inflights";
-import { stored } from "../api/removals";
+import { stored, unseenListing, useUnknown } from "../api/removals";
 import * as m from "../paraglide/messages.js";
 
 const answered: Freshness = { kind: "answered", secondsAgo: 8 };
@@ -139,6 +141,46 @@ describe("forgetting, under the listing", () => {
     ).toBeVisible();
     expect(
       shown.queryByRole("button", { name: m.action_forget_yes() }),
+    ).toBeNull();
+  });
+
+  it("asks for going on without Docker as a question of its own, once the yes was refused", async () => {
+    const onask = vi.fn();
+    const ondrop = vi.fn();
+    removing({ work: [refusedUnseen, unseenRecord], onask, ondrop });
+
+    const question = within(
+      within(asked()).getByRole("region", { name: m.forget_unseen_title() }),
+    );
+    expect(question.getByText(useUnknown.message)).toBeVisible();
+    expect(question.getByText(useUnknown.meaning ?? "")).toBeVisible();
+    for (const { action, detail } of useUnknown.remedies ?? []) {
+      expect(question.getByText(action)).toBeVisible();
+      expect(question.getByText(detail ?? "")).toBeVisible();
+    }
+    expect(
+      screen.queryByRole("button", { name: m.action_forget_yes() }),
+    ).toBeNull();
+
+    await userEvent.click(
+      question.getByRole("button", { name: m.action_forget_unseen() }),
+    );
+    expect(onask).toHaveBeenCalledExactlyOnceWith({
+      doing: "forget",
+      unseen: unseenListing,
+    });
+    expect(asked()).toHaveFocus();
+
+    await userEvent.click(
+      question.getByRole("button", { name: m.action_leave_as_is() }),
+    );
+    expect(ondrop).toHaveBeenCalledWith(refusedUnseen.id);
+  });
+
+  it("offers going on without Docker nowhere before that refusal", () => {
+    removing({ work: [unseenRecord] });
+    expect(
+      screen.queryByRole("button", { name: m.action_forget_unseen() }),
     ).toBeNull();
   });
 

@@ -7,6 +7,7 @@
  * whether each field is one the contract has rather than whoever wrote the
  * reader and the body agreeing with each other.
  */
+import type { Problem } from "@lemonfiber/sdk-ts";
 import type { Hosted, Stored, Uninstalled } from "../lib/removed";
 import type { Backups } from "../lib/staying";
 
@@ -94,6 +95,9 @@ export const clockTaken: Hosted = {
   },
 };
 
+/** What the listing of everything lemonfiber keeps names itself while Docker does not answer. */
+export const unseenListing = "0f3a9c51";
+
 /** Everything lemonfiber keeps, listed with nothing removed. */
 export const stored: Stored = {
   rehearsed: false,
@@ -139,6 +143,33 @@ export const stored: Stored = {
   backup:
     "Removing this makes no backup first. To keep a copy, run lemonfiber backup and move the archive out of /Users/ada/.local/share/lemonfiber/backups.",
   removal: { state: "unconfirmed" },
+};
+
+/** The same listing while Docker does not answer, which names itself. */
+export const storedUnseen: Stored = {
+  ...stored,
+  running: null,
+  agreement: unseenListing,
+};
+
+/** Why a forget is refused while Docker does not answer, as lemonfiber explains it. */
+export const useUnknown: Problem = {
+  kind: "failed",
+  code: "KEPT-4",
+  message:
+    "Docker does not answer, so lemonfiber cannot tell whether a service still runs",
+  meaning:
+    "Nothing was removed. A service that runs would go on writing to files that are being removed. What goes is lost for good: everything lemonfiber keeps on this machine, its backups too.",
+  remedies: [
+    {
+      action: "Start Docker, then ask for the removal again",
+      detail: "lemonfiber forget --confirm",
+    },
+    {
+      action: "Or remove it all the same, which is an answer of its own",
+      detail: `lemonfiber forget --unseen ${unseenListing}`,
+    },
+  ],
 };
 
 /** The backups on this machine, two of them, one marked as one to keep. */

@@ -3,7 +3,13 @@ import Storage from "./Storage.svelte";
 import { moment, stack, unavailable } from "./fixture";
 import { diskChecks } from "./findings";
 import { keeper, kept, readListing, tookBackup } from "./keeping";
-import { remover, storedRecord, surveyRecord } from "./removals";
+import {
+  refusedUnseen,
+  remover,
+  storedRecord,
+  surveyRecord,
+  unseenRecord,
+} from "./removals";
 import { letter, offerRecord, reckoned } from "./lettings";
 import { reclaimedRecord, reclaimer, roomy } from "./reclaims";
 import {
@@ -132,6 +138,14 @@ export const WhatARemovalWouldTake: Story = {
  */
 export const WhatForgettingWouldTake: Story = {
   args: { remover: { ...remover, work: [storedRecord] } },
+};
+
+/**
+ * A yes refused because Docker does not answer: why, what is lost for good and
+ * both ways on, with going on all the same as a question of its own.
+ */
+export const ForgettingWithoutDocker: Story = {
+  args: { remover: { ...remover, work: [refusedUnseen, unseenRecord] } },
 };
 
 /**

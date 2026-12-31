@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { explainedBy, refusedBy, sentenceOf } from "./refused";
+import { explainedBy, refusedBy, refusedFor, sentenceOf } from "./refused";
 
 const remedies = [
   { action: "Connect the drive, then start again" },
@@ -35,6 +35,19 @@ describe("what a refusal says", () => {
       remedies,
       own: true,
     });
+  });
+
+  it("is told apart by the name the contract lists its code under", () => {
+    const told = refusedBy({
+      kind: "failed",
+      message: "Docker does not answer.",
+      meaning: "Nothing was removed.",
+      code: "KEPT-4",
+    });
+    expect(refusedFor(told, "USE_UNKNOWN")).toBe(true);
+    expect(refusedFor(told, "IN_USE")).toBe(false);
+    expect(refusedFor("It did not start.", "USE_UNKNOWN")).toBe(false);
+    expect(refusedFor(undefined, "USE_UNKNOWN")).toBe(false);
   });
 
   it("gives no way out where only one of the others came", () => {

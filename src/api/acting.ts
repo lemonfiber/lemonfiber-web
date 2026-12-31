@@ -53,6 +53,8 @@ export interface Arguments {
   readonly confirm?: boolean;
   /** The offer the agreement was read in, as it named itself. */
   readonly offer?: string;
+  /** The listing of what lemonfiber keeps that goes though Docker does not answer, as it named itself. */
+  readonly unseen?: string;
   /** The cleanup plan applied, by the id drawing it answered. */
   readonly id?: string;
   /** The repairs agreed to, as that offer names them. */

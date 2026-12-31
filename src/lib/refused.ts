@@ -6,7 +6,11 @@
  * carried to wherever the sentence is drawn, so no screen can show the refusal
  * and lose the remedy.
  */
-import type { Problem } from "@lemonfiber/sdk-ts";
+import {
+  REFUSAL_CODES,
+  type Problem,
+  type RefusalCode,
+} from "@lemonfiber/sdk-ts";
 import type { Alert, Remedy } from "./wire";
 
 /** A refusal that explained itself. */
@@ -19,6 +23,8 @@ export interface Refused {
   readonly detail?: string | undefined;
   /** Everything that can be done about it, most likely first. */
   readonly remedies: readonly Remedy[];
+  /** Why lemonfiber refused, as the contract codes it, where it does. */
+  readonly code?: RefusalCode;
   /** Whether lemonfiber itself wrote every way out, and no plugin any. */
   readonly own?: boolean;
 }
@@ -28,7 +34,7 @@ export type Told = string | Refused;
 
 /** What a problem says, with whatever it explained beside its sentence. */
 export function refusedBy(problem: Problem): Told {
-  const { message, meaning, detail, remedies } = problem;
+  const { message, meaning, detail, remedies, code } = problem;
   if (meaning === undefined && detail === undefined && remedies === undefined) {
     return message;
   }
@@ -38,7 +44,14 @@ export function refusedBy(problem: Problem): Told {
     detail,
     remedies: remedies ?? [],
     own: true,
+    ...(code === undefined ? {} : { code }),
   };
+}
+
+/** Whether a refusal is the one the contract lists under this name. */
+export function refusedFor(told: Told | undefined, name: string): boolean {
+  const code = explainedBy(told)?.code;
+  return code !== undefined && REFUSAL_CODES[code].name === name;
 }
 
 /** The one sentence of it. */

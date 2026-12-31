@@ -171,7 +171,7 @@ export function uninstallLines(report: Uninstalled): readonly string[] {
 }
 
 /** What forgetting did on this run, line by line. */
-function forgottenLines(removal: Stored["removal"]): readonly string[] {
+function forgottenLines({ removal, agreement }: Stored): readonly string[] {
   switch (removal.state) {
     case "not-asked":
       return [];
@@ -183,6 +183,7 @@ function forgottenLines(removal: Stored["removal"]): readonly string[] {
         ...removal.left.map((one) =>
           m.forget_left({ at: verbatim(one.at), why: one.why }),
         ),
+        ...(given(agreement) ? [m.forget_unseen_done()] : []),
       ];
     default:
       return [m.forget_other()];
@@ -218,7 +219,7 @@ function jobLines(jobs: Stored["jobs"]): readonly string[] {
 
 /** Everything lemonfiber keeps, or what forgetting it did, line by line. */
 export function storedLines(report: Stored): readonly string[] {
-  const lines: string[] = [...forgottenLines(report.removal)];
+  const lines: string[] = [...forgottenLines(report)];
   if (report.removal.state !== "done") {
     lines.push(...onlyLines(report.only_backups));
   }

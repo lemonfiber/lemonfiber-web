@@ -184,6 +184,17 @@ describe("what lemonfiber keeps", () => {
     ]);
   });
 
+  it("says that services may still be there where it went without Docker answering", () => {
+    const agreement = "0f3a9c51";
+    expect(storedLines({ ...forgotten, running: null, agreement })).toContain(
+      m.forget_unseen_done(),
+    );
+    expect(storedLines(forgotten)).not.toContain(m.forget_unseen_done());
+    expect(storedLines({ ...stored, agreement })).not.toContain(
+      m.forget_unseen_done(),
+    );
+  });
+
   it("says which job stays because it is another installation's, and where they could not be read", () => {
     const job = {
       name: "app.lemonfiber.watch",
