@@ -519,6 +519,8 @@
   "action_let_go_cost": "Let {name} go",
   "action_let_go_yes": "Let it go",
   "action_fill_preview": "Preview {capability} choice",
+  "action_lead_see": "See {capability} choice",
+  "action_lead_choose": "Choose {called}",
   "action_fill_yes": "Make the choice",
   "action_keys_close": "Close the key",
   "action_keys_revoke": "Revoke {name}",

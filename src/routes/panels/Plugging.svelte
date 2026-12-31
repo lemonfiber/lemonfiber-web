@@ -6,7 +6,10 @@
   import { standingPlug, type Plug, type Plugger } from "../../lib/plugging";
   import { readingOf, titleOfDoing } from "../../lib/work";
   import PlugOffer from "./PlugOffer.svelte";
+  import Leads from "./Leads.svelte";
   import Wanting from "./Wanting.svelte";
+  import { leadsAfter } from "../../lib/leads";
+  import { chooserHere } from "../choosers";
   import { besideOf, tellingHere } from "../telling";
   import type { Called } from "../../lib/whose";
   import * as m from "../../paraglide/messages.js";
@@ -22,6 +25,7 @@
   let { plugger, called }: Props = $props();
 
   const telling = tellingHere();
+  const choosing = chooserHere();
 
   const sourceId = $props.id();
 
@@ -111,6 +115,7 @@
     {/snippet}
     {#snippet wanting()}
       <Wanting work={one} />
+      <Leads leads={leadsAfter(one, choosing()?.filler.work ?? [])} installed />
     {/snippet}
     <Item
       state={said.state}

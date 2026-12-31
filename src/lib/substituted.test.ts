@@ -28,8 +28,8 @@ describe("what choosing a filler would come to", () => {
         said: "Its list of wanted subtitles",
         capability: "subtitles",
       }),
-      m.fill_starts({ services: "subgen" }),
-      m.fill_stops({ services: "bazarr" }),
+      m.fill_starts({ services: "Subgen" }),
+      m.fill_stops({ services: "Bazarr" }),
       m.fill_setting({ setting: "wiring.subtitles = subgen" }),
     ]);
   });
@@ -39,6 +39,36 @@ describe("what choosing a filler would come to", () => {
     expect(
       substitutedLines({ ...wouldFill, signing_in: signing }, NONE_CALLED),
     ).toContain(signing);
+  });
+
+  it("says what the same choice fills as well, and by whom", () => {
+    const report = {
+      ...wouldFill,
+      substitution: {
+        ...wouldFill.substitution,
+        along: [
+          { capability: "identity.source", called: "Emby", was: "jellyfin" },
+        ],
+      },
+    };
+    const also = { capability: "identity.source", called: "Emby" };
+    expect(substitutedLines(report, NONE_CALLED)).toContain(m.fill_along(also));
+    expect(
+      substitutedLines({ ...report, applied: true }, NONE_CALLED),
+    ).toContain(m.fill_along_did(also));
+  });
+
+  it("says which parts are created again before they start", () => {
+    const created_again = [{ service: "bazarr", running: false }];
+    expect(
+      substitutedLines({ ...wouldFill, created_again }, NONE_CALLED),
+    ).toContain(m.again_would({ services: "bazarr" }));
+    expect(
+      substitutedLines(
+        { ...wouldFill, applied: true, created_again },
+        NONE_CALLED,
+      ),
+    ).toContain(m.again_did({ services: "bazarr" }));
   });
 
   it("names a part it could not stop or start, and why", () => {
@@ -80,10 +110,10 @@ describe("what choosing a filler would come to", () => {
       }),
     );
     expect(substitutedLines(left, NONE_CALLED)).toContain(
-      m.fill_started({ services: "subgen" }),
+      m.fill_started({ services: "Subgen" }),
     );
     expect(substitutedLines(left, NONE_CALLED)).toContain(
-      m.fill_stopped({ services: "bazarr" }),
+      m.fill_stopped({ services: "Bazarr" }),
     );
   });
 

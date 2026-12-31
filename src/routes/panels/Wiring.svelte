@@ -37,6 +37,14 @@
     wiring?.ok === false ? refusedBy(wiring.problem) : undefined,
   );
 
+  /** Where a choice is made, bound as soon as the panel is drawn. */
+  let choice!: HTMLDivElement;
+
+  /** Put the reader where a choice is made and answered. */
+  export function land(): void {
+    choice.focus();
+  }
+
   /** Whether the list is shown whole. */
   const short = new Shortening(SHORT_DETAILED);
 </script>
@@ -92,9 +100,11 @@
     </section>
   {/if}
 
-  {#if filler !== undefined && wired !== undefined && (choosable(wired).length > 0 || filler.work.length > 0)}
-    <Choosing wiring={wired} {filler} {called} />
-  {/if}
+  <div tabindex="-1" bind:this={choice}>
+    {#if filler !== undefined && wired !== undefined && (choosable(wired).length > 0 || filler.work.length > 0)}
+      <Choosing wiring={wired} {filler} {called} />
+    {/if}
+  </div>
 </Panel>
 
 <style>

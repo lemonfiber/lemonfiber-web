@@ -96,6 +96,7 @@ import {
 import type { Coded } from "./qr";
 import { gradingOf } from "./verdict";
 import { isFailedRun } from "./failed";
+import { againLines } from "./again";
 import { listed } from "./listed";
 import { posixNote, quoted } from "./machine";
 import { verbatim } from "./terms";
@@ -172,6 +173,8 @@ function lifecycleLines(report: Lifecycle): readonly string[] {
     lines.push(conditionWord(report.condition));
   }
   lines.push(...switchedLines(report, failed));
+  if (given(report.narrowed)) lines.push(report.narrowed);
+  lines.push(...againLines(report.created_again, report.rehearsed));
 
   const down = report.services
     .filter((one) => !UP.has(one.state) && !STILL_STARTING.has(one.state))
