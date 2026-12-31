@@ -1,5 +1,6 @@
 <script lang="ts">
   import Loss from "./Loss.svelte";
+  import { beyondBefore } from "../../lib/beyond";
   import { lossBefore } from "../../lib/losing";
   import Action from "../../components/Action.svelte";
   import Item from "../../components/Item.svelte";
@@ -7,6 +8,7 @@
   import type { Freshness } from "../../lib/freshness";
   import Unfinished from "./Unfinished.svelte";
   import OfflineParts from "./OfflineParts.svelte";
+  import Beyond from "./Beyond.svelte";
   import StartOffer from "./StartOffer.svelte";
   import { besideOf, tellingHere } from "../telling";
   import {
@@ -276,6 +278,7 @@
           {unanswered}
           {inflight}
           loss={lossBefore(work, one.id)}
+          beyond={beyondBefore(work, one.id)}
           {busy}
           onstart={(answered: Unanswered, given: readonly string[]) => {
             onstart(answered, given);
@@ -326,6 +329,7 @@
               }}
             />
           {/if}
+          <Beyond lines={beyondBefore(work, one.id)} />
           <Loss text={lossBefore(work, one.id)} />
           <Unfinished {told} />
         {/snippet}

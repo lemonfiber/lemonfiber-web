@@ -797,7 +797,7 @@
   "loss_title": "Outside watcher",
   "again_would": "These would be created again before they start, because a network they were on is gone or made anew: {services}. What they store stays.",
   "again_did": "These were created again before they started, because a network they were on is gone or made anew: {services}. What they store stays.",
-  "again_interrupted": "Still running, without a network since the service they run inside stopped, and interrupted by this: {services}. Without that network they could not be asked what they are doing, so it cannot be told whether anything is downloading there.",
+  "again_interrupted": "Still running, without a network since the service they run inside stopped: {services}. What they are doing is interrupted.",
   "bring_would_move": "{plugin} would take the place of the stack's own {service}, for good.",
   "bring_would_update": "{plugin} would be updated from {from} to this release's copy, for good.",
   "bring_would_stay": "{plugin} would stay as it is.",

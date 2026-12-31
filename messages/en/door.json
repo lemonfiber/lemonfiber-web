@@ -10,7 +10,7 @@
   "wayin_signin": "Sign in",
   "wayin_signing_in": "Signing in",
   "wayin_not_recognised_lead": "That name and password were not recognised.",
-  "wayin_not_recognised_prose": "Try them again. This page is not told which of the two was not recognised, and it is not told which accounts exist.",
+  "wayin_not_recognised_prose": "Check them and try again. If you are sure of both, wait a few minutes and try again, or ask whoever invited you.",
   "wayin_declined_lead": "The house would not let you in.",
   "wayin_code_title": "Use a code",
   "wayin_code_prose": "Some houses sign you in with a code instead of a password. Ask for one, and approve it on a device that is already signed in to your account.",

@@ -4,11 +4,18 @@ import Checks from "./Checks.svelte";
 import Settings from "./Settings.svelte";
 import { board } from "./Dashboard.testing";
 import { controls, restartOffered } from "./fixture";
+import { switchOffered } from "./switches";
 import { fillMade, fillOffer, filler } from "./fillings";
 import { startUnanswered } from "./installs";
 import { movedRecord, planRecord, updater } from "./lined";
 import { mender, resetMade, resetRead } from "./mended";
-import { installMade, installRead, plugger } from "./pluggings";
+import {
+  installMade,
+  installRead,
+  plugger,
+  removeRead,
+  updateRead,
+} from "./pluggings";
 import { setMade, setRead, valuer } from "./valuings";
 import { values } from "../api/values";
 import { wiring } from "../api/wirings";
@@ -52,6 +59,22 @@ const PANELS: readonly [
     },
     installRead,
     installMade,
+  ],
+  [
+    "a plugin's update",
+    (work) => {
+      settings({ plugger: { ...plugger, work: [work] } });
+    },
+    updateRead,
+    undefined,
+  ],
+  [
+    "a plugin's removal",
+    (work) => {
+      settings({ plugger: { ...plugger, work: [work] } });
+    },
+    removeRead,
+    undefined,
   ],
   [
     "a setting changed",
@@ -109,6 +132,14 @@ const PANELS: readonly [
       board({ controls: { ...controls, work: [work] } });
     },
     restartOffered,
+    undefined,
+  ],
+  [
+    "a switch",
+    (work) => {
+      board({ controls: { ...controls, work: [work] } });
+    },
+    switchOffered,
     undefined,
   ],
 ];
