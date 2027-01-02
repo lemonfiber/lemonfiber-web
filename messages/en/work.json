@@ -464,7 +464,7 @@
   "came_update_patch": "a patch",
   "came_update_untellable": "a step of unknown size",
   "came_update_step": "{service}: {from} to {to}, {jump}. {because}",
-  "came_update_one_way": "{service}: {from} to {to}, {jump}, and nothing walks it back. {because}",
+  "came_update_one_way": "{service}: {from} to {to}, {jump}. An undo does not put it back. {because}",
   "came_update_refused": "{service}: {from} to {to} is refused. {because}",
   "came_update_ended_updated": "{service} moved from {from} to {to} and is answering again.",
   "came_update_ended_unfetched": "{service} stayed on {from}: the newer image was never fetched.",
