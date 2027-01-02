@@ -36,6 +36,7 @@ export const wouldOffer: Invited = {
   linked: "not-tried",
   name: "Sam",
   rehearsed: true,
+  shared_before: false,
   signed_out: [],
   standing: "made",
   suspended: [],
@@ -74,15 +75,6 @@ export const linkAt = [
   "4b2d",
 ].join("/");
 
-/** The one address Sam's offer is turned down at. */
-export const declineAt = [
-  "http:",
-  "",
-  "lemonfiber.local:5056",
-  "decline",
-  "4b2d",
-].join("/");
-
 /** Why an offer came without a join link, in lemonfiber's words. */
 export const noJoin =
   "There is no join link, because the web interface has not been served encrypted on your network.";
@@ -94,12 +86,6 @@ export const joinable: Invited = {
   link: linkAt,
   link_until: linkUntil,
   join: joinAt,
-};
-
-/** The account made with no personal link, and where it is turned down. */
-export const declinable: Invited = {
-  ...offered,
-  decline: declineAt,
 };
 
 /** The one-time code Sam types on a television. */

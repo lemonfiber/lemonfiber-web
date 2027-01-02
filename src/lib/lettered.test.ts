@@ -65,7 +65,12 @@ describe("a command or a path in a line", () => {
       const read = { ...listing, would: { ...would, relocation } };
       expect(carries(linesOf({ kind: "restore", report: read }))).toBe(true);
       const { scope } = would.manifest;
-      const done = { from_version: "0.18.0", relocated: relocation, scope };
+      const done = {
+        from_version: "0.18.0",
+        relocated: relocation,
+        scope,
+        set_aside: [],
+      };
       const put = { ...restored, done };
       expect(carries(linesOf({ kind: "restore", report: put }))).toBe(true);
     }

@@ -7,7 +7,6 @@
  * `../api/departures` and `./house`.
  */
 import {
-  declinable,
   joinable,
   offered,
   unjoinable,
@@ -62,13 +61,6 @@ export const appLessOffer: Work = {
   ...joinableOffer,
   id: "62",
   came: { kind: "invitation", report: unjoinable },
-};
-
-/** A record of the offer made where there is no personal link. */
-export const declinableOffer: Work = {
-  ...joinableOffer,
-  id: "63",
-  came: { kind: "invitation", report: declinable },
 };
 
 /** A record of one request let through, and the household it left. */

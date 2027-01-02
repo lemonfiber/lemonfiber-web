@@ -57,6 +57,7 @@ export const restored: Restored = {
     from_version: "0.18.0",
     relocated: { now: "/mnt/media", was: "/srv/media" },
     scope: { scope: "whole_stack" },
+    set_aside: [],
   },
   would: listing.would,
 };

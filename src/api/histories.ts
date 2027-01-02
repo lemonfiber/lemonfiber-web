@@ -16,6 +16,7 @@ export const written: Change = {
   at: 1_791_400_000,
   reversal: "whole",
   alongside: 1,
+  deletes_files: false,
 };
 
 /** A fix made alongside two others, which can be put back only in part. */
@@ -28,6 +29,7 @@ export const fixed: Change = {
   alongside: 3,
   because: "The files already moved stay where they are.",
   instead: "Move them back by hand if you want them where they were.",
+  deletes_files: false,
 };
 
 /** Everything lemonfiber changed, newest first. */

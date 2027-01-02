@@ -3,11 +3,9 @@
  *
  * Each is one thing somebody else opens or types: the link the companion app
  * takes, the personal link that opens a page in any browser, a one-time code,
- * and the address to sign in at afterwards. Where there is no personal link,
- * the address that declines the offer comes last, and is said to do that alone.
- * Every one is shown exactly as the stack gave it. A link and an address are
- * also a code to scan; a one-time code is letters to type, and is never drawn
- * as one.
+ * and the address to sign in at afterwards. Every one is shown exactly as the
+ * stack gave it. A link and an address are also a code to scan; a one-time code
+ * is letters to type, and is never drawn as one.
  *
  * Whoever holds a link or the one-time code can use it, so none of them is kept
  * or written anywhere but on the screen that shows it.
@@ -71,19 +69,6 @@ function forABrowser(report: Invited): readonly Passed[] {
   ];
 }
 
-/** Where the offer is declined, where no personal link's page does it. */
-function toDecline({ link, decline }: Invited): readonly Passed[] {
-  if (said(link) || !said(decline)) return [];
-  return [
-    {
-      head: m.pass_decline(),
-      text: decline,
-      scanned: m.pass_decline_code(),
-      lines: [m.pass_decline_said()],
-    },
-  ];
-}
-
 /** The one-time code, where one was asked for. */
 function toType({ code }: Invited): readonly Passed[] {
   return said(code)
@@ -106,6 +91,5 @@ export function passedOn(report: Invited): readonly Passed[] {
         ...(said(report.caution) ? [report.caution] : []),
       ],
     },
-    ...toDecline(report),
   ];
 }

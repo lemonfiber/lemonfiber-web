@@ -21,6 +21,7 @@ export const wouldRemove: Departure = {
   rehearsed: false,
   requests: 3,
   revoked: "nothing",
+  "taken-out": "deleted",
   "watch-history":
     "Their watch history goes with the account, and cannot be got back.",
 };

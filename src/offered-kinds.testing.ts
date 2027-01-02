@@ -140,6 +140,8 @@ export const THROUGH_THE_CLIENT: Partial<Record<Kind, string>> = {
  * among the interface tiers' exceptions as not the web's.
  */
 export const ELSEWHERE_KINDS: Partial<Record<Kind, string>> = {
+  "administrator-reset":
+    "D6-R10 — another administrator's new password, drawn at random and shown once, which the command line alone answers; a page is never handed it",
   caller:
     "ARCH-R42 — who the session or key a request carried proves to be, which the web API asks the core through dispatch before it answers anything; no route serves it",
   grant:

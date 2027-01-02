@@ -6,7 +6,6 @@ import {
   letThrough,
   appLessOffer,
   codedOffer,
-  declinableOffer,
   madeOffer,
   madeRemoval,
   readOffer,
@@ -140,11 +139,6 @@ export const WhatThereIsToPassOn: Story = {
 /** An account made where the app has no link, and the page is not encrypted. */
 export const NoLinkForTheApp: Story = {
   args: { tender: { ...tender, work: [appLessOffer] } },
-};
-
-/** An account made with no personal link, so declining has an address of its own. */
-export const NoPersonalLink: Story = {
-  args: { tender: { ...tender, work: [declinableOffer] } },
 };
 
 /** What offering an account and letting a request through came to. */

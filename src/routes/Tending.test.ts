@@ -6,21 +6,13 @@ import { household } from "./house";
 import {
   appLessOffer,
   codedOffer,
-  declinableOffer,
   handedKit,
   joinableOffer,
   madeOffer,
   readOffer,
   tender,
 } from "./tended";
-import {
-  claimAt,
-  declineAt,
-  joinAt,
-  linkAt,
-  noJoin,
-  typedCode,
-} from "../api/invitations";
+import { claimAt, joinAt, linkAt, noJoin, typedCode } from "../api/invitations";
 import { servedAt as handedAt } from "../api/handoffs";
 import { drawn } from "../lib/qr";
 import type { Freshness } from "../lib/freshness";
@@ -269,9 +261,6 @@ describe("offering somebody an account", () => {
       ).toHaveAttribute("d", drawn(text).path);
     }
     expect(
-      within(asked()).queryByRole("region", { name: m.pass_decline() }),
-    ).toBeNull();
-    expect(
       within(asked()).queryByRole("region", { name: m.pass_code() }),
     ).toBeNull();
   });
@@ -283,25 +272,6 @@ describe("offering somebody an account", () => {
     );
     expect(code.getByText(typedCode)).toBeVisible();
     expect(code.queryByRole("img")).toBeNull();
-  });
-
-  it("says after the way in that the decline address only declines, and is not to be sent as the way in", () => {
-    tending({ work: [declinableOffer] });
-    const address = within(asked()).getByRole("region", {
-      name: m.pass_address(),
-    });
-    const decline = within(asked()).getByRole("region", {
-      name: m.pass_decline(),
-    });
-    expect(within(address).getByText(claimAt)).toBeVisible();
-    expect(address).toHaveTextContent("They sign in here as Sam.");
-    expect(within(decline).getByText(declineAt)).toBeVisible();
-    expect(decline).toHaveTextContent(
-      "This only declines the invitation. It is not the way in: do not send it as that.",
-    );
-    expect(address.compareDocumentPosition(decline)).toBe(
-      Node.DOCUMENT_POSITION_FOLLOWING,
-    );
   });
 
   it("gives the reason alone where there is no app link", () => {
