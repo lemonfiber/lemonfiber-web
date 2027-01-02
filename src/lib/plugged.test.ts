@@ -228,6 +228,20 @@ describe("what an install would write", () => {
     ]);
     expect(writesLines(bare)).toStrictEqual([m.plug_writes_nothing()]);
   });
+
+  it("name each adapter that writes the files of the service it fronts, that service and where", () => {
+    const adapter = "kavita-adapter";
+    const sharing = [{ adapter, upstream: "kavita", at: "/upstream/config" }];
+    const bare = { ...wouldInstall, changes: [], overrides: [], sharing };
+    expect(writesLines(bare)).toStrictEqual([
+      m.plug_writes_nothing(),
+      m.plug_shares_files({
+        adapter,
+        upstream: "kavita",
+        at: "/upstream/config",
+      }),
+    ]);
+  });
 });
 
 describe("what an install would reach", () => {
