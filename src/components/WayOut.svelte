@@ -1,5 +1,6 @@
 <script lang="ts">
   import { linesHere } from "./lines";
+  import { wholeHere } from "./whole";
   import { isCopyable } from "../lib/copyable";
   import { explainedBy, type Told } from "../lib/refused";
   import { piecesOf } from "../lib/terms";
@@ -14,6 +15,12 @@
 
   const explained = $derived(explainedBy(told));
   const Line = linesHere();
+  const wholeOf = wholeHere();
+
+  /** What the refusal holds beside that, on the operator's screens alone. */
+  const beside = $derived(
+    explained?.problem === undefined ? [] : wholeOf(explained.problem),
+  );
 </script>
 
 <!--
@@ -26,6 +33,10 @@
   selects the whole of it, without a script, which a console served without
   encryption could not use. Any other line, and every line a plugin may have
   written, is drawn as text. Where nothing was explained, nothing is drawn.
+
+  Under the ways out is what else the refusal holds: what caused it, how long to
+  wait, what each step of a run came to, and how much it matters. Only the
+  operator's screens give the words for it, so a member's draw none of it.
 
   All of it is text lemonfiber sent, and is drawn as text.
 -->
@@ -66,6 +77,13 @@
       {/each}
     </ol>
   {/if}
+  {#if beside.length > 0}
+    <ul class="beside" aria-label={m.way_out_beside()}>
+      {#each beside as one, at (at)}
+        <li>{@render line(one)}</li>
+      {/each}
+    </ul>
+  {/if}
 {/if}
 
 <style>
@@ -82,6 +100,18 @@
     font-family: var(--mono);
     font-size: var(--text-note);
     white-space: pre-wrap;
+  }
+
+  .beside {
+    display: grid;
+    gap: var(--sp-1);
+    margin: var(--sp-2) 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-note);
+    color: var(--muted);
+    max-width: 76ch;
+    overflow-wrap: anywhere;
   }
 
   .ways {

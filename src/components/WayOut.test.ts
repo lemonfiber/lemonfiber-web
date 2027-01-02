@@ -1,6 +1,8 @@
-import { render, screen, within } from "@testing-library/svelte";
+import { cleanup, render, screen, within } from "@testing-library/svelte";
+import type { Problem } from "@lemonfiber/sdk-ts";
 import { describe, expect, it } from "vitest";
 import { linesIn } from "./lines";
+import { wholeIn } from "./whole";
 import Said from "./Said.svelte";
 import WayOut from "./WayOut.svelte";
 import { vocabulary } from "../api/vocabularies";
@@ -136,4 +138,24 @@ describe("WayOut", () => {
       expect(drawn).not.toHaveClass("copy");
     },
   );
+
+  it("draws what else a refusal holds on the operator's screens, as text, and none of it on a member's", () => {
+    const problem: Problem = {
+      kind: "failed",
+      message: told.said,
+      retryAfterSeconds: 8,
+    };
+    const props = { told: { ...told, problem } };
+    const more = () => screen.queryByRole("list", { name: m.way_out_beside() });
+
+    render(WayOut, { props });
+    expect(more()).toBeNull();
+    cleanup();
+
+    render(WayOut, {
+      props,
+      context: new Map([wholeIn(() => ["<b>It waits.</b>"])]),
+    });
+    expect(more()).toHaveTextContent("<b>It waits.</b>");
+  });
 });
