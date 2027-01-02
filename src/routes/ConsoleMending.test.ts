@@ -103,6 +103,43 @@ const asked = (): HTMLElement =>
 
 const fresh = (): Asked => ({ posted: [], checked: 0 });
 
+/** The screen once what can be put right was read, its yes not given yet. */
+async function repairsOffered(): Promise<Asked> {
+  const sent = fresh();
+  opened(
+    stack(
+      [
+        { status: 200, body: enveloped("repair", offer) },
+        { status: 200, body: enveloped("repair", carried) },
+      ],
+      sent,
+    ),
+  );
+  await screen.findByText(m.action_offer_repairs());
+  await press(m.action_offer_repairs());
+  await screen.findByText(m.mending_offer_title());
+  return sent;
+}
+
+/** The screen once putting the last repair back was read and agreed to. */
+async function lastRepairPutBack(): Promise<Asked> {
+  const sent = fresh();
+  opened(
+    stack(
+      [
+        { status: 200, body: enveloped("undo", wouldPutBack) },
+        { status: 200, body: enveloped("undo", undone) },
+      ],
+      sent,
+    ),
+  );
+  await screen.findByText(m.action_undo_last());
+  await press(m.action_undo_last());
+  await screen.findByText(m.confirm_undo_title());
+  await press(m.action_undo_yes());
+  return sent;
+}
+
 describe("putting right what the checks found", () => {
   beforeEach(() => {
     globalThis.history.replaceState(undefined, "", "/checks");
@@ -126,19 +163,7 @@ describe("putting right what the checks found", () => {
   });
 
   it("puts right what was chosen, naming the offer it was read in", async () => {
-    const sent = fresh();
-    opened(
-      stack(
-        [
-          { status: 200, body: enveloped("repair", offer) },
-          { status: 200, body: enveloped("repair", carried) },
-        ],
-        sent,
-      ),
-    );
-    await screen.findByText(m.action_offer_repairs());
-    await press(m.action_offer_repairs());
-    await screen.findByText(m.mending_offer_title());
+    const sent = await repairsOffered();
 
     await press(m.mending_choose({ check: "services.health" }));
     await press(m.action_repair_chosen());
@@ -160,19 +185,7 @@ describe("putting right what the checks found", () => {
 
   // A repair carried out changes what the checks would find.
   it("asks the checks again once a repair has been carried out", async () => {
-    const sent = fresh();
-    opened(
-      stack(
-        [
-          { status: 200, body: enveloped("repair", offer) },
-          { status: 200, body: enveloped("repair", carried) },
-        ],
-        sent,
-      ),
-    );
-    await screen.findByText(m.action_offer_repairs());
-    await press(m.action_offer_repairs());
-    await screen.findByText(m.mending_offer_title());
+    const sent = await repairsOffered();
     const before = sent.checked;
 
     await press(m.mending_choose({ check: "services.health" }));
@@ -184,19 +197,7 @@ describe("putting right what the checks found", () => {
   });
 
   it("takes the offer away once it has been answered", async () => {
-    const sent = fresh();
-    opened(
-      stack(
-        [
-          { status: 200, body: enveloped("repair", offer) },
-          { status: 200, body: enveloped("repair", carried) },
-        ],
-        sent,
-      ),
-    );
-    await screen.findByText(m.action_offer_repairs());
-    await press(m.action_offer_repairs());
-    await screen.findByText(m.mending_offer_title());
+    const sent = await repairsOffered();
 
     await press(m.mending_choose({ check: "services.health" }));
     await press(m.mending_choose({ check: "services.health" }));
@@ -287,21 +288,7 @@ describe("what is asked before anything changes", () => {
   });
 
   it("puts the last repair back on a yes, and says what went back", async () => {
-    const sent = fresh();
-    opened(
-      stack(
-        [
-          { status: 200, body: enveloped("undo", wouldPutBack) },
-          { status: 200, body: enveloped("undo", undone) },
-        ],
-        sent,
-      ),
-    );
-    await screen.findByText(m.action_undo_last());
-
-    await press(m.action_undo_last());
-    await screen.findByText(m.confirm_undo_title());
-    await press(m.action_undo_yes());
+    const sent = await lastRepairPutBack();
 
     expect(sent.posted).toStrictEqual([
       {
@@ -322,20 +309,7 @@ describe("what is asked before anything changes", () => {
   });
 
   it("puts a record away when it is asked to", async () => {
-    const sent = fresh();
-    opened(
-      stack(
-        [
-          { status: 200, body: enveloped("undo", wouldPutBack) },
-          { status: 200, body: enveloped("undo", undone) },
-        ],
-        sent,
-      ),
-    );
-    await screen.findByText(m.action_undo_last());
-    await press(m.action_undo_last());
-    await screen.findByText(m.confirm_undo_title());
-    await press(m.action_undo_yes());
+    await lastRepairPutBack();
     await within(asked()).findByText(m.doing_undo_title());
 
     await press(m.action_hide_record());
