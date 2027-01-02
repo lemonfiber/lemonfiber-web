@@ -174,6 +174,10 @@ describe("when lemonfiber will not do it", () => {
           { action: "Read what it says" },
         ],
         own: true,
+        problem: expect.objectContaining({
+          message: summary,
+          told: expect.objectContaining({ code: "engine-absent" }) as unknown,
+        }) as unknown,
       },
     });
   });

@@ -1,5 +1,6 @@
 <script lang="ts">
   import WayOut from "../components/WayOut.svelte";
+  import { handWhole } from "../components/whole";
   import { onMount } from "svelte";
   import Action from "../components/Action.svelte";
   import Banner from "../components/Banner.svelte";
@@ -13,6 +14,7 @@
   import type { Reaching } from "../api/asking";
   import { pausing as waiting, type Pausing } from "../api/redeeming";
   import { entryOf } from "../lib/wizard";
+  import { besideRefusal } from "../lib/refusal-whole";
   import { refusedBy, sentenceOf } from "../lib/refused";
   import * as m from "../paraglide/messages.js";
 
@@ -26,6 +28,8 @@
   }
 
   let { reaching, onrefused, pausing = waiting }: Props = $props();
+
+  handWhole(besideRefusal);
 
   const setting = new Setting({
     reaching: () => reaching,

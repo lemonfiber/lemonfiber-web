@@ -23,6 +23,8 @@ export interface Refused {
   readonly detail?: string | undefined;
   /** Everything that can be done about it, most likely first. */
   readonly remedies: readonly Remedy[];
+  /** The refusal whole, as it arrived, where it holds more than is said here. */
+  readonly problem?: Problem;
   /** Why lemonfiber refused, as the contract codes it, where it does. */
   readonly code?: RefusalCode;
   /** Whether lemonfiber itself wrote every way out, and no plugin any. */
@@ -35,7 +37,15 @@ export type Told = string | Refused;
 /** What a problem says, with whatever it explained beside its sentence. */
 export function refusedBy(problem: Problem): Told {
   const { message, meaning, detail, remedies, code } = problem;
-  if (meaning === undefined && detail === undefined && remedies === undefined) {
+  const holds = [problem.told, problem.retryAfterSeconds].some(
+    (one) => one !== undefined,
+  );
+  if (
+    !holds &&
+    meaning === undefined &&
+    detail === undefined &&
+    remedies === undefined
+  ) {
     return message;
   }
   return {
@@ -44,6 +54,7 @@ export function refusedBy(problem: Problem): Told {
     detail,
     remedies: remedies ?? [],
     own: true,
+    ...(holds ? { problem } : {}),
     ...(code === undefined ? {} : { code }),
   };
 }
