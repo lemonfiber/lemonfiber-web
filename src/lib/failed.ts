@@ -64,6 +64,7 @@ export function isUnrun(
 /** How far short a start, stop, switch, restart or fetch fell. */
 function shortRun(report: Of<"lifecycle">): Failure | undefined {
   if (isFailedRun(report)) return "whole";
+  if (any(report.down)) return "part";
   return ranCommand(report) && (any(report.unclaimed) || any(report.unstopped))
     ? "part"
     : undefined;

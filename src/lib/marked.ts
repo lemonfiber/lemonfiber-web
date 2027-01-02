@@ -8,6 +8,7 @@
  * as that: never as one where every proof held.
  */
 import type { Stack } from "./wire";
+import { wroteLines } from "./fallen";
 import { verdictLine } from "./proving";
 import { said } from "./said";
 import * as m from "../paraglide/messages.js";
@@ -83,6 +84,7 @@ export function markLines(
         m.marked_proof({ proof: proof.proof, of: proof.of }),
         proof.establishes,
         verdictLine(proof.proof, proof.came_to),
+        ...wroteLines(proof.of, proof.said),
       );
     }
   }

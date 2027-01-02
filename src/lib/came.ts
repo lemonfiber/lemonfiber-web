@@ -34,6 +34,7 @@
  * through unchanged. The words around them live in `messages/`.
  */
 import type { ByKind } from "@lemonfiber/sdk-ts";
+import { fallenLines } from "./fallen";
 import { keptLines, type Kept } from "./kept";
 import { retunedLines, type Retuned } from "./tuned";
 import { configLines, type Configured } from "./configured";
@@ -177,11 +178,14 @@ function lifecycleLines(report: Lifecycle): readonly string[] {
   if (given(report.narrowed)) lines.push(report.narrowed);
   lines.push(...againLines(report.created_again, report.rehearsed));
 
-  const down = report.services
+  const fallen = new Set((report.down ?? []).map((one) => one.service));
+  const others = report.services.filter((one) => !fallen.has(one.id));
+  lines.push(...fallenLines(report.down));
+  const down = others
     .filter((one) => !UP.has(one.state) && !STILL_STARTING.has(one.state))
     .map((one) => one.name);
   if (down.length > 0) lines.push(m.came_not_up({ names: listed(down) }));
-  const starting = report.services
+  const starting = others
     .filter((one) => STILL_STARTING.has(one.state))
     .map((one) => one.name);
   if (starting.length > 0) {
