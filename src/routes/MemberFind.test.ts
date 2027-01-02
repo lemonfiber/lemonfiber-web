@@ -8,6 +8,7 @@ import { kitsId, yours } from "./mine";
 import { everythingInView } from "../lib/gallery.testing";
 import { here, nobody, signedIn, type Said } from "./Member.testing";
 import * as m from "../paraglide/messages.js";
+import { askingToTell } from "../lib/untold";
 
 /** What an ask carries, as far as these suites read it. */
 interface Body {
@@ -228,7 +229,7 @@ describe("a household member asking for something", () => {
     await search("dune");
     const card = await askedFor("Dune");
     expect(await within(card).findByRole("alert")).toHaveTextContent(
-      m.found_ask_unanswered(),
+      askingToTell(m.found_ask_unanswered()),
     );
     expect(asks(sent)).toHaveLength(2);
 
@@ -444,7 +445,9 @@ describe("a household member asking for something", () => {
     );
     signedIn(sending);
     await search("dune");
-    expect(await screen.findByText(m.found_unread())).toBeInTheDocument();
+    expect(
+      await screen.findByText(askingToTell(m.found_unread())),
+    ).toBeInTheDocument();
     silent = false;
     await userEvent.click(
       screen.getByRole("button", { name: m.action_try_again() }),

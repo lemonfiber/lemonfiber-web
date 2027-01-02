@@ -73,7 +73,8 @@ function changeLine(change: PluginChange): string {
 
 /**
  * What an install would write, line by line: every change in the order it is
- * made, and every bundled setting it changes and why. What it changes about who
+ * made, every bundled setting it changes and why, and each of its services that
+ * writes the files of another as it runs. What it changes about who
  * fills what is told in `./leads`.
  */
 export function writesLines(install: PluginInstall): readonly string[] {
@@ -85,5 +86,8 @@ export function writesLines(install: PluginInstall): readonly string[] {
     lines.push(m.plug_overrides({ setting: one.setting, why: one.why }));
   }
   if (lines.length === 0) lines.push(m.plug_writes_nothing());
+  for (const { adapter, upstream, at } of install.sharing) {
+    lines.push(m.plug_shares_files({ adapter, upstream, at: verbatim(at) }));
+  }
   return lines;
 }

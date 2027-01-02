@@ -7,6 +7,7 @@
   import type { Admitting, SigningIn } from "../api/admitting";
   import type { Pausing } from "../api/redeeming";
   import type { Parting } from "../api/signingout";
+  import { askingToTell } from "../lib/untold";
   import * as m from "../paraglide/messages.js";
 
   interface Props {
@@ -113,7 +114,10 @@
         unrecognised = true;
         return;
       case "declined":
-        turned = came.said;
+        turned =
+          came.unheard === true && who !== ""
+            ? askingToTell(came.said)
+            : came.said;
     }
   }
 </script>

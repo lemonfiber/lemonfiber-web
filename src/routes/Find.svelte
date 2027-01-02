@@ -8,7 +8,8 @@
   import Poster from "../components/Poster.svelte";
   import Skeleton from "../components/Skeleton.svelte";
   import Value from "../components/Value.svelte";
-  import { saidNo, type Heard } from "../api/member";
+  import type { Heard } from "../api/member";
+  import { whyNothing } from "../lib/untold";
   import {
     captionOfFound,
     keyOf,
@@ -121,7 +122,7 @@
 
   /** What is said where a page went unread. */
   const unsaid = $derived(
-    unread === undefined ? undefined : (saidNo(unread) ?? m.found_unread()),
+    unread === undefined ? undefined : whyNothing(unread, m.found_unread()),
   );
 </script>
 

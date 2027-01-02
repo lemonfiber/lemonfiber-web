@@ -6,6 +6,7 @@ import type { Coded, SigningIn } from "../api/admitting";
 import { codeAsked, stillWaiting } from "../api/signings";
 import { clockOf } from "../lib/instant";
 import * as m from "../paraglide/messages.js";
+import { askingToTell } from "../lib/untold";
 
 /** Built rather than written, so no scanner reads it as a real one. */
 const session = ["a", "session", "secret"].join("-");
@@ -98,6 +99,18 @@ describe("signing in by a code at the door", () => {
     expect(
       screen.getByRole("button", { name: m.wayin_code_again() }),
     ).toBeVisible();
+  });
+
+  it("asks them to tell the operator where nothing was heard, before a code and while one waits", async () => {
+    const said = "lemonfiber is not answering.";
+    const silent: Coded = { at: "declined", said, unheard: true };
+    opened(answering(silent, waitingOn(codeAsked), silent));
+
+    await askFor(m.wayin_code_ask());
+    expect(await screen.findByText(askingToTell(said))).toBeVisible();
+
+    await askFor(m.wayin_code_again());
+    expect(await screen.findByText(askingToTell(said))).toBeVisible();
   });
 
   it("puts a code away that lapsed while it was shown, in lemonfiber's words", async () => {

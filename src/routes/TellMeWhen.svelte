@@ -4,7 +4,8 @@
   import Panel from "../components/Panel.svelte";
   import Skeleton from "../components/Skeleton.svelte";
   import Value from "../components/Value.svelte";
-  import { saidNo, type Heard } from "../api/member";
+  import type { Heard } from "../api/member";
+  import { whyNothing } from "../lib/untold";
   import type { Freshness } from "../lib/freshness";
   import { phoneOf, type Telling } from "../lib/telling";
   import type { Choosing, Device } from "./hearing.svelte";
@@ -28,7 +29,7 @@
   const unchosen = $derived(
     choosing === undefined || choosing === "sending"
       ? undefined
-      : (saidNo(choosing) ?? m.member_tell_unchosen()),
+      : whyNothing(choosing, m.member_tell_unchosen()),
   );
 </script>
 
@@ -81,14 +82,14 @@
         />
       </div>
       {#if device.at === "unchosen"}
-        <Value
-          state="unknown"
-          absent={device.said ?? m.member_tell_unchosen()}
-        />
+        <Value state="unknown" absent={device.said} />
       {/if}
     {/if}
   {:else}
-    <Value state="unknown" absent={saidNo(telling) ?? m.member_tell_unread()} />
+    <Value
+      state="unknown"
+      absent={whyNothing(telling, m.member_tell_unread())}
+    />
   {/if}
 </Panel>
 

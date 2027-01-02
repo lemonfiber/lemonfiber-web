@@ -13,7 +13,7 @@
  * can be chosen again.
  */
 import type { Arguments } from "../api/acting";
-import { sameDoing, type Asker, type Family } from "./asker";
+import { sameDoing, type Asker, type Family, type Stopper } from "./asker";
 import type { Came } from "./came";
 import type { Wiring } from "./wiring";
 import type { Filling, Requested, Work } from "./work";
@@ -76,6 +76,10 @@ export interface Offered extends Choice {
   readonly id: string;
   /** The name the offer gave itself, which the yes carries. */
   readonly offer: string;
+  /** Each service it takes out of its form, stopped for good. */
+  readonly stops: readonly string[];
+  /** Each other service it stops and starts again. */
+  readonly restarts: readonly string[];
 }
 
 /**
@@ -96,6 +100,8 @@ export function standingFill(work: readonly Work[]): Offered | undefined {
     service: now,
     reason: why === undefined || why === null || why === "" ? undefined : why,
     offer: report.agreement,
+    stops: report.substitution.stops,
+    restarts: report.restarts ?? [],
   };
 }
 
@@ -139,4 +145,4 @@ export function choosable(wiring: Wiring): readonly Choosable[] {
  * Everything the wiring panel is given to act with, and what pressing its
  * controls asks for.
  */
-export type Filler = Asker<Fill>;
+export type Filler = Asker<Fill> & Stopper;

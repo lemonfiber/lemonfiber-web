@@ -14,6 +14,7 @@ import {
   type InFlightOf,
   type Interrupted,
 } from "./inflight";
+import { standingFill, type Offered as Fill } from "./filling";
 import { unansweredStart } from "./offline";
 import { standingPlug, type Offered } from "./plugging";
 import { offeredStop, type Offered as Stop } from "./restarting";
@@ -36,6 +37,16 @@ export function stopsOfPlug(offered: Offered): readonly string[] {
   }
 }
 
+/** What a choice read stops: the service it replaces, and each other that starts again. */
+export function stopsOfFill(offered: Fill): readonly string[] {
+  return [...new Set([...offered.stops, ...offered.restarts])];
+}
+
+/** What becomes of what a choice stops: a service it replaces stays off. */
+export function afterFill(offered: Fill): After {
+  return offered.stops.length > 0 ? "off" : "back";
+}
+
 /** Every service agreeing to what a record offers stops, where it offers anything. */
 export function stopsOf(work: Work): readonly string[] {
   const stop = offeredStop(work);
@@ -44,6 +55,8 @@ export function stopsOf(work: Work): readonly string[] {
   }
   const start = unansweredStart(work);
   if (start !== undefined) return start.restarts;
+  const fill = standingFill([work]);
+  if (fill !== undefined) return stopsOfFill(fill);
   const plug = standingPlug([work]);
   return plug === undefined ? [] : stopsOfPlug(plug);
 }

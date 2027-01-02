@@ -6,7 +6,7 @@
  * field is one the contract has.
  */
 import type { Reading } from "@lemonfiber/sdk-ts";
-import type { InFlight, InFlightOf, Unfinished } from "../lib/inflight";
+import type { InFlight, InFlightOf, Unfinished, Unread } from "../lib/inflight";
 
 /** A series coming down over Usenet. */
 export const expanse: Unfinished = {
@@ -28,6 +28,13 @@ export const twoComing: InFlight = { downloads: [expanse, arrival] };
 /** Nothing a stop would interrupt. */
 export const nothingComing: InFlight = { downloads: [] };
 
+/** A client that was asked what it is downloading and did not answer. */
+export const silentClient: Unread = {
+  service: "sabnzbd",
+  protocol: "usenet",
+  because: "silent",
+};
+
 /** A stack that names nothing still coming down, whatever is asked about. */
 export const quietStack: InFlightOf = () => ({
   ok: true,
@@ -36,6 +43,12 @@ export const quietStack: InFlightOf = () => ({
 
 /** Two downloads still coming down, as the stack answered. */
 export const coming: Reading<InFlight> = { ok: true, value: twoComing };
+
+/** One download coming down, beside a client that did not answer. */
+export const comingBesideSilence: Reading<InFlight> = {
+  ok: true,
+  value: { downloads: [arrival], unread: [silentClient] },
+};
 
 /** A stack that could not be asked what is still coming down. */
 export const unreachable: Reading<InFlight> = {

@@ -11,6 +11,7 @@
  * What lemonfiber writes into a report is its own and is passed through
  * unchanged. The words around it live in `messages/`.
  */
+import { unreadLine } from "./inflight";
 import type { ByKind } from "@lemonfiber/sdk-ts";
 import { broughtLines, stoppedLines } from "./bringing";
 import { listed } from "./listed";
@@ -130,9 +131,13 @@ export function updateLines(report: Updated): readonly string[] {
   if (report.in_flight.length > 0) {
     lines.push(m.came_update_in_flight({ names: listed(report.in_flight) }));
   }
+  lines.push(...(report.in_flight_unread ?? []).map(unreadLine));
   const interrupted = report.interrupted ?? [];
   if (interrupted.length > 0) {
     lines.push(m.came_update_interrupted({ names: listed(interrupted) }));
+  }
+  for (const { service } of report.interrupted_unread ?? []) {
+    lines.push(m.came_update_interrupted_unread({ service }));
   }
   if (report.held !== undefined && report.held.length > 0) {
     lines.push(m.came_update_held({ names: listed(report.held) }));

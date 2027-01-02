@@ -162,7 +162,11 @@ describe("handing over a credential at the door", () => {
       { password },
     );
 
-    expect(got).toEqual({ at: "declined", said: unreachable().message });
+    expect(got).toEqual({
+      at: "declined",
+      said: unreachable().message,
+      unheard: true,
+    });
   });
 
   // A page from whatever stands between this page and lemonfiber is not
@@ -172,7 +176,21 @@ describe("handing over a credential at the door", () => {
       password,
     });
 
-    expect(got.at).toBe("declined");
+    expect(got).toMatchObject({ at: "declined", unheard: true });
+  });
+
+  it("tells a fault lemonfiber gave a sentence for from one nothing of its answered", async () => {
+    const said = "This isn't working right now.";
+    const named = await admitting(
+      arriving(answering(500, refusedAs("CODE_NOT_WAITING", said))),
+      { password },
+    );
+    const between = await admitting(arriving(answering(502, proxyPage)), {
+      password,
+    });
+
+    expect(named).toEqual({ at: "declined", said });
+    expect(between).toMatchObject({ at: "declined", unheard: true });
   });
 
   // The generated types are what know which payload goes with which kind, and a
@@ -262,7 +280,11 @@ describe("signing in by a code at the door", () => {
       arriving(() => Promise.reject(new Error("no route"))),
     );
 
-    expect(got).toEqual({ at: "declined", said: unreachable().message });
+    expect(got).toEqual({
+      at: "declined",
+      said: unreachable().message,
+      unheard: true,
+    });
   });
 
   it("refuses a body that is neither kind", async () => {

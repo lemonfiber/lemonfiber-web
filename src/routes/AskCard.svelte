@@ -5,6 +5,7 @@
   import Stalled from "./Stalled.svelte";
   import type { Obstacle } from "../lib/obstacle";
   import { saidNo, type Heard } from "../api/member";
+  import { askingToTell, whyNothing } from "../lib/untold";
   import {
     captionOfFound,
     mayAsk,
@@ -118,7 +119,9 @@
         <p class="reply">{rehearsal.value.said}</p>
         <Stalled obstacle={stalled} />
         {#if lost}
-          <p class="reply" role="alert">{m.found_ask_unanswered()}</p>
+          <p class="reply" role="alert">
+            {askingToTell(m.found_ask_unanswered())}
+          </p>
         {/if}
         <Action
           label={sending
@@ -133,7 +136,7 @@
       {:else}
         <Value
           state="unknown"
-          absent={saidNo(rehearsal) ?? m.found_rehearsal_unread()}
+          absent={whyNothing(rehearsal, m.found_rehearsal_unread())}
         />
         <div class="again">
           <Action label={m.action_try_again()} onclick={onrehearse} />

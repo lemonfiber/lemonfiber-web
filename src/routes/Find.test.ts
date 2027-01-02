@@ -18,6 +18,7 @@ import { everythingInView } from "../lib/gallery.testing";
 import { kitsKinds } from "../api/hearings";
 import { choicesOf, type Asking } from "../lib/kinds";
 import * as m from "../paraglide/messages.js";
+import { askingToTell } from "../lib/untold";
 
 const fresh: Freshness = { kind: "never" };
 
@@ -151,7 +152,9 @@ describe("asking for something, before a search", () => {
 
   it("says a search that could not be made is not one that found nothing, with a way to ask again", async () => {
     const on = drawn({ unread: { at: "unanswered", problem: unreachable() } });
-    expect(screen.getByText(m.found_unread())).toBeInTheDocument();
+    expect(
+      screen.getByText(askingToTell(m.found_unread())),
+    ).toBeInTheDocument();
     await userEvent.click(
       screen.getByRole("button", { name: m.action_try_again() }),
     );

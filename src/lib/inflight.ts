@@ -16,6 +16,9 @@ export type InFlight = ByKind["in-flight"]["data"];
 /** One download a stop would interrupt. */
 export type Unfinished = InFlight["downloads"][number];
 
+/** One download client that did not say what it is downloading. */
+export type Unread = NonNullable<InFlight["unread"]>[number];
+
 /**
  * What an act would stop: the forms it names, narrowed to the services it
  * names where it names some, or the whole stack where it names neither.
@@ -70,6 +73,8 @@ export interface Interrupted {
   readonly said: string | undefined;
   /** Each download, in the order the stack names them. */
   readonly downloads: readonly Unfinished[];
+  /** Each client that did not say what it is downloading, a line each. */
+  readonly unread: readonly string[];
   /** Whether the stack has answered or failed to, so the act may be agreed to. */
   readonly ready: boolean;
   /** Whether letting the downloads finish first is offered beside going ahead. */
@@ -80,6 +85,7 @@ export interface Interrupted {
 export const interruptsNothing: Interrupted = {
   said: undefined,
   downloads: [],
+  unread: [],
   ready: true,
   finishing: false,
 };
@@ -94,6 +100,32 @@ export function protocolWord(protocol: Unfinished["protocol"]): string {
     default:
       return m.inflight_other();
   }
+}
+
+/** One client that did not say what it is downloading: why, and that nobody can tell. */
+export function unreadLine({ service, because }: Unread): string {
+  switch (because) {
+    case "silent":
+      return m.inflight_unread_silent({ service });
+    case "refused":
+      return m.inflight_unread_refused({ service });
+    case "unasked":
+      return m.inflight_unread_unasked({ service });
+    default:
+      return m.inflight_unread_other({ service });
+  }
+}
+
+/** What is said where letting what is still coming down finish first is offered. */
+function choiceWord(downloads: readonly Unfinished[]): string {
+  return downloads.length === 0
+    ? m.inflight_unread_choose()
+    : m.inflight_choose();
+}
+
+/** What is said where the act interrupts it, whatever it is. */
+function cutOffWord(downloads: readonly Unfinished[], after: After): string {
+  return downloads.length === 0 ? m.inflight_unread() : interruptedWord(after);
 }
 
 /** One download, in a sentence. */
@@ -128,11 +160,12 @@ export function interruptedBy(
       finishing: waits,
     };
   }
-  const { downloads } = reading.value;
-  if (downloads.length === 0) return interruptsNothing;
+  const { downloads, unread = [] } = reading.value;
+  if (downloads.length + unread.length === 0) return interruptsNothing;
   return {
-    said: waits ? m.inflight_choose() : interruptedWord(after),
+    said: waits ? choiceWord(downloads) : cutOffWord(downloads, after),
     downloads,
+    unread: unread.map(unreadLine),
     ready: true,
     finishing: waits,
   };

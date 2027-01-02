@@ -31,6 +31,7 @@ import {
   type Said,
 } from "./Member.testing";
 import * as m from "../paraglide/messages.js";
+import { askingToTell } from "../lib/untold";
 
 /** What lemonfiber says to a member at a door that is not theirs. */
 const notYours = "This is not something this account may ask for.";
@@ -257,7 +258,7 @@ describe("what the household holds, for the member signed in", () => {
     await room(nameOfRoom("held"));
 
     expect(
-      await screen.findByText(m.member_shelf_unread()),
+      await screen.findByText(askingToTell(m.member_shelf_unread())),
     ).toBeInTheDocument();
     expect(screen.queryByText("Arrival", read)).toBeNull();
   });
@@ -443,7 +444,7 @@ describe("one title, opened over the shelf", () => {
     await opening();
     const card = await screen.findByRole("dialog", { name: "Arrival" });
     expect(
-      await within(card).findByText(m.member_title_unread()),
+      await within(card).findByText(askingToTell(m.member_title_unread())),
     ).toBeInTheDocument();
 
     answering_ = true;
@@ -497,7 +498,7 @@ describe("one title, opened over the shelf", () => {
     await opening();
     const again = await screen.findByRole("dialog", { name: "Arrival" });
     expect(
-      await within(again).findByText(m.member_title_unread()),
+      await within(again).findByText(askingToTell(m.member_title_unread())),
     ).toBeInTheDocument();
 
     settle?.(replying(200, enveloped("title", arrival)));
@@ -506,7 +507,7 @@ describe("one title, opened over the shelf", () => {
     await tick();
 
     expect(
-      within(again).getByText(m.member_title_unread()),
+      within(again).getByText(askingToTell(m.member_title_unread())),
     ).toBeInTheDocument();
     expect(screen.queryByText(arrival.title?.overview ?? "")).toBeNull();
   });
@@ -529,7 +530,7 @@ describe("while lemonfiber is not answering", () => {
     await room(nameOfRoom("asked"));
 
     expect(
-      await screen.findByText(m.member_unanswered_prose()),
+      await screen.findByText(askingToTell(m.member_unanswered_prose())),
     ).toBeInTheDocument();
     expect(screen.getByText("Andor")).toBeInTheDocument();
     expect(
@@ -538,6 +539,29 @@ describe("while lemonfiber is not answering", () => {
       ),
     ).toBeInTheDocument();
     expect(screen.getByText(m.member_asking_declined())).toBeInTheDocument();
+  });
+
+  it.each([
+    "This isn't working right now, and whoever runs the house has been told.",
+    "This isn't working right now, and whoever runs the house doesn't know yet, so please tell them.",
+  ])("says who was told in lemonfiber's words alone: %s", async (said) => {
+    signedIn(
+      answering((url) =>
+        url.pathname === "/api/requests" || url.pathname === "/api/held"
+          ? { status: 500, body: refusedAs("NOTHING_LEFT", said) }
+          : answers()(url),
+      ),
+    );
+    expect(await screen.findByText(said)).toBeInTheDocument();
+    expect(
+      screen.queryByText(askingToTell(m.member_asking_declined())),
+    ).toBeNull();
+
+    await room(nameOfRoom("held"));
+    for (const name of [m.member_shelf_title(), m.member_watch_title()]) {
+      const panel = await screen.findByRole("region", { name });
+      expect(await within(panel).findByText(said)).toBeInTheDocument();
+    }
   });
 
   it("asks again when asked to, and says nothing more about it once answered", async () => {
@@ -564,7 +588,7 @@ describe("while lemonfiber is not answering", () => {
     await room(nameOfRoom("held"));
 
     expect(
-      await screen.findByText(m.member_watch_unread()),
+      await screen.findByText(askingToTell(m.member_watch_unread())),
     ).toBeInTheDocument();
     expect(screen.queryByText(m.member_watch_both())).toBeNull();
   });

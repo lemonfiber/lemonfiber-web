@@ -7,6 +7,7 @@ import { Live } from "./live.svelte";
 import { fetching } from "./Member.testing";
 import { clock, kept } from "./playing.testing";
 import * as m from "../paraglide/messages.js";
+import { askingToTell } from "../lib/untold";
 
 /** One reply, or a request that never arrives. */
 type Said = { status: number; body: string } | "nothing";
@@ -169,7 +170,7 @@ describe("watching one live TV channel in this browser", () => {
     await live.watch("c1", "News");
     expect(live.screen).toMatchObject({
       at: "declined",
-      said: m.member_live_unasked(),
+      said: askingToTell(m.member_live_unasked()),
     });
   });
 
@@ -211,7 +212,7 @@ describe("watching one live TV channel in this browser", () => {
     await settled();
     expect(live.screen).toMatchObject({
       at: "declined",
-      said: m.member_live_unasked(),
+      said: askingToTell(m.member_live_unasked()),
     });
   });
 

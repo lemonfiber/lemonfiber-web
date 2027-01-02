@@ -13,6 +13,7 @@
   "plug_writes_upstream": "Writes {path}, what one of its services signs in to the service behind it with, readable by its owner alone, its values never shown.",
   "plug_writes_other": "Changes {path} in a way this page has no word for.",
   "plug_overrides": "Changes the bundled setting {setting}: {why}",
+  "plug_shares_files": "While it runs, {adapter} can read and change every file {upstream} keeps its configuration in, at {at}.",
   "plug_writes_nothing": "Writes nothing to this machine.",
   "plug_taking": "{service} takes the {shape} shape, written for it beside what every plugin's service gets.",
   "plug_taking_grants": "{service} is given the kernel capabilities {grants}.",

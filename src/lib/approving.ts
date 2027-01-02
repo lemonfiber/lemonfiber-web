@@ -4,11 +4,13 @@
  * sentence where it turned the code down, or that it could not be asked.
  */
 import type { ByKind } from "@lemonfiber/sdk-ts";
-import { saidNo, type Answer } from "../api/member";
+import type { Answer } from "../api/member";
+import { whyNothing } from "./untold";
 import * as m from "../paraglide/messages.js";
 
 /** What to tell the member letting a device in came to. */
 export function approvalSaid(came: Answer<ByKind["approval"]["data"]>): string {
-  if (came.at !== "answered") return saidNo(came) ?? m.member_device_unasked();
+  if (came.at !== "answered")
+    return whyNothing(came, m.member_device_unasked());
   return came.value.approved ? m.member_device_in() : m.member_device_not_in();
 }

@@ -5,7 +5,8 @@
  * or that it could not be passed on.
  */
 import type { ByKind } from "@lemonfiber/sdk-ts";
-import { saidNo, type Answer } from "../api/member";
+import type { Answer } from "../api/member";
+import { whyNothing } from "./untold";
 import * as m from "../paraglide/messages.js";
 
 /** What to tell the member a flag came to. */
@@ -13,7 +14,7 @@ export function flagSaid(
   came: Answer<ByKind["subtitle-flag"]["data"]>,
 ): string {
   if (came.at !== "answered")
-    return saidNo(came) ?? m.member_subtitle_unasked();
+    return whyNothing(came, m.member_subtitle_unasked());
   switch (came.value.flagged) {
     case "looking":
       return m.member_subtitle_looking();

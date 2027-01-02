@@ -11,6 +11,7 @@ import {
 } from "../api/admitting";
 import { codeAsked } from "../api/signings";
 import * as m from "../paraglide/messages.js";
+import { askingToTell } from "../lib/untold";
 
 /** Built rather than written, so no scanner reads it as a real one. */
 const key = ["a", "run", "key"].join("-");
@@ -250,6 +251,19 @@ describe("handing over a password", () => {
     await signIn(password);
 
     expect(await screen.findByRole("alert")).toHaveTextContent(said);
+  });
+
+  it("asks somebody who gave a name to tell the operator where nothing was heard, and not the operator themselves", async () => {
+    const said = "lemonfiber is not answering.";
+    const silent = answering({ at: "declined", said, unheard: true });
+    const { unmount } = render(Unlock, { onopen: vi.fn(), onsignin: silent });
+    await signIn(password, "Kit");
+    expect(await screen.findByText(askingToTell(said))).toBeVisible();
+    unmount();
+
+    render(Unlock, { onopen: vi.fn(), onsignin: silent });
+    await signIn(password);
+    expect(await screen.findByText(said)).toBeVisible();
   });
 
   it("drops a refusal the next attempt has not earned", async () => {
