@@ -116,14 +116,16 @@ export function unreadLine({ service, because }: Unread): string {
   }
 }
 
-/** What is said above the downloads an act interrupts. */
-function downWord(waits: boolean, after: After): string {
-  return waits ? m.inflight_choose() : interruptedWord(after);
+/** What is said where letting what is still coming down finish first is offered. */
+function choiceWord(downloads: readonly Unfinished[]): string {
+  return downloads.length === 0
+    ? m.inflight_unread_choose()
+    : m.inflight_choose();
 }
 
-/** What is said above the clients that did not answer, where no download is known. */
-function unreadWord(waits: boolean): string {
-  return waits ? m.inflight_unread_choose() : m.inflight_unread();
+/** What is said where the act interrupts it, whatever it is. */
+function cutOffWord(downloads: readonly Unfinished[], after: After): string {
+  return downloads.length === 0 ? m.inflight_unread() : interruptedWord(after);
 }
 
 /** One download, in a sentence. */
@@ -161,7 +163,7 @@ export function interruptedBy(
   const { downloads, unread = [] } = reading.value;
   if (downloads.length + unread.length === 0) return interruptsNothing;
   return {
-    said: downloads.length === 0 ? unreadWord(waits) : downWord(waits, after),
+    said: waits ? choiceWord(downloads) : cutOffWord(downloads, after),
     downloads,
     unread: unread.map(unreadLine),
     ready: true,
