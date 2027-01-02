@@ -18,6 +18,7 @@ import {
   wouldInstallYours,
   wouldInstall,
   wouldUpdate,
+  wouldUpdateData,
 } from "../api/plugs";
 import { readProve, readRun } from "../api/proofs";
 import type { Plugger } from "../lib/plugging";
@@ -114,7 +115,7 @@ export const updateRead: Work = {
       ...readInstall,
       agreement: "plugin-update:5d20",
       install: null,
-      update: wouldUpdate,
+      update: wouldUpdateData,
     },
   },
 };

@@ -344,6 +344,33 @@ export const wouldUpdate: PluginUpdate = {
   reshipped: [],
 };
 
+/** Updating the fetcher, with one service whose data goes back and one whose data does not. */
+export const wouldUpdateData: PluginUpdate = {
+  ...wouldUpdate,
+  steps: [
+    {
+      service: "subfetch",
+      current: "1.4.0",
+      target: "1.5.0",
+      jump: "minor",
+      irreversible: false,
+      refused: false,
+      because:
+        "1.5.0 may migrate its state on first start, so 1.4.0 is kept with its data for 30 days at most: undoing the update in that time puts both back as they were just before it, and sets aside what was stored since",
+    },
+    {
+      service: "subfetch-index",
+      current: "7.1",
+      target: "8.0",
+      jump: "major",
+      irreversible: true,
+      refused: false,
+      because:
+        "8.0 may migrate its state on first start, and no earlier version of a plugin is kept, as you set it: only restoring the backup made before anything opens it leads back to 7.1",
+    },
+  ],
+};
+
 /** What removing the fetcher would come to. */
 export const wouldRemove: PluginRemoval = {
   plugin: "subtitle-fetch",
