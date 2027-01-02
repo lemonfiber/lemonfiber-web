@@ -13,6 +13,7 @@
  * setting's value or a service's name, is its own and is passed through
  * unchanged. The words around them live in `messages/`.
  */
+import { unreadLine } from "./inflight";
 import type { ByKind } from "@lemonfiber/sdk-ts";
 import { listed } from "./listed";
 import { given } from "./readout";
@@ -95,6 +96,7 @@ function findingLines(findings: Findings): readonly string[] {
       }),
     );
   }
+  lines.push(...(findings.active_unread ?? []).map(unreadLine));
   const { edited } = findings;
   if (edited !== undefined && edited !== null) {
     lines.push(

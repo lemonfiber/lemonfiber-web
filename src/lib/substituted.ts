@@ -59,6 +59,13 @@ function partsLines(report: Substituted): readonly string[] {
       done ? m.fill_stopped({ services }) : m.fill_stops({ services }),
     );
   }
+  const restarts = report.restarts ?? [];
+  if (restarts.length > 0) {
+    const services = listed(restarts);
+    lines.push(
+      done ? m.fill_restarted({ services }) : m.fill_restarts({ services }),
+    );
+  }
   lines.push(...againLines(report.created_again, !done));
   for (const one of report.unran ?? []) {
     lines.push(m.fill_unran({ service: one.service, because: one.because }));

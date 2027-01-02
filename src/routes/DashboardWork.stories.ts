@@ -13,6 +13,7 @@ import {
   stopped,
   wouldNot,
 } from "./fixture";
+import { comingBesideSilence } from "../api/inflights";
 import type { Ending } from "../api/redeeming";
 import type { Work } from "../lib/work";
 
@@ -50,6 +51,17 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+/** A stop where one download client did not answer: it is named beside what is coming down. */
+export const StopOverASilentClient: Story = {
+  args: {
+    controls: {
+      ...controls,
+      confirming: "down",
+      inflight: () => comingBesideSilence,
+    },
+  },
+};
 
 /**
  * Work the runtime is holding. The reply named it and said nothing else: the

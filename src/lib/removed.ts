@@ -12,6 +12,7 @@
  * What lemonfiber writes into a report is its own and is passed through
  * unchanged. The words around it live in `messages/`.
  */
+import { unreadLine } from "./inflight";
 import type { ByKind } from "@lemonfiber/sdk-ts";
 import { bytes } from "./figures";
 import { given } from "./readout";
@@ -140,6 +141,7 @@ export function uninstallLines(report: Uninstalled): readonly string[] {
       }),
     );
   }
+  lines.push(...(manifest.coming_unread ?? []).map(unreadLine));
   for (const one of manifest.foreign) {
     lines.push(
       m.remove_foreign({

@@ -11,6 +11,7 @@ import {
   runRead,
   updateRead,
 } from "./pluggings";
+import { fillOffer, wouldFill } from "./fillings";
 import { startCame, startUnanswered, unansweredReport } from "./installs";
 import { finished, restartOffered } from "./fixture";
 import type { Work } from "../lib/work";
@@ -43,6 +44,21 @@ const switching: Work =
       }
     : restartOffered;
 
+/** A choice of a filler read, with what it stops and starts again. */
+const choosing = (stops: string[], restarts: string[]): Work => ({
+  ...fillOffer,
+  at: "done",
+  job: undefined,
+  came: {
+    kind: "substitution",
+    report: {
+      ...wouldFill,
+      substitution: { ...wouldFill.substitution, stops },
+      restarts,
+    },
+  },
+});
+
 describe("what agreeing to an offer stops", () => {
   it.each<[string, Work, readonly string[]]>([
     ["a restart, what it restarts", restartOffered, ["gluetun", "sonarr"]],
@@ -56,6 +72,12 @@ describe("what agreeing to an offer stops", () => {
       startCame({ ...unansweredReport, restarts: ["traefik"] }),
       ["traefik"],
     ],
+    [
+      "a choice of a filler, what it takes out and what it starts again, each once",
+      choosing(["qbittorrent"], ["seerr", "qbittorrent"]),
+      ["qbittorrent", "seerr"],
+    ],
+    ["a choice that only writes the wiring", choosing([], []), []],
     ["a start over nothing running", startUnanswered, []],
     [
       "a plugin's install, what it restarts",

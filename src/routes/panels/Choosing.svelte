@@ -1,5 +1,7 @@
 <script lang="ts">
   import Loss from "./Loss.svelte";
+  import Unfinished from "./Unfinished.svelte";
+  import { afterFill, cutOff, stopsOfFill } from "../../lib/cutoff";
   import { lossBefore } from "../../lib/losing";
   import Said from "../../components/Said.svelte";
   import Action from "../../components/Action.svelte";
@@ -124,16 +126,20 @@
     bind:this={asked}
   >
     {#if offer !== undefined}
+      {const told = $derived(
+        cutOff(filler.inflight, stopsOfFill(offer), afterFill(offer)),
+      )}
       <section class="plan" aria-labelledby={offerId}>
         <h3 id={offerId}>{m.fill_plan_title({ service: offer.service })}</h3>
         <p class="prose"><Said text={m.fill_plan_prose()} /></p>
+        <Unfinished {told} />
         <Loss text={lossBefore(filler.work, offer.id)} />
         <div class="acts">
           <Action
             acts="wiring-fill"
             label={m.action_fill_yes()}
             weight="firm"
-            off={filler.busy}
+            off={filler.busy || !told.ready}
             onclick={() => {
               filler.onask({
                 doing: "wiring-fill",
