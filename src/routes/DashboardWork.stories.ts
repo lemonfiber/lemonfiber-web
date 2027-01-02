@@ -1,3 +1,4 @@
+import { lowOnSpace, startedShort } from "./fellshort";
 import type { Meta, StoryObj } from "@storybook/svelte-vite";
 import Dashboard from "./Dashboard.svelte";
 import {
@@ -148,4 +149,13 @@ export const WorkLetGoUnasked: Story = {
 /** The services the work followed stopped saying anything, so it ended. */
 export const WorkWhoseServicesWentQuiet: Story = {
   args: { controls: { ...controls, work: [ended("quiet")] } },
+};
+
+/** A start that left one service restarting, over a disk that is low: both are named. */
+export const AServiceDidNotStayUp: Story = {
+  args: {
+    stack: { ok: true, value: lowOnSpace },
+    programs: { ok: true, value: lowOnSpace },
+    controls: { ...controls, work: [startedShort] },
+  },
 };

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Said from "../../components/Said.svelte";
+  import { lowLine } from "../../lib/low";
   import WayOut from "../../components/WayOut.svelte";
   import BigFigure from "../../components/BigFigure.svelte";
   import Panel from "../../components/Panel.svelte";
@@ -55,6 +57,7 @@
   const condition = $derived(
     stack?.ok === true ? wordOfCondition(stack.value.condition) : undefined,
   );
+  const low = $derived(stack?.ok === true ? (stack.value.low ?? []) : []);
   const problem = $derived(
     stack?.ok === false ? refusedBy(stack.problem) : undefined,
   );
@@ -147,6 +150,14 @@
     <Value state="unknown" absent={problem} />
   {:else}
     <Skeleton width="9rem" label={m.waiting_answer()} />
+  {/if}
+  {#if low.length > 0}
+    <p class="eyebrow">{m.low_lead()}</p>
+    <ul class="listed">
+      {#each low as disk, at (at)}
+        <li><Said text={lowLine(disk)} /></li>
+      {/each}
+    </ul>
   {/if}
 </Panel>
 

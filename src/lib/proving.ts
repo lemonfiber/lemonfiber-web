@@ -7,6 +7,7 @@
  * and runs nothing. Neither is marked a rehearsal by lemonfiber: a proof that
  * asked nothing and a recipe that ran nothing are the reading.
  */
+import { wroteLines } from "./fallen";
 import type { ByKind } from "@lemonfiber/sdk-ts";
 import { said } from "./said";
 import * as m from "../paraglide/messages.js";
@@ -82,7 +83,10 @@ export function proofLines(proof: PluginProving): readonly string[] {
   ];
   const verdict = proof.came_to;
   if (verdict !== undefined && verdict !== null) {
-    lines.push(verdictLine(proof.proof, verdict));
+    lines.push(
+      verdictLine(proof.proof, verdict),
+      ...wroteLines(of ?? proof.proof, proof.said),
+    );
   }
   return lines;
 }
@@ -117,7 +121,10 @@ export function reprovedLines(proof: PluginReproof): readonly string[] {
     const verdict = one.came_to;
     return verdict === undefined || verdict === null
       ? []
-      : [verdictLine(one.proof, verdict)];
+      : [
+          verdictLine(one.proof, verdict),
+          ...wroteLines(said(one.of) ? one.of : one.proof, one.said),
+        ];
   });
   lines.push(
     proof.cleared

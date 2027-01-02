@@ -17,6 +17,39 @@ describe("how things stand", () => {
     expect(screen.getByText(worst)).toBeInTheDocument();
   });
 
+  it("names each disk the stack says is low, in its order, and nothing where none is", () => {
+    const disk = {
+      at: "/mnt/media",
+      point: "/mnt",
+      committed: 0,
+      level: "critical" as const,
+      reading: { as: "live" as const },
+    };
+    board({
+      stack: {
+        ok: true,
+        value: {
+          ...stack,
+          low: [
+            { ...disk, role: "data", free: 2048 },
+            { ...disk, role: "services", at: "/srv", free: null },
+          ],
+        },
+      },
+      moment,
+      flow: "live",
+      live: answered,
+    });
+    const [first, second] = within(panel())
+      .getAllByText(/^The disk with/)
+      .map((one) => one.textContent);
+    expect(first).toContain("/mnt/media, has 2.0 KiB free");
+    expect(second).toContain("/srv: how much is free could not be read");
+    cleanup();
+    board({ stack: read, moment, flow: "live", live: answered });
+    expect(screen.queryByText(m.low_lead())).toBeNull();
+  });
+
   // Beside the figure, the condition read as what was counted ("2 running
   // badly"), so it says how the stack stands in the line above the figure.
   it("says how the stack stands in the line above the count, not beside it", () => {
