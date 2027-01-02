@@ -17,7 +17,8 @@
 <!--
   What an act would interrupt, drawn inside its question above the yes: each
   download still coming down, how far along it is as a bar, and the kind of
-  client holding it in words. Where the stack names nothing, nothing is drawn.
+  client holding it in words; and each client that did not say what it is
+  downloading, with why. Where the stack names nothing, nothing is drawn.
 -->
 {#if told.said !== undefined}
   <section class="unfinished" aria-labelledby={headingId}>
@@ -35,6 +36,13 @@
               said={line}
             />
           </li>
+        {/each}
+      </ul>
+    {/if}
+    {#if told.unread.length > 0}
+      <ul class="downloads">
+        {#each told.unread as line, at (at)}
+          <li><span class="line"><Said text={line} /></span></li>
         {/each}
       </ul>
     {/if}

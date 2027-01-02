@@ -110,6 +110,8 @@ describe("the offer standing on the screen", () => {
       service: "jellyseerr",
       reason: "Jellyseerr knows the household.",
       offer: wouldFill.agreement,
+      stops: wouldFill.substitution.stops,
+      restarts: wouldFill.restarts ?? [],
     });
   });
 

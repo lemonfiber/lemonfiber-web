@@ -1,3 +1,5 @@
+import { silentClient } from "../api/inflights";
+import { unreadLine } from "./inflight";
 import { describe, expect, it } from "vitest";
 import { linesOf } from "./came";
 import {
@@ -279,5 +281,23 @@ describe("what an area left alone covers", () => {
         ]),
       }),
     );
+  });
+});
+
+describe("a download client that did not say what it is downloading", () => {
+  it("is named in the review of a change that stops it", () => {
+    const { review } = staged;
+    const findings = review?.findings;
+    if (review === undefined || review === null || findings === undefined) {
+      throw new Error("the staged change carries no findings");
+    }
+    const lines = configLines({
+      ...staged,
+      review: {
+        ...review,
+        findings: { ...findings, active_unread: [silentClient] },
+      },
+    });
+    expect(lines).toContain(unreadLine(silentClient));
   });
 });

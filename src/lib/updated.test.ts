@@ -1,3 +1,5 @@
+import { silentClient } from "../api/inflights";
+import { unreadLine } from "./inflight";
 import { describe, expect, it } from "vitest";
 import { linesOf } from "./came";
 import { stepLine, updateLines, type Step, type Updated } from "./updated";
@@ -199,5 +201,19 @@ describe("what the first start of a service an update moved came to", () => {
       expect.arrayContaining([...firstStartLines(first)]),
     );
     expect(lines).toContain(m.came_unclaimed_stopped({ names: "plex" }));
+  });
+});
+
+describe("a download client that did not say what it was downloading", () => {
+  it("is named in the plan as one still downloading, and as stopped where the update stopped it", () => {
+    const lines = updateLines({
+      ...moved,
+      in_flight_unread: [silentClient],
+      interrupted_unread: [silentClient],
+    });
+    expect(lines).toContain(unreadLine(silentClient));
+    expect(lines).toContain(
+      m.came_update_interrupted_unread({ service: "sabnzbd" }),
+    );
   });
 });

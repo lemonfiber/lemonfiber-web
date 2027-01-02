@@ -1,3 +1,5 @@
+import { silentClient } from "../api/inflights";
+import { unreadLine } from "./inflight";
 import { describe, expect, it } from "vitest";
 import { wakesLines } from "./rhythm";
 import {
@@ -408,5 +410,15 @@ describe("the four removals", () => {
     expect(labelOfTier("archive" as unknown as Tier)).toBe(
       m.said_unrecognised(),
     );
+  });
+});
+
+describe("a download client that did not say what it is downloading", () => {
+  it("is named in what an uninstall lists", () => {
+    const lines = uninstallLines({
+      ...surveyed,
+      manifest: { ...surveyed.manifest, coming_unread: [silentClient] },
+    });
+    expect(lines).toContain(unreadLine(silentClient));
   });
 });
