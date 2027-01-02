@@ -382,6 +382,50 @@ export interface Read {
   readonly prose: Told;
 }
 
+/** What a record of finished work says: what it left short, or that it is done. */
+function doneReading(work: Extract<Work, { at: "done" }>): Read {
+  const short = shortReading(work.came);
+  if (short !== undefined) return short;
+  const left = unconnected(work.came);
+  if (left.length > 0) {
+    return {
+      state: "part",
+      eyebrow: m.eyebrow_unconnected(),
+      prose: m.work_left_unconnected({ connections: listed(left) }),
+    };
+  }
+  const unkept = unkeptBy(work.came);
+  if (unkept !== undefined) {
+    return {
+      state: "part",
+      eyebrow: unkept.made ? m.eyebrow_unkept() : m.eyebrow_unkept_none(),
+      prose: unkeptLines(unkept).join(" "),
+    };
+  }
+  if (unsettledAfter(work.came).length > 0) {
+    return {
+      state: "part",
+      eyebrow: m.eyebrow_unsettled(),
+      prose: m.work_unsettled(),
+    };
+  }
+  if (work.came.kind === "invitation" && maybeSignedIn(work.came.report)) {
+    return {
+      state: "part",
+      eyebrow: m.eyebrow_signed_in(),
+      prose: m.work_signed_in({ name: work.came.report.name }),
+    };
+  }
+  return {
+    state: "known",
+    eyebrow: m.eyebrow_finished(),
+    prose:
+      work.job === undefined
+        ? m.work_done()
+        : m.work_finished({ job: work.job }),
+  };
+}
+
 /**
  * What a record says.
  *
@@ -401,48 +445,8 @@ export function readingOf(work: Work): Read {
         eyebrow: m.eyebrow_taken_on(),
         prose: m.work_under_way({ job: work.job }),
       };
-    case "done": {
-      const short = shortReading(work.came);
-      if (short !== undefined) return short;
-      const left = unconnected(work.came);
-      if (left.length > 0) {
-        return {
-          state: "part",
-          eyebrow: m.eyebrow_unconnected(),
-          prose: m.work_left_unconnected({ connections: listed(left) }),
-        };
-      }
-      const unkept = unkeptBy(work.came);
-      if (unkept !== undefined) {
-        return {
-          state: "part",
-          eyebrow: unkept.made ? m.eyebrow_unkept() : m.eyebrow_unkept_none(),
-          prose: unkeptLines(unkept).join(" "),
-        };
-      }
-      if (unsettledAfter(work.came).length > 0) {
-        return {
-          state: "part",
-          eyebrow: m.eyebrow_unsettled(),
-          prose: m.work_unsettled(),
-        };
-      }
-      if (work.came.kind === "invitation" && maybeSignedIn(work.came.report)) {
-        return {
-          state: "part",
-          eyebrow: m.eyebrow_signed_in(),
-          prose: m.work_signed_in({ name: work.came.report.name }),
-        };
-      }
-      return {
-        state: "known",
-        eyebrow: m.eyebrow_finished(),
-        prose:
-          work.job === undefined
-            ? m.work_done()
-            : m.work_finished({ job: work.job }),
-      };
-    }
+    case "done":
+      return doneReading(work);
     case "stopped":
       return {
         state: "stopped",
