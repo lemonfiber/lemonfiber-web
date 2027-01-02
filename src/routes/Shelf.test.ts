@@ -20,6 +20,7 @@ import type { Access } from "../lib/wire";
 import { mediumOf, watchOf, type Shelf as Held } from "../lib/yours";
 import { everythingInView } from "../lib/gallery.testing";
 import * as m from "../paraglide/messages.js";
+import { askingToTell } from "../lib/untold";
 
 const answered: Freshness = { kind: "answered", secondsAgo: 8 };
 const never: Freshness = { kind: "never" };
@@ -134,7 +135,7 @@ describe("what the household holds that a member can watch", () => {
   it("says the shelf could not be read, not that it is empty, and not why", () => {
     drawn({ at: "answered", value: kitsUnreadShelf });
     const shelf = panel(m.member_shelf_title());
-    expect(shelf).toHaveTextContent(m.member_shelf_unread());
+    expect(shelf).toHaveTextContent(askingToTell(m.member_shelf_unread()));
     expect(shelf).not.toHaveTextContent(m.member_shelf_empty());
     for (const finding of kitsUnreadShelf.findings) {
       expect(screen.queryByText(finding.said)).toBeNull();
@@ -145,7 +146,7 @@ describe("what the household holds that a member can watch", () => {
   it("says the shelf could not be read where lemonfiber did not answer", () => {
     drawn({ at: "unanswered", problem: unreachable() });
     expect(panel(m.member_shelf_title())).toHaveTextContent(
-      m.member_shelf_unread(),
+      askingToTell(m.member_shelf_unread()),
     );
     expect(screen.queryByText(unreachable().message)).toBeNull();
   });
@@ -176,14 +177,14 @@ describe("what a member can watch", () => {
       { at: "unanswered", problem: unreachable() },
     );
     const watching = panel(m.member_watch_title());
-    expect(watching).toHaveTextContent(m.member_watch_unread());
+    expect(watching).toHaveTextContent(askingToTell(m.member_watch_unread()));
     expect(watching).not.toHaveTextContent(m.member_watch_both());
   });
 
   it("says it could not be read where lemonfiber answered about nobody", () => {
     drawn({ at: "answered", value: kitsShelf }, { at: "answered", value: [] });
     expect(panel(m.member_watch_title())).toHaveTextContent(
-      m.member_watch_unread(),
+      askingToTell(m.member_watch_unread()),
     );
   });
 });
@@ -399,7 +400,7 @@ describe("what a member was part-way through", () => {
     (_where, watching) => {
       partWay(watching);
       expect(
-        within(carryOn()).getByText(m.member_partway_unread()),
+        within(carryOn()).getByText(askingToTell(m.member_partway_unread())),
       ).toBeInTheDocument();
     },
   );

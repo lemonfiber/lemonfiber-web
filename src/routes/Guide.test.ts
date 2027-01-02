@@ -6,6 +6,7 @@ import { kitsGuide, ON_AIR } from "../api/channels";
 import { markedToMembers } from "../api/obstacles";
 import { clockOf } from "../lib/instant";
 import * as m from "../paraglide/messages.js";
+import { askingToTell } from "../lib/untold";
 
 const HOUR = 3600;
 
@@ -91,7 +92,9 @@ describe("the guide to a member's channels", () => {
       onwatch: vi.fn(),
       onclose: vi.fn(),
     });
-    expect(screen.getByText(m.member_guide_unread())).toBeInTheDocument();
+    expect(
+      screen.getByText(askingToTell(m.member_guide_unread())),
+    ).toBeInTheDocument();
     unread.unmount();
 
     render(Guide, {

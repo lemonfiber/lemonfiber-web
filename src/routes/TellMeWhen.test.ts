@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import TellMeWhen from "./TellMeWhen.svelte";
 import { kitsTelling } from "../api/hearings";
 import * as m from "../paraglide/messages.js";
+import { askingToTell } from "../lib/untold";
 
 const answered = { at: "answered", value: kitsTelling } as const;
 
@@ -47,7 +48,9 @@ describe("tell me when", () => {
       },
       ontick: vi.fn(),
     });
-    expect(screen.getByText(m.member_tell_unchosen())).toBeInTheDocument();
+    expect(
+      screen.getByText(askingToTell(m.member_tell_unchosen())),
+    ).toBeInTheDocument();
     unmount();
 
     render(TellMeWhen, {
@@ -84,7 +87,9 @@ describe("tell me when", () => {
       },
       ontick: vi.fn(),
     });
-    expect(screen.getByText(m.member_tell_unread())).toBeInTheDocument();
+    expect(
+      screen.getByText(askingToTell(m.member_tell_unread())),
+    ).toBeInTheDocument();
   });
 
   it("offers being told on this device, and asks for it", async () => {
@@ -125,22 +130,14 @@ describe("tell me when", () => {
     ).toBeNull();
   });
 
-  it("says why it did not go through, in the house's words where lemonfiber gave none", () => {
-    const { unmount } = render(TellMeWhen, {
+  it("says why this device is not told", () => {
+    render(TellMeWhen, {
       telling: answered,
       ontick: vi.fn(),
       device: { at: "unchosen", said: m.member_device_declined() },
       ondevice: vi.fn(),
     });
     expect(screen.getByText(m.member_device_declined())).toBeInTheDocument();
-    unmount();
-    render(TellMeWhen, {
-      telling: answered,
-      ontick: vi.fn(),
-      device: { at: "unchosen", said: undefined },
-      ondevice: vi.fn(),
-    });
-    expect(screen.getByText(m.member_tell_unchosen())).toBeInTheDocument();
   });
 
   it("shows no push service, address or key, and offers nothing where the house does not", () => {

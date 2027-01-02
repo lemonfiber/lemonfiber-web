@@ -3,7 +3,8 @@
   import Skeleton from "../components/Skeleton.svelte";
   import Value from "../components/Value.svelte";
   import Stalled from "./Stalled.svelte";
-  import { saidNo, type Heard } from "../api/member";
+  import type { Heard } from "../api/member";
+  import { whyNothing } from "../lib/untold";
   import { clockOf } from "../lib/instant";
   import { slotsOf, type Guide } from "../lib/live";
   import type { Obstacle } from "../lib/obstacle";
@@ -116,7 +117,10 @@
   {:else if guide.at === "answered"}
     <Value state="known" absent={m.member_guide_none()} />
   {:else}
-    <Value state="unknown" absent={saidNo(guide) ?? m.member_guide_unread()} />
+    <Value
+      state="unknown"
+      absent={whyNothing(guide, m.member_guide_unread())}
+    />
   {/if}
 </dialog>
 

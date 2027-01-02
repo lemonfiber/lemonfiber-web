@@ -13,7 +13,8 @@
  */
 import type { ByKind } from "@lemonfiber/sdk-ts";
 import type { Reaching } from "../api/asking";
-import { saidNo, tuned, type Answer } from "../api/member";
+import { tuned, type Answer } from "../api/member";
+import { whyNothing } from "../lib/untold";
 import { browserKeeping, type Keeping } from "../lib/keeping";
 import { deviceOf, renewalIn } from "../lib/played";
 import type { Asker } from "./hearing.svelte";
@@ -214,5 +215,5 @@ export class Live {
 function declinedOf(answer: Exclude<Answer<Tuned>, { at: "refused" }>): string {
   if (answer.at === "answered")
     return answer.value.unlocated?.said ?? m.member_live_unlocated();
-  return saidNo(answer) ?? m.member_live_unasked();
+  return whyNothing(answer, m.member_live_unasked());
 }

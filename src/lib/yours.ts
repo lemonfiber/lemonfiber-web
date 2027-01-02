@@ -176,13 +176,14 @@ export function mediumOf(medium: Medium): string {
 /**
  * What is said beneath where a request stands, or nothing.
  *
- * One that did not work tells them the operator has been told, and nothing of
- * why: the reason is the stack's, and it is the operator's to read. One that was
+ * One that did not work asks them to tell the operator, whom the listing does not
+ * say was told, and says nothing of why: the reason is the stack's, and it is the
+ * operator's to read. One that was
  * turned down carries the reason it was turned down with, where one was kept.
  * One still waiting says how long, where the request service dated it.
  */
 export function besideOf(request: Request): string | undefined {
-  if (request.state === "failed") return m.member_failed_told();
+  if (request.state === "failed") return m.member_failed_untold();
 
   const reason = request.refused?.reason;
   if (reason !== undefined) return reason;

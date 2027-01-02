@@ -2,6 +2,7 @@ import { unreachable } from "@lemonfiber/sdk-ts";
 import { describe, expect, it } from "vitest";
 import { approvalSaid } from "./approving";
 import * as m from "../paraglide/messages.js";
+import { askingToTell } from "./untold";
 
 const answered = (approved: boolean, rehearsed = false) =>
   ({ at: "answered", value: { approved, rehearsed } }) as const;
@@ -27,10 +28,10 @@ describe("what letting another device in came to", () => {
 
   it("says it could not be asked where nothing came back to say", () => {
     expect(approvalSaid({ at: "unanswered", problem: unreachable() })).toBe(
-      m.member_device_unasked(),
+      askingToTell(m.member_device_unasked()),
     );
     expect(approvalSaid({ at: "refused", said: undefined })).toBe(
-      m.member_device_unasked(),
+      askingToTell(m.member_device_unasked()),
     );
   });
 });

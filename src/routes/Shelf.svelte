@@ -9,6 +9,7 @@
   import Value from "../components/Value.svelte";
   import TitleCard from "./TitleCard.svelte";
   import type { Heard } from "../api/member";
+  import { whyNothing } from "../lib/untold";
   import type { Freshness } from "../lib/freshness";
   import type { Obstacle } from "../lib/obstacle";
   import { Gallery, onScreen, type Taking } from "../lib/gallery.svelte";
@@ -116,9 +117,8 @@
 
   function unreadOf(answer: Heard<PartWays> | undefined): string | undefined {
     if (answer === undefined) return undefined;
-    if (answer.at === "declined") return answer.said;
     if (answer.at === "answered" && answer.value.available) return undefined;
-    return m.member_partway_unread();
+    return whyNothing(answer, m.member_partway_unread());
   }
 
   /** Open what they were part-way through, where it is a shelf title. */
@@ -211,7 +211,7 @@
     {:else}
       <Value
         state="unknown"
-        absent={shelf.at === "declined" ? shelf.said : m.member_shelf_unread()}
+        absent={whyNothing(shelf, m.member_shelf_unread())}
       />
       {#if onretry !== undefined}
         <div class="again">
@@ -233,9 +233,7 @@
     {:else}
       <Value
         state="unknown"
-        absent={access.at === "declined"
-          ? access.said
-          : m.member_watch_unread()}
+        absent={whyNothing(access, m.member_watch_unread())}
       />
       {#if onretry !== undefined}
         <div class="again">

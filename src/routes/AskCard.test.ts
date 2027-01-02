@@ -9,6 +9,7 @@ import { markedToMembers } from "../api/obstacles";
 import type { Obstacle } from "../lib/obstacle";
 import type { Asked, FoundTitle } from "../lib/askable";
 import * as m from "../paraglide/messages.js";
+import { askingToTell } from "../lib/untold";
 
 /** What lemonfiber said where it turned an ask down. */
 const spent: Problem = {
@@ -116,7 +117,7 @@ describe("a found title, opened", () => {
       sent: { at: "unanswered", problem: unreachable() },
     });
     expect(within(card()).getByRole("alert")).toHaveTextContent(
-      m.found_ask_unanswered(),
+      askingToTell(m.found_ask_unanswered()),
     );
     await userEvent.click(
       within(card()).getByRole("button", { name: m.action_try_again() }),
@@ -128,7 +129,7 @@ describe("a found title, opened", () => {
     const { onrehearse } = opened({
       rehearsal: { at: "unanswered", problem: unreachable() },
     });
-    expect(card()).toHaveTextContent(m.found_rehearsal_unread());
+    expect(card()).toHaveTextContent(askingToTell(m.found_rehearsal_unread()));
     await userEvent.click(
       within(card()).getByRole("button", { name: m.action_try_again() }),
     );

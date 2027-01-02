@@ -9,6 +9,7 @@ import { markedToMembers } from "../api/obstacles";
 import type { Obstacle } from "../lib/obstacle";
 import type { Told } from "../lib/title";
 import * as m from "../paraglide/messages.js";
+import { askingToTell } from "../lib/untold";
 
 function opened(
   answer: Heard<Told> | undefined,
@@ -96,7 +97,7 @@ describe("one title, opened", () => {
     const onretry = vi.fn();
     opened({ at: "unanswered", problem: unreachable() }, { onretry });
     expect(
-      within(card()).getByText(m.member_title_unread()),
+      within(card()).getByText(askingToTell(m.member_title_unread())),
     ).toBeInTheDocument();
     await userEvent.click(
       within(card()).getByRole("button", { name: m.action_try_again() }),
