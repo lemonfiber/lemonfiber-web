@@ -33,6 +33,7 @@ import type { Ending, Redeemed } from "../api/redeeming";
 import type { Came } from "./came";
 import { unconnected } from "./connected";
 import { shortReading } from "./shortfall";
+import { maybeSignedIn } from "./invited";
 import { listed } from "./listed";
 import type { Told } from "./refused";
 import type { State } from "./state";
@@ -424,6 +425,13 @@ export function readingOf(work: Work): Read {
           state: "part",
           eyebrow: m.eyebrow_unsettled(),
           prose: m.work_unsettled(),
+        };
+      }
+      if (work.came.kind === "invitation" && maybeSignedIn(work.came.report)) {
+        return {
+          state: "part",
+          eyebrow: m.eyebrow_signed_in(),
+          prose: m.work_signed_in({ name: work.came.report.name }),
         };
       }
       return {

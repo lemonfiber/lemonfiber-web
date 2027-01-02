@@ -57,6 +57,10 @@ describe("what there is to pass on", () => {
     ]);
   });
 
+  it("is nothing while an offer or a new way in is only read", () => {
+    expect(passedOn({ ...joinable, rehearsed: true })).toStrictEqual([]);
+  });
+
   it("holds a one-time code as letters to type, with nothing to scan", () => {
     expect(passedOn(withCode)[2]).toStrictEqual({
       head: m.pass_code(),

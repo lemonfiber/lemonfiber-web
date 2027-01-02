@@ -14,7 +14,12 @@ import {
   type Asked,
   type Says,
 } from "./served";
-import { offered, reissued, wouldOffer } from "../api/invitations";
+import {
+  offered,
+  reissued,
+  wouldOffer,
+  wouldReissue,
+} from "../api/invitations";
 import { departureOffer, removedKit, wouldRemove } from "../api/departures";
 import { nameOfRequest } from "../lib/standing";
 import * as m from "../paraglide/messages.js";
@@ -114,28 +119,53 @@ describe("running the household from the requests screen", () => {
     });
   });
 
-  // Nothing comes back to read before a password is taken off, so what it
-  // does is said before the yes and nothing is sent until then.
-  it("asks before taking a password off, and sends it on the yes", async () => {
+  it("reads what a lost device signs out, gives the new way in on the yes, and reads the house again", async () => {
     const sent = fresh();
     running(sent, {
-      reissue: [{ status: 200, body: enveloped("invitation", reissued) }],
+      reissue: [
+        { status: 200, body: enveloped("invitation", wouldReissue) },
+        { status: 200, body: enveloped("invitation", reissued) },
+      ],
     });
     await screen.findByText(m.action_reissue({ name: "Kit" }));
 
     await press(m.action_reissue({ name: "Kit" }));
-    expect(
-      within(asked()).getByText(m.confirm_reissue_prose()),
-    ).toBeInTheDocument();
-    expect(sent.posted).toStrictEqual([]);
-    await press(m.action_reissue_yes());
+    await press(m.renew_lost());
+    await press(m.action_renew_read());
+    await within(asked()).findByText(m.renewal_title({ name: "Kit" }));
+    expect(times(sent, requests)).toBe(1);
+    await press(m.action_renew_yes());
 
     expect(sent.posted).toStrictEqual([
-      { at: "/api/actions/reissue", body: JSON.stringify({ name: "Kit" }) },
+      {
+        at: "/api/actions/reissue",
+        body: JSON.stringify({ name: "Kit", lost: true }),
+      },
+      {
+        at: "/api/actions/reissue",
+        body: JSON.stringify({ name: "Kit", lost: true, confirm: true }),
+      },
     ]);
     expect(
       await within(asked()).findByText(m.came_invite_reset({ name: "Kit" })),
     ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(times(sent, requests)).toBe(2);
+    });
+  });
+
+  it("reads the house again where a new way in was refused, which may have changed it", async () => {
+    const sent = fresh();
+    running(sent, {
+      reissue: [{ status: 409, body: "Kit's account is switched off." }],
+    });
+    await screen.findByText(m.action_reissue({ name: "Kit" }));
+    await press(m.action_reissue({ name: "Kit" }));
+    await press(m.action_renew_yes());
+    await within(asked()).findByText("Kit's account is switched off.");
+    await waitFor(() => {
+      expect(times(sent, requests)).toBe(2);
+    });
   });
 
   it("lets a request through, and reads the house again", async () => {

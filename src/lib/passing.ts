@@ -76,8 +76,9 @@ function toType({ code }: Invited): readonly Passed[] {
     : [];
 }
 
-/** Everything there is to pass on, in the order it is used. */
+/** Everything there is to pass on, in the order it is used. A reading, which made nothing, gives none. */
 export function passedOn(report: Invited): readonly Passed[] {
+  if (report.rehearsed) return [];
   return [
     ...forTheApp(report),
     ...forABrowser(report),

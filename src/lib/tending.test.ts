@@ -4,22 +4,27 @@ import {
   everyTending,
   givenForTend,
   isTending,
+  leftTheHouseholdUnsure,
   offerTyped,
   policyChosen,
-  questionOfTend,
   quotaTyped,
-  sameTend,
   standingHandoff,
   standingInvitation,
   standingRemoval,
+  standingRenewal,
+  tending,
   termsTyped,
   type Terms,
 } from "./tending";
 import type { Work } from "./work";
-import { offered, reissued, wouldOffer } from "../api/invitations";
+import {
+  offered,
+  reissued,
+  wouldOffer,
+  wouldReissue,
+} from "../api/invitations";
 import { connectedSam, readyForSam } from "../api/handoffs";
 import { departureOffer, removedKit, wouldRemove } from "../api/departures";
-import * as m from "../paraglide/messages.js";
 
 /** A record of one asking, answered at once with what it came to. */
 const answered = (
@@ -64,16 +69,17 @@ describe("an offer as typed", () => {
   });
 
   it("names the person, trimmed, on the terms typed", () => {
-    expect(offerTyped(" Sam ", limited)).toStrictEqual({
+    expect(offerTyped(" Sam ", limited, true)).toStrictEqual({
       doing: "invite",
       name: "Sam",
       terms: limited,
+      withCode: true,
     });
   });
 
   it("is nothing where it names nobody, or its terms are not whole", () => {
-    expect(offerTyped("  ", limited)).toBeUndefined();
-    expect(offerTyped("Sam", undefined)).toBeUndefined();
+    expect(offerTyped("  ", limited, false)).toBeUndefined();
+    expect(offerTyped("Sam", undefined, false)).toBeUndefined();
   });
 });
 
@@ -105,13 +111,19 @@ describe("limits as typed", () => {
 describe("what each asking sends", () => {
   it("asks what an offer would make, naming the limit where there is one", () => {
     expect(
-      givenForTend({ doing: "invite", name: "Sam", terms: limited }),
+      givenForTend({
+        doing: "invite",
+        name: "Sam",
+        terms: limited,
+        withCode: false,
+      }),
     ).toStrictEqual({ name: "Sam", age_limit: 12, unrated: "block" });
     expect(
       givenForTend({
         doing: "invite",
         name: "Sam",
         terms: { ageLimit: 15, holdUnrated: false },
+        withCode: false,
       }),
     ).toStrictEqual({ name: "Sam", age_limit: 15, unrated: "allow" });
   });
@@ -119,7 +131,12 @@ describe("what each asking sends", () => {
   // With no limit there is nothing for a word about unrated content to qualify.
   it("sends the name alone for an offer with no limit", () => {
     expect(
-      givenForTend({ doing: "invite", name: "Sam", terms: open }),
+      givenForTend({
+        doing: "invite",
+        name: "Sam",
+        terms: open,
+        withCode: false,
+      }),
     ).toStrictEqual({ name: "Sam" });
   });
 
@@ -129,12 +146,14 @@ describe("what each asking sends", () => {
         doing: "invite",
         name: "Sam",
         terms: limited,
+        withCode: true,
         confirm: true,
       }),
     ).toStrictEqual({
       name: "Sam",
       age_limit: 12,
       unrated: "block",
+      with_code: true,
       confirm: true,
     });
   });
@@ -145,9 +164,24 @@ describe("what each asking sends", () => {
     ).toStrictEqual({ name: "Sam" });
   });
 
-  it("names the person a new password is for", () => {
-    expect(givenForTend({ doing: "reissue", name: "Kit" })).toStrictEqual({
+  it("names who a new way in is for, with a code and a lost device only where chosen", () => {
+    const plain = { name: "Kit", withCode: false, lost: false };
+    expect(givenForTend({ doing: "reissue", ...plain })).toStrictEqual({
       name: "Kit",
+    });
+    const all = { name: "Kit", withCode: true, lost: true };
+    expect(givenForTend({ doing: "reissue", ...all })).toStrictEqual({
+      name: "Kit",
+      with_code: true,
+      lost: true,
+    });
+    expect(
+      givenForTend({ doing: "reissue", ...all, confirm: true }),
+    ).toStrictEqual({
+      name: "Kit",
+      with_code: true,
+      lost: true,
+      confirm: true,
     });
   });
 
@@ -192,44 +226,64 @@ describe("what each asking sends", () => {
   });
 });
 
-describe("what is asked before anything is sent", () => {
-  // Nothing comes back to read before a password is taken off.
-  it("asks before a new password, naming who it is for", () => {
-    expect(questionOfTend({ doing: "reissue", name: "Kit" })).toStrictEqual({
-      eyebrow: m.confirm_mend_eyebrow(),
-      title: m.confirm_reissue_title({ name: "Kit" }),
-      prose: m.confirm_reissue_prose(),
-      yes: m.action_reissue_yes(),
+describe("the new way in standing on the screen", () => {
+  const read: Work = {
+    ...answered(
+      "9",
+      { name: "Kit", with_code: true, lost: true },
+      { kind: "invitation", report: wouldReissue },
+    ),
+    doing: "reissue",
+  };
+
+  it("is the newest one read after a lost device, with what it was read on", () => {
+    expect(standingRenewal([read])).toStrictEqual({
+      id: "9",
+      name: "Kit",
+      withCode: true,
+      lost: true,
     });
   });
 
-  it("asks nothing before an offer is read, a limit or a ruling", () => {
-    expect(
-      questionOfTend({ doing: "invite", name: "Sam", terms: open }),
-    ).toBeUndefined();
-    expect(
-      questionOfTend({
-        doing: "household-approve",
-        request: "44",
-        title: "A film",
-      }),
-    ).toBeUndefined();
+  it("is nothing once it was given, while it is asked, or where none was", () => {
+    const given: Work = {
+      ...answered(
+        "10",
+        { name: "Kit" },
+        { kind: "invitation", report: reissued },
+      ),
+      doing: "reissue",
+    };
+    const unread: Work = {
+      ...answered("11", { name: "Kit" }, { kind: "unread" }),
+      doing: "reissue",
+    };
+    const refused: Work = {
+      id: "12",
+      doing: "reissue",
+      scoped: false,
+      given: { name: "Kit", lost: true },
+      at: "declined",
+      said: "The account was switched off.",
+    };
+    expect(standingRenewal([given, read])).toBeUndefined();
+    expect(standingRenewal([unread])).toBeUndefined();
+    expect(standingRenewal([refused, read])).toBeUndefined();
+    expect(standingRenewal([])).toBeUndefined();
+    expect(leftTheHouseholdUnsure(refused)).toBe(true);
+    expect(leftTheHouseholdUnsure(given)).toBe(false);
+    expect(leftTheHouseholdUnsure({ ...refused, doing: "invite" })).toBe(false);
   });
 
-  it("takes a yes only for the person it asked about", () => {
-    const kit = { doing: "reissue", name: "Kit" } as const;
-    expect(sameTend(kit, kit)).toBe(true);
-    expect(sameTend(kit, { doing: "reissue", name: "Ada" })).toBe(false);
-    expect(sameTend(undefined, kit)).toBe(false);
+  it("asks nothing apart: the form it is asked from says what it does", () => {
     expect(
-      sameTend(
-        { doing: "household-approve", request: "44", title: "A film" },
-        { doing: "household-approve", request: "41", title: "Andor" },
-      ),
-    ).toBe(true);
-    expect(sameTend(kit, { doing: "invite", name: "Kit", terms: open })).toBe(
-      false,
-    );
+      tending.question({
+        doing: "reissue",
+        name: "Kit",
+        withCode: false,
+        lost: false,
+      }),
+    ).toBeUndefined();
   });
 });
 
@@ -272,6 +326,7 @@ describe("the offer standing on the screen", () => {
       id: "3",
       name: "Sam",
       terms: limited,
+      withCode: false,
     });
   });
 
@@ -285,6 +340,15 @@ describe("the offer standing on the screen", () => {
       ageLimit: 12,
       holdUnrated: false,
     });
+  });
+
+  it("carries a one-time code asked for with it", () => {
+    const coded = answered(
+      "4",
+      { name: "Sam", with_code: true },
+      { kind: "invitation", report: wouldOffer },
+    );
+    expect(standingInvitation([coded])?.withCode).toBe(true);
   });
 
   it("is gone once the offer has been made", () => {
@@ -395,10 +459,6 @@ describe("taking somebody out", () => {
     expect(
       givenForTend({ doing: "remove", name: "Kit", offer: departureOffer }),
     ).toStrictEqual({ name: "Kit", offer: departureOffer });
-  });
-
-  it("asks nothing before the reading, which is itself the question", () => {
-    expect(questionOfTend({ doing: "remove", name: "Kit" })).toBeUndefined();
   });
 
   it("changes the household once carried out, and not on a reading", () => {

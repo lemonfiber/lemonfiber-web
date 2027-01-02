@@ -12,6 +12,7 @@ import {
   unjoinable,
   withCode,
   wouldOffer,
+  wouldReissue,
 } from "../api/invitations";
 import { connectedSam, readyForSam } from "../api/handoffs";
 import { removedKit, wouldRemove } from "../api/departures";
@@ -61,6 +62,15 @@ export const appLessOffer: Work = {
   ...joinableOffer,
   id: "62",
   came: { kind: "invitation", report: unjoinable },
+};
+
+/** A record of Kit's new way in after a lost device, read with nothing changed. */
+export const readRenewal: Work = {
+  ...readOffer,
+  id: "60",
+  doing: "reissue",
+  given: { name: "Kit", lost: true },
+  came: { kind: "invitation", report: wouldReissue },
 };
 
 /** A record of one request let through, and the household it left. */

@@ -12,9 +12,9 @@
   import type { Freshness } from "../../lib/freshness";
   import {
     offerTyped,
-    questionOfTend,
     standingInvitation,
     standingRemoval,
+    standingRenewal,
     termsTyped,
     type Limits,
     type Tender,
@@ -46,6 +46,7 @@
 
   const offerId = $props.id();
   const departureId = `${offerId}-departure`;
+  const renewalId = `${offerId}-renewal`;
 
   /** The region a row sits in, bound as soon as the panel draws one. */
   let asked!: HTMLDivElement;
@@ -62,21 +63,22 @@
   /** Whether what nothing has rated is held back from them. */
   let holdUnrated = $state(true);
 
+  /** Whether a one-time code is asked for as well. */
+  let withCode = $state(false);
+
   /** Put the reader where the row they were standing in was. */
   function landing(): void {
     asked.focus();
   }
 
   const terms = $derived(termsTyped(age, holdUnrated));
-  const offer = $derived(offerTyped(name, terms));
+  const offer = $derived(offerTyped(name, terms, withCode));
   const standing = $derived(standingInvitation(tender.work));
   const departing = $derived(standingRemoval(tender.work));
-  const question = $derived(
-    tender.asked === undefined ? undefined : questionOfTend(tender.asked),
-  );
-  const silent = $derived(tender.busy || question !== undefined);
+  const renewing = $derived(standingRenewal(tender.work));
+  const silent = $derived(tender.busy);
   const parted = $derived(
-    question !== undefined ||
+    renewing !== undefined ||
       standing !== undefined ||
       departing !== undefined ||
       tender.work.length > 0,
@@ -102,6 +104,10 @@
   Taking somebody out is read first, from their own controls below: the
   reading removes nobody, its lines under its record say what would go, and
   the yes here carries the name that reading gave itself.
+
+  Giving somebody a new way in after a lost device is read first too, from their
+  own controls below: the reading changes nothing and says where they would be
+  signed out, and the yes here is the same request, confirmed.
 
   What an invitation or a new way in gives to pass on stands under its record,
   each link and address with the code that carries it. The address a hand-off
@@ -175,6 +181,16 @@
           />
         </div>
       {/if}
+      <div class="choice">
+        <p class="prose"><Said text={m.with_code_prose()} /></p>
+        <Switch
+          on={withCode}
+          label={m.with_code()}
+          onclick={() => {
+            withCode = !withCode;
+          }}
+        />
+      </div>
       <div class="acts">
         {#if offer === undefined}
           <Action
@@ -229,33 +245,37 @@
     tabindex="-1"
     bind:this={asked}
   >
-    {#if tender.asked !== undefined && question !== undefined}
-      {const asking = $derived(tender.asked)}
-      {#snippet answering()}
-        <Action
-          acts={asking.doing}
-          label={question.yes}
-          weight="firm"
-          onclick={() => {
-            tender.onask(asking);
-            landing();
-          }}
-        />
-        <Action
-          label={m.action_leave_as_is()}
-          onclick={() => {
-            tender.onleave();
-            landing();
-          }}
-        />
-      {/snippet}
-      <Item
-        state="stopped"
-        eyebrow={question.eyebrow}
-        title={question.title}
-        prose={question.prose}
-        actions={answering}
-      />
+    {#if renewing !== undefined}
+      {const reading = $derived(renewing)}
+      <section class="offer" aria-labelledby={renewalId}>
+        <h3 id={renewalId}>{m.renewal_title({ name: reading.name })}</h3>
+        <p class="prose"><Said text={m.renewal_prose()} /></p>
+        <div class="acts">
+          <Action
+            acts="reissue"
+            label={m.action_renew_yes()}
+            weight="firm"
+            off={tender.busy}
+            onclick={() => {
+              tender.onask({
+                doing: "reissue",
+                name: reading.name,
+                withCode: reading.withCode,
+                lost: reading.lost,
+                confirm: true,
+              });
+              landing();
+            }}
+          />
+          <Action
+            label={m.action_leave_as_is()}
+            onclick={() => {
+              tender.ondrop(reading.id);
+              landing();
+            }}
+          />
+        </div>
+      </section>
     {/if}
 
     {#if standing !== undefined}
@@ -273,6 +293,7 @@
                 doing: "invite",
                 name: standing.name,
                 terms: standing.terms,
+                withCode: standing.withCode,
                 confirm: true,
               });
               landing();

@@ -80,6 +80,10 @@ export interface Arguments {
   readonly value?: string;
   /** The secret a value is entered for, as the settings read names it. */
   readonly secret?: string;
+  /** Whether a one-time code is given beside the personal link. */
+  readonly with_code?: boolean;
+  /** Whether a device of the person given a new way in is lost. */
+  readonly lost?: boolean;
   /** Whether anything still coming down is let finish first. */
   readonly wait?: boolean;
   /** Whether an update goes ahead over what is still downloading. */
