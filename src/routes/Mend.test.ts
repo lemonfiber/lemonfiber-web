@@ -1,10 +1,11 @@
-import { render, screen, within } from "@testing-library/svelte";
+import { cleanup, render, screen, within } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import type { Reading } from "@lemonfiber/sdk-ts";
 import { describe, expect, it, vi } from "vitest";
 import Checks from "./Checks.svelte";
 import { allWell, diagnosis } from "./findings";
 import { agreement, mender, offer, offered, putBack } from "./mended";
+import { wouldUndo } from "../api/reports";
 import { tellingIn } from "./telling";
 import type { Freshness } from "../lib/freshness";
 import { acceptable, type Mender } from "../lib/mending";
@@ -169,7 +170,7 @@ describe("what is asked before anything changes", () => {
   });
 
   it("silences the other controls while the question stands", () => {
-    mending({ asked: { doing: "undo" } });
+    mending({ asked: { doing: "diagnose" } });
     expect(
       screen.getByRole("button", { name: m.action_diagnose() }),
     ).toHaveAttribute("aria-disabled", "true");
@@ -177,17 +178,17 @@ describe("what is asked before anything changes", () => {
 
   it("sends the same asking again on a yes", async () => {
     const onask = vi.fn();
-    mending({ asked: { doing: "undo" }, onask });
+    mending({ asked: { doing: "diagnose" }, onask });
 
-    await press(m.action_undo_yes());
+    await press(m.action_diagnose_yes());
 
-    expect(onask).toHaveBeenCalledWith({ doing: "undo" });
+    expect(onask).toHaveBeenCalledWith({ doing: "diagnose" });
   });
 
   it("withdraws the question on a no, and sends nothing", async () => {
     const onask = vi.fn();
     const onleave = vi.fn();
-    mending({ asked: { doing: "undo" }, onask, onleave });
+    mending({ asked: { doing: "diagnose" }, onask, onleave });
 
     await press(m.action_leave_as_is());
 
@@ -196,7 +197,7 @@ describe("what is asked before anything changes", () => {
   });
 
   it("stands the reader in the region the question was in", async () => {
-    mending({ asked: { doing: "undo" } });
+    mending({ asked: { doing: "diagnose" } });
 
     await press(m.action_leave_as_is());
 
@@ -356,5 +357,51 @@ describe("an undo that waits for its turn", () => {
     expect(
       within(asked()).getByRole("list", { name: m.telling_heading() }),
     ).toHaveTextContent(line);
+  });
+});
+
+describe("putting the last repair back", () => {
+  const read = (over: object): Mender["work"][number] =>
+    ({
+      ...putBack,
+      came: { kind: "undo", report: { ...wouldUndo, ...over } },
+    }) as Mender["work"][number];
+
+  it("reads first which files go, and its yes is for those alone and carries the offer", async () => {
+    const onask = vi.fn();
+    mending({ work: [read({})], onask });
+    expect(screen.getByText(m.undo_deletes_ask())).toBeVisible();
+    expect(
+      screen.getByText(m.undo_deletes_whole({ title: "Blue" })),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole("button", { name: m.action_undo_yes() }),
+    ).toBeNull();
+
+    await press(m.action_undo_delete_yes());
+    expect(onask).toHaveBeenCalledWith({ doing: "undo", offer: "undo:5b1c" });
+  });
+
+  it("says nothing of files where none goes, and is put away where it is left", async () => {
+    const onask = vi.fn();
+    const ondrop = vi.fn();
+    mending({
+      work: [read({ offer: undefined, deletes: [] })],
+      onask,
+      ondrop,
+    });
+    expect(screen.queryByText(m.undo_deletes_ask())).toBeNull();
+    await press(m.action_undo_yes());
+    expect(onask).toHaveBeenCalledWith({ doing: "undo", offer: undefined });
+    await press(m.action_leave_as_is());
+    expect(ondrop).toHaveBeenCalledWith(putBack.id);
+  });
+
+  it("asks for no yes once it was put back, or where nothing would be", () => {
+    mending({ work: [putBack] });
+    expect(screen.queryByText(m.confirm_undo_title())).toBeNull();
+    cleanup();
+    mending({ work: [read({ reversed: [] })] });
+    expect(screen.queryByText(m.confirm_undo_title())).toBeNull();
   });
 });

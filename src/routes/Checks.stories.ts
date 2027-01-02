@@ -2,7 +2,14 @@ import type { Meta, StoryObj } from "@storybook/svelte-vite";
 import Checks from "./Checks.svelte";
 import { allWell, attributed, diagnosis } from "./findings";
 import { keeper, readBundle } from "./keeping";
-import { mender, offered, putBack, resetMade, resetRead } from "./mended";
+import {
+  mender,
+  offered,
+  putBack,
+  resetMade,
+  resetRead,
+  undoRead,
+} from "./mended";
 import {
   automated,
   blind,
@@ -134,6 +141,11 @@ export const WhatCanBePutRight: Story = {
  */
 export const AskedBeforeItDisturbs: Story = {
   args: { mender: { ...mender, asked: { doing: "diagnose" } } },
+};
+
+/** What putting the last repair back would delete, read before a yes for those files alone. */
+export const AnUndoThatDeletesFiles: Story = {
+  args: { mender: { ...mender, work: [undoRead] } },
 };
 
 /**

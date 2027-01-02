@@ -142,8 +142,12 @@ describe("what goes with each asking", () => {
   });
 
   // Which repair was last is lemonfiber's to decide.
-  it("names nothing for putting the last repair back", () => {
-    expect(givenForMend({ doing: "undo" })).toStrictEqual({});
+  it("reads what putting the last repair back does, and carries the offer it named back with the yes", () => {
+    expect(givenForMend({ doing: "undo" })).toStrictEqual({ dry_run: true });
+    expect(givenForMend({ doing: "undo", offer: undefined })).toStrictEqual({});
+    expect(givenForMend({ doing: "undo", offer: "undo:5b1c" })).toStrictEqual({
+      offer: "undo:5b1c",
+    });
   });
 });
 
@@ -171,8 +175,8 @@ describe("what is asked before anything is sent", () => {
     ).toBe(m.confirm_accept_title({ check: "Room" }));
   });
 
-  it("asks before putting the last repair back", () => {
-    expect(questionOfMend({ doing: "undo" })?.yes).toBe(m.action_undo_yes());
+  it("asks nothing before reading what putting the last repair back does", () => {
+    expect(questionOfMend({ doing: "undo" })).toBeUndefined();
   });
 });
 

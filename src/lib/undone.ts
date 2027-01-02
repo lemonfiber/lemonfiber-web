@@ -6,6 +6,7 @@
  *
  * The words around what lemonfiber says live in `messages/`.
  */
+import { deletingLines } from "./deleting";
 import type { ByKind } from "@lemonfiber/sdk-ts";
 import { carried, type Called } from "./whose";
 import * as m from "../paraglide/messages.js";
@@ -117,11 +118,12 @@ export function undoLines(report: Undone, called: Called): readonly string[] {
   const lines: string[] = [];
   if (report.rehearsed) lines.push(m.came_rehearsed());
   for (const one of report.reversed) {
+    const back = {
+      target: one.target,
+      does: reversalWords(one.action, called),
+    };
     lines.push(
-      m.came_undo_reversed({
-        target: one.target,
-        does: reversalWords(one.action, called),
-      }),
+      report.rehearsed ? m.came_undo_would(back) : m.came_undo_reversed(back),
     );
   }
   for (const one of report.left) {
@@ -130,6 +132,7 @@ export function undoLines(report: Undone, called: Called): readonly string[] {
   for (const one of report.noted ?? []) {
     lines.push(m.came_undo_noted({ target: one.target, because: one.because }));
   }
+  lines.push(...(report.deletes ?? []).flatMap(deletingLines));
   if (lines.length === 0) lines.push(m.came_undo_nothing());
   return lines;
 }
