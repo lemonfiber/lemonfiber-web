@@ -284,6 +284,9 @@
         scope = scopeChosen(value, scope);
       }}
     />
+    {#if scope !== "member"}
+      <p class="prose"><Said text={m.keys_reads_logs()} /></p>
+    {/if}
     {#if scope === "member"}
       <Field
         label={m.keys_account()}

@@ -122,6 +122,7 @@ export function mintedLines(minted: Minted): readonly string[] {
     m.keys_scope({ scope: minted.scope }),
     m.keys_purpose({ purpose: wordOfPurpose(minted.purpose) }),
   ];
+  if (said(minted.logs)) lines.push(minted.logs);
   if (said(minted.pin)) lines.push(m.keys_pin({ pin: minted.pin }));
   if (said(minted.address)) {
     lines.push(m.keys_address({ address: minted.address }));
@@ -135,6 +136,7 @@ export function claimedLines(claimed: Claimed): readonly string[] {
   return [
     m.keys_scope({ scope: claimed.scope }),
     m.keys_purpose({ purpose: wordOfPurpose(claimed.purpose) }),
+    ...(said(claimed.logs) ? [claimed.logs] : []),
     m.keys_lapses({ when: whenOf(claimed.lapses) }),
   ];
 }

@@ -304,6 +304,7 @@
   "keys_scope_read": "Read",
   "keys_scope_act": "Act",
   "keys_scope_member": "One member",
+  "keys_reads_logs": "This key reads every line the services write to their logs. The secrets lemonfiber keeps are withheld there, and a log can still hold names, titles and addresses.",
   "keys_account": "Member's account",
   "keys_purpose_said": "Its purpose",
   "keys_password": "Your password",
