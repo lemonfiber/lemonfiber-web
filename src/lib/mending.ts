@@ -64,8 +64,10 @@ export type Mend =
       /** What each of those warnings says. */
       readonly warnings: readonly string[];
     }
-  /** The last repair, put back. */
+  /** What putting the last repair back would do, with nothing put back. */
   | { readonly doing: "undo" }
+  /** The last repair put back, under the offer its reading named, where it did. */
+  | { readonly doing: "undo"; readonly offer: string | undefined }
   /** What a full reset would revert, with nothing reverted. */
   | { readonly doing: "reset" }
   /** Everything reverted, agreed to under the reading that named itself. */
@@ -88,7 +90,8 @@ export function givenForMend(mend: Mend): Arguments {
     case "accept":
       return { check: mend.check };
     case "undo":
-      return {};
+      if (!("offer" in mend)) return { dry_run: true };
+      return mend.offer === undefined ? {} : { offer: mend.offer };
     case "reset":
       return "offer" in mend ? { offer: mend.offer } : {};
   }
@@ -101,6 +104,7 @@ export function givenForMend(mend: Mend): Arguments {
 export function questionOfMend(mend: Mend): Question | undefined {
   switch (mend.doing) {
     case "repair":
+    case "undo":
     case "reset":
       return undefined;
     case "diagnose":
@@ -116,13 +120,6 @@ export function questionOfMend(mend: Mend): Question | undefined {
         title: m.confirm_accept_title({ check: mend.title }),
         prose: m.confirm_accept_prose(),
         yes: m.action_accept_yes(),
-      };
-    case "undo":
-      return {
-        eyebrow: m.confirm_mend_eyebrow(),
-        title: m.confirm_undo_title(),
-        prose: m.confirm_undo_prose(),
-        yes: m.action_undo_yes(),
       };
   }
 }
@@ -174,7 +171,7 @@ export function sameMend(one: Mend | undefined, other: Mend): boolean {
  * reset carried out do.
  */
 export function changedTheChecks(came: Came): boolean {
-  if (came.kind === "undo") return true;
+  if (came.kind === "undo") return !came.report.rehearsed;
   if (came.kind === "reset") return came.report.confirmed;
   return came.kind === "repair" && came.report.acted;
 }
@@ -207,6 +204,27 @@ export function standingOffer(work: readonly Work[]): Standing | undefined {
     agreement: came.report.agreement,
     offered: came.report.offered,
   };
+}
+
+/** An undo read and standing for a yes, and the record it came on. */
+export interface UndoStanding {
+  /** The record, which is what putting the reading away puts away. */
+  readonly id: string;
+  /** The name of what it would delete, which the yes carries, where it deletes. */
+  readonly offer: string | undefined;
+}
+
+/**
+ * The reading of putting the last repair back standing on the screen, where
+ * one is: the newest one asked for, with something to put back and nothing put
+ * back yet.
+ */
+export function standingUndo(work: readonly Work[]): UndoStanding | undefined {
+  const newest = work.find((one) => one.doing === "undo");
+  if (newest?.at !== "done" || newest.came.kind !== "undo") return undefined;
+  const { rehearsed, reversed, offer } = newest.came.report;
+  if (!rehearsed || reversed.length === 0) return undefined;
+  return { id: newest.id, offer: offer ?? undefined };
 }
 
 /** A full reset read and standing for a yes, and the record it came on. */

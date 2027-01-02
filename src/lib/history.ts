@@ -13,7 +13,9 @@
  * unchanged. The words around it live in `messages/`.
  */
 import type { ByKind } from "@lemonfiber/sdk-ts";
+import { deletingLines } from "./deleting";
 import { whenOf } from "./instant";
+import { given } from "./readout";
 import * as m from "../paraglide/messages.js";
 
 /** Everything lemonfiber changed, and how far back the record goes. */
@@ -59,6 +61,8 @@ export function changeLines(change: Change): readonly string[] {
   const { because, instead } = change;
   if (because !== undefined && because !== null) lines.push(because);
   if (instead !== undefined && instead !== null) lines.push(instead);
+  if (change.deletes_files) lines.push(m.history_deletes());
+  if (given(change.deleted)) lines.push(...deletingLines(change.deleted));
   if (change.alongside > 1) {
     lines.push(m.history_alongside({ count: change.alongside }));
   }

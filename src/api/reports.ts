@@ -6,6 +6,7 @@
  * whether each field is one the contract has rather than whoever wrote the
  * reader and the body agreeing with each other.
  */
+import type { Deleting } from "../lib/deleting";
 import type { Repaired, Undone } from "../lib/came";
 
 /** What the offer named itself, which an agreement names back. */
@@ -60,6 +61,36 @@ export const carried: Repaired = {
     },
   ],
   offered: [],
+};
+
+/** The files an undo would delete for one title, before the curator is asked. */
+export const deletingBlue: Deleting = {
+  target: "lidarr",
+  unit: { medium: "music", unit: "album" },
+  title: "Blue",
+  reference: "41",
+  files: 10,
+  bytes: 1_073_741_824,
+};
+
+/** What putting the last ask back would do, with nothing put back. */
+export const wouldUndo: Undone = {
+  rehearsed: true,
+  offer: "undo:5b1c",
+  reversed: [
+    {
+      target: "lidarr",
+      action: {
+        does: "unask",
+        kept: "ask-41",
+        reference: "41",
+        unit: { medium: "music", unit: "album" },
+        whole: true,
+      },
+    },
+  ],
+  left: [],
+  deletes: [deletingBlue],
 };
 
 /** What putting the last repair back came to. */

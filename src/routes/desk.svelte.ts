@@ -17,6 +17,7 @@ import type { Arguments } from "../api/acting";
 import { forgetting } from "../api/redeeming";
 import type { Asker, Asking, Family, Stopper } from "../lib/asker";
 import { stopsOf } from "../lib/cutoff";
+import { rereadAfter } from "../lib/moved-offer";
 import { stoppingServices } from "../lib/inflight";
 import { runningUnder, type Work } from "../lib/work";
 import { errands, type Holding, type Sender } from "./errands";
@@ -54,6 +55,10 @@ export class Desk {
         const stops = stopsOf(record);
         if (stops.length > 0) {
           void this.interrupting.read(stoppingServices(stops));
+        }
+        const again = rereadAfter(record);
+        if (again !== undefined) {
+          void this.send(record.doing, record.scoped, again);
         }
       },
       records: () => this.work,

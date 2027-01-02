@@ -6,7 +6,7 @@
  * this. The reports inside each record are the ones a suite stands in for a
  * running lemonfiber, in `../api/reports`.
  */
-import { offer, undone } from "../api/reports";
+import { offer, undone, wouldUndo } from "../api/reports";
 import { wasReset, wouldReset } from "../api/resets";
 import type { Mender } from "../lib/mending";
 import type { Work } from "../lib/work";
@@ -37,6 +37,13 @@ export const putBack: Work = {
   at: "done",
   job,
   came: { kind: "undo", report: undone },
+};
+
+/** A record of reading what putting it back would delete, with nothing put back. */
+export const undoRead: Work = {
+  ...putBack,
+  id: "16",
+  came: { kind: "undo", report: wouldUndo },
 };
 
 /** A record of reading what a full reset would revert. */

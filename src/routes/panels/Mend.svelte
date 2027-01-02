@@ -13,6 +13,7 @@
     questionOfMend,
     standingOffer,
     standingReset,
+    standingUndo,
     type Mend,
     type Mender,
   } from "../../lib/mending";
@@ -38,6 +39,7 @@
 
   const offerId = $props.id();
   const resetId = `${offerId}-reset`;
+  const undoId = `${offerId}-undo`;
 
   /** The region a row sits in, bound as soon as the panel draws one. */
   let asked!: HTMLDivElement;
@@ -49,6 +51,7 @@
 
   const standing = $derived(standingOffer(mender.work));
   const resetting = $derived(standingReset(mender.work));
+  const undoing = $derived(standingUndo(mender.work));
   const question = $derived(
     mender.asked === undefined ? undefined : questionOfMend(mender.asked),
   );
@@ -242,6 +245,39 @@
             label={m.action_leave_as_is()}
             onclick={() => {
               mender.ondrop(standing.id);
+              landing();
+            }}
+          />
+        </div>
+      </section>
+    {/if}
+
+    {#if undoing !== undefined}
+      {const reading = $derived(undoing)}
+      <section class="offer" aria-labelledby={undoId}>
+        <h3 id={undoId}>{m.confirm_undo_title()}</h3>
+        <p class="prose"><Said text={m.confirm_undo_prose()} /></p>
+        {#if reading.offer !== undefined}
+          <p class="prose"><Said text={m.undo_deletes_ask()} /></p>
+        {/if}
+        <div class="controls">
+          <Action
+            acts="undo"
+            label={reading.offer === undefined
+              ? m.action_undo_yes()
+              : m.action_undo_delete_yes()}
+            weight="firm"
+            off={mender.busy}
+            onclick={() => {
+              mender.onask({ doing: "undo", offer: reading.offer });
+              mender.ondrop(reading.id);
+              landing();
+            }}
+          />
+          <Action
+            label={m.action_leave_as_is()}
+            onclick={() => {
+              mender.ondrop(reading.id);
               landing();
             }}
           />
