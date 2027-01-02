@@ -64,6 +64,13 @@ describe("a key just minted", () => {
     ]);
   });
 
+  it("says what it reads of the logs, in the stack's sentence, and nothing where it reads none", () => {
+    const logs = "It reads every line the services write to their logs.";
+    expect(mintedLines({ ...made, logs })).toContain(logs);
+    expect(claimedLines({ ...claimed, logs })).toContain(logs);
+    expect(claimedLines(claimed)).toHaveLength(3);
+  });
+
   it("says lemonfiber's caution where there is no address yet", () => {
     expect(mintedLines(madeLocal)).toStrictEqual([
       m.keys_scope({ scope: "act" }),

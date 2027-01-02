@@ -114,15 +114,20 @@ describe("the integration keys, on the settings screen", () => {
     expect(within(panel()).getByLabelText(m.keys_password())).toHaveValue("");
   });
 
-  it("mints a member's key only once the account is named, for the purpose chosen", async () => {
+  it("says beside a read or an act scope that the key reads the logs, and mints a member's key only once the account is named", async () => {
     const onask = vi.fn();
     drawn({ onask });
     const scopes = within(panel()).getByRole("radiogroup", {
       name: m.keys_scope_said(),
     });
+    for (const scope of [m.keys_scope_act(), m.keys_scope_read()]) {
+      await userEvent.click(within(scopes).getByRole("radio", { name: scope }));
+      expect(within(panel()).getByText(m.keys_reads_logs())).toBeVisible();
+    }
     await userEvent.click(
       within(scopes).getByRole("radio", { name: m.keys_scope_member() }),
     );
+    expect(within(panel()).queryByText(m.keys_reads_logs())).toBeNull();
     const purposes = within(panel()).getByRole("radiogroup", {
       name: m.keys_purpose_said(),
     });
