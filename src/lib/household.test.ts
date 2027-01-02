@@ -294,6 +294,13 @@ describe("one person, as a row sets them out", () => {
       quota: m.quota_not_read(),
     });
   });
+
+  it("carry how they get in, in the stack's words", () => {
+    const way = "Without a password: anybody who knows the name gets in.";
+    expect(shownOf(someone({ way_said: way })).prose).toBe(
+      `${saidOfAccess(someone({}))} ${way}`,
+    );
+  });
 });
 
 describe("what is waiting on the operator", () => {

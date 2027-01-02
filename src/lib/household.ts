@@ -19,6 +19,7 @@ import {
   standingOf,
   waitingStates,
 } from "./standing";
+import { said } from "./said";
 import * as m from "../paraglide/messages.js";
 
 /** Every policy a house can be in, in the order the contract declares them. */
@@ -186,13 +187,13 @@ export function tagOfPerson(person: Person): string | undefined {
  */
 export function saidOfAccess(person: Person): string {
   const held = person.access.restriction;
-  const said = [wordOfRestriction(held)];
+  const words = [wordOfRestriction(held)];
 
-  if (held !== "unrestricted") said.push(wordOfUnrated(person.access.unrated));
+  if (held !== "unrestricted") words.push(wordOfUnrated(person.access.unrated));
   if ((person.last_seen ?? undefined) === undefined)
-    said.push(m.person_never_seen());
+    words.push(m.person_never_seen());
 
-  return said.join(" ");
+  return words.join(" ");
 }
 
 /**
@@ -216,7 +217,7 @@ export interface Shown {
   readonly name: string;
   /** A word beside the name, where there is one to say. */
   readonly tag: string | undefined;
-  /** What they may watch, and whether anybody has arrived as them. */
+  /** What they may watch, whether anybody has arrived as them, and how they get in. */
   readonly prose: string;
   /** Where they stand against what their period allows. */
   readonly quota: string;
@@ -229,7 +230,7 @@ export function shownOf(person: Person): Shown {
   return {
     name: person.name,
     tag: tagOfPerson(person),
-    prose: saidOfAccess(person),
+    prose: [saidOfAccess(person), person.way_said].filter(said).join(" "),
     quota: allowanceOf(person),
   };
 }

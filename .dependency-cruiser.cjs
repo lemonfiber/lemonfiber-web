@@ -45,6 +45,19 @@ module.exports = {
       },
     },
     {
+      name: "how-each-person-gets-in-stays-with-the-operator",
+      severity: "error",
+      comment:
+        "How each person in the household gets in, and the lock on somebody's " +
+        "account, are the operator's alone. Nothing a household member is " +
+        "shown may reach what reads or draws either.",
+      from: { path: "^src/routes/Member\\.svelte$" },
+      to: {
+        reachable: true,
+        path: "^src/(routes/panels/(GetsIn|Tended)\\.svelte|lib/wayin\\.ts)$",
+      },
+    },
+    {
       name: "a-running-copy-stays-with-the-operator",
       severity: "error",
       comment:
