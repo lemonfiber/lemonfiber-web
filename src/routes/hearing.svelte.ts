@@ -18,11 +18,11 @@ import {
   guideOf,
   heard,
   kindsOf,
-  saidNo,
   toldOf,
   type Answer,
   type Heard,
 } from "../api/member";
+import { whyNothing } from "../lib/untold";
 import { standingAt, type Able } from "../lib/able";
 import { browserKeeping, type Keeping } from "../lib/keeping";
 import { choicesOf, pickedOf, type Kinds } from "../lib/kinds";
@@ -46,7 +46,7 @@ import * as m from "../paraglide/messages.js";
  */
 export type Device =
   | { readonly at: "offered" | "sending" | "told" }
-  | { readonly at: "unchosen"; readonly said: string | undefined };
+  | { readonly at: "unchosen"; readonly said: string };
 
 /** What choosing how they are told came to, where it did not come to the ways since. */
 export type Choosing = "sending" | Exclude<Heard<Telling>, { at: "answered" }>;
@@ -196,7 +196,7 @@ export class Hearing {
     this.device =
       told.at === "answered"
         ? { at: "told" }
-        : { at: "unchosen", said: saidNo(told) };
+        : { at: "unchosen", said: whyNothing(told, m.member_tell_unchosen()) };
   }
 
   /** Switch one way of being told the other way, as the list's switch asks. */

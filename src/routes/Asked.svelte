@@ -9,6 +9,7 @@
   import Skeleton from "../components/Skeleton.svelte";
   import Value from "../components/Value.svelte";
   import type { Heard } from "../api/member";
+  import { askingToTell } from "../lib/untold";
   import type { Freshness } from "../lib/freshness";
   import {
     askingWasRead,
@@ -30,8 +31,8 @@
     /** Whether the latest asking went unanswered. */
     quiet: boolean;
     /**
-     * What lemonfiber said when it declined the asking with the session still
-     * standing, drawn in place of the words for a silence.
+     * What lemonfiber said where the asking came to nothing and the session still
+     * stands, drawn in place of the words for a silence.
      */
     said?: string | undefined;
     /** What asking again asks for. Left out where nothing answers it. */
@@ -81,10 +82,18 @@
   /** Whether what they asked for was read, as against left unasked. */
   const read = $derived(askingWasRead(household?.policy));
 
+  /**
+   * What an answer left out, asking them to tell the operator unless the banner
+   * above says who is told.
+   */
+  function missing(words: string): string {
+    return quiet ? words : askingToTell(words);
+  }
+
   /** Before they ask: whether it waits for approval, and what is left. */
   function before(member: Member): readonly string[] {
     const asking = member.asking ?? undefined;
-    if (asking === undefined) return [m.member_asking_unread()];
+    if (asking === undefined) return [missing(m.member_asking_unread())];
     return [approvalOf(asking), leftOf(asking)];
   }
 
@@ -139,9 +148,11 @@
       tone="watch"
       lead={m.member_unanswered_lead()}
       prose={said ??
-        (household === undefined
-          ? m.member_asking_declined()
-          : m.member_unanswered_prose())}
+        askingToTell(
+          household === undefined
+            ? m.member_asking_declined()
+            : m.member_unanswered_prose(),
+        )}
       actions={onretry === undefined ? undefined : retry}
     />
   {/if}
@@ -149,14 +160,14 @@
   {#if household === undefined}
     <Panel stamped="quiet" title={m.room_asked()} {freshness}>
       {#if quiet}
-        <Value state="unknown" absent={m.member_asked_unread()} />
+        <Value state="unknown" absent={missing(m.member_asked_unread())} />
       {:else}
         <Skeleton width="16rem" label={m.waiting_answer()} />
       {/if}
     </Panel>
   {:else if unread}
     <Panel stamped="quiet" title={m.room_asked()} {freshness}>
-      <Value state="unknown" absent={m.member_asked_unread()} />
+      <Value state="unknown" absent={missing(m.member_asked_unread())} />
     </Panel>
   {:else}
     {#each household.members as member, at (at)}
@@ -178,7 +189,7 @@
         {:else if read}
           <p class="line"><span class="word">{m.member_asked_first()}</span></p>
         {:else}
-          <Value state="unknown" absent={m.member_asked_unread()} />
+          <Value state="unknown" absent={missing(m.member_asked_unread())} />
         {/if}
       </Panel>
     {/each}

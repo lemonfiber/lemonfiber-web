@@ -3,7 +3,8 @@
   import Panel from "../components/Panel.svelte";
   import Skeleton from "../components/Skeleton.svelte";
   import Value from "../components/Value.svelte";
-  import { saidNo, type Heard } from "../api/member";
+  import type { Heard } from "../api/member";
+  import { whyNothing } from "../lib/untold";
   import type { Freshness } from "../lib/freshness";
   import { nowhereOf, waysOf, type Door } from "../lib/ways";
   import * as m from "../paraglide/messages.js";
@@ -69,7 +70,7 @@
       {/each}
     </ul>
   {:else}
-    <Value state="unknown" absent={saidNo(door) ?? m.member_door_unread()} />
+    <Value state="unknown" absent={whyNothing(door, m.member_door_unread())} />
   {/if}
 </Panel>
 

@@ -7,6 +7,7 @@ import { fetching } from "./Member.testing";
 import { clock, kept } from "./playing.testing";
 import { Screening } from "./screening.svelte";
 import * as m from "../paraglide/messages.js";
+import { askingToTell } from "../lib/untold";
 
 /** Built rather than written, so no scanner reads it as a real address. */
 const from = (pass: string): string =>
@@ -161,7 +162,7 @@ describe("playing one title in this browser", () => {
     await one.play("f01", "Arrival");
     expect(one.screen).toMatchObject({
       at: "declined",
-      said: m.member_play_unasked(),
+      said: askingToTell(m.member_play_unasked()),
     });
   });
 

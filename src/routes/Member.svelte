@@ -17,6 +17,7 @@
     askableOf,
     freshOnce,
     heard,
+    saidNo,
     REQUESTS,
     shelfOf,
     takingArtwork,
@@ -115,8 +116,8 @@
    */
   const quiet = $derived(own?.at === "unanswered" || own?.at === "declined");
 
-  /** What lemonfiber said when it declined the latest asking, where it did. */
-  const declined = $derived(own?.at === "declined" ? own.said : undefined);
+  /** What lemonfiber said where the latest asking came to nothing, where it did. */
+  const declined = $derived(saidNo(own));
 
   /**
    * When what they asked for was last answered: answered, or quiet since then

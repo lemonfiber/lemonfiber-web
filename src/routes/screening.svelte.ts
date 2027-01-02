@@ -10,15 +10,10 @@
  */
 import type { ByKind } from "@lemonfiber/sdk-ts";
 import type { Reaching } from "../api/asking";
-import {
-  played,
-  recorded,
-  saidNo,
-  type Answer,
-  type PlayingOn,
-} from "../api/member";
+import { played, recorded, type Answer, type PlayingOn } from "../api/member";
 import { browserKeeping, type Keeping } from "../lib/keeping";
 import { deviceOf, passIn, renewalIn } from "../lib/played";
+import { whyNothing } from "../lib/untold";
 import type { Progress } from "../lib/progress";
 import type { Asker } from "./hearing.svelte";
 import * as m from "../paraglide/messages.js";
@@ -200,5 +195,5 @@ export class Screening {
 function declinedOf(answer: Exclude<Answer<Play>, { at: "refused" }>): string {
   if (answer.at === "answered")
     return answer.value.unlocated?.said ?? m.member_play_unlocated();
-  return saidNo(answer) ?? m.member_play_unasked();
+  return whyNothing(answer, m.member_play_unasked());
 }

@@ -243,16 +243,16 @@ describe("what kind of thing a holding is", () => {
 describe("what is said beneath where a request stands", () => {
   const request: Request = { id: "1", title: "Arrival", media: "film" };
 
-  // They are told it did not work and that the operator has been told, and
+  // They are told it did not work and asked to tell the operator, and
   // nothing of the stack's own account of why.
-  it("tells somebody whose request did not work that the operator has been told", () => {
+  it("asks somebody whose request did not work to tell the operator", () => {
     expect(
       besideOf({
         ...request,
         state: "failed",
         refused: { reason: "The indexer returned nothing." },
       }),
-    ).toBe(m.member_failed_told());
+    ).toBe(m.member_failed_untold());
   });
 
   it("carries the reason a request was turned down with", () => {
