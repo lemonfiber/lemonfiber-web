@@ -107,7 +107,7 @@ export function restoreLines(report: Restored): readonly string[] {
     if (done.relocated !== undefined && done.relocated !== null) {
       lines.push(m.came_restore_repointed(relocatedWords(done.relocated)));
     }
-    return [...lines, ...absentLines(report)];
+    return [...lines, ...asideLines(done), ...absentLines(report)];
   }
   const lines = [
     m.came_restore_would({
@@ -122,6 +122,13 @@ export function restoreLines(report: Restored): readonly string[] {
   if (would.downgrade) lines.push(m.came_restore_downgrade());
   if (would.manifest.sensitive) lines.push(m.came_sensitive());
   return [...lines, ...absentLines(report)];
+}
+
+/** What each plugin update that was cut off had kept, and where that is now. */
+function asideLines(done: NonNullable<Restored["done"]>): readonly string[] {
+  return done.set_aside.map(({ plugin, at }) =>
+    m.came_restore_set_aside({ plugin, at: verbatim(at) }),
+  );
 }
 
 /** That the data location the restored settings name is not on this machine, where it is not. */

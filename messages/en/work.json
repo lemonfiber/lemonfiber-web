@@ -283,6 +283,7 @@
   "came_restore_downgrade": "It was written by an older lemonfiber, so some settings may read differently now.",
   "came_restore_done": "Put back {scope}, from a backup written by lemonfiber {version}.",
   "came_restore_repointed": "What pointed at {was} now points at {now}.",
+  "came_restore_set_aside": "An update of {plugin} was cut off before the restore, and nothing of it is put back. What it kept is in {at}, and passwords can be among it. Delete it once you do not need it.",
   "came_restore_data_absent": "The data location these settings name is not on this machine: {path}. Connect the drive that holds it, or choose another data location, before you start the stack.",
   "came_bundle_written": "The bundle is at {path}, {size}.",
   "came_bundle_would": "It would be written to {path}, {size}. Nothing has been written yet.",

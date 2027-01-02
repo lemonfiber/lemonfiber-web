@@ -115,15 +115,35 @@ describe("what putting an archive back would do, or did", () => {
     ]);
   });
 
+  it("names each plugin whose cut-off update was moved aside, and where that is", () => {
+    const aside: Restored = {
+      ...restored,
+      done: {
+        from_version: "0.18.0",
+        scope: { scope: "whole_stack" },
+        set_aside: [{ plugin: "gatus", at: "/srv/aside/gatus" }],
+      },
+    };
+    expect(restoreLines(aside)).toStrictEqual([
+      m.came_restore_done({ scope: m.came_scope_whole(), version: "0.18.0" }),
+      m.came_restore_set_aside({ plugin: "gatus", at: "/srv/aside/gatus" }),
+    ]);
+  });
+
   it("says nothing of pointing where nothing was re-pointed", () => {
     const scope: Scope = { scope: "service", name: archive };
     const unsaid: Restored = {
       ...restored,
-      done: { from_version: "0.18.0", scope },
+      done: { from_version: "0.18.0", scope, set_aside: [] },
     };
     const cleared: Restored = {
       ...restored,
-      done: { from_version: "0.18.0", relocated: null, scope },
+      done: {
+        from_version: "0.18.0",
+        relocated: null,
+        scope,
+        set_aside: [],
+      },
     };
     const only = [
       m.came_restore_done({

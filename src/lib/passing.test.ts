@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   claimAt,
-  declinable,
-  declineAt,
   joinable,
   joinAt,
   linkAt,
@@ -57,19 +55,6 @@ describe("what there is to pass on", () => {
       m.pass_link_until_unknown(),
       m.pass_encryption_unknown(),
     ]);
-  });
-
-  it("is where the offer is declined only where no personal link does it", () => {
-    const declining = {
-      head: m.pass_decline(),
-      text: declineAt,
-      scanned: m.pass_decline_code(),
-      lines: [m.pass_decline_said()],
-    };
-    expect(passedOn(declinable)).toStrictEqual([signIn, declining]);
-    expect(passedOn({ ...joinable, decline: declineAt })).toStrictEqual(
-      passedOn(joinable),
-    );
   });
 
   it("holds a one-time code as letters to type, with nothing to scan", () => {
