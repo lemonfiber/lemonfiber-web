@@ -402,7 +402,7 @@
   "action_approve": "Let {title} through",
   "action_decline_open": "Turn {title} down",
   "action_decline_yes": "Turn it down",
-  "action_reissue": "Renew {name}'s password",
+  "action_reissue": "Renew {name}'s access",
   "action_shelf": "Show {name}'s shelf",
   "action_shelf_close": "Hide {name}'s shelf",
   "action_limits_member": "Set {name}'s limits",

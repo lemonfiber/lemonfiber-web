@@ -438,6 +438,45 @@ describe("what waits on the operator, for each person", () => {
     expect(onask).toHaveBeenCalledWith({ doing: "reissue", name: "Kit" });
   });
 
+  it("says how each person gets in, and offers a new way in once, beside one that ran out", async () => {
+    const onask = vi.fn();
+    const said = "Invited, and nobody got in yet.";
+    const lapsed = {
+      ...household,
+      members: household.members.map((one) =>
+        one.name === "Kit"
+          ? {
+              ...one,
+              way_in: "invited" as const,
+              way_said: said,
+              link_until: 1_790_000_000,
+            }
+          : one,
+      ),
+    };
+    vi.setSystemTime(1_790_000_001_000);
+    render(Requests, {
+      household: { ok: true, value: lapsed },
+      freshness: answered,
+      tender: { ...tender, onask },
+    });
+    vi.useRealTimers();
+
+    const way = within(
+      screen.getByRole("group", { name: m.getsin_title({ name: "Kit" }) }),
+    );
+    expect(way.getByText(said)).toBeVisible();
+    await userEvent.click(
+      way.getByRole("button", { name: m.action_reissue({ name: "Kit" }) }),
+    );
+    expect(onask).toHaveBeenCalledWith({ doing: "reissue", name: "Kit" });
+    expect(
+      within(
+        screen.getByRole("group", { name: m.tended_controls({ name: "Kit" }) }),
+      ).queryByRole("button", { name: m.action_reissue({ name: "Kit" }) }),
+    ).toBeNull();
+  });
+
   it("asks before a new password, and takes the yes or the no", async () => {
     const onask = vi.fn();
     const onleave = vi.fn();

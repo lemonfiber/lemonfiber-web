@@ -1,10 +1,13 @@
 <script lang="ts">
   import Action from "../../components/Action.svelte";
   import Field from "../../components/Field.svelte";
+  import GetsIn from "./GetsIn.svelte";
   import Limiting from "./Limiting.svelte";
   import Watchable from "./Watchable.svelte";
   import Handing from "./Handing.svelte";
   import type { Shelving } from "../shelving";
+  import { A_SECOND } from "../../lib/instant";
+  import { getsIn } from "../../lib/wayin";
   import { nameOfRequest } from "../../lib/standing";
   import { standingHandoff, type Limits, type Tender } from "../../lib/tending";
   import type { Member } from "../../lib/wire";
@@ -37,6 +40,8 @@
   const silent = $derived(tender.busy || tender.asked !== undefined);
   const handoff = $derived(standingHandoff(tender.work, member.name));
 
+  const way = $derived(getsIn(member, Date.now() / A_SECOND));
+
   /** Hand this person a device, or ask how far their sign-in has got. */
   function handOver(): void {
     tender.onask({ doing: "household-handoff", name: member.name });
@@ -49,7 +54,7 @@
 </script>
 
 <!--
-  What can be done for one person: let each request waiting on the operator
+  How one person gets in, and what can be done for them: let each request waiting on the operator
   through, or turn it down with a reason; let them set a new password; say
   what they may ask for; hand them a device, with a code for each app and the
   steps to sign in; read what taking them out would cost; and see what they
@@ -59,7 +64,23 @@
   listing the controls on a screen is given the names and nothing around them.
   What each came to is recorded in the household panel above.
 -->
+{#snippet renewing()}
+  <Action
+    acts="reissue"
+    label={m.action_reissue({ name: member.name })}
+    off={silent}
+    onclick={() => {
+      tender.onask({ doing: "reissue", name: member.name });
+    }}
+  />
+{/snippet}
 <div class="tended">
+  <GetsIn
+    name={member.name}
+    {way}
+    renewing={way.renews ? renewing : undefined}
+  />
+
   {#if waiting.length > 0}
     <ul class="waiting" aria-label={m.tended_waiting({ name: member.name })}>
       {#each rowsOf(waiting, (request) => request.id) as { key, row: request } (key)}
@@ -132,14 +153,9 @@
     role="group"
     aria-label={m.tended_controls({ name: member.name })}
   >
-    <Action
-      acts="reissue"
-      label={m.action_reissue({ name: member.name })}
-      off={silent}
-      onclick={() => {
-        tender.onask({ doing: "reissue", name: member.name });
-      }}
-    />
+    {#if !way.renews}
+      {@render renewing()}
+    {/if}
     <Action
       acts="household-allow"
       label={m.action_limits_member({ name: member.name })}
