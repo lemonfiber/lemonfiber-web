@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { substitutedLines } from "./substituted";
+import { listed } from "./listed";
 import { filled, wouldFill, wouldLeave } from "../api/substitutions";
 import * as m from "../paraglide/messages.js";
 import { NONE_CALLED } from "./whose";
@@ -143,6 +144,22 @@ describe("each grant a choice of filler ends", () => {
       expect.arrayContaining([
         ...endedLines([endedCarried], true, NONE_CALLED),
       ]),
+    );
+  });
+});
+
+describe("each other service a choice stops and starts again", () => {
+  it("is named before the choice and after it, and nothing where there is none", () => {
+    const restarts = ["seerr", "door"];
+    const services = listed(restarts);
+    expect(substitutedLines({ ...wouldFill, restarts }, NONE_CALLED)).toContain(
+      m.fill_restarts({ services }),
+    );
+    expect(substitutedLines({ ...filled, restarts }, NONE_CALLED)).toContain(
+      m.fill_restarted({ services }),
+    );
+    expect(substitutedLines(wouldFill, NONE_CALLED).join("\n")).not.toContain(
+      "start again",
     );
   });
 });

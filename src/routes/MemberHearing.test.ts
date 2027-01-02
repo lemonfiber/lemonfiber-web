@@ -23,6 +23,7 @@ import {
 } from "./Member.testing";
 import { kitsId } from "./mine";
 import * as m from "../paraglide/messages.js";
+import { askingToTell } from "../lib/untold";
 
 const album: FoundTitle = {
   id: "mbid-blue",
@@ -285,6 +286,35 @@ describe("tell me when", () => {
     expect(to("/api/push-endpoints", sent)).toHaveLength(1);
   });
 
+  it("asks them to tell whoever runs the house where telling this device got no answer", async () => {
+    const waking: Able = {
+      scope: "member",
+      capabilities: { "/api/push-endpoints/key": "available" },
+    };
+    const { sending } = answering((one) => {
+      if (one.url.pathname === "/api/capabilities")
+        return ok(enveloped("capabilities", waking));
+      if (one.url.pathname === "/api/push-endpoints/key")
+        return ok(enveloped("push-key", pushKey));
+      if (one.url.pathname === "/api/push-endpoints") return "nothing";
+      return answers()(one);
+    });
+    signedIn(sending, {
+      subscribe: () =>
+        Promise.resolve({
+          endpoint: ["https:", "", "push.example.test", "kits"].join("/"),
+          keys: { p256dh: "cHVi", auth: "c2Vj" },
+        }),
+    });
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: m.member_device_tell() }),
+    );
+    expect(
+      await screen.findByText(askingToTell(m.member_tell_unchosen())),
+    ).toBeInTheDocument();
+  });
+
   it("says a choice did not go through, and moves nothing", async () => {
     const { sending } = answering((one) =>
       one.url.pathname === "/api/actions/notify-choose"
@@ -297,7 +327,7 @@ describe("tell me when", () => {
       await screen.findByRole("button", { name: "Our phones" }),
     );
     expect(
-      await screen.findByText(m.member_tell_unchosen()),
+      await screen.findByText(askingToTell(m.member_tell_unchosen())),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Our phones" })).toHaveAttribute(
       "aria-pressed",

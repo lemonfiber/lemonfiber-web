@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import WhereToWatch from "./WhereToWatch.svelte";
 import { addressAt, kitsDoor } from "../api/hearings";
 import * as m from "../paraglide/messages.js";
+import { askingToTell } from "../lib/untold";
 
 describe("where a member goes to watch", () => {
   it("says once that this browser plays nothing here, above the places that do", () => {
@@ -122,7 +123,9 @@ describe("where a member goes to watch", () => {
         problem: { kind: "unreachable", message: "unreachable" },
       },
     });
-    expect(screen.getByText(m.member_door_unread())).toBeInTheDocument();
+    expect(
+      screen.getByText(askingToTell(m.member_door_unread())),
+    ).toBeInTheDocument();
   });
 
   it("says what lemonfiber declined it with", () => {

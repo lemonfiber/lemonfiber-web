@@ -2,6 +2,7 @@ import { unreachable } from "@lemonfiber/sdk-ts";
 import { describe, expect, it } from "vitest";
 import { flagSaid } from "./flagging";
 import * as m from "../paraglide/messages.js";
+import { askingToTell } from "./untold";
 
 const answered = (flagged: "looking" | "none-placed") =>
   ({
@@ -23,10 +24,10 @@ describe("what a flag of a wrong subtitle came to", () => {
 
   it("says it could not be passed on where nothing came back to say", () => {
     expect(flagSaid({ at: "unanswered", problem: unreachable() })).toBe(
-      m.member_subtitle_unasked(),
+      askingToTell(m.member_subtitle_unasked()),
     );
     expect(flagSaid({ at: "refused", said: undefined })).toBe(
-      m.member_subtitle_unasked(),
+      askingToTell(m.member_subtitle_unasked()),
     );
   });
 });

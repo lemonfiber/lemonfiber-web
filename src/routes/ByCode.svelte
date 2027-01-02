@@ -3,9 +3,10 @@
   import Action from "../components/Action.svelte";
   import Banner from "../components/Banner.svelte";
   import Code from "../components/Code.svelte";
-  import type { SignInCode, SigningIn } from "../api/admitting";
+  import type { Coded, SignInCode, SigningIn } from "../api/admitting";
   import { pausing as waiting, type Pausing } from "../api/redeeming";
   import { A_SECOND, clockOf } from "../lib/instant";
+  import { askingToTell } from "../lib/untold";
   import * as m from "../paraglide/messages.js";
 
   interface Props {
@@ -24,7 +25,7 @@
 
   /** The code shown, while it waits on the member. */
   let shown = $state<SignInCode | undefined>(undefined);
-  /** Why there is no code, in lemonfiber's words. */
+  /** Why there is no code. */
   let said = $state<string | undefined>(undefined);
   /** Whether a code is being asked for. */
   let asking = $state(false);
@@ -33,6 +34,11 @@
 
   const uid = $props.id();
   const byCode = `${uid}-by-code`;
+
+  /** Why there is no code, asking them to tell the operator where nothing was heard. */
+  function whyNoCode(came: Extract<Coded, { at: "declined" }>): string {
+    return came.unheard === true ? askingToTell(came.said) : came.said;
+  }
 
   /** Ask for a code, and follow it while it is shown. */
   async function ask(): Promise<void> {
@@ -46,7 +52,7 @@
     } else if (came.at === "admitted") {
       onopen(came.token, came.member);
     } else {
-      said = came.said;
+      said = whyNoCode(came);
     }
   }
 
@@ -66,7 +72,7 @@
       }
       if (came.at === "declined") {
         shown = undefined;
-        said = came.said;
+        said = whyNoCode(came);
         return;
       }
     }

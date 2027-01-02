@@ -5,6 +5,7 @@
  * this. The reports inside each record are the ones a suite stands in for a
  * running lemonfiber, in `../api/substitutions`.
  */
+import { quietStack } from "../api/inflights";
 import { filled, wouldFill } from "../api/substitutions";
 import type { Filler } from "../lib/filling";
 import type { Work } from "../lib/work";
@@ -42,6 +43,7 @@ export const filler: Filler = {
   work: [],
   asked: undefined,
   busy: false,
+  inflight: quietStack,
   onask: nothing,
   onleave: nothing,
   ondrop: nothing,

@@ -22,6 +22,7 @@ import { heldLines } from "./waiting";
 import { installedLines } from "./plugins";
 import type { Plugging } from "./requested";
 import { undoLines } from "./undone";
+import { stepLine as changeLine } from "./updated";
 import { unvettedLines } from "./unvetted";
 import { said } from "./said";
 import { demandedLines, proofLines, reprovedLines } from "./proving";
@@ -326,8 +327,9 @@ export function interruptsLines(
 
 /**
  * What an update would come to beyond the new version's own install: the
- * versions on either side, what stops, each starting file whose placeholders
- * the new version changes, and what putting the old version's changes back
+ * versions on either side, what stops, whether each service whose data it may
+ * change can go back, each starting file whose placeholders the new version
+ * changes, and what putting the old version's changes back
  * would come to.
  */
 export function updateLines(
@@ -337,6 +339,7 @@ export function updateLines(
   return [
     m.plug_update({ plugin: update.plugin, from: update.from, to: update.to }),
     ...interruptsLines(update.interrupts, update.install.restarts),
+    ...(update.steps ?? []).map(changeLine),
     ...update.reshipped.flatMap((file) => [
       m.plug_reshipped({ path: verbatim(file.path) }),
       m.plug_reshipped_was(),

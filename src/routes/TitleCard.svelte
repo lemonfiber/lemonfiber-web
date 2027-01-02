@@ -5,6 +5,7 @@
   import Stalled from "./Stalled.svelte";
   import SubtitleFlag from "./SubtitleFlag.svelte";
   import type { Heard } from "../api/member";
+  import { whyNothing } from "../lib/untold";
   import {
     episodeOf,
     factsOf,
@@ -173,7 +174,7 @@
   {:else}
     <Value
       state="unknown"
-      absent={answer.at === "declined" ? answer.said : m.member_title_unread()}
+      absent={whyNothing(answer, m.member_title_unread())}
     />
     {#if onretry !== undefined}
       <div class="again">

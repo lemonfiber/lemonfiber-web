@@ -34,6 +34,7 @@ import {
   wouldInstallWaiting,
   wouldRemove,
   wouldUpdate,
+  wouldUpdateData,
   crossing,
   carried,
   endedCarried,
@@ -227,6 +228,20 @@ describe("what an install would write", () => {
       m.plug_writes_other({ path: "/x" }),
     ]);
     expect(writesLines(bare)).toStrictEqual([m.plug_writes_nothing()]);
+  });
+
+  it("name each adapter that writes the files of the service it fronts, that service and where", () => {
+    const adapter = "kavita-adapter";
+    const sharing = [{ adapter, upstream: "kavita", at: "/upstream/config" }];
+    const bare = { ...wouldInstall, changes: [], overrides: [], sharing };
+    expect(writesLines(bare)).toStrictEqual([
+      m.plug_writes_nothing(),
+      m.plug_shares_files({
+        adapter,
+        upstream: "kavita",
+        at: "/upstream/config",
+      }),
+    ]);
   });
 });
 
@@ -446,6 +461,29 @@ describe("what an update or a removal would come to", () => {
       m.plug_update({ plugin: "subtitle-fetch", from: "1.4.0", to: "1.5.0" }),
       m.plug_interrupts({ services: "subfetch" }),
       ...undoLines(wouldUpdate.went_back, NONE_CALLED),
+    ]);
+  });
+
+  it("says for each service whose data it changes until when an undo puts it back, or what leads back instead", () => {
+    const { steps = [] } = wouldUpdateData;
+    const [back, oneWay] = steps;
+    expect(steps).toHaveLength(2);
+    const lines = updateLines(wouldUpdateData, NONE_CALLED);
+    expect(lines.slice(2, 4)).toStrictEqual([
+      m.came_update_step({
+        service: "subfetch",
+        from: "1.4.0",
+        to: "1.5.0",
+        jump: m.came_update_minor(),
+        because: back?.because ?? "",
+      }),
+      m.came_update_one_way({
+        service: "subfetch-index",
+        from: "7.1",
+        to: "8.0",
+        jump: m.came_update_major(),
+        because: oneWay?.because ?? "",
+      }),
     ]);
   });
 

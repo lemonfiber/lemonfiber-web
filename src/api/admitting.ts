@@ -42,6 +42,7 @@ import {
   refusalIn,
   unreachable,
   type ByKind,
+  type Problem,
   type Sending,
 } from "@lemonfiber/sdk-ts";
 
@@ -78,7 +79,7 @@ export interface Offered {
 /** Let in, and what every request after this one carries. */
 type Admitted = Extract<Arrived, { at: "admitted" }>;
 
-/** Not let in, and why, in lemonfiber's words. */
+/** Not let in, and why. */
 type Declined = Extract<Arrived, { at: "declined" }>;
 
 /** A code to sign in by, as lemonfiber answered it. */
@@ -110,8 +111,15 @@ export type Arrived =
     }
   /** No account here answers to that pair. */
   | { readonly at: "not-recognised" }
-  /** Not let in, and why, in lemonfiber's words. */
-  | { readonly at: "declined"; readonly said: string };
+  /**
+   * Not let in, and why. In lemonfiber's words, or in the client package's where
+   * `unheard` says that no answer came or none that could be read.
+   */
+  | {
+      readonly at: "declined";
+      readonly said: string;
+      readonly unheard?: true;
+    };
 
 /** Asking to be let in, handed to a screen so a story can answer it. */
 export type Admitting = (offered: Offered) => Promise<Arrived>;
@@ -119,7 +127,20 @@ export type Admitting = (offered: Offered) => Promise<Arrived>;
 /** What one request at the door came back with, or why nothing did. */
 type Answered =
   | { readonly at: "answered"; readonly status: number; readonly said: string }
-  | { readonly at: "declined"; readonly said: string };
+  | Declined;
+
+/** Nothing heard from lemonfiber, in the client package's words. */
+function unheard(problem: Problem): Declined {
+  return { at: "declined", said: problem.message, unheard: true };
+}
+
+/** What a status that is not a success says: lemonfiber's words, or none heard. */
+function refused(status: number, body: string): Declined {
+  const problem = refusalIn(status, body);
+  return problem.kind === "unreachable" && problem.code === undefined
+    ? unheard(problem)
+    : { at: "declined", said: problem.message };
+}
 
 /** Post one body to the door, carrying no key. */
 async function knocked(
@@ -143,16 +164,16 @@ async function knocked(
     });
     return { at: "answered", status: answer.status, said: await answer.text() };
   } catch {
-    return { at: "declined", said: unreachable().message };
+    return unheard(unreachable());
   }
 }
 
 /** The session a successful answer carries, or why it carries none. */
 function admitted(said: string): Admitted | Declined {
   const read = parse(said);
-  if (!read.ok) return { at: "declined", said: read.problem.message };
+  if (!read.ok) return unheard(read.problem);
   if (!isKind(read.value, "admission")) {
-    return { at: "declined", said: malformed().message };
+    return unheard(malformed());
   }
   const { token, member } = read.value.data;
   return { at: "admitted", token, member: member ?? undefined };
@@ -174,10 +195,7 @@ export async function admitting(
   if (answer.at === "declined") return answer;
   if (answer.status === NOT_RECOGNISED) return { at: "not-recognised" };
   if (answer.status < 200 || answer.status >= 300) {
-    return {
-      at: "declined",
-      said: refusalIn(answer.status, answer.said).message,
-    };
+    return refused(answer.status, answer.said);
   }
   return admitted(answer.said);
 }
@@ -202,10 +220,7 @@ export async function signingIn(
   );
   if (answer.at === "declined") return answer;
   if (answer.status < 200 || answer.status >= 300) {
-    return {
-      at: "declined",
-      said: refusalIn(answer.status, answer.said).message,
-    };
+    return refused(answer.status, answer.said);
   }
   const read = parse(answer.said);
   if (read.ok && isKind(read.value, "sign-in-code")) {

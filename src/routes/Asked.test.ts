@@ -9,6 +9,7 @@ import type { Household } from "../lib/wire";
 import { dayOf } from "../lib/instant";
 import { approvalOf, leftOf } from "../lib/yours";
 import * as m from "../paraglide/messages.js";
+import { askingToTell } from "../lib/untold";
 
 const answered: Freshness = { kind: "answered", secondsAgo: 8 };
 const silent: Freshness = { kind: "silent", secondsAgo: 300 };
@@ -16,13 +17,19 @@ const never: Freshness = { kind: "never" };
 
 function drawn(
   household: Household | undefined,
-  over: { freshness?: Freshness; quiet?: boolean; onretry?: () => void } = {},
+  over: {
+    freshness?: Freshness;
+    quiet?: boolean;
+    onretry?: () => void;
+    said?: string;
+  } = {},
 ): void {
   render(Asked, {
     household,
     freshness: over.freshness ?? answered,
     quiet: over.quiet ?? false,
     onretry: over.onretry,
+    said: over.said,
   });
 }
 
@@ -57,7 +64,7 @@ describe("before a member asks", () => {
   it("says it could not be read, rather than that nothing limits them", () => {
     drawn({ ...yours, members: [{ ...kit, asking: null }] });
     const before = panel(m.member_asking_title());
-    expect(before).toHaveTextContent(m.member_asking_unread());
+    expect(before).toHaveTextContent(askingToTell(m.member_asking_unread()));
     expect(before).not.toHaveTextContent(m.member_allowance_unlimited());
   });
 });
@@ -77,9 +84,9 @@ describe("what a member asked for", () => {
     ).toBeInTheDocument();
   });
 
-  it("tells them one that did not work was passed to the operator", () => {
+  it("asks them to tell the operator of one that did not work", () => {
     drawn(yours);
-    expect(screen.getByText(m.member_failed_told())).toBeInTheDocument();
+    expect(screen.getByText(m.member_failed_untold())).toBeInTheDocument();
   });
 
   it("carries the reason one was turned down with", () => {
@@ -113,13 +120,17 @@ describe("a member who has asked for nothing", () => {
 describe("what could not be read, said as that", () => {
   it("says so where the household could not be read at all", () => {
     drawn(yoursUnread);
-    expect(panel(m.room_asked())).toHaveTextContent(m.member_asked_unread());
+    expect(panel(m.room_asked())).toHaveTextContent(
+      askingToTell(m.member_asked_unread()),
+    );
     expect(screen.queryByText(m.member_asked_first())).toBeNull();
   });
 
   it("says so where the household answered without them in it", () => {
     drawn({ ...yours, members: [] });
-    expect(panel(m.room_asked())).toHaveTextContent(m.member_asked_unread());
+    expect(panel(m.room_asked())).toHaveTextContent(
+      askingToTell(m.member_asked_unread()),
+    );
   });
 
   // The request service unasked leaves the same empty list a member who has
@@ -129,7 +140,9 @@ describe("what could not be read, said as that", () => {
       ...yoursUnasked,
       policy: null,
     });
-    expect(panel(m.room_asked())).toHaveTextContent(m.member_asked_unread());
+    expect(panel(m.room_asked())).toHaveTextContent(
+      askingToTell(m.member_asked_unread()),
+    );
     expect(screen.queryByText(m.member_asked_first())).toBeNull();
   });
 });
@@ -151,7 +164,9 @@ describe("while lemonfiber is not answering", () => {
       m.fresh_silent({ span: m.span_minutes({ count: 5 }) }),
     );
     expect(screen.getByText(m.member_unanswered_lead())).toBeInTheDocument();
-    expect(screen.getByText(m.member_unanswered_prose())).toBeInTheDocument();
+    expect(
+      screen.getByText(askingToTell(m.member_unanswered_prose())),
+    ).toBeInTheDocument();
   });
 
   // Asking for something new is declined rather than queued, and nothing is
@@ -169,9 +184,23 @@ describe("while lemonfiber is not answering", () => {
 
   it("says nothing could be read where nothing ever was", () => {
     drawn(undefined, { quiet: true, freshness: never });
-    expect(panel(m.room_asked())).toHaveTextContent(m.member_asked_unread());
-    expect(screen.getByText(m.member_asking_declined())).toBeInTheDocument();
+    expect(screen.getByText(m.member_asked_unread())).toBeInTheDocument();
+    expect(
+      screen.getByText(askingToTell(m.member_asking_declined())),
+    ).toBeInTheDocument();
   });
+
+  it.each([
+    "This isn't working right now, and whoever runs the house has been told.",
+    "This isn't working right now, and whoever runs the house doesn't know yet, so please tell them.",
+  ])(
+    "leaves who was told to lemonfiber where it said a sentence: %s",
+    (said) => {
+      drawn(yoursUnread, { quiet: true, freshness: silent, said });
+      expect(screen.getByText(said)).toBeInTheDocument();
+      expect(screen.getByText(m.member_asked_unread())).toBeInTheDocument();
+    },
+  );
 
   it("asks again when asked to", async () => {
     const onretry = vi.fn();
