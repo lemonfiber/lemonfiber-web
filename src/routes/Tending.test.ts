@@ -10,6 +10,7 @@ import {
   joinableOffer,
   madeOffer,
   readOffer,
+  readRenewal,
   tender,
 } from "./tended";
 import { claimAt, joinAt, linkAt, noJoin, typedCode } from "../api/invitations";
@@ -133,6 +134,7 @@ describe("offering somebody an account", () => {
       doing: "invite",
       name: "Sam",
       terms: { ageLimit: 12, holdUnrated: true },
+      withCode: false,
     });
     expect(asked()).toHaveFocus();
     expect(screen.queryByLabelText(m.invite_name())).toBeNull();
@@ -155,6 +157,7 @@ describe("offering somebody an account", () => {
       doing: "invite",
       name: "Sam",
       terms: { ageLimit: 15, holdUnrated: false },
+      withCode: false,
     });
   });
 
@@ -169,6 +172,7 @@ describe("offering somebody an account", () => {
       doing: "invite",
       name: "Sam",
       terms: { ageLimit: undefined, holdUnrated: true },
+      withCode: false,
     });
   });
 
@@ -217,6 +221,7 @@ describe("offering somebody an account", () => {
       doing: "invite",
       name: "Sam",
       terms: { ageLimit: 12, holdUnrated: true },
+      withCode: false,
       confirm: true,
     });
     expect(asked()).toHaveFocus();
@@ -281,6 +286,22 @@ describe("offering somebody an account", () => {
     );
     expect(app.getByText(noJoin)).toBeVisible();
     expect(app.queryByRole("img")).toBeNull();
+  });
+
+  it("asks for a one-time code only where that is chosen", async () => {
+    const onask = vi.fn();
+    tending({ onask });
+    await press(m.action_invite_open());
+    await typeInto(m.invite_name(), "Sam");
+    expect(button(m.with_code())).toHaveAttribute("aria-pressed", "false");
+    await press(m.with_code());
+    await press(m.action_invite_read());
+    expect(onask).toHaveBeenCalledWith({
+      doing: "invite",
+      name: "Sam",
+      terms: { ageLimit: undefined, holdUnrated: true },
+      withCode: true,
+    });
   });
 
   it("draws the address a hand-off points at as a code on its record", () => {
@@ -429,13 +450,81 @@ describe("what waits on the operator, for each person", () => {
     expect(screen.queryByLabelText(m.decline_reason({ title }))).toBeNull();
   });
 
-  it("lets somebody set a new password, after a question", async () => {
+  it("gives somebody a new way in from a form whose two choices start off", async () => {
     const onask = vi.fn();
     tending({ onask });
 
     await press(m.action_reissue({ name: "Kit" }));
+    const form = screen.getByRole("group", {
+      name: m.renew_title({ name: "Kit" }),
+    });
+    expect(within(form).getByText(m.renew_prose())).toBeVisible();
+    expect(within(form).getByText(m.renew_lost_prose())).toBeVisible();
+    for (const choice of [m.with_code(), m.renew_lost()]) {
+      expect(button(choice)).toHaveAttribute("aria-pressed", "false");
+    }
+    expect(onask).not.toHaveBeenCalled();
+    await press(m.action_renew_yes());
 
-    expect(onask).toHaveBeenCalledWith({ doing: "reissue", name: "Kit" });
+    expect(onask).toHaveBeenCalledExactlyOnceWith({
+      doing: "reissue",
+      name: "Kit",
+      withCode: false,
+      lost: false,
+    });
+    expect(
+      screen.queryByRole("group", { name: m.renew_title({ name: "Kit" }) }),
+    ).toBeNull();
+  });
+
+  it("reads what a lost device signs out before it is done", async () => {
+    const onask = vi.fn();
+    tending({ onask });
+
+    await press(m.action_reissue({ name: "Kit" }));
+    await press(m.with_code());
+    await press(m.renew_lost());
+    await press(m.action_renew_read());
+
+    expect(onask).toHaveBeenCalledExactlyOnceWith({
+      doing: "reissue",
+      name: "Kit",
+      withCode: true,
+      lost: true,
+    });
+  });
+
+  it("puts the form for a new way in away when it is left", async () => {
+    const onask = vi.fn();
+    tending({ onask });
+    await press(m.action_reissue({ name: "Kit" }));
+    await press(m.action_leave_as_is());
+    expect(
+      screen.queryByRole("group", { name: m.renew_title({ name: "Kit" }) }),
+    ).toBeNull();
+    expect(onask).not.toHaveBeenCalled();
+  });
+
+  it("gives the new way in read on a yes under it, or leaves it", async () => {
+    const onask = vi.fn();
+    const ondrop = vi.fn();
+    tending({ work: [readRenewal], onask, ondrop });
+    expect(
+      within(asked()).getByRole("heading", {
+        name: m.renewal_title({ name: "Kit" }),
+      }),
+    ).toBeVisible();
+    await press(m.action_renew_yes());
+    expect(onask).toHaveBeenCalledExactlyOnceWith({
+      doing: "reissue",
+      name: "Kit",
+      withCode: false,
+      lost: true,
+      confirm: true,
+    });
+    expect(asked()).toHaveFocus();
+    await press(m.action_leave_as_is());
+    expect(ondrop).toHaveBeenCalledWith(readRenewal.id);
   });
 
   it("says how each person gets in, and offers a new way in once, beside one that ran out", async () => {
@@ -469,33 +558,14 @@ describe("what waits on the operator, for each person", () => {
     await userEvent.click(
       way.getByRole("button", { name: m.action_reissue({ name: "Kit" }) }),
     );
-    expect(onask).toHaveBeenCalledWith({ doing: "reissue", name: "Kit" });
+    expect(
+      screen.getByRole("group", { name: m.renew_title({ name: "Kit" }) }),
+    ).toBeVisible();
     expect(
       within(
         screen.getByRole("group", { name: m.tended_controls({ name: "Kit" }) }),
       ).queryByRole("button", { name: m.action_reissue({ name: "Kit" }) }),
     ).toBeNull();
-  });
-
-  it("asks before a new password, and takes the yes or the no", async () => {
-    const onask = vi.fn();
-    const onleave = vi.fn();
-    const asking = { doing: "reissue", name: "Kit" } as const;
-    tending({ asked: asking, onask, onleave });
-
-    expect(
-      within(asked()).getByText(m.confirm_reissue_title({ name: "Kit" })),
-    ).toBeVisible();
-    expect(button(m.action_reissue({ name: "Kit" }))).toHaveAttribute(
-      "aria-disabled",
-      "true",
-    );
-    await press(m.action_reissue_yes());
-    expect(onask).toHaveBeenCalledWith(asking);
-
-    await press(m.action_leave_as_is());
-    expect(onleave).toHaveBeenCalledOnce();
-    expect(asked()).toHaveFocus();
   });
 
   it("says what one person may ask for, from their own policy", async () => {

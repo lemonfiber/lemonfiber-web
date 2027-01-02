@@ -107,3 +107,46 @@ export const unjoinable: Invited = {
   join: null,
   unjoinable: noJoin,
 };
+
+/** Kit's new way in after a lost device, read with nothing changed. */
+export const wouldReissue: Invited = {
+  ...reissued,
+  rehearsed: true,
+  signed_out: [
+    {
+      how: "signed-out",
+      place: "media-server",
+      said: "Every device is signed out of the media server.",
+    },
+    {
+      how: "signed-out",
+      place: "request-service",
+      said: "Everybody signs in again where the household asks for titles.",
+    },
+  ],
+};
+
+/** Kit's new way in, given without saying that a device is lost. */
+export const reissuedPlainly: Invited = {
+  ...reissued,
+  link: linkAt,
+  link_until: linkUntil,
+  encrypted: false,
+  signed_out: [
+    {
+      how: "signed-out",
+      place: "media-server",
+      said: "Every device is signed out of the media server.",
+    },
+    {
+      how: "not-known",
+      place: "lemonfiber",
+      said: "Whether lemonfiber signed them out could not be told.",
+    },
+    {
+      how: "still-signed-in",
+      place: "request-service",
+      said: "They are still signed in where the household asks for titles.",
+    },
+  ],
+};

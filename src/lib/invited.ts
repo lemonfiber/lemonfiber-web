@@ -7,7 +7,8 @@
  * service could be held to the same limit yet; unclaimed offers withdrawn and
  * reset accounts switched off on the way past are named rather than done
  * quietly. What there is to pass on, and until when a personal link is good, is
- * told in `./passing`. Saying what somebody may ask for, and letting a
+ * told in `./passing`. A new way in also says where the person was signed out,
+ * and where not. Saying what somebody may ask for, and letting a
  * request through or turning it down, answer with the household as it now
  * stands. A record of each of those acts is headed here too.
  *
@@ -20,6 +21,7 @@ import { saidOfPolicy, wordOfUnrated } from "./household";
 import { stamped } from "./instant";
 import { listed } from "./listed";
 import { obstacleLines } from "./obstacle";
+import { said } from "./said";
 import type { Tending } from "./requested";
 import * as m from "../paraglide/messages.js";
 
@@ -65,11 +67,48 @@ function linkedWords(linked: Linked): string | undefined {
   }
 }
 
+/** What an offer or a new way in made, or would make, in one line. */
+function leadWords({ name, rehearsed, standing }: Invited): string {
+  if (!rehearsed) return standingWords(name, standing);
+  switch (standing) {
+    case "reset":
+      return m.came_reissue_would({ name });
+    case "made":
+    case "waiting":
+    case "joined":
+      return m.came_invite_would({ name });
+    default:
+      return m.came_invite_other({ name });
+  }
+}
+
+/** One place a new way in signs somebody out of, or does not. */
+type SignedOut = Invited["signed_out"][number];
+
+/** How soon a place is read: where they are still signed in, then what is not known. */
+function readingPlace({ how }: SignedOut): number {
+  if (how === "still-signed-in") return 0;
+  return how === "signed-out" ? 2 : 1;
+}
+
+/** Where a new way in signed somebody out and where not, in the stack's words. */
+function signedOutLines(report: Invited): readonly string[] {
+  return [...report.signed_out]
+    .sort((one, other) => readingPlace(one) - readingPlace(other))
+    .map((place) => place.said);
+}
+
+/** Whether a new way in may have left somebody signed in at one place or more. */
+export function maybeSignedIn(report: Invited): boolean {
+  return (
+    !report.rehearsed &&
+    report.signed_out.some((place) => place.how !== "signed-out")
+  );
+}
+
 /** What offering somebody an account came to, line by line. */
 export function invitationLines(report: Invited): readonly string[] {
-  const lines = report.rehearsed
-    ? [m.came_invite_would({ name: report.name })]
-    : [standingWords(report.name, report.standing)];
+  const lines = [leadWords(report), ...signedOutLines(report)];
   if (!stamped(report.link_until)) {
     lines.push(m.came_invite_hours({ hours: String(report.hours) }));
   }
@@ -82,6 +121,12 @@ export function invitationLines(report: Invited): readonly string[] {
     if (applied.requesting === "not-yet") {
       lines.push(m.came_invite_unheld());
     }
+  }
+  if (said(report.own_account)) {
+    lines.push(m.came_invite_own_account({ host: report.own_account }));
+  }
+  if (report.shared_before) {
+    lines.push(m.came_invite_shared_before({ name: report.name }));
   }
   const linked = linkedWords(report.linked);
   if (linked !== undefined) lines.push(linked);

@@ -17,7 +17,7 @@ import { changedTheHosting } from "./hosting";
 import { changedTheChecks } from "./mending";
 import { changedTheDisk } from "./removing";
 import { changedByReclaiming } from "./reclaiming";
-import { changedByCleaning } from "./cleaning";
+import { changedByCleaning, unapplied } from "./cleaning";
 import { changedByFilling } from "./filling";
 import { changedByPlugging } from "./plugging";
 import { changedByRevoking } from "./revoking";
@@ -26,8 +26,9 @@ import { changedByEntering } from "./entering";
 import { changedByMoving } from "./moving";
 import { changedBySeeding } from "./seeding";
 import type { Place } from "./places";
+import type { Work } from "./work";
 import { changedTheLine } from "./sharing";
-import { changedTheHousehold } from "./tending";
+import { changedTheHousehold, leftTheHouseholdUnsure } from "./tending";
 import { changedTheQuality } from "./tuning";
 import { changedTheSubtitles } from "./subtitling";
 import { changedTheBackups } from "./upkeep";
@@ -68,4 +69,21 @@ const HOLDING: ReadonlySet<Place> = new Set(["overview", "settings"]);
  */
 export function placeReadAgain(came: Came, at: Place): Place | undefined {
   return changedByEntering(came) && HOLDING.has(at) ? at : placeChangedBy(came);
+}
+
+/**
+ * The screen to read again once a piece of work ended with no answer to go by:
+ * the disk screen after a cleanup plan that was not applied, and the household
+ * after a new way in that was refused, which may have changed it all the same.
+ */
+function placeLeftUnsure(record: Work): Place | undefined {
+  if (unapplied(record)) return "storage";
+  return leftTheHouseholdUnsure(record) ? "requests" : undefined;
+}
+
+/** The screen to read again once `record` ended, standing at `at`, if any. */
+export function placeToRead(record: Work, at: Place): Place | undefined {
+  return record.at === "done"
+    ? placeReadAgain(record.came, at)
+    : placeLeftUnsure(record);
 }

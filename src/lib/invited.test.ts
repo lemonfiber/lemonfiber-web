@@ -3,6 +3,7 @@ import { linesOf } from "./came";
 import {
   householdLines,
   invitationLines,
+  maybeSignedIn,
   type Housed,
   type Invited,
 } from "./invited";
@@ -13,8 +14,11 @@ import {
   joinable,
   offered,
   reissued,
+  reissuedPlainly,
   wouldOffer,
+  wouldReissue,
 } from "../api/invitations";
+import { readingOf, recordOf } from "./work";
 import * as m from "../paraglide/messages.js";
 
 const standing = m.came_invite_hours({ hours: "72" });
@@ -136,6 +140,85 @@ describe("what offering an account came to", () => {
       m.came_invite_withdrawn({ names: "Rory, Lou" }),
       m.came_invite_suspended({ names: "Max" }),
     ]);
+  });
+});
+
+describe("a reading of an offer going to somebody found in an unknown way", () => {
+  it("is not said to be an offer that would be made", () => {
+    expect(
+      invitationLines({
+        ...offered,
+        rehearsed: true,
+        standing: "borrowed" as "made",
+      })[0],
+    ).toBe(m.came_invite_other({ name: "Sam" }));
+  });
+});
+
+describe("an offer to somebody whose account is held elsewhere", () => {
+  it("says they accept with that account, and that a share made before is taken back too", () => {
+    const report: Invited = {
+      ...offered,
+      own_account: "media.example.com",
+      shared_before: true,
+    };
+    const added = [
+      m.came_invite_own_account({ host: "media.example.com" }),
+      m.came_invite_shared_before({ name: "Sam" }),
+    ];
+    expect(invitationLines(report)).toStrictEqual(
+      expect.arrayContaining(added),
+    );
+    expect(
+      added.filter((line) => invitationLines(offered).includes(line)),
+    ).toStrictEqual([]);
+  });
+});
+
+describe("what a new way in came to", () => {
+  it("says what one after a lost device would come to, place by place", () => {
+    expect(invitationLines(wouldReissue).slice(0, 3)).toStrictEqual([
+      m.came_reissue_would({ name: "Kit" }),
+      "Every device is signed out of the media server.",
+      "Everybody signs in again where the household asks for titles.",
+    ]);
+    expect(maybeSignedIn(wouldReissue)).toBe(false);
+  });
+
+  it("says first where somebody is still signed in, then what is not known", () => {
+    expect(invitationLines(reissuedPlainly)).toStrictEqual([
+      m.came_invite_reset({ name: "Kit" }),
+      "They are still signed in where the household asks for titles.",
+      "Whether lemonfiber signed them out could not be told.",
+      "Every device is signed out of the media server.",
+    ]);
+  });
+
+  it("never reads as signed out everywhere where one place says otherwise", () => {
+    expect(maybeSignedIn(reissuedPlainly)).toBe(true);
+    const [out] = reissuedPlainly.signed_out;
+    expect(
+      maybeSignedIn({
+        ...reissuedPlainly,
+        signed_out: out === undefined ? [] : [out],
+      }),
+    ).toBe(false);
+    const read = (report: Invited) =>
+      readingOf(
+        recordOf(
+          "1",
+          "reissue",
+          false,
+          { name: "Kit" },
+          { at: "settled", came: { kind: "invitation", report } },
+        ),
+      );
+    expect(read(reissuedPlainly)).toStrictEqual({
+      state: "part",
+      eyebrow: m.eyebrow_signed_in(),
+      prose: m.work_signed_in({ name: "Kit" }),
+    });
+    expect(read(reissued).state).toBe("known");
   });
 });
 
